@@ -3,12 +3,12 @@ import { useEffect } from 'react'
 import { Tap } from '../../../shared/Tap'
 import { Dundun, StarSticker } from '../../../shared/art/Art'
 import { say } from '../../../shared/useVoice'
-import { sfx } from '../../../shared/sfx'
+import { celebrate } from '../../../shared/fx'
 
 /* 오늘은 여기까지! — 다음 판이 저절로 시작되지 않음 */
 export function Finish({ stars, today, onHome, onStickers }: { stars: number; today: number; onHome: () => void; onStickers: () => void }) {
   useEffect(() => {
-    sfx.fanfare()
+    celebrate()
     say('done', { vars: { count: String(stars) } })
   }, [stars])
   return (

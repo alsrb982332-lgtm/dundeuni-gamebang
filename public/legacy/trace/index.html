@@ -2,6 +2,7 @@
 <!-- 든든이 게임방 1단계 복사본 · 원본: legacy/든든 따라쓰기.html · 만든 날: 2026-11-22 · scripts/build-legacy.mjs 로 처음 만듦
      바꾼 것: 글꼴 로컬 / 사진→아바타 / 이름→게임방 설정(기본 형·동생) -->
 <!-- 2차 개선 (2026-11-22, 게임방에서 이 복사본을 직접 고침 — build-legacy 로 덮어쓰지 않음): 위 메뉴 한 줄, 쓰는 칸 크게, 다 쓰면 위 메뉴도 흐리게, 큰 글자 뒤 작은 칸 3개 더 쓰기, 글자마다 낱말 4~5개 팝업, 숫자 딸기는 쓰는 칸 오른쪽 -->
+<!-- 4차 (2026-11-30): 작은 칸 더 쓰기를 한 줄 3칸 → 2×2 네 칸(크게) / 성공하면 게임방 공통 축하 / 누가 할까요 고르기 없앰 -->
 <!-- 3차 (2026-11-30): 첫 화면에 「상상도화지」 입구 버튼 — 이 게임 안에 들어가는 새 게임 (src/games/sangsang-dohwaji/) -->
 <html lang="ko">
 <head>
@@ -505,6 +506,13 @@ body.won .top,body.won .chips,body.won .ranges{opacity:.35;filter:grayscale(.35)
 .sub-door{position:relative;display:flex;align-items:center;gap:14px;min-height:96px;padding:8px 30px 8px 12px;border-radius:999px;background:var(--sheet);box-shadow:0 6px 0 var(--toy),inset 0 0 0 4px #5DBB6B;font-size:28px;color:var(--ink);margin-top:6px}
 .sub-door svg{width:80px;height:80px;flex:0 0 auto}
 .sub-door:active{transform:translateY(4px);box-shadow:0 2px 0 var(--toy),inset 0 0 0 4px #5DBB6B}
+
+/* 게임방 4차: 누가 할까요 고르기 없앰 → 시작 버튼 하나 */
+.start > p{display:none}
+#kidBtn{display:none !important}
+.go-start{display:flex;align-items:center;gap:14px;min-height:112px;padding:14px 48px;border-radius:999px;background:var(--green);color:#fff;font-size:40px;box-shadow:0 8px 0 rgba(0,0,0,.16)}
+.go-start:active{transform:translateY(5px);box-shadow:0 3px 0 rgba(0,0,0,.16)}
+.go-start .gs-stat{font-size:22px;background:rgba(255,255,255,.25);border-radius:999px;padding:4px 14px}
 </style>
 </head>
 <body>
@@ -893,7 +901,9 @@ function tone(f,d=.12,type='sine',v=.15,when=0){
     o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);
   }catch(e){}
 }
-const fanfare=()=>[523,659,784,1046].forEach((f,i)=>tone(f,.22,'sine',.13,i*.11));
+/* 게임방 4차: 성공하면 게임방 공통 축하(색종이 대포·불꽃·박수)도 같이 */
+const ddCele=()=>{try{if(window.parent!==window&&window.parent.ddCelebrate){window.parent.ddCelebrate({big:true,sound:'clap'});return true;}}catch(e){}return false;};
+const fanfare=()=>{ddCele();[523,659,784,1046,0,784,1046].forEach((f,i)=>f&&tone(f,.24,'sine',.13,i*.11));};
 /* 안드로이드 크롬에서 cancel 직후 speak가 무시되는 문제를 피하고, 한국어/영어 음성을 직접 지정 */
 let utts=[],voices=[];
 function loadVoices(){try{voices=speechSynthesis.getVoices()||[];}catch(e){}}
@@ -903,10 +913,12 @@ function voiceFor(lang){
   const p=lang.slice(0,2).toLowerCase(),norm=v=>(v.lang||'').replace('_','-');
   return voices.find(v=>norm(v)===lang)||voices.find(v=>norm(v).toLowerCase().startsWith(p))||null;
 }
+/* 게임방 4차: 게임방에서 고른 목소리·빠르기·문장 다듬기를 같이 씀 (window.parent.ddVoice) */
+function ddTune(u){try{const P=window.parent!==window&&window.parent.ddVoice;if(!P)return;const n=P.name();if(n){const v=(speechSynthesis.getVoices()||[]).find(x=>x.name===n);if(v)u.voice=v;}u.rate=P.rate;u.pitch=P.pitch;u.text=P.clean(u.text);}catch(e){}}
 function makeUtt(text,lang){
   const u=new SpeechSynthesisUtterance(text);u.lang=lang;
   const v=voiceFor(lang);if(v)u.voice=v;
-  u.rate=.85;u.pitch=1.15;u.volume=1;return u;
+  u.rate=.85;u.pitch=1.15;u.volume=1;ddTune(u);return u;
 }
 /* 누른 순간 바로 말하고, 시작이 안 되면 한 번 더 시도 */
 function speak(parts,caption){
@@ -979,12 +991,13 @@ let mode='kor',play='write';
 let idx=0,P=[],si=0,prog=0,finished=false,drawing=false,last=null,lastTick=0,demo=null;
 let trail=[],parts=[],flashT=-1e9,misses=0,activeId=null,lastPen=-1e9;
 const cur=()=>SETS[mode][idx];
-/* 게임방 2차: 큰 글자 다음에 작은 칸 3개 더 쓰기 (mini: -1 = 큰 글자, 0~2 = 작은 칸) */
+/* 게임방 2차: 큰 글자 다음에 작은 칸 더 쓰기 (mini: -1 = 큰 글자, 0~ = 작은 칸)
+   4차(2026-11-30): 한 줄 3칸은 너무 작아서 → 2×2 네 칸으로 크게 */
 let mini=-1,doneMini=[];
-const MINI_CX=[18,50,82],MINI_S=.3;
+const MINI_C=[[27,27],[73,27],[27,73],[73,73]],MINI_S=.4,MINI_N=MINI_C.length;
 const miniOn=()=>mode!=='num'&&course!=='adv';
-const toMini=(st,k)=>st.map(([x,y])=>[MINI_CX[k]+(x-50)*MINI_S,50+(y-50)*MINI_S]);
-const F=()=>(cur().f||1)*(mini>=0?.42:1);
+const toMini=(st,k)=>st.map(([x,y])=>[MINI_C[k][0]+(x-50)*MINI_S,MINI_C[k][1]+(y-50)*MINI_S]);
+const F=()=>(cur().f||1)*(mini>=0?.55:1);
 const TOL=()=>Math.max(6,({1:14,2:10,3:9}[level]||12)*F());
 
 function renderSeg(sel,attr,val){document.querySelectorAll(sel+' button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset[attr]===String(val))));}
@@ -1079,11 +1092,11 @@ function startMini(k){
   if(k>0) doneMini.push(P);
   mini=k;P=cur().strokes.map(s=>resample(toMini(s,k),.5));si=0;prog=0;lastTick=0;drawing=false;misses=0;flashT=performance.now();
   tone(784,.14,'sine',.12);tone(1046,.18,'sine',.1,.1);
-  if(k===0){buddy('작게 세 번 더!','jump');speak([['잘했어! 이번엔 작은 칸에 세 번 더 써 볼까?','ko-KR']]);}
-  else buddy(k===1?'두 번째!':'마지막!','jump');
+  if(k===0){buddy('작게 네 번 더!','jump');speak([['잘했어! 이번엔 작은 칸에 네 번 더 써 볼까?','ko-KR']]);}
+  else buddy(k===MINI_N-1?'마지막!':['','두 번째!','세 번째!'][k],'jump');
 }
 function complete(){
-  if(miniOn()&&mini<2){startMini(mini+1);return;}
+  if(miniOn()&&mini<MINI_N-1){startMini(mini+1);return;}
   if(mini>=0) doneMini.push(P);
   document.body.classList.add('won');
   finished=true;
@@ -1192,7 +1205,7 @@ function draw(now,dt){
   ctx.fillStyle=C.sheet;ctx.fillRect(0,0,100,100);
   ctx.strokeStyle=C.grid;ctx.lineWidth=.45;ctx.setLineDash([2,2]);
   if(mini<0){ctx.beginPath();ctx.moveTo(50,4);ctx.lineTo(50,96);ctx.moveTo(4,50);ctx.lineTo(96,50);ctx.stroke();}
-  else MINI_CX.forEach((cx,k)=>{ctx.lineWidth=k===mini&&!finished?.9:.5;ctx.strokeStyle=k===mini&&!finished?C.start:C.grid;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(cx-15,35,30,30,4);else ctx.rect(cx-15,35,30,30);ctx.stroke();});
+  else MINI_C.forEach(([cx,cy],k)=>{ctx.lineWidth=k===mini&&!finished?.9:.5;ctx.strokeStyle=k===mini&&!finished?C.start:C.grid;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(cx-21,cy-21,42,42,4);else ctx.rect(cx-21,cy-21,42,42);ctx.stroke();});
   ctx.setLineDash([]);
   ctx.lineCap='round';ctx.lineJoin='round';
   const f=F();
@@ -1766,15 +1779,13 @@ function showStart(){
   $('#start').hidden=false;
 }
 function renderKids(){
+  /* 게임방 4차: 형·동생 고르기 없이 시작 버튼 하나 (기록은 첫 번째 칸에 모음) */
   const box=$('#kids');box.innerHTML='';
-  KIDS.forEach(k=>{
-    const st=store.get('trace.'+k.id+'.stars',0),dn=store.get('trace.'+k.id+'.done',[]).length;
-    const b=document.createElement('button');
-    b.className='kid';b.style.setProperty('--kc','var(--'+k.color+')');
-    b.innerHTML=photo(k,'kphoto')+'<span class="kname">'+k.name+'</span><span class="kstat"><span>⭐ '+st+'</span><span>📒 '+dn+'</span></span>';
-    b.addEventListener('click',()=>{loadKid(k);setTimeout(()=>speak([[k.name+', 안녕! 같이 써 보자','ko-KR']]),50);});
-    box.appendChild(b);
-  });
+  const k=KIDS[0],st=store.get('trace.'+k.id+'.stars',0);
+  const b=document.createElement('button');
+  b.className='go-start';b.innerHTML='▶ 시작<span class="gs-stat">⭐ '+st+'</span>';
+  b.addEventListener('click',()=>{loadKid(k);setTimeout(()=>speak([['안녕! 같이 써 보자','ko-KR']]),50);});
+  box.appendChild(b);
 }
 $('#kidBtn').addEventListener('click',showStart);
 /* ---------- 오늘 그만 ---------- */

@@ -40,8 +40,7 @@ export default function BanjjakHabits({ onExit }: GameProps) {
   }
   const begin = () => {
     unlockAudio()
-    if (who === 'hyeong' || who === 'dong') toHabits(who)
-    else go({ s: 'mode' })
+    toHabits(who === 'dong' ? 'dong' : 'hyeong') /* 4차: 누가 할까요 고르기 없앰 */
   }
 
   let view = null

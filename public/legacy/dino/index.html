@@ -2,6 +2,7 @@
 <!-- 든든이 게임방 1단계 복사본 · 원본: legacy/든든 공룡나라.html · 만든 날: 2026-11-22 · scripts/build-legacy.mjs 로 처음 만듦
      바꾼 것: 글꼴 로컬 / 없는 그림 파일 찾기 끔 -->
 <!-- 2차 개선 (2026-11-22, 게임방에서 이 복사본을 직접 고침 — build-legacy 로 덮어쓰지 않음): 공룡길찾기: 무서운 친구 → 간식(아이스크림·젤리·딸기·쿠키, 길을 막지 않고 냠냠), 엄마는 출발점에서 가장 먼 곳, 따라간 길 실선·발자국·반짝 효과, 배경 장식 흐리게 -->
+<!-- 4차 (2026-11-30): 화석 발굴 뼈 조각을 네모 칸 대신 몸 구조(머리·목 / 가슴 / 다리 / 꼬리)대로 나눔 (anatomyCells) / 성공하면 게임방 공통 축하 / 공룡 도와주기 「누가 도와줄까」 없앰 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1883,7 +1884,9 @@ function tone(f,d=.12,type='sine',v=.15,when=0){
     o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);
   }catch(e){}
 }
-const fanfare=()=>[523,659,784,1046].forEach((f,i)=>tone(f,.22,'sine',.13,i*.11));
+/* 게임방 4차: 성공하면 게임방 공통 축하(색종이 대포·불꽃·박수)도 같이 */
+const ddCele=()=>{try{if(window.parent!==window&&window.parent.ddCelebrate){window.parent.ddCelebrate({big:true,sound:'clap'});return true;}}catch(e){}return false;};
+const fanfare=()=>{ddCele();[523,659,784,1046,0,784,1046].forEach((f,i)=>f&&tone(f,.24,'sine',.13,i*.11));};
 const ding=()=>{tone(784,.14,'sine',.12);tone(1046,.18,'sine',.1,.1);};
 const boop=()=>tone(260,.18,'triangle',.1);
 const pop=()=>tone(620,.08,'square',.05);
@@ -1896,10 +1899,12 @@ function voiceFor(lang){
   const p=lang.slice(0,2).toLowerCase(),norm=v=>(v.lang||'').replace('_','-');
   return voices.find(v=>norm(v)===lang)||voices.find(v=>norm(v).toLowerCase().startsWith(p))||null;
 }
+/* 게임방 4차: 게임방에서 고른 목소리·빠르기·문장 다듬기를 같이 씀 (window.parent.ddVoice) */
+function ddTune(u){try{const P=window.parent!==window&&window.parent.ddVoice;if(!P)return;const n=P.name();if(n){const v=(speechSynthesis.getVoices()||[]).find(x=>x.name===n);if(v)u.voice=v;}u.rate=P.rate;u.pitch=P.pitch;u.text=P.clean(u.text);}catch(e){}}
 function makeUtt(text){
   const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';
   const v=voiceFor('ko-KR');if(v)u.voice=v;
-  u.rate=.88;u.pitch=1.15;u.volume=1;return u;
+  u.rate=.88;u.pitch=1.15;u.volume=1;ddTune(u);return u;
 }
 let clip=null;
 function stopVoice(){try{speechSynthesis.cancel();}catch(e){}if(clip){try{clip.pause();}catch(e){}clip=null;}}
@@ -2828,6 +2833,7 @@ function addStar(n){
 }
 function confetti(){
   if(reduce) return;
+  try{if(window.parent!==window&&window.parent.ddCelebrate) return;}catch(e){} /* 게임방 공통 축하가 대신 함 (fanfare 에서) */
   const em=['⭐','🦴','🥚','🌿','✨','💛'],cx=innerWidth/2,cy=innerHeight/2;
   for(let i=0;i<34;i++){
     const s=document.createElement('span');s.className='cf';s.textContent=pickOne(em);
@@ -2970,7 +2976,8 @@ RENDER.rescue=()=>{
     if(!s.isConnected) return;
     if(!list.length){s.innerHTML='<p class="sub">친구 목록(rescue.json)을 읽지 못했어요.</p>';return;}
     const who=ddWho();
-    if(who==='hyeong'||who==='dong') rescueRound(s,list,who);
+    /* 게임방 4차: 누가 할까요 고르기 없앰 — 늘 바로 시작 */
+    if(true) rescueRound(s,list,who==='dong'?'dong':'hyeong');
     else{
       s.innerHTML='<button class="ask" id="rsWhoAsk">🔈 누가 도와줄까?</button><div class="rs-who"><button data-w="hyeong"><span>🐻</span><b>'+ddName('hyeong')+'</b></button><button data-w="dong"><span>🐰</span><b>'+ddName('dong')+'</b></button></div>';
       say('누가 친구를 도와줄까?');
@@ -3628,6 +3635,57 @@ RENDER.spot=()=>{
 /* ---------- 5. 모래 파고 뼈대 맞추기 (5번) ---------- */
 function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src;});}
 const gridCells=count=>{const [cols,rows]={3:[3,1],4:[4,1],6:[3,2],7:[4,2],8:[4,2]}[count]||[3,1];const out=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)out.push({x0:c/cols,x1:(c+1)/cols,y0:r/rows,y1:(r+1)/rows});return out;};
+/* 게임방 4차 (2026-11-30): 뼈대를 네모 칸이 아니라 몸 구조대로 — 머리·목 / 가슴(몸통) / 다리 / 꼬리
+   목·꼬리 뿌리처럼 뼈가 가늘어지는 곳(세로 두께가 가장 얇은 곳)을 찾아 자르고, 몸통은 배 아래(가로 폭이 확 줄어드는 곳)에서 다리와 나눔 */
+function anatomyCells(on,CW,CH,bx0,by0,bx1,by1,count){
+  const W=bx1-bx0;if(W<40) return null;
+  const col=new Array(CW).fill(0);for(let i=bx0;i<=bx1;i++){let n=0;for(let j=by0;j<=by1;j+=2)if(on(i,j))n++;col[i]=n;}
+  const sm=a=>a.map((_,i)=>{let s=0,k=0;for(let d=-5;d<=5;d++){const v=a[i+d];if(v!==undefined){s+=v;k++;}}return s/k;});
+  const t=sm(col),tmax=Math.max(...t.slice(bx0,bx1+1));
+  /* 가늘어지는 곳 (양 끝 12%는 빼고, 이웃보다 얇고 최대 두께의 55% 이하) */
+  const cand=[];const lo=Math.round(bx0+W*.12),hi=Math.round(bx1-W*.12),win=Math.max(6,Math.round(W*.06));
+  for(let i=lo;i<=hi;i++){if(t[i]>tmax*.55)continue;let ok=true;for(let d=-win;d<=win&&ok;d++){const v=t[i+d];if(v!==undefined&&v<t[i])ok=false;}if(ok)cand.push(i);}
+  cand.sort((a,b)=>t[a]-t[b]);
+  const cuts=[];for(const c of cand){if(cuts.every(x=>Math.abs(x-c)>W*.15))cuts.push(c);if(cuts.length>=2)break;}
+  if(!cuts.length) return null;
+  cuts.sort((a,b)=>a-b);
+  const xs=[0,...cuts,CW];
+  const cnt=(x0,x1,y0,y1)=>{let n=0;for(let j=y0;j<y1;j+=2)for(let i=x0;i<x1;i+=2)if(on(i,j))n++;return n;};
+  let segs=xs.slice(0,-1).map((x,k)=>({x0:x,x1:xs[k+1],y0:0,y1:CH,part:'end'}));
+  let bi=0;segs.forEach((s,k)=>{if(cnt(s.x0,s.x1,0,CH)>cnt(segs[bi].x0,segs[bi].x1,0,CH))bi=k;});
+  const body=segs[bi];body.part='body';
+  /* 배 아래: 몸통 칸 안에서 가로 폭이 가장 넓은 줄 아래로, 폭이 절반 아래로 줄어드는 곳 */
+  const rowW=[];for(let j=0;j<CH;j++){let n=0;for(let i=body.x0;i<body.x1;i+=2)if(on(i,j))n++;rowW.push(n);}
+  const rw=sm(rowW);let mr=0;rw.forEach((v,j)=>{if(v>rw[mr])mr=j;});
+  let legY=-1;for(let j=mr;j<CH;j++){if(rw[j]<rw[mr]*.5){let stay=true;for(let k=1;k<6&&j+k<CH;k++)if(rw[j+k]>=rw[mr]*.5)stay=false;if(stay){legY=j;break;}}}
+  const out=[];
+  segs.forEach(s=>{if(s!==body)out.push(s);});
+  const hasLegs=legY>0&&cnt(body.x0,body.x1,legY,CH)>cnt(body.x0,body.x1,0,CH)*.08;
+  const torso={x0:body.x0,x1:body.x1,y0:0,y1:hasLegs?legY:CH,part:'torso'};
+  const legs=hasLegs?{x0:body.x0,x1:body.x1,y0:legY,y1:CH,part:'legs'}:null;
+  /* 앞뒤로 나누기: 가운데 35~65% 중 가장 얇은 곳 (다리 사이 틈) */
+  const splitX=s=>{let best=-1,bv=1e9;const a=Math.round(s.x0+(s.x1-s.x0)*.35),b=Math.round(s.x0+(s.x1-s.x0)*.65);for(let i=a;i<=b;i+=2){let n=0;for(let j=s.y0;j<s.y1;j+=2)if(on(i,j))n++;if(n<bv){bv=n;best=i;}}return best;};
+  const halves=s=>{const m=splitX(s);return m>0?[{...s,x1:m},{...s,x0:m}]:[s];};
+  let parts=[];
+  if(count<=3){parts=[...out,{...body,y0:0,y1:CH}];}
+  else if(count===4){parts=hasLegs?[...out,torso,legs]:[...out,...halves(torso)];}
+  else{
+    parts=[...out,...halves(torso),...(legs?halves(legs):[])];
+    const ends=out.slice().sort((a,b)=>(b.x1-b.x0)-(a.x1-a.x0));
+    for(const e of ends){if(parts.length>=count)break;const hv=halves(e);if(hv.length>1){parts=parts.filter(p=>p!==e).concat(hv);}}
+  }
+  parts=parts.filter(p=>cnt(p.x0,p.x1,p.y0,p.y1)>0);
+  /* 조각이 모자라면(꼬리가 천천히 가늘어지는 공룡 등) 가장 큰 조각을 가장 얇은 곳에서 한 번 더 나눔 */
+  for(let guard=0;parts.length<count&&guard<6;guard++){
+    let bi=0,bn=-1;parts.forEach((p,i)=>{const n=cnt(p.x0,p.x1,p.y0,p.y1);if(n>bn){bn=n;bi=i;}});
+    const hv=halves(parts[bi]).filter(p=>cnt(p.x0,p.x1,p.y0,p.y1)>0);if(hv.length<2)break;
+    parts.splice(bi,1,...hv);
+  }
+  if(parts.length<2) return null;
+  /* 뼈가 있는 곳만 조금 여유 있게 */
+  return parts.map(p=>{let a=CW,b=CH,c=0,d=0;for(let j=p.y0;j<p.y1;j+=2)for(let i=p.x0;i<p.x1;i+=2)if(on(i,j)){if(i<a)a=i;if(i>c)c=i;if(j<b)b=j;if(j>d)d=j;}
+    const pad=5;return {x0:Math.max(p.x0,a-pad)/CW,x1:Math.min(p.x1,c+pad+2)/CW,y0:Math.max(p.y0,b-pad)/CH,y1:Math.min(p.y1,d+pad+2)/CH};});
+}
 /* 뼈 그림을 칸으로 나누고, 그림이 있는 부분만 조각으로 */
 async function cutPieces(src,count){
   const img=await loadImg(src);
@@ -3640,6 +3698,7 @@ async function cutPieces(src,count){
   let bx0=CW,by0=CH,bx1=0,by1=0;
   for(let j=0;j<CH;j+=2)for(let i=0;i<CW;i+=2)if(on(i,j)){if(i<bx0)bx0=i;if(i>bx1)bx1=i;if(j<by0)by0=j;if(j>by1)by1=j;}
   if(bx1<=bx0) return gridCells(count);
+  try{const an=anatomyCells(on,CW,CH,bx0,by0,bx1,by1,count);if(an) return an;}catch(e){}
   const [cols,rows]={3:[3,1],4:[4,1],6:[3,2],7:[4,2],8:[4,2]}[count]||[3,1];
   const ys=rows===1?[0,CH]:[0,Math.round(by0+(by1-by0)*.6),CH];
   const xs=[0];for(let k=1;k<cols;k++)xs.push(Math.round(bx0+(bx1-bx0)*k/cols));xs.push(CW);

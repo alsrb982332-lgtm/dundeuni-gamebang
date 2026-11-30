@@ -61,14 +61,52 @@ if (hasTTS) {
   loadVoices()
   try { speechSynthesis.addEventListener('voiceschanged', loadVoices) } catch { /* 무시 */ }
 }
-function koVoice() {
+/* 4차 (2026-11-30): 더 자연스러운 한국어 목소리
+   - 기기에 있는 한국어 목소리 중 자연스러운 것을 먼저 고름 (Natural·Neural·Online → Google·Samsung → 나머지)
+   - 부모 설정에서 목소리·빠르기를 직접 고를 수 있음 (setVoicePrefs)
+   - 톤을 과하게 올리지 않고(1.2 → 1.05), 문장마다 끊어 읽어 쉼이 자연스럽게
+   ※ Piper TTS 는 한국어 목소리가 없어 쓰지 못함 */
+const vlang = (v: SpeechSynthesisVoice) => (v.lang || '').replace('_', '-').toLowerCase()
+function score(v: SpeechSynthesisVoice) {
+  const n = v.name.toLowerCase()
+  let s = 0
+  if (/natural|neural|online|premium|enhanced|향상/.test(n)) s += 40
+  if (/google/.test(n)) s += 20
+  if (/samsung|smt|sunhi|injoon|yuna/.test(n)) s += 12
+  if (/heami/.test(n)) s -= 6 /* 윈도우 기본 목소리 (딱딱함) */
+  if (vlang(v) === 'ko-kr') s += 5
+  return s
+}
+export function koVoices() {
   if (!voices.length) loadVoices()
-  const n = (v: SpeechSynthesisVoice) => (v.lang || '').replace('_', '-').toLowerCase()
-  return voices.find((v) => n(v) === 'ko-kr') || voices.find((v) => n(v).startsWith('ko')) || null
+  return voices.filter((v) => vlang(v).startsWith('ko')).sort((a, b) => score(b) - score(a))
+}
+let prefs: { name: string; rate: number; pitch: number } = { name: '', rate: 0.92, pitch: 1.05 }
+export function setVoicePrefs(p: Partial<typeof prefs>) { prefs = { ...prefs, ...p } }
+function koVoice() {
+  const list = koVoices()
+  return (prefs.name && list.find((v) => v.name === prefs.name)) || list[0] || null
 }
 export const hasKoreanVoice = () => !!koVoice()
 
-const clean = (t: string) => t.replace(/\p{Extended_Pictographic}|️|‍/gu, '').replace(/~/g, '').trim()
+/** 문장 단위로 나누기 (문장마다 따로 읽어야 쉼이 자연스럽고, 긴 문장이 중간에 끊기지 않음) */
+export const sentences = (t: string) => (t.match(/[^.!?]+[.!?]*/g) || [t]).map((s) => s.trim()).filter(Boolean)
+
+/* 1단계 복사본(iframe) 게임도 같은 목소리·빠르기·다듬기를 쓰게 */
+declare global { interface Window { ddVoice?: { name: () => string | null; rate: number; pitch: number; clean: (t: string) => string } } }
+if (typeof window !== 'undefined') {
+  window.ddVoice = { name: () => koVoice()?.name ?? null, get rate() { return prefs.rate }, get pitch() { return prefs.pitch }, clean: (t: string) => clean(t) }
+}
+
+/** 읽기 좋게 다듬기: 그림 글자·물결 빼고, 말줄임표는 쉼표로, 느낌표 여러 개는 하나로 */
+function clean(t: string) {
+  return t.replace(/\p{Extended_Pictographic}|️|‍/gu, '')
+    .replace(/~+/g, '')
+    .replace(/…|\.\.\./g, ', ')
+    .replace(/([!?])[!?]+/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
 
 let clip: HTMLAudioElement | null = null
 let finishCurrent: (() => void) | null = null
@@ -98,25 +136,28 @@ function speakTTS(text: string, tone?: { pitch?: number; rate?: number }): Promi
       try { ss.cancel() } catch { /* 무시 */ }
       try { ss.resume() } catch { /* 무시 */ }
       let started = false
-      const mk = () => {
-        const u = new SpeechSynthesisUtterance(t)
+      const parts = sentences(t)
+      const mk = (text: string, last: boolean) => {
+        const u = new SpeechSynthesisUtterance(text)
         u.lang = 'ko-KR'
         const v = koVoice()
         if (v) u.voice = v
-        u.rate = tone?.rate ?? 0.85
-        u.pitch = tone?.pitch ?? 1.2
+        /* 괴물 목소리처럼 따로 정한 높낮이는 기본값 대비 비율로 */
+        u.rate = Math.max(0.5, Math.min(1.6, prefs.rate * ((tone?.rate ?? 0.85) / 0.85)))
+        u.pitch = Math.max(0.5, Math.min(2, prefs.pitch * ((tone?.pitch ?? 1.2) / 1.2)))
         u.volume = volume
         u.onstart = () => { started = true }
-        u.onend = fin
+        if (last) u.onend = fin
         u.onerror = (e) => { if (started || (e.error !== 'interrupted' && e.error !== 'canceled')) fin() }
         return u
       }
-      ss.speak(mk())
+      const speakAll = () => parts.forEach((p, i) => ss.speak(mk(p, i === parts.length - 1)))
+      speakAll()
       /* 안드로이드 크롬에서 가끔 첫 마디가 안 나오는 문제 대비: 한 번 더 시도 */
       setTimeout(() => {
         if (done || started || ss.speaking) return
         try { ss.cancel(); ss.resume() } catch { /* 무시 */ }
-        ss.speak(mk())
+        speakAll()
       }, 700)
     } catch {
       fin()

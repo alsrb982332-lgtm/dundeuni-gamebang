@@ -6,6 +6,14 @@ html, body { overscroll-behavior: none !important; -webkit-user-select: none; us
   -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100% }
 /* 놀이 화면 확대·축소 막기 (두 손가락 벌리기·두 번 톡톡) — 한 손가락 움직임은 그대로 */
 html { touch-action: pan-x pan-y !important }
+/* 4차 디자인 정리: 게임방과 같은 깔끔한 느낌 (뭉툭한 그림자 옅게, 점무늬·둥둥 이모지·기울어진 꼬리표 없앰) */
+:root { --toy: rgba(35, 45, 80, .10) !important }
+body, .start { background-image: none !important }
+.deco, #deco { display: none !important }
+.maker { transform: none !important; box-shadow: none !important; background: rgba(255, 203, 47, .22) !important; color: #8A5A00 !important; font-size: 18px !important }
+.title { text-shadow: none !important }
+.title span { transform: none !important }
+.kid, .icon, .home-btn, .bye-btn, .kid-btn, .sub-door, .go-start { box-shadow: 0 2px 4px rgba(35,45,80,.05), 0 12px 30px -6px rgba(35,45,80,.16) !important }
 /* 왼쪽 위 「집으로 가기」 자리 비워 두기 */
 .top { padding-left: 96px !important }
 img, svg { -webkit-user-drag: none }

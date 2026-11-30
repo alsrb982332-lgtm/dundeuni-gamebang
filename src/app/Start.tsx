@@ -27,7 +27,7 @@ export function Start() {
         unlockAudio()
         requestAppFullscreen()
         sfx.pop()
-        go('/who')
+        go('/main')
       }}>🎈 놀러 가기</BigButton>
       <FirstRunPrompt />
     </main>

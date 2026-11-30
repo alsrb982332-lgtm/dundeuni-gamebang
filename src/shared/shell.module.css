@@ -9,17 +9,16 @@
   top: calc(10px + env(safe-area-inset-top, 0px)); left: calc(10px + env(safe-area-inset-left, 0px));
   width: var(--home-size); height: var(--home-size); border-radius: 50%;
   background: rgba(255, 255, 255, .92); color: #3B3651;
-  box-shadow: 0 4px 0 var(--toy), 0 0 0 3px rgba(255, 255, 255, .6);
+  box-shadow: var(--sh-1), 0 0 0 3px rgba(255, 255, 255, .6);
   display: flex; align-items: center; justify-content: center;
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
-.home:global(.pressing) { transform: translateY(3px); box-shadow: 0 1px 0 var(--toy) }
+.home:global(.pressing) { transform: translateY(3px); box-shadow: var(--sh-1) }
 .homeIcon { width: 58%; height: 58%; pointer-events: none }
 
 /* 덮는 화면 (쉬는 시간) */
 .cover {
   position: absolute; inset: 0; z-index: 25; background: var(--paper);
-  background-image: radial-gradient(var(--dot) 2.5px, transparent 3px); background-size: 30px 30px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 24px;
   animation: fadeIn .4s ease;
 }

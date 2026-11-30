@@ -2,10 +2,8 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { GAMES, MAIN_GAMES } from '../games/registry'
 import { Card } from '../shared/BigButton'
 import { GameArt, StarSticker } from '../shared/art/Art'
-import { Avatar } from '../shared/Avatar'
 import { Dundeuni } from '../shared/Dundeuni'
 import { Tap } from '../shared/Tap'
-import { useProfile } from '../shared/useProfile'
 import { useSettings } from '../shared/settings'
 import { stickerStore, readLegacyStars } from '../shared/useStickers'
 import { say } from '../shared/useVoice'
@@ -17,12 +15,11 @@ import { ParentGate } from '../parent/ParentGate'
 import { unlockParent } from '../parent/access'
 import css from './app.module.css'
 
-/* 게임방 메인: 게임 그림 카드 6개 (가로 3×2, 세로 2×3) */
+/* 게임방 메인: 게임 그림 카드 6개 (가로 3×2, 세로 2×3) — 4차: 깔끔한 머리글 + 카드, 누가 놀까 버튼 없앰 */
 export function Main() {
   const go = useGo()
   const alive = useAlive()
   const s = useSettings()
-  const { who } = useProfile()
   const pt = playTimeStore.use()
   const book = stickerStore.use()
   const [gate, setGate] = useState(false)
@@ -34,8 +31,7 @@ export function Main() {
   useEffect(() => {
     const t = setTimeout(async () => {
       if (over) return void say('sleepy')
-      await say('main')
-      if (alive() && who === 'both' && list.some((g) => g.together)) await say('main_both')
+      if (alive()) await say('main')
     }, 400)
     return () => clearTimeout(t)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -51,13 +47,12 @@ export function Main() {
 
   return (
     <div className={css.mainWrap}>
-      <header className="top">
-        <div className="left">
-          <Tap className={'icon ' + css.whoBtn} aria-label="누가 놀까 다시 고르기" onTap={() => go('/who')}>
-            {who === 'dong' ? <Avatar role="dong" /> : who === 'hyeong' ? <Avatar role="hyeong" /> : <span className={css.twoHeads}><Avatar role="hyeong" /><Avatar role="dong" /></span>}
-          </Tap>
+      <header className={css.mainTop}>
+        <div className={css.brand}>
+          <Dundeuni face="joy" className={css.brandPic} />
+          <div><h1 className={css.brandName}>든든이 게임방</h1><p className={css.brandSub}>오늘은 뭐 하고 놀까?</p></div>
         </div>
-        <div className="right">
+        <div className={css.topRight}>
           <Tap className={css.stickerBtn} aria-label="우리 스티커판" onTap={() => go('/stickers')}>
             <StarSticker /> <span>{total}</span>
           </Tap>
@@ -70,9 +65,8 @@ export function Main() {
             key={g.id}
             art={<GameArt id={g.art || g.id} />}
             label={g.name}
-            glow={!over && who === 'both' && !!g.together}
             dim={over}
-            badge={over ? '🔒' : who === 'both' && g.together ? '둘이 같이!' : undefined}
+            badge={over ? '🔒' : undefined}
             className={busy === g.id ? css.picked : undefined}
             style={{ '--kc': g.color } as CSSProperties}
             onTap={() => open(g.id)}

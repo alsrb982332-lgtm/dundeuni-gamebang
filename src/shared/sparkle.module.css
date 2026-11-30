@@ -1,0 +1,14 @@
+/* 반짝반짝 별 묶음: 별 하나씩 차례로 반짝 (1.6초 한 바퀴, 번쩍임 없음) */
+.sparkle { display: block; overflow: visible; pointer-events: none }
+.star { transform-box: fill-box; transform-origin: 50% 50%; animation: starTwinkle 1.6s ease-in-out infinite; opacity: .4; transform: scale(.4) }
+@keyframes starTwinkle {
+  0% { transform: scale(.4) rotate(0); opacity: .4 }
+  16% { transform: scale(1.12) rotate(28deg); opacity: 1 }
+  32% { transform: scale(.92) rotate(45deg); opacity: .95 }
+  56%, 100% { transform: scale(.4) rotate(90deg); opacity: .4 }
+}
+.halo { animation: haloGlow 1.6s ease-in-out infinite; animation-delay: inherit; opacity: 0 }
+@keyframes haloGlow { 0%, 56%, 100% { opacity: 0 } 18% { opacity: 1 } }
+.glitter { animation: glitter 2.4s ease-in-out infinite; opacity: 0 }
+@keyframes glitter { 0% { transform: translateY(-6px); opacity: 0 } 30% { opacity: 1 } 100% { transform: translateY(16px); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .star, .halo, .glitter { animation: none; opacity: 1; transform: none } }

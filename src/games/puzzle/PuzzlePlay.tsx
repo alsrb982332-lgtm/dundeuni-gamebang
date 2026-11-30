@@ -3,6 +3,7 @@ import { Tap } from '../../shared/Tap'
 import { Dundeuni } from '../../shared/Dundeuni'
 import { josa, say } from '../../shared/useVoice'
 import { sfx } from '../../shared/sfx'
+import { celebrate } from '../../shared/fx'
 import { useAlive } from '../../shared/useAlive'
 import { BW, clampAspect, GAP, makePieces, snaps, trayHeight, trayLayout, type Count } from './logic'
 import type { Effect } from './pictures'
@@ -115,7 +116,7 @@ export function PuzzlePlay({ src, rules, both, onDone, buttons }: {
     onDone(helps.current)
     setTimeout(() => {
       if (!alive()) return
-      sfx.fanfare()
+      celebrate()
       void (async () => {
         await say('pz_done', { text: `와~ 다 맞췄다! {이름가} ${josa(src.name, '을')} 완성했어!` })
         if (!alive()) return

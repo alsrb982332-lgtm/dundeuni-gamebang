@@ -4,6 +4,7 @@ import { Tap } from '../../shared/Tap'
 import { Dundeuni } from '../../shared/Dundeuni'
 import { josa, registerLines, say, stopVoice } from '../../shared/useVoice'
 import { sfx, unlockAudio } from '../../shared/sfx'
+import { celebrate } from '../../shared/fx'
 import { useProfile } from '../../shared/useProfile'
 import { useSettings } from '../../shared/settings'
 import { sleep, todayKey } from '../../shared/storage'
@@ -71,7 +72,8 @@ export default function Sangsang({ onExit }: GameProps) {
   }
   const done = (scene: Scene, pid: string, project?: Project) => {
     const ok = savePicture(kid, { id: pid, at: Date.now(), day: todayKey(), scene: { ...scene, done: Date.now() } })
-    if (finishedDrawing(kid, who)) setTimeout(() => sfx.fanfare(), 300)
+    finishedDrawing(kid, who)
+    setTimeout(() => celebrate(), 300)
     go({ s: 'frame', n: Date.now(), scene, pid, project })
     if (!ok) setTimeout(() => void say('dh_full_gallery', { text: '갤러리가 꽉 찼어. 어른한테 정리해 달라고 하자!' }), 9000)
   }

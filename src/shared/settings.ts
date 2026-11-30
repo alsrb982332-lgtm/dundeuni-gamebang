@@ -17,6 +17,8 @@ export type Settings = {
   restReminder: boolean // 연속 10분 놀면 쉬는 시간
   gamesOff: string[] // 메인에서 숨길 게임 id
   pinPromptDone: boolean // 「화면 고정을 설정할까요?」 다시 보지 않기
+  voiceName: string // 읽어주기 목소리 이름 (빈 칸 = 자동으로 가장 자연스러운 것)
+  voiceRate: number // 읽어주기 빠르기
 }
 
 export const DEFAULT_NAMES: Record<Role, string> = { hyeong: '형', dong: '동생' }
@@ -30,6 +32,8 @@ export const DEFAULT_SETTINGS: Settings = {
   restReminder: true,
   gamesOff: [],
   pinPromptDone: false,
+  voiceName: '',
+  voiceRate: 0.92,
 }
 
 export const settingsStore = createStore<Settings>('settings', DEFAULT_SETTINGS)

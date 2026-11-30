@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { HashRouter, Navigate, Route, Routes } from 'react-router'
 import { Start } from './app/Start'
-import { Who } from './app/Who'
 import { Main } from './app/Main'
 import { StickerBoard } from './app/StickerBoard'
 import { Play } from './app/Play'
@@ -15,12 +14,12 @@ import { UpdateWatcher } from './kids-mode/UpdateWatcher'
 import { useSettings } from './shared/settings'
 import { profileStore, whoName } from './shared/useProfile'
 import { nameOf } from './shared/settings'
-import { setVoiceVars, setVoiceVolume } from './shared/useVoice'
+import { setVoicePrefs, setVoiceVars, setVoiceVolume } from './shared/useVoice'
 import { setSfxVolume } from './shared/sfx'
 
 /* 화면 이동 (해시 주소: GitHub Pages 에서 새로고침해도 깨지지 않음)
    /            시작 화면
-   /who         누가 놀까?
+   /who         (없앰 — 4차) → /main
    /main        게임방 메인
    /stickers    우리 스티커판
    /play/:id    게임 (src/games/registry.ts)
@@ -40,6 +39,7 @@ function VoiceSync() {
     setVoiceVars({ 형: nameOf(s, 'hyeong'), 동생: nameOf(s, 'dong'), 이름: whoName(s, who) })
   }, [s, who])
   useEffect(() => { setVoiceVolume(s.volume); setSfxVolume(s.volume * 0.9) }, [s.volume])
+  useEffect(() => { setVoicePrefs({ name: s.voiceName || '', rate: s.voiceRate || 0.92 }) }, [s.voiceName, s.voiceRate])
   return null
 }
 
@@ -55,7 +55,7 @@ export default function App() {
       <VoiceSync />
       <Routes>
         <Route path="/" element={<Start />} />
-        <Route path="/who" element={<Who />} />
+        <Route path="/who" element={<Navigate to="/main" replace />} />
         <Route path="/main" element={<Main />} />
         <Route path="/stickers" element={<StickerBoard />} />
         <Route path="/play/:id" element={<Play />} />

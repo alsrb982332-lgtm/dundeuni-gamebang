@@ -6,13 +6,13 @@ import { HabitSticker } from '../components/Habit'
 import { HABITS, THEMES } from '../data/habits'
 import { isOn, type DayRec, type Records as Rec, type Settings } from '../progress'
 import { say } from '../../../shared/useVoice'
-import { sfx } from '../../../shared/sfx'
+import { celebrate } from '../../../shared/fx'
 
 const iconOf = (id: string) => HABITS.find((h) => h.id === id)?.icon || '⭐'
 
 /* ---------- 오늘은 여기까지! (다음 습관이 저절로 시작되지 않음) ---------- */
 export function Finish({ today, onHome, onMore, onBoard }: { today: DayRec; onHome: () => void; onMore: () => void; onBoard: () => void }) {
-  useEffect(() => { sfx.fanfare(); say('done_today') }, [])
+  useEffect(() => { celebrate(); say('done_today') }, [])
   return (
     <main className={cx('screen')}>
       <div className={cx('finish-card')}>

@@ -1,6 +1,7 @@
 import { cx } from '../cx'
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { Tap } from '../../../shared/Tap'
+import { Sparkle } from '../../../shared/Sparkle'
 import { Dundun } from '../../../shared/art/Art'
 import { Avatar } from '../../../shared/Avatar'
 import { HabitSticker, StepIcon } from '../components/Habit'
@@ -29,6 +30,7 @@ export function Start({ totals, onStart, onBoard, onSettings }: { totals: { play
       </h1>
       <Tap className={cx('hero shiny')} aria-label="든든이" onTap={() => { sfx.sparkle(); say('hello') }}>
         <Dundun mood="joy" wave />
+        <Sparkle className={cx('hero-sparkle')} />
       </Tap>
       <Tap className={cx('big-btn bounce')} onTap={onStart}>▶ 시작</Tap>
       <Tap className={cx('big-btn soft')} aria-label="스티커판" onTap={onBoard}>

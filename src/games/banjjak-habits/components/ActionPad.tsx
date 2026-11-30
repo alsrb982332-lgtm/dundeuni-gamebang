@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPE } from 'react'
 import { Dundun, Glyph } from '../../../shared/art/Art'
+import { Sparkle } from '../../../shared/Sparkle'
 import { say } from '../../../shared/useVoice'
 import { sfx } from '../../../shared/sfx'
 import type { StepDo } from '../data/habits'
@@ -109,7 +110,7 @@ function RubPad({ act, onDone }: { act: Extract<StepDo, { type: 'rub' }>; onDone
       <div className={cx('pad-meter')} aria-label={`남은 ${left}`}>
         {Array.from({ length: act.mode === 'clean' ? CLEAN_SPOTS.length : FOAM_COUNT }, (_, i) => <i key={i} className={i < (act.mode === 'clean' ? CLEAN_SPOTS.length - left : spots.length) ? cx('on') : ''} />)}
       </div>
-      {finished && <span className={cx('pad-sparkle')}>✨</span>}
+      {finished && <span className={cx('pad-sparkle')}><Sparkle /></span>}
     </div>
   )
 }
@@ -160,7 +161,7 @@ function DragPad({ act, onDone }: { act: Extract<StepDo, { type: 'drag' }>; onDo
     <div ref={ref} className={cx('pad drag' + (done ? ' fin' : ''))}>
       <div ref={targetRef} className={cx('drop' + (done ? ' got' : ''))}>
         <Thing icon={act.target} className={cx('pad-target')} />
-        {done && <span className={cx('pad-sparkle')}>✨</span>}
+        {done && <span className={cx('pad-sparkle')}><Sparkle /></span>}
       </div>
       {!done && (
         <svg className={cx('drag-path')} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">

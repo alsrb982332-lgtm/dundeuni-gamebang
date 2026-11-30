@@ -4,12 +4,12 @@ import { Tap } from '../../../shared/Tap'
 import { Dundun, StarSticker } from '../../../shared/art/Art'
 import { Avatar, type PlayCtx } from '../components/SplitScreen'
 import { say } from '../../../shared/useVoice'
-import { sfx } from '../../../shared/sfx'
+import { celebrate } from '../../../shared/fx'
 
 /* 오늘은 여기까지! (오늘 모은 우리 별) — 다음 놀이가 저절로 시작되지 않음 */
 export function Finish({ ctx, stars, onHome, onBoard }: { ctx: PlayCtx; stars: number; onHome: () => void; onBoard: () => void }) {
   useEffect(() => {
-    sfx.fanfare()
+    celebrate()
     say('done', { vars: { count: String(stars) } })
   }, [stars])
   return (

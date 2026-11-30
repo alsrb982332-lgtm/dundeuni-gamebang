@@ -1,6 +1,7 @@
 import { cx } from '../cx'
 import type { CSSProperties, ReactNode } from 'react'
 import { Dundun, Glyph, type Mood } from '../../../shared/art/Art'
+import { Sparkle } from '../../../shared/Sparkle'
 import type { SceneId, Step } from '../data/habits'
 
 /* 단계 그림: 그림 문자 또는 직접 그린 소품 (svg:toothbrush, svg:towel, svg:bubble, svg:slide) */
@@ -25,13 +26,13 @@ export function DundunStage({ step, playing, sparkle, bubble, children, scene, o
           {act === 'pour' && <span className={cx('fx drops')}>💧💧💧</span>}
           {act === 'bubbles' && <span className={cx('fx bubbles')}><Glyph icon="svg:bubble" /><Glyph icon="svg:bubble" /></span>}
           {act === 'sleep' && <span className={cx('fx zzz')}>💤</span>}
-          {act === 'scrub' && <span className={cx('fx shine')}>✨</span>}
+          {act === 'scrub' && <span className={cx('fx shine')}><Sparkle glitter={false} /></span>}
         </div>
       )}
       {bubble && <div className={cx('speech')} key={bubble}>{bubble}</div>}
       {sparkle && (
         <div className={cx('twinkles')} aria-hidden="true">
-          {Array.from({ length: 9 }, (_, i) => <span key={i} style={{ '--i': i, left: 6 + i * 10.5 + '%', top: 8 + ((i * 37) % 70) + '%' } as CSSProperties}>✨</span>)}
+          {[[4, 6], [72, 4], [80, 52], [8, 58]].map(([l, t], i) => <span key={i} style={{ '--i': i, left: l + '%', top: t + '%' } as CSSProperties}><Sparkle style={{ animationDelay: i * 0.2 + 's' }} /></span>)}
         </div>
       )}
       {children}
@@ -43,6 +44,7 @@ export function DundunStage({ step, playing, sparkle, bubble, children, scene, o
 export function HabitSticker({ icon, gold, className, style }: { icon: string; gold?: boolean; className?: string; style?: CSSProperties }) {
   return (
     <span className={cx('hsticker' + (gold ? ' gold' : '') + (className ? ' ' + className : ''))} style={style}>
+      {className?.includes('pop-sticker') && <Sparkle className={cx('pop-sparkle')} />}
       <StepIcon icon={icon} />
       {gold && <span className={cx('crown')}>⭐</span>}
     </span>

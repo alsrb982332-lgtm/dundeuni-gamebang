@@ -1,11 +1,12 @@
 import { cx } from '../cx'
 import { useEffect, useState } from 'react'
-import { DundunStage, HabitSticker, StepIcon } from '../components/Habit'
+import { DundunStage, HabitSticker } from '../components/Habit'
 import type { Habit } from '../data/habits'
 import { say } from '../../../shared/useVoice'
 import { useAlive } from '../../../shared/useAlive'
 import { sfx } from '../../../shared/sfx'
 import { confetti } from '../../../shared/fx'
+import { Sparkle } from '../../../shared/Sparkle'
 import { sleep } from '../../../shared/storage'
 
 /* ---------- 반짝반짝 완성 화면 ---------- */
@@ -30,7 +31,7 @@ export function Complete({ habit, onSticker, onNext }: { habit: Habit; onSticker
     <main className={cx('screen complete')}>
       <h2 className={cx('shine-title')}>반짝반짝!</h2>
       <DundunStage playing={0} sparkle scene={habit.scene}>
-        <span className={cx('sparkle-thing')}><StepIcon icon={habit.sparkle || habit.icon} /></span>
+        <span className={cx('sparkle-thing')}><Sparkle /></span>
       </DundunStage>
       {got && <HabitSticker icon={habit.icon} className={cx('pop-sticker')} />}
     </main>

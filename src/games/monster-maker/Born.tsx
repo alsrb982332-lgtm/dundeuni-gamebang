@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { say } from '../../shared/useVoice'
 import { playSfx, sfx } from '../../shared/sfx'
+import { celebrate } from '../../shared/fx'
 import { sleep } from '../../shared/storage'
 import { useAlive } from '../../shared/useAlive'
 import { hasBatchim } from '../../shared/useVoice'
@@ -38,6 +39,7 @@ export function Born({ id, color, intro, guess, prank, twin, buttons }: {
       ;[250, 500, 750, 1000].forEach((t) => setTimeout(() => alive() && sfx.click(), t))
       await sleep(1300); if (!alive()) return
       setCloud(true); sfx.boing()
+      setTimeout(() => alive() && celebrate({ big: true }), 700)
       await sleep(1000); if (!alive()) return
       setPhase('show')
       setFx({ head: true, body: true, leg: true, extra: true })

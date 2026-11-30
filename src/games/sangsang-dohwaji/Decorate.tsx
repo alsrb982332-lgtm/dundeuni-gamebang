@@ -3,6 +3,7 @@ import { Tap } from '../../shared/Tap'
 import { Dundeuni } from '../../shared/Dundeuni'
 import { josa, say } from '../../shared/useVoice'
 import { playSfx, sfx } from '../../shared/sfx'
+import { celebrate } from '../../shared/fx'
 import { useAlive } from '../../shared/useAlive'
 import { autoPlace, drawerList, H, habitat, habitatLine, inWater, MAX_STICKERS, nextU, placeJoke, pushUndo, STICKER_DATA, stickerById, W, type Mode, type Placed, type Project, type Scene, type StickerDef, type Weather, type World } from './logic'
 import { Board, STAMPS, type Tool } from './Canvas'
@@ -76,7 +77,7 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, mons
   const finish = (p: Project) => {
     setFinale('done')
     setMoving(true)
-    sfx.fanfare()
+    celebrate()
     if (p.finale === 'night') setScene((s) => ({ ...s, world: { ...s.world, sky: 'night' } }))
     const badge = onProjectDone?.(p) ?? false /* 바로 기록 (말 듣다가 집으로 가도 배지가 남게) */
     void say('dh_ask', { text: p.after ?? p.done }).then(() => { if (badge && alive()) { sfx.fanfare(); void say('dh_badge') } })

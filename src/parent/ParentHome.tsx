@@ -6,7 +6,7 @@ import type { Kind } from '../shared/art/svg'
 import { DEFAULT_NAMES, settingsStore, useSettings, type ColorKey, type Role } from '../shared/settings'
 import { stickerStore } from '../shared/useStickers'
 import { profileStore } from '../shared/useProfile'
-import { hasKoreanVoice, sayText } from '../shared/useVoice'
+import { hasKoreanVoice, koVoices, sayText } from '../shared/useVoice'
 import { sfx, unlockAudio } from '../shared/sfx'
 import { GAMES } from '../games/registry'
 import { useGo } from '../kids-mode/BackGuard'
@@ -141,6 +141,17 @@ function Settings() {
                 : '한국어 읽어주기 목소리를 찾지 못했어요. 기기 설정 → 일반 → 텍스트 음성 변환(TTS)에서 한국어를 내려받아 주세요.')
             }}>🔈 소리 점검하기</Tap>
             {soundNote && <p className="note">{soundNote}</p>}
+            <h3>읽어주기 목소리</h3>
+            <div className="toggles">
+              {[{ name: '', label: '자동 (가장 자연스러운 목소리)' }, ...koVoices().map((v) => ({ name: v.name, label: v.name.replace(/Microsoft |Google |(.*?)/g, '').trim() || v.name }))].map((v) => (
+                <Tap key={v.name || 'auto'} className="toggle" aria-pressed={(s.voiceName || '') === v.name}
+                  onTap={() => { set({ voiceName: v.name }); unlockAudio(); setTimeout(() => void sayText('안녕! 나는 든든이야. 오늘도 재미있게 놀자!'), 50) }}>
+                  <span className="box">{(s.voiceName || '') === v.name ? '✔' : ''}</span><span>{v.label}</span>
+                </Tap>
+              ))}
+            </div>
+            <div className="name-row">빠르기<Seg value={s.voiceRate || 0.92} options={[[0.8, '천천히'], [0.92, '보통'], [1.02, '조금 빠르게']]} onChange={(v) => { set({ voiceRate: v }); setTimeout(() => void sayText('이 빠르기로 읽어 줄게.'), 50) }} /></div>
+            <p className="note">목소리는 태블릿에 깔린 한국어 목소리 중에서 골라요. 「Google 한국어」나 「Samsung」 목소리가 가장 자연스러워요. 목록이 적으면 태블릿 설정 → 일반 → 텍스트 음성 변환(TTS)에서 한국어 음성 데이터를 내려받아 주세요. 엄마·아빠가 직접 녹음한 문장은 녹음한 목소리가 먼저 나와요.</p>
             <p className="note">아직 1단계(그대로 넣기)인 게임은 게임마다 따로 소리 설정이 있을 수 있어요.</p>
           </Row>
 

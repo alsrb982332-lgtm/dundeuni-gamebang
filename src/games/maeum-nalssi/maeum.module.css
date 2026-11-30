@@ -6,7 +6,7 @@
 :global(.screen)[data-scroll] { overflow-y: auto; justify-content: flex-start }
 
 /* 진행 점 */
-.dots { display: flex; gap: 10px; align-items: center; background: var(--sheet); border-radius: 999px; padding: 0 16px; height: 56px; box-shadow: 0 4px 0 var(--toy) }
+.dots { display: flex; gap: 10px; align-items: center; background: var(--sheet); border-radius: 999px; padding: 0 16px; height: 56px; box-shadow: var(--sh-1) }
 .dots i { width: 20px; height: 20px; border-radius: 50%; background: var(--grid) }
 .dots i.on { background: var(--kc) }
 .dots i.now { background: var(--sheet); box-shadow: inset 0 0 0 4px var(--kc); animation: invite 1.2s ease-in-out infinite }
@@ -17,10 +17,10 @@
 
 /* 모드 고르기 */
 .modes { display: flex; gap: clamp(20px, 5vw, 60px); flex-wrap: wrap; justify-content: center }
-.mode { width: min(40vw, 42vh, 320px); min-width: 150px; aspect-ratio: 4/5; border-radius: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 14px; box-shadow: 0 8px 0 var(--toy); color: var(--card-ink) }
+.mode { width: min(40vw, 42vh, 320px); min-width: 150px; aspect-ratio: 4/5; border-radius: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 14px; box-shadow: var(--sh-2); color: var(--card-ink) }
 .mode svg { width: 78%; height: auto; flex: 1; min-height: 0 }
-.mode.dong { background: #EAF7D2; box-shadow: 0 8px 0 var(--toy), inset 0 0 0 6px #9CC35A; transform: rotate(-2deg); border-radius: 50% 50% 40px 40px }
-.mode.hyeong { background: #DDEEFC; box-shadow: 0 8px 0 var(--toy), inset 0 0 0 6px #6EA6DA; transform: rotate(2deg) }
+.mode.dong { background: #EAF7D2; box-shadow: var(--sh-2), inset 0 0 0 6px #9CC35A; transform: rotate(-2deg); border-radius: 50% 50% 40px 40px }
+.mode.hyeong { background: #DDEEFC; box-shadow: var(--sh-2), inset 0 0 0 6px #6EA6DA; transform: rotate(2deg) }
 .mode:global(.pressing) { transform: scale(.96) }
 .mode .mn { font-size: clamp(26px, 4.6vh, 38px) }
 .mode .ms { font-size: clamp(16px, 2.6vh, 22px); letter-spacing: 2px }
@@ -30,7 +30,7 @@
 .scene {
   --sh: min(38vh, 50vw, 380px);
   position: relative; width: min(100%, 900px); height: var(--sh); flex: 0 0 auto;
-  border-radius: 36px; overflow: hidden; box-shadow: 0 7px 0 var(--toy), inset 0 0 0 5px rgba(255,255,255,.6);
+  border-radius: 36px; overflow: hidden; box-shadow: var(--sh-2), inset 0 0 0 5px rgba(255,255,255,.6);
 }
 .scene .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 30% }
 .bg-room { background: repeating-linear-gradient(90deg, #FFF3E0 0 40px, #FFEEDA 40px 80px) }
@@ -53,7 +53,7 @@
 .char.other { height: 58%; z-index: 2 }
 .char.other.big { height: 76% }
 .char.main.adult { height: 78% }
-.char .badge { position: absolute; left: 50%; top: -6%; width: 46%; aspect-ratio: 1; transform: translate(-50%, -60%); background: var(--sheet); border-radius: 50%; box-shadow: 0 4px 0 var(--toy); display: flex; align-items: center; justify-content: center; animation: badgeIn .45s cubic-bezier(.3,1.6,.5,1) both; z-index: 4 }
+.char .badge { position: absolute; left: 50%; top: -6%; width: 46%; aspect-ratio: 1; transform: translate(-50%, -60%); background: var(--sheet); border-radius: 50%; box-shadow: var(--sh-1); display: flex; align-items: center; justify-content: center; animation: badgeIn .45s cubic-bezier(.3,1.6,.5,1) both; z-index: 4 }
 .char .badge svg { width: 80%; height: 80% }
 .char .badge .qmark { font-size: calc(var(--sh) * .12); color: var(--kc) }
 @keyframes badgeIn { from { transform: translate(-50%, -30%) scale(.2); opacity: 0 } }
@@ -102,34 +102,34 @@
   --cw: min(22vw, 24vh, 210px);
   width: max(var(--cw), 96px); min-height: max(calc(var(--cw) * 1.12), 110px);
   background: var(--eb); color: var(--card-ink);
-  box-shadow: 0 7px 0 var(--toy), inset 0 0 0 5px var(--ed);
+  box-shadow: var(--sh-2), inset 0 0 0 5px var(--ed);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 12px 10px; position: relative;
   transition: transform .2s;
 }
 .cards.n2 .ecard { --cw: min(34vw, 25vh, 250px) }
 .ecard .fc { width: 62%; height: auto }
-.ecard .wx { position: absolute; top: -10px; right: -10px; width: 42%; aspect-ratio: 1; background: var(--sheet); border-radius: 50%; box-shadow: 0 4px 0 var(--toy), inset 0 0 0 3px var(--ed); display: flex; align-items: center; justify-content: center }
+.ecard .wx { position: absolute; top: -10px; right: -10px; width: 42%; aspect-ratio: 1; background: var(--sheet); border-radius: 50%; box-shadow: var(--sh-1), inset 0 0 0 3px var(--ed); display: flex; align-items: center; justify-content: center }
 .ecard .wx svg { width: 80%; height: 80% }
 .ecard .lb { font-size: clamp(20px, 3.4vh, 28px) }
 .ecard:global(.pressing), .acard:global(.pressing) { transform: scale(.95) }
 .ecard.hi, .acard.hi { transform: translateY(-8px) scale(1.04) }
 .ecard.hint, .acard.hint { animation: glowPulse 1.2s ease-in-out infinite }
 .ecard.wobble, .acard.wobble { animation: softShake .6s }
-.ecard.correct { transform: scale(1.08); box-shadow: 0 7px 0 var(--toy), inset 0 0 0 7px var(--green), 0 0 0 8px rgba(67,194,104,.35) }
+.ecard.correct { transform: scale(1.08); box-shadow: var(--sh-2), inset 0 0 0 7px var(--green), 0 0 0 8px rgba(67,194,104,.35) }
 
 .acard {
   --cw: min(26vw, 26vh, 240px);
   width: max(var(--cw), 110px); min-height: max(calc(var(--cw) * .95), 100px);
-  background: var(--sheet); border-radius: 30px; box-shadow: 0 7px 0 var(--toy), inset 0 0 0 4px var(--grid);
+  background: var(--sheet); border-radius: 30px; box-shadow: var(--sh-2), inset 0 0 0 4px var(--grid);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px; transition: transform .2s;
 }
 .acard .ai { font-size: clamp(48px, 9vh, 86px); line-height: 1 }
 .acard .lb { font-size: clamp(18px, 3vh, 24px); text-align: center; word-break: keep-all; line-height: 1.2 }
-.acard.good { transform: scale(1.08); box-shadow: 0 7px 0 var(--toy), inset 0 0 0 7px var(--yellow), 0 0 0 8px rgba(255,203,47,.35) }
+.acard.good { transform: scale(1.08); box-shadow: var(--sh-2), inset 0 0 0 7px var(--yellow), 0 0 0 8px rgba(255,203,47,.35) }
 
 /* 칭찬 */
 .praise { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 20; background: rgba(255,255,255,.35); animation: fadeIn .3s ease }
-.praise-card { background: var(--sheet); border-radius: 40px; padding: 22px 32px; box-shadow: 0 10px 0 var(--toy), inset 0 0 0 6px var(--kc); display: flex; flex-direction: column; align-items: center; gap: 8px; animation: wpIn .5s cubic-bezier(.3,1.6,.5,1); position: relative }
+.praise-card { background: var(--sheet); border-radius: 40px; padding: 22px 32px; box-shadow: var(--sh-2), inset 0 0 0 6px var(--kc); display: flex; flex-direction: column; align-items: center; gap: 8px; animation: wpIn .5s cubic-bezier(.3,1.6,.5,1); position: relative }
 .praise-card .pd { width: min(50vw, 30vh, 260px); height: auto; animation: jump .8s cubic-bezier(.3,1.6,.5,1) .2s 2 }
 .praise-card .ps { position: absolute; right: 8%; top: 6%; width: min(18vw, 12vh, 100px); animation: starIn .9s cubic-bezier(.3,1.7,.5,1) .3s both }
 .praise-card h2 { font-size: clamp(26px, 4.6vh, 38px); text-align: center; word-break: keep-all }
@@ -137,7 +137,7 @@
 @keyframes starIn { 0% { transform: scale(0) rotate(-120deg) } 70% { transform: scale(1.25) rotate(10deg) } }
 
 /* 마무리 */
-.finish-card { background: var(--sheet); border-radius: 40px; padding: 24px 30px; box-shadow: 0 10px 0 var(--toy), inset 0 0 0 6px var(--kc); display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: min(94vw, 640px) }
+.finish-card { background: var(--sheet); border-radius: 40px; padding: 24px 30px; box-shadow: var(--sh-2), inset 0 0 0 6px var(--kc); display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: min(94vw, 640px) }
 .finish-card .fd { width: min(50vw, 26vh, 240px); height: auto; animation: bob 1.6s ease-in-out infinite }
 .finish-card h2 { font-size: clamp(30px, 5vh, 44px) }
 .star-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center }
@@ -145,7 +145,7 @@
 
 /* 스티커 모음판 */
 .board { gap: 16px }
-.day { width: min(100%, 900px); background: var(--sheet); border-radius: 28px; padding: 14px 18px; box-shadow: 0 5px 0 var(--toy) }
+.day { width: min(100%, 900px); background: var(--sheet); border-radius: 28px; padding: 14px 18px; box-shadow: var(--sh-2) }
 .day h3 { font-size: 22px; color: var(--muted); margin-bottom: 6px }
 .star-grid { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
 .star-grid svg { width: 52px; height: 52px }
@@ -179,6 +179,6 @@
 @keyframes invite { 50% { transform: scale(1.06) } }
 @keyframes jump { 30% { transform: translateY(-14%) rotate(-6deg) scale(1.05) } 60% { transform: translateY(0) scale(1.06,.94) } }
 @keyframes softShake { 20% { transform: translateX(-8px) } 40% { transform: translateX(8px) } 60% { transform: translateX(-4px) } 80% { transform: translateX(4px) } }
-@keyframes glowPulse { 50% { box-shadow: 0 7px 0 var(--toy), 0 0 0 8px rgba(255,203,47,.7) } }
+@keyframes glowPulse { 50% { box-shadow: var(--sh-2), 0 0 0 8px rgba(255,203,47,.7) } }
 @keyframes fadeIn { from { opacity: 0 } }
 @keyframes bob { 50% { transform: translateY(-8px) rotate(2deg) } }

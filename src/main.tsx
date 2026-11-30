@@ -1,5 +1,10 @@
 import { createRoot } from 'react-dom/client'
 import './shared/styles/base.css'
+import './shared/fx' /* 공통 축하 연출 (1단계 복사본도 window.ddCelebrate 로 씀) */
+import { profileStore } from './shared/useProfile'
+
+/* 4차: 「누가 놀까(형·동생·둘이 같이)」 고르기를 없앰 → 예전에 골라 둔 값도 지움 (게임은 모두 기본 모드) */
+if (profileStore.get().who) profileStore.patch({ who: null })
 import App from './App'
 import { installNoZoom } from './kids-mode/noZoom'
 import { registerLines } from './shared/useVoice'

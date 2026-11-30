@@ -43,8 +43,7 @@ export default function MaeumNalssi({ onExit }: GameProps) {
   const play = (mode: Mode) => go({ s: 'game', mode, n: Date.now() })
   const start = () => {
     unlockAudio()
-    if (who === 'hyeong' || who === 'dong') play(who)
-    else go({ s: 'mode' })
+    play(who === 'dong' ? 'dong' : 'hyeong') /* 4차: 누가 할까요 고르기 없앰 */
   }
 
   return (

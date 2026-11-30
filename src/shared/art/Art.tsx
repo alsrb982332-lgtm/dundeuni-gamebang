@@ -1,5 +1,5 @@
-import type { CSSProperties } from 'react'
-import { CUSTOM_ICONS, dundunSVG, face, friendSVG, GAME_ART, OUT, st, weatherSVG, type Kind, type Mood, type Weather } from './svg'
+import { useId, type CSSProperties } from 'react'
+import { CUSTOM_ICONS, dundunSVG, face, friendSVG, GAME_ART, st, weatherSVG, type Kind, type Mood, type Weather } from './svg'
 
 /* 그림 컴포넌트 (svg.ts 의 문자열 그림을 화면에 보여 줌) */
 type Box = { className?: string; style?: CSSProperties }
@@ -22,19 +22,24 @@ export function GameArt({ id, className, style }: { id: string } & Box) {
   return <svg viewBox="0 0 200 160" className={className} style={style} aria-hidden="true" dangerouslySetInnerHTML={{ __html: art ? art() : dundunSVG('happy') }} />
 }
 
-/* 별 스티커 (gold = 진짜 습관 같은 특별 스티커) */
+/* 별 스티커 (gold = 진짜 습관 같은 특별 스티커) — 4차: 얼굴 없이 반들반들한 별만 (배경 없음) */
 export function StarSticker({ gold = false, className, style }: { gold?: boolean } & Box) {
+  const id = 'st' + useId().replace(/[^a-zA-Z0-9]/g, '')
   const pts = Array.from({ length: 10 }, (_, i) => {
     const a = -Math.PI / 2 + (i * Math.PI) / 5
-    const r = i % 2 ? 19 : 42
-    return `${50 + Math.cos(a) * r},${52 + Math.sin(a) * r}`
+    const r = i % 2 ? 21 : 44
+    return `${50 + Math.cos(a) * r},${53 + Math.sin(a) * r}`
   }).join(' ')
   return (
     <svg viewBox="0 0 100 100" className={className} style={style} aria-hidden="true">
-      <polygon points={pts} fill={gold ? '#F7C531' : '#FFD84D'} stroke={gold ? '#B8860B' : OUT} strokeWidth={gold ? 4 : 3} strokeLinejoin="round" />
-      {gold && <polygon points={pts} fill="none" stroke="#FFF6C8" strokeWidth="2" strokeLinejoin="round" transform="translate(50 52) scale(.72) translate(-50 -52)" />}
-      <path d="M40 48 L40 50 M60 48 L60 50" stroke={OUT} strokeWidth="5" strokeLinecap="round" />
-      <path d="M43 58 Q50 64 57 58" fill="none" stroke={OUT} strokeWidth="3" strokeLinecap="round" />
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={gold ? '#FFE98A' : '#FFEB85'} /><stop offset=".55" stopColor={gold ? '#F7B81F' : '#FFCC2E'} /><stop offset="1" stopColor={gold ? '#E08A00' : '#F5A915'} />
+        </linearGradient>
+      </defs>
+      <polygon points={pts} fill={`url(#${id})`} stroke={gold ? '#D98200' : '#EDA316'} strokeWidth="5" strokeLinejoin="round" />
+      <path d="M36 34 Q42 24 50 20" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity=".75" />
+      {gold && <circle cx="72" cy="30" r="5" fill="#fff" opacity=".9" />}
     </svg>
   )
 }
