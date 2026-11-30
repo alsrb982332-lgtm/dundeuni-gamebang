@@ -25,7 +25,7 @@ export function Finish({ today, onHome, onMore, onBoard }: { today: DayRec; onHo
         <div className={cx('start-row')}>
           <Tap className={cx('big-btn')} onTap={onMore}>✨ 다른 습관</Tap>
           <Tap className={cx('big-btn soft')} onTap={onBoard}>⭐ 스티커판</Tap>
-          <Tap className={cx('big-btn soft')} onTap={onHome}>🏠 게임방으로</Tap>
+          <Tap className={cx('big-btn soft')} onTap={onHome}>🌈 상상 놀이로</Tap>
         </div>
       </div>
     </main>

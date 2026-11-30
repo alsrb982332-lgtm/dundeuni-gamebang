@@ -21,7 +21,7 @@ export function Finish({ stars, today, onHome, onStickers }: { stars: number; to
         </div>
         <p className={cx('sub')}>오늘 모은 별 {today}개 · 내일 또 만나!</p>
         <div className={cx('start-row')}>
-          <Tap className={cx('big-btn')} onTap={onHome}>🏠 게임방으로</Tap>
+          <Tap className={cx('big-btn')} onTap={onHome}>🌈 상상 놀이로</Tap>
           <Tap className={cx('big-btn soft')} aria-label="스티커 모음판" onTap={onStickers}><StarSticker style={{ width: 44, height: 44 }} /> 모음판</Tap>
         </div>
       </div>

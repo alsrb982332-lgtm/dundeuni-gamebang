@@ -2,6 +2,7 @@
 <!-- 든든이 게임방 1단계 복사본 · 원본: legacy/든든 공룡나라.html · 만든 날: 2026-11-22 · scripts/build-legacy.mjs 로 처음 만듦
      바꾼 것: 글꼴 로컬 / 없는 그림 파일 찾기 끔 -->
 <!-- 2차 개선 (2026-11-22, 게임방에서 이 복사본을 직접 고침 — build-legacy 로 덮어쓰지 않음): 공룡길찾기: 무서운 친구 → 간식(아이스크림·젤리·딸기·쿠키, 길을 막지 않고 냠냠), 엄마는 출발점에서 가장 먼 곳, 따라간 길 실선·발자국·반짝 효과, 배경 장식 흐리게 -->
+<!-- 5차 (2026-12-01): 탐험대·화석발굴·길찾기 3가지 탭 없이 첫 화면에 모든 놀이 / 시작 화면 건너뜀 -->
 <!-- 4차 (2026-11-30): 화석 발굴 뼈 조각을 네모 칸 대신 몸 구조(머리·목 / 가슴 / 다리 / 꼬리)대로 나눔 (anatomyCells) / 성공하면 게임방 공통 축하 / 공룡 도와주기 「누가 도와줄까」 없앰 -->
 <html lang="ko">
 <head>
@@ -2808,10 +2809,10 @@ function go(screen,arg){
   (RENDER[screen==='game'?arg:screen])(arg);
 }
 function back(){
-  if(cur.screen==='game') go('zone',GAMES[cur.arg].z);
+  if(cur.screen==='game') go('hub'); /* 5차: 탭 없이 바로 모든 놀이로 */
   else if(cur.screen==='pathplay') go('stages');
   else if(cur.screen==='zone'||cur.screen==='stages') go('hub');
-  else showStart();
+  else go('hub'); /* 5차: 시작 화면으로 돌아가지 않음 */
 }
 function screenEl(cls){const s=document.createElement('div');s.className='screen '+(cls||'');view.appendChild(s);return s;}
 const h=(html)=>{const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstElementChild;};
@@ -2865,20 +2866,25 @@ function winRound(id,o){roundDone(id);addStar(o.stars||1);celebrate(o);}
 
 /* ---------- 지도(허브) ---------- */
 RENDER.hub=()=>{
+  /* 게임방 5차: 3가지 탭(탐험대·화석발굴·길찾기) 없이, 들어오면 모든 놀이를 바로 고름 */
   const s=screenEl();
-  s.appendChild(h('<button class="ask" id="hubAsk">🔈 어디로 놀러 갈까?</button>'));
-  const z=h('<div class="zones"></div>');
-  const prog={explore:'⭐ '+['food','size','foot','spot','rescue'].reduce((a,k)=>a+gs(k).wins,0)+'번 성공',
-    fossil:'🦴 깨운 공룡 '+Object.keys(S.woke).length+'마리',
-    path:'🏠 '+Object.keys(S.path.clear).length+'/25 길'};
-  Object.entries(ZONES).forEach(([k,v])=>{
-    const b=h('<button class="zone"><span class="badge">'+v.icon+'</span><div class="pic">'+v.pic()+'</div><span class="zn">'+v.name+'</span><span class="zs">'+v.sub+'</span><span class="zp">'+prog[k]+'</span></button>');
-    b.style.setProperty('--kc',v.kc);
-    b.addEventListener('click',()=>{if(k==='path')go('stages');else go('zone',k);say(v.name+'!');});
-    z.appendChild(b);
+  const ask=h('<button class="ask" id="hubAsk">🔈 어떤 놀이를 할까?</button>');
+  ask.addEventListener('click',()=>say('어떤 놀이를 할까? 먹이 나누기, 크기 순서, 발자국, 탐정, 공룡 도와주기, 모래 파기, 알 무늬, 모양 화석, 길찾기가 있어!'));
+  s.appendChild(ask);
+  const t=h('<div class="tiles all-tiles"></div>');
+  const pics={food:'🌿🍖',size:art('d033','color',null,'style="height:42%;width:auto"')+art('d026','color',null,'style="height:100%;width:auto"'),foot:'🐾',spot:art('explorer'),rescue:'<span class="rs-tile">'+art((DINOS.find(d=>d.name==='트리케라톱스')||DINOS[0]).id,'color',null,'style="height:78%;width:auto"')+'<b>💗</b></span>',
+    dig:'<span class="combo">'+art('d050','bone')+'<b class="brushi">🖌️</b></span>',egg:eggSVG({c:'#4CC27A',m:'dots'},'style="height:90%;width:auto"')+eggSVG({c:'#F26B5B',m:'dots'},'style="height:90%;width:auto"'),shape:fossilSVG('circle','d020')};
+  Object.entries(GAMES).forEach(([k,g])=>{
+    const b=h('<button class="tile"><span class="ti">'+pics[k]+'</span><span class="tn">'+g.name+'</span><span class="tl">'+lvl(k)+'단계 · ⭐ '+gs(k).wins+'</span>'+(gs(k).wins>=3?'<span class="tb">🏅</span>':'')+'</button>');
+    b.style.setProperty('--kc',ZONES[g.z].kc);
+    b.addEventListener('click',()=>go('game',k));
+    t.appendChild(b);
   });
-  s.appendChild(z);
-  $('#hubAsk').addEventListener('click',()=>say('어디로 놀러 갈까? 탐험대, 화석발굴, 길찾기 중에 골라 봐!'));
+  const pth=h('<button class="tile"><span class="ti">'+ZONES.path.pic()+'</span><span class="tn">공룡길찾기</span><span class="tl">🏠 '+Object.keys(S.path.clear).length+'/25 길</span></button>');
+  pth.style.setProperty('--kc',ZONES.path.kc);pth.addEventListener('click',()=>{go('stages');say('공룡길찾기!');});t.appendChild(pth);
+  const m=h('<button class="tile"><span class="ti">🏛️</span><span class="tn">나의 박물관</span><span class="tl">깨운 공룡 '+Object.keys(S.woke).length+'마리</span></button>');
+  m.addEventListener('click',()=>openDex('woke'));t.appendChild(m);
+  s.appendChild(t);
 };
 RENDER.zone=(zk)=>{
   const s=screenEl();
@@ -3290,7 +3296,7 @@ $('#byeBtn').addEventListener('click',()=>{
   sayV('bye','오늘도 잘했어! 내일 또 만나!');
 });
 $('#byeBack').addEventListener('click',()=>{$('#bye').hidden=true;});
-$('#byeHome').addEventListener('click',()=>{store.set(UKEY,usage);showStart();});
+$('#byeHome').addEventListener('click',()=>{store.set(UKEY,usage);if(window.parent!==window){$('#bye').hidden=true;go('hub');}else showStart();});
 $('#backBtn').addEventListener('click',()=>{stopVoice();back();});
 $('#buddy').addEventListener('click',()=>{buddy(pickOne(['안녕! 나는 든든 공룡이야','같이 놀자!','힘내!','공룡 최고!']),'jump');pop();});
 
@@ -3910,7 +3916,7 @@ async function setupDig(d,L,pc){
     const msg='우와! '+jo(d.name,'이','가')+' 깨어났어요! '+(d.feat||'')+(nt?' 새 도구 '+nt.n+'를 받았어!':'');
     if(digRound>=ROUNDS){
       after(say(msg),400,()=>{digRound=0;winRound('dig',{pic:art(d.id),title:'발굴 대장!',sub:'화석 '+ROUNDS+'개를 찾아서 공룡을 깨웠어요. 박물관에 가 볼까요?',delay:0,
-        btns:[{label:'🏛️ 박물관',primary:true,fn:()=>{go('zone','fossil');openDex('woke');}},{label:'↺ 또 발굴',fn:()=>go('game','dig')}]});});
+        btns:[{label:'🏛️ 박물관',primary:true,fn:()=>{go('hub');openDex('woke');}},{label:'↺ 또 발굴',fn:()=>go('game','dig')}]});});
     }else{
       say(msg);
       const nb=h('<div class="next-dig"><button class="wide go" id="dgNext">다음 화석 ▶ ('+digRound+'/'+ROUNDS+')</button></div>');
@@ -4500,6 +4506,8 @@ const GAL=/gallery(=([0-9]))?(:([0-9]+))?/.exec(location.hash);
 if(GAL){const md=GAL[2]==='2'?'bone':'color';const g=document.createElement('div');g.style.cssText='position:fixed;inset:0;z-index:99;overflow:auto;background:var(--paper);display:grid;grid-template-columns:repeat('+(GAL[4]?5:10)+',1fr);gap:4px;padding:6px';g.innerHTML=DINOS.slice(GAL[4]?+GAL[4]:0,GAL[4]?+GAL[4]+25:100).map(d=>'<div style="background:var(--sheet);border-radius:10px;text-align:center;font-size:11px;padding:2px">'+art(d.id,md)+'<div>'+d.no+' '+d.name+'</div></div>').join('');document.body.appendChild(g);}
 const SHOT=/shot=([a-z]+):?([a-z0-9]*)/.exec(location.hash);
 if(SHOT){$("#goBtn").click();if(SHOT[1]!=="hub")go(SHOT[1],/^[0-9]+$/.test(SHOT[2])?+SHOT[2]:SHOT[2]);}
+/* 게임방 5차: 「놀러 가기」 시작 화면 없이 바로 놀이 고르기 */
+else if(window.parent!==window) $("#goBtn").click();
 
 /* ---------- 자동 점검 (주소 끝에 #test) ---------- */
 if(TEST){

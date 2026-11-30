@@ -11,10 +11,10 @@ const seq = (...v: number[]) => { let i = 0; return () => v[i++ % v.length] }
 beforeEach(() => localStorage.clear())
 
 describe('게임 목록', () => {
-  it('메인 카드는 그대로 6개, 새 게임 2개는 블록 놀이·따라 쓰기 안에', () => {
-    expect(MAIN_GAMES.map((g) => g.id)).toEqual(['dino', 'trace', 'blocks', 'maeum-nalssi', 'hyeonga-rang', 'banjjak-habits'])
-    expect(GAMES.find((g) => g.id === 'monster-maker')?.host).toBe('blocks')
-    expect(GAMES.find((g) => g.id === 'sangsang-dohwaji')?.host).toBe('trace')
+  it('5차: 메인 카드 4개(2×2), 상상 놀이 안에 마음 날씨·습관·상상도화지·퍼즐·괴물 그림판', () => {
+    expect(MAIN_GAMES.map((g) => g.id)).toEqual(['dino', 'trace', 'blocks', 'hyeonga-rang'])
+    expect(GAMES.find((g) => g.id === 'hyeonga-rang')?.name).toBe('상상 놀이')
+    for (const id of ['maeum-nalssi', 'banjjak-habits', 'sangsang-dohwaji', 'puzzle', 'monster-maker']) expect(GAMES.find((g) => g.id === id)?.host).toBe('hyeonga-rang')
   })
 })
 

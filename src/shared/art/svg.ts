@@ -275,6 +275,18 @@ const g = (x: number, y: number, s: number, inner: string) => `<g transform="tra
 
 /** 메인 화면 게임 카드 그림 (viewBox 0 0 200 160) */
 export const GAME_ART: Record<string, () => string> = {
+  /* 5차: 상상 놀이 (무지개 + 도화지 + 퍼즐 조각 + 괴물 친구) */
+  'sangsang-nori': () =>
+    `<path d="M28 112 A72 72 0 0 1 172 112" fill="none" stroke="#FFB7B2" stroke-width="12"/>` +
+    `<path d="M40 112 A60 60 0 0 1 160 112" fill="none" stroke="#FFE38A" stroke-width="12"/>` +
+    `<path d="M52 112 A48 48 0 0 1 148 112" fill="none" stroke="#B5EAD7" stroke-width="12"/>` +
+    `<path d="M64 112 A36 36 0 0 1 136 112" fill="none" stroke="#C7CEEA" stroke-width="12"/>` +
+    `<rect x="20" y="86" width="58" height="46" rx="6" fill="#fff" ${st(3)}/><rect x="25" y="91" width="48" height="22" fill="#BFE3FF"/><path d="M25 113 L40 100 L50 108 L58 102 L73 113 V127 H25Z" fill="#9FD89A"/>` +
+    `<path d="M126 92 H140 Q138 82 146 82 Q154 82 152 92 H166 V106 Q158 104 158 112 Q158 120 166 118 V132 H126Z" fill="#F7B4C4" ${st(3)}/>` +
+    `<ellipse cx="100" cy="122" rx="24" ry="22" fill="#C9B6F2" ${st(3)}/><circle cx="100" cy="116" r="9" fill="#fff" ${st(2.5)}/><circle cx="101" cy="117" r="4" fill="#3B3651"/>` +
+    `<path d="M88 102 L84 90 L94 99 M112 102 L116 90 L106 99" fill="#FFD166" ${st(2.5)}/>` +
+    `<path d="M92 132 Q100 137 108 132" fill="none" ${st(2.5)}/>` +
+    `<path d="M168 40 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3Z M34 46 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2Z" fill="#FFD34D"/>`,
   dino: () =>
     `<path d="M0 132 Q50 104 100 124 T200 118 V160 H0 Z" fill="#B9E3A5"/>` +
     `<path d="M150 40 q14 -26 30 -10 q-18 -2 -24 16 q22 -6 26 12 q-16 -8 -30 0 Z" fill="#7CC36B" ${st(2.5)}/>` +

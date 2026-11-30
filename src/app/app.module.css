@@ -44,7 +44,8 @@
   flex: 1; min-height: 0; display: grid; gap: clamp(14px, 2.6vmin, 28px); padding: 8px clamp(16px, 3vw, 40px) calc(20px + env(safe-area-inset-bottom, 0px));
   grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr);
 }
-.grid4 { grid-template-columns: repeat(2, 1fr) }
+.grid.grid4 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr) }
+@media (orientation: portrait) { .grid.grid4 { grid-template-rows: repeat(2, 1fr) } }
 @media (orientation: portrait) { .grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr) } }
 .picked { animation: jump .6s ease }
 .empty { grid-column: 1 / -1; grid-row: 1 / -1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px }

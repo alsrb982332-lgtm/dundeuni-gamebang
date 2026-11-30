@@ -2,6 +2,7 @@
 <!-- 든든이 게임방 1단계 복사본 · 원본: legacy/든든 블록.html · 만든 날: 2026-11-22 · scripts/build-legacy.mjs 로 처음 만듦
      바꾼 것: 글꼴 로컬 / 사진→아바타 / 이름→게임방 설정(기본 형·동생) -->
 <!-- 2차 개선 (2026-11-22, 게임방에서 이 복사본을 직접 고침 — build-legacy 로 덮어쓰지 않음): 블록 쌓기 → 네모·세모로 모양 만들기(집·배·나무·고양이·물고기·로켓·공룡·성), 끌기가 태블릿에서 끊기지 않게, 블록 크게 -->
+<!-- 5차 (2026-12-01): 시작 화면 없이 바로 놀이 고르기 / 기본(1~6)·심화(1~11) / 괴물 그림판 입구는 상상 놀이로 옮김 -->
 <!-- 4차 (2026-11-30): 누가 할까요 고르기 없앰(시작 버튼 하나) / 성공하면 게임방 공통 축하 -->
 <!-- 3차 (2026-11-30): 첫 화면에 「괴물 그림판」 입구 버튼 — 이 게임 안에 들어가는 새 게임 (src/games/monster-maker/) -->
 <html lang="ko">
@@ -74,7 +75,11 @@ h1,h2,h3,p{margin:0;font-weight:normal}
 .pick-screen{flex:1;min-height:0;overflow:auto;padding:10px 16px 30px;display:flex;flex-direction:column;align-items:center;gap:20px}
 .pick-head{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6px;text-align:center}
 .pick-head h2{font-size:clamp(30px,5vw,50px);text-shadow:0 4px 0 var(--toy);word-break:keep-all}
-.lvl-chip{font-size:18px;color:var(--muted);background:var(--sheet);padding:6px 16px;border-radius:999px;box-shadow:0 3px 0 var(--toy)}
+.lvl-chip{display:flex;gap:6px;background:var(--sheet);padding:6px;border-radius:999px;box-shadow:0 2px 4px rgba(35,45,80,.05),0 8px 20px -6px rgba(35,45,80,.16)}
+.lvl-chip button{min-height:72px;padding:8px 26px;border-radius:999px;font-size:26px;color:var(--ink);display:flex;align-items:center;gap:8px}
+.lvl-chip button small{font-size:18px;color:var(--muted)}
+.lvl-chip button[aria-pressed="true"]{background:var(--green);color:#fff}
+.lvl-chip button[aria-pressed="true"] small{color:rgba(255,255,255,.85)}
 .games{display:flex;flex-wrap:wrap;justify-content:center;gap:22px;width:100%;max-width:1060px}
 .gcard{flex:1 1 150px;max-width:300px;background:var(--sheet);border-radius:34px;padding:18px 12px 16px;
   box-shadow:0 8px 0 var(--toy),inset 0 0 0 5px var(--gc);display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .12s}
@@ -380,7 +385,7 @@ h1,h2,h3,p{margin:0;font-weight:normal}
     </div>
     <div class="row">
       <h3>숫자 크기</h3>
-      <div class="seg" id="levelSeg"><button data-v="1">5까지</button><button data-v="2">10까지</button><button data-v="3">20까지</button></div>
+      <div class="seg" id="levelSeg"><button data-v="1">기본 (1~6)</button><button data-v="2">심화 (1~11)</button></div>
       <p class="note">블록 친구가 몇 개까지 나올지 정해요. 5까지에서는 쌓기 놀이에 점선 자리가 보여서 어디까지 쌓을지 알 수 있어요. 10까지부터는 "더 적은 친구 찾기"도 나와요.</p>
     </div>
     <div class="row">
@@ -416,7 +421,6 @@ h1,h2,h3,p{margin:0;font-weight:normal}
   <div class="start-friends" id="startFriends" aria-hidden="true"></div>
   <p>누가 할까요?</p>
   <div class="kids" id="kids"></div>
-  <button class="sub-door" id="subDoor" data-game="monster-maker" aria-label="괴물 그림판"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 30 Q26 12 34 8 Q38 20 40 28Z M70 30 Q74 12 66 8 Q62 20 60 28Z" fill="#FFD166" stroke="#3B3651" stroke-width="3" stroke-linejoin="round"/><ellipse cx="50" cy="56" rx="34" ry="32" fill="#C9B6F2" stroke="#3B3651" stroke-width="3.5"/><circle cx="50" cy="50" r="13" fill="#fff" stroke="#3B3651" stroke-width="3"/><circle cx="52" cy="52" r="6" fill="#3B3651"/><path d="M38 72 Q50 80 62 72" fill="none" stroke="#3B3651" stroke-width="3" stroke-linecap="round"/><path d="M84 44 L96 20" stroke="#A8744A" stroke-width="5" stroke-linecap="round"/><circle cx="96" cy="18" r="6" fill="#FF8AB8"/></svg><span>괴물 그림판</span></button>
 </div>
 
 <script>
@@ -448,7 +452,9 @@ const kkey=(id,k)=>'blocks.'+id+'.'+k;
 
 let cutFx=null,kid=null,stars=0,level=1,todayGot=0,mode='stack',round=null,locked=false,lastN=0,hintT=null,splitT=null;
 let muted=store.get('blocks.muted',false);
-const MAXBY={1:5,2:10,3:20};
+/* 게임방 5차: 기본 = 1~6, 심화 = 1~11 (예전 5·10·20까지 3단계 대신) */
+const MAXBY={1:6,2:11};
+const fixLv=v=>(+v>=2?2:1);
 const maxN=()=>MAXBY[level]||5;
 const kget=(k,d)=>store.get(kkey(kid.id,k),d), kset=(k,v)=>store.set(kkey(kid.id,k),v);
 
@@ -646,7 +652,7 @@ function countAlong(blocks,after){
 }
 
 function numChoices(correct,onRight,onWrong){
-  const m=maxN(),k=level===3?3:2;
+  const m=maxN(),k=level===2?3:2;
   const near=shuffle([correct-1,correct+1,correct-2,correct+2,correct+3,correct-3].filter(v=>v>=1&&v<=m)).slice(0,k);
   const ans=$('#answers');
   [correct,...near].sort((a,b)=>a-b).forEach(v=>{
@@ -1027,8 +1033,13 @@ function gameArt(m){
   return w;
 }
 function renderPick(){
-  $('#pickTitle').textContent=kid.name+', 뭐 하고 놀까?';
-  $('#lvlChip').textContent='🧱 지금은 '+maxN()+'까지 놀아요';
+  $('#pickTitle').textContent='뭐 하고 놀까?';
+  /* 5차: 기본 / 심화 고르기 (놀이 고르는 화면에서 바로) */
+  const lc=$('#lvlChip');
+  lc.innerHTML='<button data-c="1" aria-pressed="'+(level===1)+'">🧱 기본 <small>1~6</small></button><button data-c="2" aria-pressed="'+(level===2)+'">🚀 심화 <small>1~11</small></button>';
+  lc.querySelectorAll('button').forEach(x=>x.addEventListener('click',()=>{
+    level=+x.dataset.c;kset('level',level);lastN=0;tone(620,.08,'triangle',.08);renderPick();speak(level===1?'기본! 육까지 세어 보자':'심화! 십일까지 세어 보자');
+  }));
   const g=$('#games');g.innerHTML='';
   ORDER.forEach(m=>{
     const M=MODES[m],b=document.createElement('button');
@@ -1052,7 +1063,7 @@ $('#homeBtn').addEventListener('click',()=>{showPick();speak('뭐 하고 놀까?
 
 function loadKid(k){
   kid=k;
-  stars=kget('stars',0);level=kget('level',1);todayGot=0;
+  stars=kget('stars',0);level=fixLv(kget('level',1));todayGot=0;
   mode=MODES[kget('mode','stack')]?kget('mode','stack'):'stack';
   document.documentElement.style.setProperty('--kc','var(--'+k.color+')');
   $('#kidBtn').innerHTML=photo(k,'kmini')+'<span>'+k.name+'</span>';
@@ -1106,7 +1117,7 @@ function renderSettings(){
     ws.appendChild(b);
   });
   pressSeg('#whoSeg',setKidId);
-  pressSeg('#levelSeg',store.get(kkey(setKidId,'level'),1));
+  pressSeg('#levelSeg',fixLv(store.get(kkey(setKidId,'level'),1)));
   pressSeg('#soundSeg',muted?'off':'on');
   $('#levelSeg').style.setProperty('--wc','var(--'+setKid().color+')');
   $('#resetBtn').textContent=setKid().name+' 별 처음부터';
@@ -1119,7 +1130,7 @@ $('#setClose').addEventListener('click',()=>{$('#settings').hidden=true;disarm()
 $('#settings').addEventListener('click',e=>{if(e.target.id==='settings'){$('#settings').hidden=true;disarm();}});
 document.querySelectorAll('#levelSeg button').forEach(b=>b.addEventListener('click',()=>{
   const v=+b.dataset.v;store.set(kkey(setKidId,'level'),v);pressSeg('#levelSeg',v);
-  toast(setKid().name+': '+MAXBY[v]+'까지로 바꿨어요');
+  toast((v===1?'기본':'심화')+' (1~'+MAXBY[v]+')로 바꿨어요');
   if(kid&&kid.id===setKidId){
     level=v;lastN=0;
     if(!$('#play').hidden) newRound(); else if(!$('#pick').hidden) renderPick();
@@ -1171,15 +1182,9 @@ document.addEventListener('keydown',e=>{
   [1,3,2].forEach(n=>sf.appendChild(tower(n,{color:colOf(n)})));
 })();
 
-showStart();
+/* 게임방 5차: 시작 버튼 없이 바로 놀이 고르기 */
+if(window.parent!==window) loadKid(KIDS[0]); else showStart();;
 })();
-</script>
-<script>
-/* 게임방 안쪽 게임 입구: 누르면 게임방이 괴물 그림판을 엶 (게임방 밖에서 열었거나 부모가 꺼 두면 숨김) */
-(function(){var b=document.getElementById('subDoor');if(!b)return;var id=b.getAttribute('data-game');
-try{var s=JSON.parse(localStorage.getItem('dundeuni:settings')||'{}');if(s&&Array.isArray(s.gamesOff)&&s.gamesOff.indexOf(id)>=0){b.hidden=true;return}}catch(e){}
-if(window.parent===window){b.hidden=true;return}
-b.addEventListener('click',function(){try{window.parent.postMessage({type:'dundeuni:open',id:id},location.origin)}catch(e){}});})();
 </script>
 </body>
 </html>

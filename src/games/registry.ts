@@ -31,12 +31,12 @@ export const GAMES: Game[] = [
   { id: 'dino', name: '든든 공룡나라', color: '#5DBB6B', kind: 'legacy', src: 'legacy/dino/index.html' },
   { id: 'trace', name: '따라 쓰기 놀이', color: '#5C9FDA', kind: 'legacy', src: 'legacy/trace/index.html' },
   { id: 'blocks', name: '든든 블록 놀이', color: '#E58F3E', kind: 'legacy', src: 'legacy/blocks/index.html' },
-  { id: 'maeum-nalssi', name: '마음 날씨', color: '#E9B92A', kind: 'module', component: lazy(() => import('./maeum-nalssi')) },
-  { id: 'hyeonga-rang', name: '형아랑 같이', color: '#DE7BA8', kind: 'module', component: lazy(() => import('./hyeonga-rang')), together: true },
-  { id: 'banjjak-habits', name: '반짝반짝 습관 놀이', color: '#9D7FDA', kind: 'module', component: lazy(() => import('./banjjak-habits')) },
+  { id: 'maeum-nalssi', name: '마음 날씨', color: '#E9B92A', kind: 'module', component: lazy(() => import('./maeum-nalssi')), host: 'hyeonga-rang' },
+  { id: 'hyeonga-rang', name: '상상 놀이', color: '#DE7BA8', kind: 'module', component: lazy(() => import('./hyeonga-rang')), art: 'sangsang-nori' },
+  { id: 'banjjak-habits', name: '반짝반짝 습관 놀이', color: '#9D7FDA', kind: 'module', component: lazy(() => import('./banjjak-habits')), host: 'hyeonga-rang' },
   /* 다른 게임 안에 들어가는 게임 (메인 카드 없음) */
-  { id: 'monster-maker', name: '괴물 그림판', color: '#9D7FDA', kind: 'module', component: lazy(() => import('./monster-maker')), host: 'blocks' },
-  { id: 'sangsang-dohwaji', name: '상상도화지', color: '#5DBB6B', kind: 'module', component: lazy(() => import('./sangsang-dohwaji')), host: 'trace' },
+  { id: 'monster-maker', name: '괴물 그림판', color: '#9D7FDA', kind: 'module', component: lazy(() => import('./monster-maker')), host: 'hyeonga-rang' },
+  { id: 'sangsang-dohwaji', name: '상상도화지', color: '#5DBB6B', kind: 'module', component: lazy(() => import('./sangsang-dohwaji')), host: 'hyeonga-rang' },
   { id: 'puzzle', name: '쏙쏙 퍼즐', color: '#DE7BA8', kind: 'module', component: lazy(() => import('./puzzle')), host: 'hyeonga-rang' },
 ]
 

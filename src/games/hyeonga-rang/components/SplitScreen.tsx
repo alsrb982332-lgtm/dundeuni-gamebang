@@ -17,7 +17,8 @@ export function makeCtx(s: Settings, bot: Role | null): PlayCtx {
   const hy = s.hyeong.trim() || '형'
   const dn = s.dongsaeng.trim() || '동생'
   return {
-    names: { hyeong: bot === 'hyeong' ? '든든이' : hy, dong: bot === 'dong' ? '든든이' : dn },
+    /* 5차: 형·동생 구분 없이 — 혼자 할 때 아이 쪽 이름은 「친구」 */
+    names: { hyeong: bot === 'hyeong' ? '든든이' : bot ? '친구' : hy, dong: bot === 'dong' ? '든든이' : bot ? '친구' : dn },
     colors: { hyeong: PALETTE[s.hyeongColor] || PALETTE.sky, dong: PALETTE[s.dongColor] || PALETTE.lime },
     bot,
     syncMs: 0, // 번갈아 누르기라 시간 제한 없음

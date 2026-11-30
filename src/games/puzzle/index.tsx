@@ -122,7 +122,7 @@ export default function Puzzle({ onExit }: GameProps) {
           {!items.length && (
             <div className={css.empty}>
               <Dundeuni face="joy" className={css.emptyDun} />
-              <p className="sub">{tab === 'family' ? '어른 설정 › 「형아랑 같이 › 쏙쏙 퍼즐」에서 태블릿 사진을 넣으면 우리 가족 퍼즐이 생겨요. (사진은 이 태블릿에만 저장돼요)' : '상상도화지에서 「다 그렸어!」 한 그림이 여기 퍼즐이 돼요.'}</p>
+              <p className="sub">{tab === 'family' ? '어른 설정 › 「상상 놀이 › 쏙쏙 퍼즐」에서 태블릿 사진을 넣으면 우리 가족 퍼즐이 생겨요. (사진은 이 태블릿에만 저장돼요)' : '상상도화지에서 「다 그렸어!」 한 그림이 여기 퍼즐이 돼요.'}</p>
             </div>
           )}
         </div>
@@ -155,7 +155,7 @@ function Finish({ who, onHome, onAlbum }: { who: ReturnType<typeof useProfile>['
       <div className={css.pieces} aria-hidden="true">{Array.from({ length: Math.min(12, n) }, (_, i) => <span key={i} style={{ animationDelay: i * 0.15 + 's' }}>🧩</span>)}</div>
       <Dundeuni face="joy" className={css.emptyDun} />
       <div className="start-row">
-        <Tap className="big-btn" onTap={onHome}>🐻 형아랑 같이로</Tap>
+        <Tap className="big-btn" onTap={onHome}>🌈 상상 놀이로</Tap>
         <Tap className="big-btn soft" onTap={onAlbum}>🧩 앨범으로</Tap>
       </div>
     </div>

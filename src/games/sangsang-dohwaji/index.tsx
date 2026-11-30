@@ -311,7 +311,7 @@ function Finish({ kid, ctx, names, onHome, onStart }: { kid: ReturnType<typeof k
         {!today.length && <Dundeuni face="joy" className={css.finDun} />}
       </div>
       <div className="start-row">
-        <Tap className="big-btn" onTap={onHome}>✏️ 따라 쓰기로</Tap>
+        <Tap className="big-btn" onTap={onHome}>🌈 상상 놀이로</Tap>
         <Tap className="big-btn soft" onTap={onStart}>🎨 처음으로</Tap>
       </div>
     </div>

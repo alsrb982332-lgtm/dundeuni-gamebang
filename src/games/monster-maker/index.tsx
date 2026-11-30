@@ -166,7 +166,7 @@ function Finish({ who, onHome, onLab }: { who: ReturnType<typeof useProfile>['wh
         {!list.length && <Dundeuni face="joy" className={css.finDun} />}
       </div>
       <div className="start-row">
-        <Tap className="big-btn" onTap={onHome}>🧱 블록 놀이로</Tap>
+        <Tap className="big-btn" onTap={onHome}>🌈 상상 놀이로</Tap>
         <Tap className="big-btn soft" onTap={onLab}>👾 연구소로</Tap>
       </div>
     </div>

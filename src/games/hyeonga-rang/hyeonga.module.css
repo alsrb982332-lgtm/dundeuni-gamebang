@@ -21,7 +21,16 @@
 /* 미니게임 고르기 */
 .games { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2.6vw, 28px); width: min(100%, 760px) }
 .gcard { background: var(--sheet); border-radius: 36px; box-shadow: var(--sh-2), inset 0 0 0 6px var(--kc); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: max(150px, min(26vh, 220px)); padding: 12px }
-.gcard:nth-child(odd) { transform: rotate(-1.5deg) } .gcard:nth-child(even) { transform: rotate(1.5deg) }
+/* 5차: 상상 놀이 첫 화면 — 놀이 9가지를 한눈에 (기울기 없이 깔끔하게) */
+.sel-top { padding-left: calc(16px + var(--home-space)); padding-top: 14px }
+.sel-title { font-size: clamp(30px, 4.6vw, 42px); letter-spacing: -.02em; flex: 1 }
+.sel-screen { justify-content: flex-start; padding-top: 12px; overflow-y: auto }
+.all-games { grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 900px); gap: clamp(12px, 2vw, 20px); padding-bottom: 20px }
+.all-games .gcard { box-shadow: var(--sh-2); border-radius: 28px; min-height: max(160px, min(22vh, 220px)); position: relative; overflow: hidden; isolation: isolate; justify-content: space-between; padding: 22px 10px 16px }
+.all-games .gcard::before { content: ""; position: absolute; left: 10px; right: 10px; top: 10px; bottom: 58px; border-radius: 20px; background: var(--kc); opacity: .15; z-index: -1 }
+.all-games .gcard .gp { flex: 1; display: flex; align-items: center }
+.all-games .gcard .gp { font-size: clamp(52px, 8vh, 84px) }
+.all-games .gcard .gn { font-size: clamp(18px, 2.6vh, 24px); color: var(--ink); text-align: center; word-break: keep-all; line-height: 1.15 }
 .gcard:global(.pressing) { transform: scale(.95) }
 .gcard .gp { font-size: clamp(64px, 12vh, 110px); line-height: 1 }
 .gcard .gn { font-size: clamp(22px, 3.8vh, 32px); color: var(--kc) }

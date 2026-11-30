@@ -40,11 +40,11 @@ const GAME_VIEW = { bridge: Bridge, tower: Tower, coloring: Coloring, moving: Mo
 
 export default function HyeongaRang({ onExit, openGuest }: GameProps) {
   const app = useSettings()
-  const puzzleOn = !!openGuest && !app.gamesOff.includes('puzzle')
   const { settings, setSettings, progress, addStar, reset } = useProgress()
-  const [screen, setScreen] = useState<Screen>({ s: 'start' })
+  /* 5차 (2026-12-01): 「상상 놀이」 — 시작·누가 할까 화면 없이 바로 놀이 고르기. 함께 놀이는 든든이가 반대쪽을 도와줌 */
+  const [screen, setScreen] = useState<Screen>({ s: 'select' })
   const [panel, setPanel] = useState<'none' | 'gate' | 'settings'>('none')
-  const [session, setSession] = useState<Session>({ bot: null, startAt: 0, played: 0, stars: 0 })
+  const [session, setSession] = useState<Session>({ bot: 'dong', startAt: Date.now(), played: 0, stars: 0 })
   const sessionRef = useRef(session)
   sessionRef.current = session
   const settingsRef = useRef(settings)
@@ -81,13 +81,15 @@ export default function HyeongaRang({ onExit, openGuest }: GameProps) {
   let view = null
   switch (screen.s) {
     case 'start':
-      view = <Start s={settings} total={progress.total} onStart={() => { unlockAudio(); go({ s: 'players' }) }} onBoard={() => { unlockAudio(); go({ s: 'board', back: 'start' }) }} onSettings={() => setPanel('gate')} onPuzzle={puzzleOn ? () => { stopVoice(); openGuest!('puzzle') } : undefined} />
+      view = <Start s={settings} total={progress.total} onStart={() => { unlockAudio(); go({ s: 'players' }) }} onBoard={() => { unlockAudio(); go({ s: 'board', back: 'start' }) }} onSettings={() => setPanel('gate')} />
       break
     case 'players':
       view = <Players s={settings} onHome={() => go({ s: 'start' })} onPick={(bot) => { setSession({ bot, startAt: Date.now(), played: 0, stars: 0 }); go({ s: 'select' }) }} />
       break
     case 'select':
-      view = <Select s={settings} played={session.played} stars={session.stars} onHome={() => go({ s: 'start' })} onEnd={() => go({ s: 'finish' })} onPick={(g) => go({ s: 'game', g, n: Date.now() })} />
+      view = <Select s={settings} played={session.played} stars={session.stars} guestsOff={app.gamesOff}
+        onEnd={() => go({ s: 'finish' })} onPick={(g) => go({ s: 'game', g, n: Date.now() })}
+        onGuest={openGuest ? (id) => { stopVoice(); openGuest(id) } : undefined} onSettings={() => setPanel('gate')} />
       break
     case 'game': {
       const G = GAME_VIEW[screen.g]
@@ -112,7 +114,7 @@ export default function HyeongaRang({ onExit, openGuest }: GameProps) {
       view = <Finish ctx={ctx} stars={session.stars} onHome={onExit} onBoard={() => go({ s: 'board', back: 'finish' })} />
       break
     case 'board':
-      view = <Board progress={progress} onBack={() => go({ s: 'start' })} />
+      view = <Board progress={progress} onBack={() => go({ s: 'select' })} />
       break
   }
 

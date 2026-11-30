@@ -179,15 +179,15 @@ function Settings() {
             <p className="note">친구 목록은 public/legacy/dino/rescue.json 에 있어요. 아이별 기록은 공룡나라 안 ⚙️ 설정의 기록에 나와요.</p>
           </Row>
 
-          <Row title="블록 놀이 › 괴물 그림판">
+          <Row title="상상 놀이 › 괴물 그림판">
             <Suspense fallback={<p className="note">불러오는 중…</p>}><NewGamesSettings which="monster" /></Suspense>
           </Row>
 
-          <Row title="따라 쓰기 › 상상도화지">
+          <Row title="상상 놀이 › 상상도화지">
             <Suspense fallback={<p className="note">불러오는 중…</p>}><NewGamesSettings which="dohwaji" /></Suspense>
           </Row>
 
-          <Row title="형아랑 같이 › 쏙쏙 퍼즐">
+          <Row title="상상 놀이 › 쏙쏙 퍼즐">
             <Suspense fallback={<p className="note">불러오는 중…</p>}><NewGamesSettings which="puzzle" /></Suspense>
           </Row>
 
