@@ -84,7 +84,7 @@ export function stopVoice() {
   f?.()
 }
 
-function speakTTS(text: string): Promise<void> {
+function speakTTS(text: string, tone?: { pitch?: number; rate?: number }): Promise<void> {
   return new Promise((res) => {
     let done = false
     const fin = () => { if (!done) { done = true; if (finishCurrent === fin) finishCurrent = null; res() } }
@@ -103,8 +103,8 @@ function speakTTS(text: string): Promise<void> {
         u.lang = 'ko-KR'
         const v = koVoice()
         if (v) u.voice = v
-        u.rate = 0.85
-        u.pitch = 1.2
+        u.rate = tone?.rate ?? 0.85
+        u.pitch = tone?.pitch ?? 1.2
         u.volume = volume
         u.onstart = () => { started = true }
         u.onend = fin
@@ -124,7 +124,7 @@ function speakTTS(text: string): Promise<void> {
   })
 }
 
-function playURL(url: string, fallbackText: string): Promise<void> {
+function playURL(url: string, fallbackText: string, tone?: { pitch?: number; rate?: number }): Promise<void> {
   return new Promise((res) => {
     let done = false
     const fin = () => { if (!done) { done = true; if (finishCurrent === fin) finishCurrent = null; res() } }
@@ -134,22 +134,24 @@ function playURL(url: string, fallbackText: string): Promise<void> {
       a.volume = volume
       clip = a
       a.onended = fin
-      a.onerror = () => { clip = null; finishCurrent = null; speakTTS(fallbackText).then(fin) }
+      a.onerror = () => { clip = null; finishCurrent = null; speakTTS(fallbackText, tone).then(fin) }
       setTimeout(fin, 20000)
-      a.play().catch(() => { clip = null; finishCurrent = null; speakTTS(fallbackText).then(fin) })
+      a.play().catch(() => { clip = null; finishCurrent = null; speakTTS(fallbackText, tone).then(fin) })
     } catch {
-      speakTTS(fallbackText).then(fin)
+      speakTTS(fallbackText, tone).then(fin)
     }
   })
 }
 
-/** 이름표(key)로 말하기. text 를 주면 등록된 문장 대신 그 문장을 읽음 (녹음은 같은 이름표로 찾음) */
-export function say(key: string, opts?: { text?: string; vars?: Record<string, string> }): Promise<void> {
+/** 이름표(key)로 말하기. text 를 주면 등록된 문장 대신 그 문장을 읽음 (녹음은 같은 이름표로 찾음)
+    pitch·rate: 읽어주기 목소리 높낮이·빠르기 (괴물 목소리 등, 기본 1.2 · 0.85) */
+export function say(key: string, opts?: { text?: string; vars?: Record<string, string>; pitch?: number; rate?: number }): Promise<void> {
   stopVoice()
   if (volume <= 0) return Promise.resolve()
   const text = fill(opts?.text ?? LINES[key] ?? key, opts?.vars)
+  const tone = { pitch: opts?.pitch, rate: opts?.rate }
   const url = recordingURL(key)
-  return url ? playURL(url, text) : speakTTS(text)
+  return url ? playURL(url, text, tone) : speakTTS(text, tone)
 }
 
 /** 이름표 없이 문장 그대로 읽기 */

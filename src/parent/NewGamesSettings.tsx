@@ -1,0 +1,140 @@
+import { useRef, useState } from 'react'
+import { Tap } from '../shared/Tap'
+import { useSettings, nameOf } from '../shared/settings'
+import { PARTS, SLOTS, SLOT_NAME, autoNamed, monsterInfo, levelOf as monsterLevel, MY_MONSTERS_MAX } from '../games/monster-maker/logic'
+import { monsterStore, setMonsterSettings, sharedMonsters, type KidKey } from '../games/monster-maker/progress'
+import { levelOf as drawLevel, STICKER_DATA, WORLDS } from '../games/sangsang-dohwaji/logic'
+import { deletePicture, dohwajiStore, galleryOf, GALLERY_MAX, setDohwajiSettings, type Picture } from '../games/sangsang-dohwaji/progress'
+import { SceneView } from '../games/sangsang-dohwaji/Canvas'
+
+/* 부모 설정 안 「괴물 그림판」(블록 놀이 안) · 「상상도화지」(따라 쓰기 안) 항목 — 2026-11-30 추가
+   부모 설정을 열 때만 불러옴 (React.lazy) */
+
+function Seg<T extends string | number>({ value, options, onChange }: { value: T; options: [T, string][]; onChange: (v: T) => void }) {
+  return <div className="seg">{options.map(([v, label]) => <Tap key={String(v)} aria-pressed={v === value} onTap={() => onChange(v)}>{label}</Tap>)}</div>
+}
+const KIDS: KidKey[] = ['hyeong', 'dong', 'both']
+
+export function MonsterSettings() {
+  const st = monsterStore.use()
+  const sent = sharedMonsters.use().list
+  const s = useSettings()
+  const kidName = (k: KidKey) => (k === 'both' ? '둘이 같이' : nameOf(s, k))
+  const set = st.settings
+  const auto = autoNamed()
+  const [armed, setArmed] = useState(false)
+  const hy = st.kids.hyeong
+  return (
+    <>
+      <div className="name-row">🎲 뒤죽박죽 버튼<Seg value={set.dice ? 1 : 0} options={[[1, '켜기'], [0, '끄기']]} onChange={(v) => setMonsterSettings({ dice: v === 1 })} /></div>
+      <div className="name-row">끌어다 붙이기 (형)<Seg value={set.drag ? 1 : 0} options={[[1, '켜기'], [0, '끄기 (누르기만)']]} onChange={(v) => setMonsterSettings({ drag: v === 1 })} /></div>
+      <div className="name-row">장난 대사 (방귀 등)<Seg value={set.prank ? 1 : 0} options={[[1, '그대로'], [0, '다른 대사로']]} onChange={(v) => setMonsterSettings({ prank: v === 1 })} /></div>
+      <div className="name-row">형 레벨<Seg value={set.level} options={[[0, `자동 (지금 ${monsterLevel(hy.made, hy.copyOk)})`], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']]} onChange={(v) => setMonsterSettings({ level: v })} /></div>
+      <p className="note">레벨 1: 빈 부위 자동 · 2: 물감 통·따라 만들기(2곳) · 3: 4곳 다 골라야 합체 · 4~: 이름을 먼저 맞혀 보기. 괴물 5마리를 만들면 2, 따라 만들기 3번마다 한 단계씩 올라가요.</p>
+      <h3>부품 켜고 끄기</h3>
+      <div className="toggles">
+        {SLOTS.flatMap((sl) => PARTS[sl].map((p) => {
+          const key = sl + ':' + p.id
+          const on = !set.off.includes(key)
+          return (
+            <Tap key={key} className="toggle" aria-pressed={on} onTap={() => setMonsterSettings({ off: on ? [...set.off, key] : set.off.filter((x) => x !== key) })}>
+              <span className="box">{on ? '✔' : ''}</span><span>{SLOT_NAME[sl]} · {p.name}</span>
+            </Tap>
+          )
+        }))}
+      </div>
+      <h3>우리 아이 기록</h3>
+      {KIDS.map((k) => {
+        const r = st.kids[k]
+        if (!r?.made) return null
+        return <p key={k} className="note">{kidName(k)}: 만든 괴물 {r.made}마리 · 도감 {Object.keys(r.dex).length}/48칸 · 따라 만들기 성공 {r.copyOk}번 · 밥 주기 {r.fed}번</p>
+      })}
+      {!KIDS.some((k) => st.kids[k]?.made) && <p className="note">아직 기록이 없어요.</p>}
+      <p className="note">자동 이름을 쓰는 조합: {auto.length ? auto.map((id) => `${id} ${monsterInfo(id).name}`).join(', ') : '없음 (48가지 모두 이름·대사가 있어요)'}. 부품은 src/games/monster-maker/data/parts.json, 이름은 monsters.json 에 있어요.</p>
+      <p className="note">상상도화지로 보낸 괴물 {sent.length}/{MY_MONSTERS_MAX}마리{sent.length >= MY_MONSTERS_MAX ? ' — 꽉 찼어요. 새로 보내면 가장 오래된 괴물부터 서랍에서 빠져요.' : ''}</p>
+      {sent.length > 0 && (
+        <Tap className="danger" onTap={() => {
+          if (!armed) { setArmed(true); setTimeout(() => setArmed(false), 3000); return }
+          setArmed(false); sharedMonsters.set({ version: 1, list: [] })
+        }}>{armed ? '한 번 더 누르면 비워져요' : '「내 괴물」 서랍 비우기'}</Tap>
+      )}
+    </>
+  )
+}
+
+export function DohwajiSettings() {
+  const st = dohwajiStore.use()
+  const s = useSettings()
+  const set = st.settings
+  const kidName = (k: KidKey) => (k === 'both' ? '둘이 같이' : nameOf(s, k))
+  return (
+    <>
+      <div className="name-row">찾기·세기 놀이 (형)<Seg value={set.quiz ? 1 : 0} options={[[1, '켜기'], [0, '끄기']]} onChange={(v) => setDohwajiSettings({ quiz: v === 1 })} /></div>
+      <div className="name-row">동물 사는 곳 반응 (형)<Seg value={set.habitat ? 1 : 0} options={[[1, '켜기'], [0, '끄기']]} onChange={(v) => setDohwajiSettings({ habitat: v === 1 })} /></div>
+      <div className="name-row">형 레벨<Seg value={set.level} options={[[0, `자동 (지금 ${drawLevel(st.kids.hyeong?.projects.length ?? 0)})`], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']]} onChange={(v) => setDohwajiSettings({ level: v })} /></div>
+      <p className="note">레벨 1: 계절+땅 · 2: 날씨 · 3~: 하늘(낮·노을·밤), 크기·뒤집기, 세기 놀이, 만들기 놀이 6개 전부 · 5: 10까지 세기. 만들기 놀이를 완성할수록 천천히 올라가요.</p>
+      <h3>서랍 켜고 끄기</h3>
+      <div className="toggles">
+        {STICKER_DATA.drawers.map((d) => {
+          const on = !set.drawersOff.includes(d.id)
+          return <Tap key={d.id} className="toggle" aria-pressed={on} onTap={() => setDohwajiSettings({ drawersOff: on ? [...set.drawersOff, d.id] : set.drawersOff.filter((x) => x !== d.id) })}><span className="box">{on ? '✔' : ''}</span><span>{d.icon} {d.name}</span></Tap>
+        })}
+      </div>
+      <h3>우리 아이 기록 · 갤러리</h3>
+      {KIDS.map((k) => <KidGallery key={k} k={k} name={kidName(k)} rec={st.kids[k]} />)}
+      <p className="note">스티커는 src/games/sangsang-dohwaji/data/stickers.json, 만들기 놀이는 projects.json 에 있어요. 그림은 이 기기에만 저장돼요.</p>
+    </>
+  )
+}
+
+function KidGallery({ k, name, rec }: { k: KidKey; name: string; rec?: { projects: string[]; specials: string[]; drawn: number } }) {
+  const list = galleryOf(k).use().list
+  const [armed, setArmed] = useState<string | null>(null)
+  const refs = useRef<Record<string, SVGSVGElement | null>>({})
+  if (!list.length && !rec?.drawn) return null
+  return (
+    <div className="row">
+      <p className="note">
+        {name}: 그린 그림 {rec?.drawn ?? 0}장 · 갤러리 {list.length}/{GALLERY_MAX}장{list.length >= GALLERY_MAX ? ' (꽉 참 — 지워야 새 그림이 저장돼요)' : ''} ·
+        완성한 만들기 놀이 {rec?.projects.length ?? 0}개 · 특별한 나라 {rec?.specials.length ?? 0}/{WORLDS.specials.length}개
+      </p>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 10 }}>
+        {[...list].reverse().map((p) => (
+          <div key={p.id} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <SceneView ref={(el) => { refs.current[p.id] = el }} scene={p.scene} ctx={{}} />
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              <Tap className="toolbtn" onTap={() => void savePng(refs.current[p.id], p)}>🖼️ 이미지로 저장</Tap>
+              <Tap className="danger" onTap={() => {
+                if (armed !== p.id) { setArmed(p.id); setTimeout(() => setArmed(null), 3000); return }
+                setArmed(null); deletePicture(k, p.id)
+              }}>{armed === p.id ? '한 번 더' : '🗑️'}</Tap>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** 그림을 PNG 로 내려받기 (부모 설정에서만 — 가족에게 보내기용) */
+async function savePng(svg: SVGSVGElement | null | undefined, p: Picture) {
+  if (!svg) return
+  const clone = svg.cloneNode(true) as SVGSVGElement
+  clone.setAttribute('width', '1600'); clone.setAttribute('height', '1000')
+  const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' }))
+  try {
+    const img = new Image()
+    await new Promise<void>((res, rej) => { img.onload = () => res(); img.onerror = () => rej(new Error('그림을 읽지 못했어요')); img.src = url })
+    const c = document.createElement('canvas')
+    c.width = 1600; c.height = 1000
+    c.getContext('2d')!.drawImage(img, 0, 0, 1600, 1000)
+    const a = document.createElement('a')
+    a.href = c.toDataURL('image/png')
+    a.download = `상상도화지-${p.day}-${p.id}.png`
+    document.body.appendChild(a); a.click(); a.remove()
+  } finally { URL.revokeObjectURL(url) }
+}
+
+export default function NewGamesSettings({ which }: { which: 'monster' | 'dohwaji' }) {
+  return which === 'monster' ? <MonsterSettings /> : <DohwajiSettings />
+}

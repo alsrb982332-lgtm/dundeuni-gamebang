@@ -2,6 +2,7 @@
 <!-- 든든이 게임방 1단계 복사본 · 원본: legacy/든든 블록.html · 만든 날: 2026-11-22 · scripts/build-legacy.mjs 로 처음 만듦
      바꾼 것: 글꼴 로컬 / 사진→아바타 / 이름→게임방 설정(기본 형·동생) -->
 <!-- 2차 개선 (2026-11-22, 게임방에서 이 복사본을 직접 고침 — build-legacy 로 덮어쓰지 않음): 블록 쌓기 → 네모·세모로 모양 만들기(집·배·나무·고양이·물고기·로켓·공룡·성), 끌기가 태블릿에서 끊기지 않게, 블록 크게 -->
+<!-- 3차 (2026-11-30): 첫 화면에 「괴물 그림판」 입구 버튼 — 이 게임 안에 들어가는 새 게임 (src/games/monster-maker/) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -319,6 +320,11 @@ h1,h2,h3,p{margin:0;font-weight:normal}
 .blk.loose.tri{background:transparent;box-shadow:none}
 .blk.loose.tri .tri-shape{position:absolute;inset:0;background:var(--c);border-radius:calc(var(--b)*.12);box-shadow:inset 0 calc(var(--b)*-.09) 0 rgba(0,0,0,.16);pointer-events:none}
 .blk.loose.dragging2{z-index:50;transition:none;cursor:grabbing;filter:drop-shadow(0 10px 10px rgba(0,0,0,.25))}
+
+/* 게임방 안쪽 게임 입구 (2026-11-30) */
+.sub-door{position:relative;display:flex;align-items:center;gap:14px;min-height:96px;padding:8px 30px 8px 12px;border-radius:999px;background:var(--sheet);box-shadow:0 6px 0 var(--toy),inset 0 0 0 4px #9D7FDA;font-size:28px;color:var(--ink);margin-top:6px}
+.sub-door svg{width:80px;height:80px;flex:0 0 auto}
+.sub-door:active{transform:translateY(4px);box-shadow:0 2px 0 var(--toy),inset 0 0 0 4px #9D7FDA}
 </style>
 </head>
 <body>
@@ -402,6 +408,7 @@ h1,h2,h3,p{margin:0;font-weight:normal}
   <div class="start-friends" id="startFriends" aria-hidden="true"></div>
   <p>누가 할까요?</p>
   <div class="kids" id="kids"></div>
+  <button class="sub-door" id="subDoor" data-game="monster-maker" aria-label="괴물 그림판"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 30 Q26 12 34 8 Q38 20 40 28Z M70 30 Q74 12 66 8 Q62 20 60 28Z" fill="#FFD166" stroke="#3B3651" stroke-width="3" stroke-linejoin="round"/><ellipse cx="50" cy="56" rx="34" ry="32" fill="#C9B6F2" stroke="#3B3651" stroke-width="3.5"/><circle cx="50" cy="50" r="13" fill="#fff" stroke="#3B3651" stroke-width="3"/><circle cx="52" cy="52" r="6" fill="#3B3651"/><path d="M38 72 Q50 80 62 72" fill="none" stroke="#3B3651" stroke-width="3" stroke-linecap="round"/><path d="M84 44 L96 20" stroke="#A8744A" stroke-width="5" stroke-linecap="round"/><circle cx="96" cy="18" r="6" fill="#FF8AB8"/></svg><span>괴물 그림판</span></button>
 </div>
 
 <script>
@@ -1156,6 +1163,13 @@ document.addEventListener('keydown',e=>{
 
 showStart();
 })();
+</script>
+<script>
+/* 게임방 안쪽 게임 입구: 누르면 게임방이 괴물 그림판을 엶 (게임방 밖에서 열었거나 부모가 꺼 두면 숨김) */
+(function(){var b=document.getElementById('subDoor');if(!b)return;var id=b.getAttribute('data-game');
+try{var s=JSON.parse(localStorage.getItem('dundeuni:settings')||'{}');if(s&&Array.isArray(s.gamesOff)&&s.gamesOff.indexOf(id)>=0){b.hidden=true;return}}catch(e){}
+if(window.parent===window){b.hidden=true;return}
+b.addEventListener('click',function(){try{window.parent.postMessage({type:'dundeuni:open',id:id},location.origin)}catch(e){}});})();
 </script>
 </body>
 </html>

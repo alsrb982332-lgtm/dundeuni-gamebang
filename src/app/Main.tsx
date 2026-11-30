@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { GAMES } from '../games/registry'
+import { GAMES, MAIN_GAMES } from '../games/registry'
 import { Card } from '../shared/BigButton'
 import { GameArt, StarSticker } from '../shared/art/Art'
 import { Avatar } from '../shared/Avatar'
@@ -28,7 +28,7 @@ export function Main() {
   const [gate, setGate] = useState(false)
   const [busy, setBusy] = useState('')
   const over = isOver(pt, s.dailyLimitMin)
-  const list = GAMES.filter((g) => !s.gamesOff.includes(g.id))
+  const list = MAIN_GAMES.filter((g) => !s.gamesOff.includes(g.id))
   const total = book.list.length + GAMES.reduce((a, g) => a + (g.kind === 'legacy' ? readLegacyStars(g.id) : 0), 0)
 
   useEffect(() => {

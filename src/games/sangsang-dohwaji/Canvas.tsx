@@ -1,0 +1,185 @@
+import { forwardRef, memo, useRef, useState, type CSSProperties, type PointerEvent as RPE, type ReactNode, type SVGProps } from 'react'
+import { addPoint, depthSort, eraseAt, H, SIZES, specialOf, stickerById, W, type Ink, type Placed, type Scene } from './logic'
+import { Background, SpecialFx, WeatherFx, WorldDefs } from './WorldArt'
+import { StickerArt, type ArtCtx } from './StickerArt'
+import css from './dohwaji.module.css'
+
+/* 도화지: 1600 × 1000 논리 좌표를 화면 크기에 맞춰 확대·축소 (기기가 달라도 그림이 같게 보임)
+   레이어: ① 하늘 → ② 땅 → ③ 크레용 선 → ④ 스티커(아래쪽이 앞) → ⑤ 날씨 → (⑥ 선택 버튼은 화면 쪽 HTML) */
+
+export const STAMPS: Record<string, string> = {
+  star: 'M0 -26 L8 -8 L27 -8 L12 4 L17 23 L0 12 L-17 23 L-12 4 L-27 -8 L-8 -8Z',
+  heart: 'M0 22 C-30 2 -26 -22 -12 -22 C-4 -22 0 -14 0 -10 C0 -14 4 -22 12 -22 C26 -22 30 2 0 22Z',
+  flower: 'M0 -10 a10 10 0 1 1 10 10 a10 10 0 1 1 -10 10 a10 10 0 1 1 -10 -10 a10 10 0 1 1 10 -10Z',
+  paw: 'M-12 6 a12 10 0 1 0 24 0 a12 10 0 1 0 -24 0 M-20 -10 a6 7 0 1 0 0.1 0 M-7 -20 a6 7 0 1 0 0.1 0 M7 -20 a6 7 0 1 0 0.1 0 M20 -10 a6 7 0 1 0 0.1 0',
+  drop: 'M0 -26 C10 -10 18 0 18 8 A18 18 0 0 1 -18 8 C-18 0 -10 -10 0 -26Z',
+}
+export const INK_W = { 1: 14, 2: 28 } as const
+
+const linePath = (p: number[]) => {
+  if (p.length < 2) return ''
+  let d = `M${p[0]} ${p[1]}`
+  if (p.length === 2) return d + ` l0.1 0`
+  for (let i = 2; i < p.length; i += 2) d += ` L${p[i]} ${p[i + 1]}`
+  return d
+}
+
+export const InkLayer = memo(function InkLayer({ ink }: { ink: Ink[] }) {
+  return (
+    <g>
+      {ink.map((k, i) => k.t === 'line'
+        ? <path key={i} d={linePath(k.p)} fill="none" stroke={k.c === 'rainbow' ? 'url(#dhRainbow)' : k.c} strokeWidth={INK_W[k.w]} strokeLinecap="round" strokeLinejoin="round" opacity=".92" />
+        : <path key={i} d={STAMPS[k.k] ?? STAMPS.star} transform={`translate(${k.x} ${k.y}) scale(1.6)`} fill={k.c === 'rainbow' ? '#F7A541' : k.c} stroke="#3B3651" strokeWidth="2.5" strokeLinejoin="round" />)}
+    </g>
+  )
+})
+
+/** 스티커 하나. 위치 g(transform) → 움직임 g(CSS) → 크기·방향 g(transform) 로 나눠서 CSS 움직임이 위치를 덮어쓰지 않게 */
+function PlacedSticker({ p, ctx, moving, sel, hl, names }: { p: Placed; ctx: ArtCtx; moving: boolean; sel: boolean; hl: boolean; names?: Record<string, string> }) {
+  const def = stickerById(p.m ? 'monster' : p.id) ?? stickerById(p.id)
+  const h = def?.h ?? 150
+  const k = (h / 200) * SIZES[p.s]
+  const dir = p.f ? -1 : 1
+  const motion = def?.motion ?? 'none'
+  const dist = motion === 'fly' ? 560 : motion === 'drive' ? 380 : motion === 'swim' ? 160 : motion === 'walk' ? 110 : motion === 'wander' ? 90 : 0
+  const style = { '--d': dir * dist + 'px' } as CSSProperties
+  return (
+    <g data-u={p.u} transform={`translate(${p.x} ${p.y})`}><g className={hl ? css.hl : undefined}>
+      <g className={moving ? css['mv_' + motion] : undefined} style={style}>
+        <g transform={`scale(${k * dir} ${k}) translate(-100 -200)`}>
+          <StickerArt id={p.m ? 'monster' : p.id} ctx={p.m ? { ...ctx, monster: p.m } : ctx} names={names} />
+        </g>
+      </g>
+      {sel && <rect x={-110 * k} y={-210 * k} width={220 * k} height={220 * k} rx={18} fill="none" stroke="#FFCB2F" strokeWidth="8" strokeDasharray="20 14" className={css.selBox} />}
+    </g></g>
+  )
+}
+
+export const StickerLayer = memo(function StickerLayer({ list, ctx, moving, sel, hl, names }: { list: Placed[]; ctx: ArtCtx; moving: boolean; sel?: number | null; hl?: number[]; names?: Record<string, string> }) {
+  return <g>{depthSort(list).map((p) => <PlacedSticker key={p.u} p={p} ctx={ctx} moving={moving} sel={sel === p.u} hl={!!hl?.includes(p.u)} names={names} />)}</g>
+})
+
+/** 장면 그림 (갤러리·액자·점검 페이지에서도 씀) */
+export const SceneView = forwardRef<SVGSVGElement, {
+  scene: Scene; ctx: Omit<ArtCtx, 'season' | 'night' | 'rain'>; moving?: boolean; sel?: number | null; hl?: number[]; live?: ReactNode
+  className?: string; names?: Record<string, string>
+} & Omit<SVGProps<SVGSVGElement>, 'ref'>>(function SceneView({ scene, ctx, moving = false, sel, hl, live, className, names, ...rest }, ref) {
+  const w = scene.world
+  const full: ArtCtx = { ...ctx, season: w.season, night: w.sky === 'night', rain: scene.weather === 'rain' }
+  const sp = specialOf(w)
+  return (
+    <svg ref={ref} viewBox={`0 0 ${W} ${H}`} className={[css.scene, moving && css.moving, scene.weather === 'wind' && css.windy, className].filter(Boolean).join(' ')} xmlns="http://www.w3.org/2000/svg" {...rest}>
+      <WorldDefs />
+      <Background w={w} />
+      <SpecialFx fx={sp?.fx ?? null} w={w} />
+      <InkLayer ink={scene.ink} />
+      {live}
+      <StickerLayer list={scene.stickers} ctx={full} moving={moving} sel={sel} hl={hl} names={names} />
+      <WeatherFx weather={scene.weather} w={w} />
+    </svg>
+  )
+})
+
+/* ---------- 손으로 하는 도화지 ---------- */
+export type Tool = 'hand' | 'crayon' | 'stamp' | 'eraser'
+type BoardProps = {
+  scene: Scene
+  ctx: Omit<ArtCtx, 'season' | 'night' | 'rain'>
+  names?: Record<string, string>
+  tool: Tool; color: string; width: 1 | 2; stamp: string
+  canDrag: boolean
+  moving: boolean
+  sel: number | null
+  hl?: number[]
+  onSel: (u: number | null) => void
+  onTapSticker?: (u: number) => void // 움직여라 · 찾기 놀이 중 누르기
+  onCommit: (next: Scene) => void // 되돌리기 기록과 함께 장면 바꾸기
+  onDropSticker?: (u: number, x: number, y: number) => void
+  className?: string
+}
+
+export function Board({ scene, ctx, names, tool, color, width, stamp, canDrag, moving, sel, hl, onSel, onTapSticker, onCommit, onDropSticker, className }: BoardProps) {
+  const svg = useRef<SVGSVGElement>(null)
+  const [line, setLine] = useState<number[] | null>(null)
+  const act = useRef<{ kind: 'line' | 'erase' | 'drag'; pid: number; u?: number; dx?: number; dy?: number; x0?: number; y0?: number; nx?: number; ny?: number; moved?: boolean; ink?: Ink[] } | null>(null)
+  const lineRef = useRef<number[]>([])
+
+  const pt = (e: { clientX: number; clientY: number }) => {
+    const r = svg.current!.getBoundingClientRect()
+    return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H }
+  }
+  const hitU = (t: EventTarget | null) => {
+    const el = (t as Element | null)?.closest?.('[data-u]')
+    return el ? Number(el.getAttribute('data-u')) : null
+  }
+
+  const down = (e: RPE<SVGSVGElement>) => {
+    if (act.current) return
+    const p = pt(e)
+    const u = hitU(e.target)
+    if (moving || onTapSticker) { if (u != null) onTapSticker?.(u); return }
+    try { svg.current?.setPointerCapture(e.pointerId) } catch { /* 무시 */ }
+    if (tool === 'hand') {
+      if (u == null) return onSel(null)
+      onSel(u)
+      if (!canDrag) return
+      const s = scene.stickers.find((x) => x.u === u)!
+      act.current = { kind: 'drag', pid: e.pointerId, u, dx: s.x - p.x, dy: s.y - p.y, x0: s.x, y0: s.y, moved: false }
+      return
+    }
+    if (tool === 'stamp') {
+      onCommit({ ...scene, ink: [...scene.ink, { t: 'stamp', k: stamp, c: color, x: Math.round(p.x), y: Math.round(p.y) }] })
+      return
+    }
+    if (tool === 'eraser') {
+      act.current = { kind: 'erase', pid: e.pointerId, ink: eraseAt(scene.ink, p.x, p.y) }
+      return
+    }
+    lineRef.current = addPoint([], p.x, p.y)
+    act.current = { kind: 'line', pid: e.pointerId }
+    setLine([...lineRef.current])
+  }
+  const move = (e: RPE<SVGSVGElement>) => {
+    const a = act.current
+    if (!a || a.pid !== e.pointerId) return
+    const p = pt(e)
+    if (a.kind === 'line') {
+      const n = lineRef.current.length
+      addPoint(lineRef.current, p.x, p.y)
+      if (lineRef.current.length !== n) setLine([...lineRef.current])
+    } else if (a.kind === 'erase') {
+      a.ink = eraseAt(a.ink!, p.x, p.y)
+    } else if (a.kind === 'drag') {
+      const nx = Math.max(0, Math.min(W, p.x + a.dx!)), ny = Math.max(40, Math.min(H, p.y + a.dy!))
+      if (!a.moved && Math.hypot(nx - a.x0!, ny - a.y0!) < 8) return
+      a.moved = true
+      a.nx = nx
+      a.ny = ny
+      const el = svg.current?.querySelector(`[data-u="${a.u}"]`)
+      el?.setAttribute('transform', `translate(${nx} ${ny})`)
+    }
+  }
+  const up = (e: RPE<SVGSVGElement>) => {
+    const a = act.current
+    if (!a || a.pid !== e.pointerId) return
+    act.current = null
+    if (a.kind === 'line') {
+      const p = lineRef.current
+      setLine(null)
+      if (p.length >= 2) onCommit({ ...scene, ink: [...scene.ink, { t: 'line', c: color, w: width, p: [...p] }] })
+    } else if (a.kind === 'erase') {
+      if (a.ink!.length !== scene.ink.length) onCommit({ ...scene, ink: a.ink! })
+    } else if (a.kind === 'drag' && a.moved) {
+      onDropSticker?.(a.u!, Math.round(a.nx!), Math.round(a.ny!))
+    }
+  }
+
+  return (
+    <SceneView
+      ref={svg} scene={scene} ctx={ctx} names={names} moving={moving} sel={moving ? null : sel} hl={hl}
+      className={[css.board, css['tool_' + tool], className].filter(Boolean).join(' ')}
+      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+      live={line && <path d={linePath(line)} fill="none" stroke={color === 'rainbow' ? 'url(#dhRainbow)' : color} strokeWidth={INK_W[width]} strokeLinecap="round" strokeLinejoin="round" opacity=".92" />}
+    />
+  )
+}

@@ -1,0 +1,29 @@
+{
+  "seasons": [
+    { "id": "spring", "name": "봄", "icon": "🌸", "phrase": "꽃 피는 봄" },
+    { "id": "summer", "name": "여름", "icon": "☀️", "phrase": "햇볕 쨍쨍 여름" },
+    { "id": "autumn", "name": "가을", "icon": "🍂", "phrase": "단풍 든 가을" },
+    { "id": "winter", "name": "겨울", "icon": "❄️", "phrase": "눈 오는 겨울" }
+  ],
+  "lands": [
+    { "id": "field", "name": "들판", "icon": "🌾", "horizon": 520, "traits": ["farm"] },
+    { "id": "mountain", "name": "산", "icon": "⛰️", "horizon": 560, "traits": ["forest"] },
+    { "id": "sea", "name": "바다", "icon": "🌊", "horizon": 430, "traits": ["water"], "water": { "kind": "band", "top": 600 } },
+    { "id": "volcano", "name": "화산", "icon": "🌋", "horizon": 560, "traits": ["hot"] },
+    { "id": "ice", "name": "얼음나라", "icon": "🧊", "horizon": 520, "traits": ["cold", "water"], "water": { "kind": "lake", "cx": 1120, "cy": 840, "rx": 300, "ry": 100 } },
+    { "id": "forest", "name": "숲", "icon": "🌳", "horizon": 540, "traits": ["forest"] }
+  ],
+  "skies": [
+    { "id": "day", "name": "낮", "icon": "🌤️" },
+    { "id": "sunset", "name": "노을", "icon": "🌇" },
+    { "id": "night", "name": "밤", "icon": "🌙" }
+  ],
+  "specials": [
+    { "id": "hot-spring", "season": "winter", "land": "volcano", "line": "눈 덮인 화산이다! 따뜻한 온천에서 김이 몽글몽글~", "fx": "spring" },
+    { "id": "melting", "season": "summer", "land": "ice", "line": "얼음나라에 여름이 왔어! 얼음이 살짝 녹고 있어~", "fx": "drip" },
+    { "id": "floes", "season": "winter", "land": "sea", "line": "바다에 얼음 조각이 둥둥 떠다녀!", "fx": "floes" },
+    { "id": "fireflies", "season": "spring", "land": "forest", "sky": "night", "line": "봄밤 숲에 반딧불이 놀러 왔어!", "fx": "fireflies" },
+    { "id": "red-mountain", "season": "autumn", "land": "mountain", "sky": "sunset", "line": "노을에 단풍산이 빨갛게 물들었어!", "fx": "leaves" },
+    { "id": "beach-day", "season": "summer", "land": "sea", "sky": "day", "line": "바닷가에서 물놀이하기 딱 좋은 날이야!", "fx": "waves" }
+  ]
+}

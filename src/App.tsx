@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { HashRouter, Navigate, Route, Routes } from 'react-router'
 import { Start } from './app/Start'
 import { Who } from './app/Who'
@@ -43,6 +43,9 @@ function VoiceSync() {
   return null
 }
 
+/* 개발용 점검 페이지 (/dev/monsters · /dev/worlds · /dev/stickers) — npm run dev 에서만, 배포 빌드에서는 빠짐 */
+const DevPages = import.meta.env.DEV ? lazy(() => import('./dev/DevPages')) : null
+
 export default function App() {
   return (
     <HashRouter>
@@ -59,6 +62,7 @@ export default function App() {
         <Route path="/sleep" element={<Sleepy />} />
         <Route path="/pin" element={<PinGuide />} />
         <Route path="/parent/*" element={<ParentOnly><ParentHome /></ParentOnly>} />
+        {DevPages && <Route path="/dev/:page" element={<Suspense fallback={null}><DevPages /></Suspense>} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </HashRouter>

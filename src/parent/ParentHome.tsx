@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useRef, useState, type ReactNode } from 'react'
 import { Route, Routes } from 'react-router'
 import { Tap } from '../shared/Tap'
 import { Friend, PALETTE } from '../shared/art/Art'
@@ -17,6 +17,9 @@ import { Recorder } from './Recorder'
 import { rescueStore } from './rescueSettings'
 import { PinGuide } from './PinGuide'
 import css from './parent.module.css'
+
+/* 블록 놀이 안 「괴물 그림판」, 따라 쓰기 안 「상상도화지」 설정 (부모 설정을 열 때만 불러옴) */
+const NewGamesSettings = lazy(() => import('./NewGamesSettings'))
 
 /* 부모 설정 (어른 확인을 통과해야 들어옴)
    /parent       설정
@@ -148,12 +151,12 @@ function Settings() {
                 return (
                   <Tap key={g.id} className="toggle" aria-pressed={on}
                     onTap={() => set({ gamesOff: on ? [...s.gamesOff, g.id] : s.gamesOff.filter((x) => x !== g.id) })}>
-                    <span className="box">{on ? '✔' : ''}</span><span>{g.name}</span>
+                    <span className="box">{on ? '✔' : ''}</span><span>{g.name}{g.host ? ` (${GAMES.find((h) => h.id === g.host)?.name} 안)` : ''}</span>
                   </Tap>
                 )
               })}
             </div>
-            <p className="note">끈 게임은 메인 화면에 나오지 않아요.</p>
+            <p className="note">끈 게임은 메인 화면에 나오지 않아요. 「… 안」 게임은 그 게임 첫 화면의 입구 버튼이 숨겨져요.</p>
           </Row>
 
           <Row title="공룡나라 › 공룡 도와주기">
@@ -163,6 +166,14 @@ function Settings() {
             <div className="name-row">끌어서 주기<Seg value={rs.drag ? 1 : 0} options={[[1, '켜기'], [0, '끄기']]} onChange={(v) => rescueStore.patch({ drag: v === 1 })} /></div>
             <div className="name-row">문지르기<Seg value={rs.rub ? 1 : 0} options={[[1, '켜기'], [0, '끄기 (톡톡 누르기만)']]} onChange={(v) => rescueStore.patch({ rub: v === 1 })} /></div>
             <p className="note">친구 목록은 public/legacy/dino/rescue.json 에 있어요. 아이별 기록은 공룡나라 안 ⚙️ 설정의 기록에 나와요.</p>
+          </Row>
+
+          <Row title="블록 놀이 › 괴물 그림판">
+            <Suspense fallback={<p className="note">불러오는 중…</p>}><NewGamesSettings which="monster" /></Suspense>
+          </Row>
+
+          <Row title="따라 쓰기 › 상상도화지">
+            <Suspense fallback={<p className="note">불러오는 중…</p>}><NewGamesSettings which="dohwaji" /></Suspense>
           </Row>
 
           <Row title="엄마·아빠 목소리 녹음">

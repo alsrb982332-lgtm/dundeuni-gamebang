@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Dundeuni } from '../shared/Dundeuni'
 import { guardFrame, hushFrame } from '../kids-mode/frameGuard'
-import type { LegacyGame } from './registry'
+import { GAMES, type LegacyGame } from './registry'
 import css from '../shared/shell.module.css'
 
 /* 1단계 게임: public/legacy/<id>/index.html 을 게임 화면 안에 그대로 띄움
    (같은 주소라 오프라인 저장·기록이 게임방과 함께 동작) */
-export function LegacyFrame({ game }: { game: LegacyGame }) {
+export function LegacyFrame({ game, onOpen }: { game: LegacyGame; onOpen?: (id: string) => void }) {
   const ref = useRef<HTMLIFrameElement>(null)
   const [ready, setReady] = useState(false)
 
@@ -14,6 +14,18 @@ export function LegacyFrame({ game }: { game: LegacyGame }) {
     const f = ref.current
     return () => hushFrame(f)
   }, [])
+
+  /* 게임 첫 화면의 입구 버튼 → 이 게임 안에 들어가는 게임 열기 (같은 주소에서 온 부탁만, 이 게임의 손님 게임만) */
+  useEffect(() => {
+    const on = (e: MessageEvent) => {
+      if (e.origin !== location.origin || e.source !== ref.current?.contentWindow) return
+      const d = e.data as { type?: string; id?: string } | null
+      if (d?.type !== 'dundeuni:open' || !d.id) return
+      if (GAMES.some((g) => g.id === d.id && g.host === game.id)) { hushFrame(ref.current); onOpen?.(d.id) }
+    }
+    window.addEventListener('message', on)
+    return () => window.removeEventListener('message', on)
+  }, [game.id, onOpen])
 
   return (
     <>

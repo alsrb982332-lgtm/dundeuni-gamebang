@@ -63,6 +63,12 @@
 | 4 | 마음 날씨 | `maeum-nalssi` | `legacy/maeum-nalssi/` |
 | 5 | 형아랑 같이 | `hyeonga-rang` | `legacy/hyeonga-rang-gachi/` |
 | 6 | 반짝반짝 생활 습관 놀이 | `banjjak-habits` | `legacy/banjjak-habits/` |
+| 7 | 괴물 그림판 (**블록 놀이 안**) | `monster-maker` | 새로 만듦 — `추가 개발 앱/05_괴물그림판_앱제작의뢰서.md` |
+| 8 | 상상도화지 (**따라 쓰기 안**) | `sangsang-dohwaji` | 새로 만듦 — `추가 개발 앱/06_상상도화지_앱제작의뢰서.md` |
+
+- 메인 화면 카드는 6개 그대로. 7·8번은 `registry.ts` 의 `host` 로 다른 게임 안에 넣음 → 그 게임 첫 화면의 입구 버튼(`subDoor`, postMessage `dundeuni:open`)으로 열고, 집 버튼은 그 게임으로 돌아감.
+- `추가 개발 앱/` 폴더도 저장소 제외(의뢰서에 아이 실명). 의뢰서의 아이 이름은 코드에서 「형」「동생」(`hyeong`·`dong`)으로 씀.
+- 개발용 점검 페이지(`npm run dev` 에서만): `#/dev/monsters` · `#/dev/worlds` · `#/dev/stickers` · `#/dev/scene` · `#/dev/deco` · `#/dev/maker`
 
 ## 3. 원본 보호 (중요)
 

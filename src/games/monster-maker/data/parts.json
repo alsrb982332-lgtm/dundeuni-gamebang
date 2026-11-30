@@ -1,0 +1,25 @@
+{
+  "head": [
+    { "id": "A", "name": "왕눈이 머리", "nick": "왕눈", "color": "#F9CFE0", "top": -116, "sound": "뾰롱?", "sfx": "sparkle", "fx": "blink", "pitch": 1.6, "rate": 0.9 },
+    { "id": "B", "name": "하마입 머리", "nick": "하마", "color": "#C9DCF6", "top": -104, "sound": "하아암~", "sfx": "boing", "fx": "yawn", "pitch": 0.7, "rate": 0.75 },
+    { "id": "C", "name": "브로콜리 머리", "nick": "뽀글", "color": "#FCE3C0", "top": -132, "sound": "뽀글뽀글~", "sfx": "bubble", "fx": "curl", "pitch": 1.35, "rate": 1.0 },
+    { "id": "D", "name": "별사탕 머리", "nick": "별사탕", "color": "#FFE48C", "top": -124, "sound": "반짝!", "sfx": "sparkle", "fx": "twinkle", "pitch": 1.25, "rate": 0.8 }
+  ],
+  "body": [
+    { "id": "1", "name": "젤리 몸통", "nick": "젤리", "color": "#AEDFF4", "seam": "jelly", "fx": "bubbles", "food": "candy", "tickle": "출렁출렁~ 히히히, 간지러워!",
+      "sockets": { "neck": { "x": 150, "y": 150, "w": 96 }, "hip": { "x": 150, "y": 316, "w": 120 }, "back": { "x": 150, "y": 214 } } },
+    { "id": "2", "name": "털뭉치 몸통", "nick": "털뭉치", "color": "#E6C9F3", "seam": "fur", "fx": "fur", "food": "cookie", "tickle": "히히히, 털이 간질간질해!",
+      "sockets": { "neck": { "x": 150, "y": 148, "w": 106 }, "hip": { "x": 150, "y": 318, "w": 130 }, "back": { "x": 150, "y": 212 } } },
+    { "id": "3", "name": "수박 몸통", "nick": "수박", "color": "#86CF84", "seam": "melon", "fx": "seeds", "food": "melon", "tickle": "히히히! 수박씨가 톡톡 튀어!",
+      "sockets": { "neck": { "x": 150, "y": 152, "w": 90 }, "hip": { "x": 150, "y": 314, "w": 116 }, "back": { "x": 150, "y": 216 } } }
+  ],
+  "leg": [
+    { "id": "s", "name": "스프링 다리", "nick": "통통", "color": "#FFB3C7", "sound": "통! 통!", "sfx": "tong", "fx": "bounce" },
+    { "id": "d", "name": "오리발 다리", "nick": "뒤뚱", "color": "#FFD166", "sound": "꽥꽥!", "sfx": "quack", "fx": "waddle" }
+  ],
+  "extra": [
+    { "id": "r", "name": "무지개 뿔", "nick": "무지개", "color": "#FFB7B2", "sound": "무지개 퐁!", "sfx": "sparkle", "fx": "rainbow" },
+    { "id": "b", "name": "나비 날개", "nick": "나비", "color": "#F6C6EA", "sound": "팔랑팔랑~", "sfx": "whoosh", "fx": "fly" }
+  ],
+  "paints": ["#F9C6DA", "#B9E0F7", "#C9EBA6", "#FFE58F", "#D9C7F5", "#FFCBA0"]
+}

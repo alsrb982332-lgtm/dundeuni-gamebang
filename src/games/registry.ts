@@ -8,7 +8,9 @@ import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
      → src/games/<id>/index.tsx 의 기본 내보내기 컴포넌트 (필요할 때만 불러옴: React.lazy)
 
    art: 카드 그림 (src/shared/art/svg.ts 의 GAME_ART 이름, 보통 id 와 같음)
-   together: 「둘이 같이」를 골랐을 때 강조할 게임 */
+   together: 「둘이 같이」를 골랐을 때 강조할 게임
+   host: 메인 카드 없이 다른 게임 「안에」 들어가는 게임 — 그 게임 첫 화면의 입구 버튼으로 열고, 집 버튼을 누르면 그 게임으로 돌아감
+         (1단계 복사본의 입구 버튼은 postMessage {type:'dundeuni:open', id} 로 게임방에 부탁함 — LegacyFrame) */
 
 export type GameProps = { onExit: () => void }
 
@@ -18,6 +20,7 @@ type Base = {
   art?: string
   color: string
   together?: boolean
+  host?: string
 }
 export type LegacyGame = Base & { kind: 'legacy'; src: string }
 export type ModuleGame = Base & { kind: 'module'; component: LazyExoticComponent<ComponentType<GameProps>> }
@@ -30,6 +33,12 @@ export const GAMES: Game[] = [
   { id: 'maeum-nalssi', name: '마음 날씨', color: '#E9B92A', kind: 'module', component: lazy(() => import('./maeum-nalssi')) },
   { id: 'hyeonga-rang', name: '형아랑 같이', color: '#DE7BA8', kind: 'module', component: lazy(() => import('./hyeonga-rang')), together: true },
   { id: 'banjjak-habits', name: '반짝반짝 습관 놀이', color: '#9D7FDA', kind: 'module', component: lazy(() => import('./banjjak-habits')) },
+  /* 다른 게임 안에 들어가는 게임 (메인 카드 없음) */
+  { id: 'monster-maker', name: '괴물 그림판', color: '#9D7FDA', kind: 'module', component: lazy(() => import('./monster-maker')), host: 'blocks' },
+  { id: 'sangsang-dohwaji', name: '상상도화지', color: '#5DBB6B', kind: 'module', component: lazy(() => import('./sangsang-dohwaji')), host: 'trace' },
 ]
+
+/** 메인 화면에 카드로 나오는 게임 */
+export const MAIN_GAMES = GAMES.filter((g) => !g.host)
 
 export const gameById = (id: string | undefined) => GAMES.find((g) => g.id === id)

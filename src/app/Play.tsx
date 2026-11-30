@@ -15,7 +15,7 @@ export function Play() {
   const go = useGo()
   const s = useSettings()
   const game = gameById(id)
-  const blocked = !game || s.gamesOff.includes(game.id)
+  const blocked = !game || s.gamesOff.includes(game.id) || (!!game.host && s.gamesOff.includes(game.host))
   const over = isOver(playTimeStore.get(), s.dailyLimitMin)
 
   useEffect(() => {
@@ -24,11 +24,12 @@ export function Play() {
   }, [blocked, over]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!game || blocked || over) return null
 
-  const home = () => go('/main')
+  /* 다른 게임 안에 들어간 게임은 집 버튼을 누르면 그 게임으로 돌아감 */
+  const home = () => go(game.host ? '/play/' + game.host : '/main')
   return (
     <GameShell onHome={home} onTimeUp={() => go('/sleep')} color={game.color}>
       {game.kind === 'legacy' ? (
-        <LegacyFrame key={game.id} game={game} />
+        <LegacyFrame key={game.id} game={game} onOpen={(g) => go('/play/' + g)} />
       ) : (
         <Suspense fallback={<div className={css.center}><Dundeuni face="cheer" className={css.emptyPic} /></div>}>
           <game.component onExit={home} />

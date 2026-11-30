@@ -1,0 +1,80 @@
+[
+  {
+    "id": "zoo", "name": "동물원 만들기", "icon": "🦁", "badge": "동물원 원장님",
+    "world": { "season": "spring", "land": "field", "sky": "day" },
+    "preset": [{ "id": "zoogate", "x": 260, "y": 640 }, { "id": "road", "x": 800, "y": 960 }],
+    "asks": [
+      { "drawer": "play", "want": ["fence"], "line": "사자가 살 집을 만들어 줄까? 울타리를 붙여 보자!" },
+      { "drawer": "animal", "want": ["lion"], "line": "사자를 데려와 볼까?" },
+      { "drawer": "animal", "want": ["giraffe", "penguin", "elephant", "monkey", "zebra", "panda"], "line": "기린, 펭귄 친구도 데려올까?" },
+      { "drawer": "people", "want": ["zookeeper"], "line": "사육사 선생님도 필요해!" }
+    ],
+    "dong": [0, 1, 3],
+    "finale": "ribbon", "done": "동물원 문을 열어요! 리본을 싹둑 잘라 볼까?", "after": "와~ 동물원에 손님들이 왔어! 동물들이 인사해요!"
+  },
+  {
+    "id": "park", "name": "공원 만들기", "icon": "🛝", "badge": "공원 관리인",
+    "world": { "season": "summer", "land": "field", "sky": "day" },
+    "preset": [{ "id": "road", "x": 800, "y": 950 }],
+    "asks": [
+      { "drawer": "play", "want": ["slide"], "line": "미끄럼틀을 놓아 볼까?" },
+      { "drawer": "play", "want": ["swing", "seesaw"], "line": "그네나 시소도 있으면 좋겠다!" },
+      { "drawer": "play", "want": ["fountain"], "line": "분수도 만들어 볼까?" },
+      { "drawer": "nature", "want": ["tree", "flower"], "line": "나무랑 꽃을 심어 보자!" },
+      { "drawer": "play", "want": ["bench"], "line": "쉬어 갈 벤치도 놓아 줄까?" },
+      { "drawer": "people", "want": ["kid-a", "kid-b", "baby", "mom", "dad", "grandma", "grandpa"], "line": "이제 사람들이 놀러 올 차례야!" }
+    ],
+    "finale": "party", "done": "공원 완성! 친구들이 신나게 놀아요~"
+  },
+  {
+    "id": "town", "name": "우리 동네 만들기", "icon": "🏘️", "badge": "우리 동네 이장님",
+    "world": { "season": "spring", "land": "field", "sky": "day" },
+    "preset": [{ "id": "road", "x": 800, "y": 940 }],
+    "asks": [
+      { "drawer": "building", "want": ["house", "apartment"], "line": "우리 집을 먼저 지어 볼까?" },
+      { "drawer": "building", "want": ["daycare", "school"], "line": "어린이집도 있으면 좋겠다!" },
+      { "drawer": "building", "want": ["hospital"], "line": "아플 때 가는 병원도 필요해!" },
+      { "drawer": "building", "want": ["firestation"], "line": "소방서도 지어 줄까?" },
+      { "drawer": "building", "want": ["bakery", "mart"], "line": "맛있는 빵집도 하나!" },
+      { "drawer": "vehicle", "want": ["bus"], "line": "버스가 동네를 돌아다니게 해 볼까?" }
+    ],
+    "finale": "party", "done": "우리 동네 완성! 일하는 사람들이 인사해요. 나는 소방관이야, 불조심!"
+  },
+  {
+    "id": "farm", "name": "농장 만들기", "icon": "🐄", "badge": "꼬마 농부",
+    "world": { "season": "spring", "land": "field", "sky": "day" },
+    "preset": [],
+    "asks": [
+      { "drawer": "building", "want": ["barn"], "line": "동물들이 쉴 헛간을 지어 볼까?" },
+      { "drawer": "animal", "want": ["cow", "pig", "chicken", "sheep"], "line": "소, 돼지, 닭, 양을 데려와 볼까?" },
+      { "drawer": "nature", "want": ["garden"], "line": "채소를 키울 텃밭도 만들자!" },
+      { "drawer": "vehicle", "want": ["tractor"], "line": "트랙터도 있어야지!" }
+    ],
+    "finale": "party", "done": "농장 완성! 닭이 알을 낳고, 텃밭 채소가 쑥쑥 자라요!"
+  },
+  {
+    "id": "beach", "name": "바닷가 만들기", "icon": "🏖️", "badge": "등대지기",
+    "world": { "season": "summer", "land": "sea", "sky": "day" },
+    "preset": [],
+    "asks": [
+      { "drawer": "building", "want": ["lighthouse"], "line": "바닷가에 등대를 세워 볼까?" },
+      { "drawer": "vehicle", "want": ["boat"], "line": "배를 띄워 보자!" },
+      { "drawer": "animal", "want": ["fish", "whale"], "line": "물고기랑 고래도 놀러 오라고 할까?" },
+      { "drawer": "play", "want": ["parasol"], "line": "햇볕을 가려 줄 파라솔도!" },
+      { "drawer": "people", "want": ["kid-a", "kid-b", "baby", "mom", "dad", "grandma", "grandpa"], "line": "바닷가에 놀러 온 사람들도 데려오자!" }
+    ],
+    "finale": "party", "done": "바닷가 완성! 고래가 물을 뿜고 갈매기가 날아요!"
+  },
+  {
+    "id": "amusement", "name": "놀이공원 만들기", "icon": "🎡", "badge": "놀이공원 사장님",
+    "world": { "season": "autumn", "land": "field", "sky": "sunset" },
+    "preset": [{ "id": "road", "x": 800, "y": 950 }],
+    "asks": [
+      { "drawer": "play", "want": ["carousel"], "line": "빙글빙글 회전목마를 놓아 볼까?" },
+      { "drawer": "play", "want": ["ferris"], "line": "높이높이 관람차도!" },
+      { "drawer": "play", "want": ["balloons"], "line": "알록달록 풍선 가게도 있으면 좋겠다!" },
+      { "drawer": "vehicle", "want": ["train"], "line": "칙칙폭폭 기차도 달리게 하자!" }
+    ],
+    "finale": "night", "done": "밤이 됐어! 놀이기구에 반짝반짝 불이 켜졌어요~"
+  }
+]

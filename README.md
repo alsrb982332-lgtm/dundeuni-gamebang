@@ -5,6 +5,7 @@ PC에서 고쳐서 올리면(배포) 태블릿에 자동으로 반영돼요.
 
 - 주소: **https://alsrb982332-lgtm.github.io/dundeuni-gamebang/**
 - 게임: 든든 공룡나라 · 따라 쓰기 놀이 · 든든 블록 놀이 · 마음 날씨 · 형아랑 같이 · 반짝반짝 습관 놀이
+  - 게임 안의 게임: **괴물 그림판**(블록 놀이 첫 화면의 입구 버튼) · **상상도화지**(따라 쓰기 첫 화면의 입구 버튼)
 
 ---
 
@@ -69,6 +70,7 @@ npm run build           (배포용 파일 만들기)
 
 - HTML 파일 하나짜리 게임은 `public/legacy/my-game/index.html` 에 넣어요.
 - 카드 그림은 `src/shared/art/svg.ts` 의 `GAME_ART` 에 같은 id 로 추가해요 (없으면 든든이 그림).
+- 메인 카드 없이 **다른 게임 안에** 넣으려면 `host: '그 게임 id'` 를 붙여요 (예: 괴물 그림판 = `host: 'blocks'`). 그 게임 첫 화면의 입구 버튼으로 들어가고, 집 버튼을 누르면 그 게임으로 돌아가요.
 
 ## 7. 상황·습관 데이터 추가
 
@@ -108,6 +110,25 @@ npm run build           (배포용 파일 만들기)
 - `dino`: 공룡 도감에 있는 이름 · `world`: grassland(초원)·forest(숲)·sea(바다)·volcano(화산 마을)·sky(하늘)
 - `tools`: grass·leaf·meat·fish·water·medicine·shot·bandage·blanket·ointment·hug·scissors (여러 개면 그중 아무거나 정답)
 - `action`: feed(먹이기)·heal(치료)·rub(문지르기)·cover(덮어 주기)·hug(안아 주기)·free(풀어 주기) · `modes`: dong(동생)·hyeong(형)
+
+**괴물 그림판 부품** — `src/games/monster-maker/data/parts.json` 에 부품을 하나 추가하면 조합이 저절로 늘어요 (머리 하나 = 12마리 더).
+이름·대사가 없는 조합은 「다리 별명 + 몸통 별명 + 머리 별명(이)」 자동 이름(예: 통통 젤리구름이)을 쓰고, 어른 설정에 목록이 나와요. 이름은 `monsters.json` 에 넣으면 돼요.
+그림은 `src/games/monster-maker/MonsterArt.tsx` 에 같은 id 로 그려야 해요 (없으면 빈 칸).
+
+```json
+{ "id": "E", "name": "구름 머리", "nick": "구름", "color": "#EAF2FF", "top": -120, "sound": "몽글몽글~", "sfx": "bubble", "fx": "blink", "pitch": 1.3 }
+```
+
+**상상도화지 스티커** — `src/games/sangsang-dohwaji/data/stickers.json` 에 하나 추가하면 코드 수정 없이 서랍에 나와요 (그림이 아직 없으면 별 동그라미).
+
+```json
+{ "id": "kangaroo", "drawer": "animal", "name": "캥거루", "place": "ground", "h": 160, "counter": "마리", "motion": "hop", "likes": ["hot"], "tap": "깡충!", "hint": "캥거루는 주머니가 있어~" }
+```
+
+- `place`: ground(땅)·road(길)·water(물 — 없으면 연못을 같이 만듦)·sky(하늘)·rail(기찻길을 같이 깖) · `h`: 키 (도화지 높이 1000 기준)
+- `motion`: drive·fly·float·swim·walk·wander·hop·bob·sway·wave·drift·none · `likes`: cold·hot·water·forest·farm·home (동물이 사는 곳)
+
+**상상도화지 만들기 놀이** — `projects.json` 에 나라(world)·미리 놓을 것(preset)·든든이 부탁(asks)을 적으면 놀이가 하나 늘어요.
 
 ## 8. 문제가 생겼을 때
 

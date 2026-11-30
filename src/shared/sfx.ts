@@ -120,6 +120,18 @@ export const sfx = {
   sseuk() { noise(0.18, 0.08, 0, 2500, 0.6); noise(0.18, 0.08, 0.26, 2200, 0.6) },
   /** 딸깍 (상자·뚜껑) */
   click() { tone(1400, 0.04, 'square', 0.04); tone(900, 0.05, 'square', 0.03, 0.05) },
+  /** 꽥꽥 (오리발) */
+  quack() { [0, 0.2].forEach((w) => tone(520, 0.12, 'sawtooth', 0.035, w, 380)) },
+  /** 통! (튕겨 나가기·용수철) */
+  tong() { tone(240, 0.14, 'sine', 0.12, 0, 520) },
+  /** 슥 (크레용) */
+  crayon() { noise(0.09, 0.05, 0, 3200, 0.8) },
+  /** 쿵 (도장) */
+  stamp() { tone(150, 0.12, 'sine', 0.13, 0, 90) },
+  /** 스르륵 (배경 바뀜) */
+  swish() { noise(0.6, 0.04, 0, 1200, 0.5) },
+  /** 빵빵 (작게) */
+  beep() { [0, 0.22].forEach((w) => tone(440, 0.12, 'triangle', 0.06, w)) },
 }
 
 export type SfxName = keyof typeof sfx

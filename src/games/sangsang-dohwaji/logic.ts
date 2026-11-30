@@ -1,0 +1,299 @@
+import { hasBatchim, josa } from '../../shared/useVoice'
+import WORLDS_JSON from './data/worlds.json'
+import STICKERS_JSON from './data/stickers.json'
+import PROJECTS_JSON from './data/projects.json'
+
+/* 상상도화지 규칙 (화면과 분리된 순수 함수 — Vitest 로 시험)
+   기준: 추가 개발 앱/06_상상도화지_앱제작의뢰서.md
+   도화지 = 1600 × 1000 논리 좌표 (16:10). 스티커 위치(x, y)는 「발 밑 가운데」 */
+
+export const W = 1600
+export const H = 1000
+
+/* ---------- 데이터 ---------- */
+export type Season = 'spring' | 'summer' | 'autumn' | 'winter'
+export type LandId = 'field' | 'mountain' | 'sea' | 'volcano' | 'ice' | 'forest'
+export type SkyId = 'day' | 'sunset' | 'night'
+export type World = { season: Season; land: LandId; sky: SkyId }
+export type Weather = 'clear' | 'rain' | 'snow' | 'wind' | 'rainbow'
+
+type Water = { kind: 'band'; top: number } | { kind: 'lake'; cx: number; cy: number; rx: number; ry: number }
+export type Land = { id: LandId; name: string; icon: string; horizon: number; traits: string[]; water?: Water }
+export type Special = { id: string; season?: Season; land?: LandId; sky?: SkyId; line: string; fx: string }
+export const WORLDS = WORLDS_JSON as unknown as {
+  seasons: { id: Season; name: string; icon: string; phrase: string }[]
+  lands: Land[]
+  skies: { id: SkyId; name: string; icon: string }[]
+  specials: Special[]
+}
+
+export type Place = 'ground' | 'road' | 'water' | 'sky' | 'rail'
+export type StickerDef = {
+  id: string; drawer: string; name: string; place: Place; h: number; counter: string; motion: string
+  likes?: string[]; tap?: string; hint?: string; sfx?: string; lit?: boolean; siren?: boolean
+  dong?: boolean; person?: boolean; family?: string; flat?: boolean; road?: boolean; hidden?: boolean; virtual?: boolean
+}
+export const STICKER_DATA = STICKERS_JSON as unknown as { drawers: { id: string; name: string; icon: string; dong?: boolean }[]; stickers: StickerDef[] }
+export const STICKERS = STICKER_DATA.stickers
+export const stickerById = (id: string) => STICKERS.find((s) => s.id === id)
+
+export type Ask = { drawer: string; want: string[]; line: string }
+export type Project = {
+  id: string; name: string; icon: string; badge: string; world: World
+  preset: { id: string; x: number; y: number }[]; asks: Ask[]; dong?: number[]
+  finale: 'ribbon' | 'party' | 'night'; done: string; after?: string
+}
+export const PROJECTS = PROJECTS_JSON as unknown as Project[]
+
+export const landOf = (id: LandId) => WORLDS.lands.find((l) => l.id === id) ?? WORLDS.lands[0]
+export const allWorlds = (): World[] =>
+  WORLDS.seasons.flatMap((s) => WORLDS.lands.flatMap((l) => WORLDS.skies.map((k) => ({ season: s.id, land: l.id, sky: k.id }))))
+
+/** 특별한 나라 (조합을 고르면 든든이 한마디 + 작은 연출) */
+export const specialOf = (w: World) =>
+  WORLDS.specials.find((s) => (!s.season || s.season === w.season) && (!s.land || s.land === w.land) && (!s.sky || s.sky === w.sky)) ?? null
+
+/** 나라의 성질: 동물이 사는 곳 판정에 씀 */
+export function traitsOf(w: World) {
+  const t = new Set(landOf(w.land).traits)
+  if (w.season === 'winter') t.add('cold')
+  if (w.season === 'summer' && w.land !== 'ice') t.add('hot')
+  if (w.land === 'ice') t.delete('hot')
+  return t
+}
+
+/* ---------- 장면 ---------- */
+export type Placed = { u: number; id: string; x: number; y: number; s: 0 | 1 | 2; f: boolean; m?: { id: string; color?: string } }
+export type Ink =
+  | { t: 'line'; c: string; w: 1 | 2; p: number[] } // p = [x0,y0,x1,y1,…] (정수)
+  | { t: 'stamp'; k: string; c: string; x: number; y: number }
+export type Scene = { v: 1; world: World; weather: Weather; stickers: Placed[]; ink: Ink[]; project?: string; done?: number }
+export const MAX_STICKERS = 60
+export const SIZES = [0.72, 1, 1.4] as const
+
+export const newScene = (world: World): Scene => ({ v: 1, world, weather: 'clear', stickers: [], ink: [] })
+let uid = 1
+export const nextU = (sc: Scene) => Math.max(uid, ...sc.stickers.map((s) => s.u + 1))
+
+/** 원근: 아래쪽(y 가 큰) 스티커가 앞 */
+export const depthSort = (list: Placed[]) => [...list].sort((a, b) => a.y - b.y || a.u - b.u)
+
+/* ---------- 자동 자리 잡기 (탭으로 붙일 때) ---------- */
+export type Rnd = () => number
+const within = (a: number, b: number, r: number) => a + (b - a) * r
+
+/** 물이 있는 곳 (없으면 null) */
+export function waterSpot(w: World, rnd: Rnd): { x: number; y: number } | null {
+  const water = landOf(w.land).water
+  if (!water) return null
+  if (water.kind === 'band') return { x: within(160, W - 160, rnd()), y: within(water.top + 90, H - 40, rnd()) }
+  const a = rnd() * Math.PI * 2
+  const r = Math.sqrt(rnd()) * 0.7
+  return { x: water.cx + Math.cos(a) * water.rx * r, y: water.cy + Math.sin(a) * water.ry * r + water.ry * 0.3 }
+}
+
+/** 땅 위 (물 위는 피함) */
+export function groundSpot(w: World, rnd: Rnd) {
+  const land = landOf(w.land)
+  const top = land.horizon + 70
+  const bottom = land.water?.kind === 'band' ? land.water.top - 10 : H - 30
+  for (let i = 0; i < 8; i++) {
+    const p = { x: within(130, W - 130, rnd()), y: within(top, bottom, rnd()) }
+    const wt = land.water
+    if (wt?.kind === 'lake' && ((p.x - wt.cx) / wt.rx) ** 2 + ((p.y - wt.cy) / wt.ry) ** 2 < 1.3) continue
+    return p
+  }
+  return { x: within(130, W / 2, rnd()), y: within(top, bottom, rnd()) }
+}
+
+export const skySpot = (w: World, rnd: Rnd) => ({ x: within(160, W - 160, rnd()), y: within(150, landOf(w.land).horizon - 90, rnd()) })
+
+/** 탭으로 붙일 때 어디에 붙을지. extra = 같이 생기는 것 (물이 없으면 연못, 기차면 기찻길) */
+export function autoPlace(def: StickerDef, sc: Scene, rnd: Rnd = Math.random): { x: number; y: number; extra?: { id: string; x: number; y: number } } {
+  const w = sc.world
+  if (def.place === 'sky') return skySpot(w, rnd)
+  if (def.place === 'water') {
+    const sp = waterSpot(w, rnd)
+    if (sp) return sp
+    const pond = sc.stickers.find((s) => s.id === 'pond')
+    if (pond) return { x: pond.x + within(-50, 50, rnd()), y: pond.y - 6 }
+    const g = groundSpot(w, rnd)
+    return { ...g, extra: { id: 'pond', x: g.x, y: g.y + 20 } }
+  }
+  if (def.place === 'rail') {
+    const rail = sc.stickers.find((s) => s.id === 'rail')
+    if (rail) return { x: within(260, W - 260, rnd()), y: rail.y - 4 }
+    const y = landOf(w.land).water?.kind === 'band' ? 560 : H - 60
+    return { x: within(300, W - 300, rnd()), y: y - 4, extra: { id: 'rail', x: W / 2, y } }
+  }
+  if (def.place === 'road') {
+    const roads = sc.stickers.filter((s) => stickerById(s.id)?.road)
+    if (roads.length) { const r = roads[Math.floor(rnd() * roads.length)]; return { x: Math.max(120, Math.min(W - 120, r.x + within(-260, 260, rnd()))), y: r.y - 12 } }
+  }
+  return groundSpot(w, rnd)
+}
+
+/** 끌어서 놓은 곳이 그 스티커에 어울리지 않을 때 웃긴 반응 (예: 하늘에 자동차) */
+export function placeJoke(def: StickerDef, y: number, w: World) {
+  const horizon = landOf(w.land).horizon
+  if ((def.place === 'road' || def.place === 'rail') && y < horizon - 40) return 'sky-car'
+  return null
+}
+
+/* ---------- 동물이 사는 곳 (벌 없음, 웃긴 반응 + 한마디) ---------- */
+export function habitat(def: StickerDef, w: World): 'happy' | 'hot' | 'cold' | null {
+  if (!def.likes?.length) return null
+  const t = traitsOf(w)
+  if (def.likes.some((k) => t.has(k))) return 'happy'
+  if (def.likes.includes('cold') && t.has('hot')) return 'hot'
+  if (def.likes.includes('cold') && !t.has('cold')) return 'hot'
+  if (!def.likes.includes('cold') && t.has('cold') && def.likes.includes('hot')) return 'cold'
+  return null
+}
+export function habitatLine(def: StickerDef, w: World, kind: 'happy' | 'hot' | 'cold') {
+  const place = landOf(w.land).name
+  if (kind === 'happy') return `${josa(def.name, '이')} ${place}에서 신났대!`
+  if (kind === 'hot') return `앗 뜨거! ${josa(def.name, '은')} 추운 곳을 좋아한대. 그래도 놀러 왔구나!`
+  return `으슬으슬~ ${josa(def.name, '은')} 따뜻한 곳을 좋아한대. 그래도 놀러 왔구나!`
+}
+
+/** 이 점이 물 위인지 (바다·얼음 호수) */
+export function inWater(w: World, x: number, y: number) {
+  const water = landOf(w.land).water
+  if (!water) return false
+  if (water.kind === 'band') return y > water.top + 10
+  return ((x - water.cx) / water.rx) ** 2 + ((y - water.cy) / water.ry) ** 2 < 1
+}
+
+/** 서랍에 나오는 스티커 (부모가 끈 것·숨은 것 빼고, 동생 모드는 서랍마다 6개) */
+export function drawerList(drawer: string, mode: Mode, off: string[] = []) {
+  const all = STICKERS.filter((s) => s.drawer === drawer && !s.hidden && !s.virtual && !off.includes(s.id))
+  if (mode !== 'dong') return all
+  return [...all.filter((s) => s.dong), ...all.filter((s) => !s.dong)].slice(0, 6)
+}
+
+/* ---------- 이야기 들려주기 (규칙으로 문장 조립, 인터넷·AI 없음) ---------- */
+const NATIVE = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열']
+/** 고유어 수 (10 이하), 넘으면 숫자 */
+export const countWord = (n: number, counter: string) => `${n <= 10 ? NATIVE[n] : n} ${counter}`
+
+export function worldPhrase(w: World) {
+  const s = WORLDS.seasons.find((x) => x.id === w.season)!
+  const l = landOf(w.land)
+  return `${s.phrase} ${l.name}`
+}
+
+/** 이름 + 수 + 조사: (펭귄, 3, 마리, 가) → 「펭귄 세 마리가」, 1개면 「펭귄 한 마리가」 */
+export function nounCount(name: string, n: number, counter: string, tail: string) {
+  const phrase = `${name} ${countWord(n, counter)}`
+  return josa(phrase, tail)
+}
+
+type Group = { def: StickerDef; n: number; name: string; first: number }
+export function groupsOf(sc: Scene, names: Record<string, string> = {}): Group[] {
+  const m = new Map<string, Group>()
+  sc.stickers.forEach((p, i) => {
+    const def = stickerById(p.id)
+    if (!def || def.hidden || def.flat) return
+    const key = p.m ? 'monster:' + p.m.id : p.id
+    const name = p.m ? names['monster:' + p.m.id] ?? '괴물' : names[p.id] ?? def.name
+    const g = m.get(key)
+    if (g) g.n++
+    else m.set(key, { def, n: 1, name, first: i })
+  })
+  return [...m.values()].sort((a, b) => b.n - a.n || a.first - b.first)
+}
+
+export function storyOf(sc: Scene, names: Record<string, string> = {}): string[] {
+  const w = sc.world
+  const where = worldPhrase(w) + (w.sky === 'night' ? '의 밤' : w.sky === 'sunset' ? '의 노을' : '')
+  const groups = groupsOf(sc, names)
+  const out: string[] = []
+  if (!groups.length) return [`${josa(where, '은')} 아직 조용해요. 다음엔 친구들을 데려와 볼까?`]
+  const monsters = groups.filter((g) => g.def.drawer === 'monster')
+  const rest = groups.filter((g) => g.def.drawer !== 'monster').slice(0, 3)
+  rest.forEach((g, i) => {
+    const d = g.def
+    const subj = nounCount(g.name, g.n, d.counter, '이')
+    const lead = i === 0 ? `${where}에 ` : ''
+    if (d.drawer === 'animal' || d.person) {
+      if (d.place === 'sky') out.push(`${lead}하늘에는 ${subj} 훨훨 날아요.`)
+      else if (d.place === 'water') out.push(`${lead}물에는 ${subj} 둥실둥실 놀아요.`)
+      else out.push(`${lead}${subj} 살아요.`)
+    } else if (d.drawer === 'vehicle') {
+      if (d.place === 'sky') out.push(`${lead}하늘에는 ${subj} 둥실 떠 있어요.`)
+      else if (d.place === 'water') out.push(`${lead}물 위에는 ${subj} 떠 있어요.`)
+      else out.push(`${lead}${subj} 부릉부릉 달려요.`)
+    } else out.push(`${lead}${subj} 있어요.`)
+  })
+  for (const g of monsters.slice(0, 2)) out.push(`그리고 ${josa(g.name, '이')} 놀러 왔어요!`)
+  out.push('정말 멋진 나라야!')
+  return out
+}
+
+/* ---------- 찾기·세기 놀이 (내 그림에 있는 스티커로만) ---------- */
+export type Quiz = { kind: 'find'; id: string; name: string; hint?: string } | { kind: 'count'; id: string; name: string; n: number; counter: string }
+export function makeQuiz(sc: Scene, opts: { count: boolean; max: number; names?: Record<string, string> }, rnd: Rnd = Math.random): Quiz[] {
+  const groups = groupsOf(sc, opts.names).filter((g) => g.def.drawer !== 'monster')
+  if (!groups.length) return []
+  const shuffled = [...groups].sort(() => rnd() - 0.5)
+  const out: Quiz[] = []
+  const finds = shuffled.filter((g) => g.n === 1 || !opts.count).slice(0, opts.count ? 1 : 2)
+  for (const g of finds) out.push({ kind: 'find', id: g.def.id, name: g.name, hint: g.def.hint })
+  if (opts.count) {
+    const c = shuffled.find((g) => g.n >= 2 && g.n <= opts.max)
+    if (c) out.push({ kind: 'count', id: c.def.id, name: c.name, n: c.n, counter: c.def.counter })
+    else if (shuffled[1]) out.push({ kind: 'find', id: shuffled[1].def.id, name: shuffled[1].name, hint: shuffled[1].def.hint })
+  }
+  return out.slice(0, 3)
+}
+
+/* ---------- 지우개: 이 점 근처의 크레용 선·도장 ---------- */
+export function eraseAt(ink: Ink[], x: number, y: number, r = 34): Ink[] {
+  const r2 = r * r
+  return ink.filter((k) => {
+    if (k.t === 'stamp') return (k.x - x) ** 2 + (k.y - y) ** 2 > r2 * 2
+    for (let i = 0; i < k.p.length; i += 2) if ((k.p[i] - x) ** 2 + (k.p[i + 1] - y) ** 2 < r2) return false
+    return true
+  })
+}
+
+/** 크레용 점 줄이기: 이전 점과 gap 이상 떨어진 점만 */
+export function addPoint(p: number[], x: number, y: number, gap = 7) {
+  const n = p.length
+  if (n >= 2 && (p[n - 2] - x) ** 2 + (p[n - 1] - y) ** 2 < gap * gap) return p
+  p.push(Math.round(x), Math.round(y))
+  return p
+}
+
+/* ---------- 되돌리기 (장면 기록 스택, 최소 20단계) ---------- */
+export const UNDO_MAX = 30
+export function pushUndo(stack: Scene[], sc: Scene) { return [...stack, sc].slice(-UNDO_MAX) }
+
+/* ---------- 레벨 (형 모드, 아이 화면에 숫자 안 보임) — 만들기 놀이 완성 횟수로 천천히 ---------- */
+export function levelOf(projectsDone: number, override = 0) {
+  if (override >= 1 && override <= 5) return override
+  return Math.min(5, 1 + Math.floor(projectsDone / 1.5))
+}
+export type Mode = 'dong' | 'hyeong'
+export const rules = (mode: Mode, level: number) => ({
+  pickSeason: mode === 'hyeong',
+  pickSky: mode === 'hyeong' && level >= 3,
+  drag: mode === 'hyeong',
+  resize: mode === 'hyeong' && level >= 3,
+  weather: mode === 'hyeong' && level >= 2,
+  habitat: mode === 'hyeong',
+  quiz: mode === 'hyeong',
+  quizCount: mode === 'hyeong' && level >= 3,
+  countMax: level >= 5 ? 10 : 5,
+  allColors: mode === 'hyeong',
+  widths: mode === 'hyeong' && level >= 3,
+  drawers: mode === 'dong' ? STICKER_DATA.drawers.filter((d) => d.dong).map((d) => d.id) : STICKER_DATA.drawers.map((d) => d.id),
+  perDrawer: mode === 'dong' ? 6 : 99,
+  projects: mode === 'dong' ? ['zoo'] : level >= 3 ? PROJECTS.map((p) => p.id) : ['zoo', 'park', 'farm'],
+})
+
+/** 「둘이 같이」 나 이름 자리(형·동생) 채우기 */
+export const fillName = (name: string, names: Record<string, string>) => name.replace(/\{(형|동생)\}/g, (_, k: string) => names[k] ?? k)
+
+export const endsBatchim = hasBatchim

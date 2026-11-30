@@ -1,0 +1,311 @@
+import { useEffect, useMemo, useRef, useState, type PointerEvent as RPE } from 'react'
+import { Tap } from '../../shared/Tap'
+import { Dundeuni } from '../../shared/Dundeuni'
+import { josa, say } from '../../shared/useVoice'
+import { playSfx, sfx } from '../../shared/sfx'
+import { useAlive } from '../../shared/useAlive'
+import { autoPlace, drawerList, H, habitat, habitatLine, inWater, MAX_STICKERS, nextU, placeJoke, pushUndo, STICKER_DATA, stickerById, W, type Mode, type Placed, type Project, type Scene, type StickerDef, type Weather, type World } from './logic'
+import { Board, STAMPS, type Tool } from './Canvas'
+import { StickerArt, type ArtCtx } from './StickerArt'
+import { WorldPicker } from './WorldPicker'
+import type { SentMonster } from '../monster-maker/logic'
+import css from './dohwaji.module.css'
+
+type Rules = ReturnType<typeof import('./logic').rules>
+const COLORS = ['#F26B6B', '#F7A541', '#F2D43C', '#5FC46B', '#4F94E8', '#9A6AE0']
+
+export function Decorate({ start, mode, level, rules, ctx, names, monsters, monsterName, habitatOn, drawersOff, off, project, onDone, onProjectDone }: {
+  start: Scene; mode: Mode; level: number; rules: Rules
+  ctx: Omit<ArtCtx, 'season' | 'night' | 'rain'>; names: Record<string, string>
+  monsters: SentMonster[]; monsterName: (id: string) => string
+  habitatOn: boolean; drawersOff: string[]; off: string[]
+  project?: Project
+  onDone: (sc: Scene) => void
+  onProjectDone?: (p: Project) => boolean // 기록 (처음 완성이면 true = 놀이 배지)
+}) {
+  const alive = useAlive()
+  const [scene, setScene] = useState<Scene>(start)
+  const [hist, setHist] = useState<Scene[]>([])
+  const [tool, setTool] = useState<Tool>('hand')
+  const [color, setColor] = useState(rules.allColors ? COLORS[0] : 'rainbow')
+  const [width, setWidth] = useState<1 | 2>(2)
+  const [stamp, setStamp] = useState('star')
+  const [sel, setSel] = useState<number | null>(null)
+  const [moving, setMoving] = useState(false)
+  const [hl, setHl] = useState<number[]>([])
+  const asks = useMemo(() => (project ? (mode === 'dong' && project.dong ? project.dong.map((i) => project.asks[i]) : project.asks) : []), [project, mode])
+  const [ask, setAsk] = useState(0)
+  const [finale, setFinale] = useState<'none' | 'ribbon' | 'done'>('none')
+  const firstDrawer = asks[0]?.drawer ?? null
+  const [drawer, setDrawer] = useState<string | null>(firstDrawer)
+  const [panel, setPanel] = useState<'none' | 'world' | 'weather'>('none')
+  const [clearArmed, setClearArmed] = useState(false)
+  const [drag, setDrag] = useState<{ def: StickerDef; m?: SentMonster; x: number; y: number } | null>(null)
+  const boardBox = useRef<HTMLDivElement>(null)
+
+  const drawers = STICKER_DATA.drawers.filter((d) => rules.drawers.includes(d.id) && !drawersOff.includes(d.id) && (d.id !== 'monster' || monsters.length))
+
+  useEffect(() => {
+    const t = setTimeout(() => void say(project ? 'dh_ask' : 'dh_drawer', project ? { text: asks[0]?.line } : undefined), 500)
+    return () => clearTimeout(t)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const commit = (next: Scene) => { setHist((h) => pushUndo(h, scene)); setScene(next) }
+  const undo = () => {
+    if (!hist.length) return sfx.hmm()
+    setScene(hist[hist.length - 1]); setHist((h) => h.slice(0, -1)); setSel(null); sfx.whoosh(); void say('dh_undo')
+  }
+  const flash = (u: number) => { setHl([u]); setTimeout(() => alive() && setHl([]), 1100) }
+
+  /* 만들기 놀이: 부탁한 스티커를 붙이면 다음 부탁 */
+  const checkAsk = (id: string) => {
+    if (!project || finale !== 'none' || ask >= asks.length) return
+    if (!asks[ask].want.includes(id)) return
+    sfx.ding()
+    const n = ask + 1
+    setAsk(n)
+    if (n < asks.length) {
+      void say('dh_project_ok').then(() => { if (alive()) void say('dh_ask', { text: asks[n].line }) })
+      setDrawer(asks[n].drawer)
+    } else {
+      setDrawer(null)
+      if (project.finale === 'ribbon') { setFinale('ribbon'); void say('dh_ask', { text: project.done }) }
+      else finish(project)
+    }
+  }
+  const finish = (p: Project) => {
+    setFinale('done')
+    setMoving(true)
+    sfx.fanfare()
+    if (p.finale === 'night') setScene((s) => ({ ...s, world: { ...s.world, sky: 'night' } }))
+    const badge = onProjectDone?.(p) ?? false /* 바로 기록 (말 듣다가 집으로 가도 배지가 남게) */
+    void say('dh_ask', { text: p.after ?? p.done }).then(() => { if (badge && alive()) { sfx.fanfare(); void say('dh_badge') } })
+  }
+
+  /* 스티커 붙이기: at 이 없으면 자동 자리 잡기 (탭), 있으면 놓은 곳 (끌기) */
+  const add = (def: StickerDef, m?: SentMonster, at?: { x: number; y: number }) => {
+    if (scene.stickers.filter((s) => !stickerById(s.id)?.hidden).length >= MAX_STICKERS) { sfx.hmm(); void say('dh_full'); return }
+    let u = nextU(scene)
+    const list: Placed[] = [...scene.stickers]
+    let pos: { x: number; y: number }
+    if (at) {
+      pos = at
+      if (def.place === 'water' && !inWater(scene.world, at.x, at.y) && !scene.stickers.some((s) => s.id === 'pond' && Math.abs(s.x - at.x) < 160 && Math.abs(s.y - at.y) < 70)) {
+        list.push({ u: u++, id: 'pond', x: at.x, y: at.y + 20, s: 1, f: false })
+      }
+    } else {
+      const a = autoPlace(def, scene)
+      pos = a
+      if (a.extra) list.push({ u: u++, id: a.extra.id, x: Math.round(a.extra.x), y: Math.round(a.extra.y), s: 1, f: false })
+    }
+    const p: Placed = { u, id: def.id, x: Math.round(pos.x), y: Math.round(pos.y), s: 1, f: false, ...(m ? { m: { id: m.id, color: m.color } } : {}) }
+    list.push(p)
+    commit({ ...scene, stickers: list })
+    setSel(null)
+    flash(u)
+    sfx.boing()
+    const name = m ? monsterName(m.id) : names[def.id] ?? def.name
+    const joke = at ? placeJoke(def, at.y, scene.world) : null
+    if (joke === 'sky-car') void say('dh_sky_car')
+    else if (def.siren) void say('dh_add', { text: `${name} 출동!` })
+    else if (def.drawer === 'animal' || def.person || m) void say('dh_add', { text: `${josa(name, '이')} 왔어!` })
+    else if (def.drawer === 'vehicle') void say('dh_add', { text: `${name} 출발!` })
+    if (habitatOn && rules.habitat && def.drawer === 'animal') {
+      const h = habitat(def, scene.world)
+      if (h && h !== 'happy') setTimeout(() => alive() && void say('dh_habitat', { text: habitatLine(def, scene.world, h) }), 1300)
+    }
+    checkAsk(def.id)
+  }
+
+  const selP = scene.stickers.find((s) => s.u === sel)
+  const edit = (f: (p: Placed) => Placed | null) => {
+    if (!selP) return
+    const next = scene.stickers.flatMap((s) => (s.u === selP.u ? (f(s) ? [f(s)!] : []) : [s]))
+    commit({ ...scene, stickers: next })
+    if (!next.some((s) => s.u === selP.u)) setSel(null)
+  }
+
+  const setWorld = (w: World) => { commit({ ...scene, world: w }); sfx.swish() }
+  const setWeather = (wt: Weather) => { commit({ ...scene, weather: wt }); setPanel('none'); sfx.sparkle(); void say('dh_weather_' + wt) }
+
+  const toggleMove = () => {
+    const m = !moving
+    setMoving(m); setSel(null); setTool('hand')
+    sfx.boing()
+    void say(m ? 'dh_move' : 'dh_stop')
+  }
+  const tapMoving = (u: number) => {
+    const p = scene.stickers.find((s) => s.u === u)
+    const def = p && stickerById(p.id)
+    if (!p || !def) return
+    flash(u)
+    playSfx(def.sfx ?? (def.siren ? 'beep' : 'pop'))
+    const t = p.m ? null : def.tap
+    if (t) void say('dh_tap', { text: t.replace(/\{(형|동생)\}/g, (_, k: string) => names[k] ?? k) })
+  }
+
+  const pickTool = (t: Tool) => {
+    sfx.pop(); setTool(t); setSel(null)
+    if (moving) setMoving(false)
+    if (t === 'crayon') void say('dh_crayon')
+    if (t === 'stamp') void say('dh_stamp')
+    if (t === 'eraser') void say('dh_eraser')
+  }
+  const clearAll = () => {
+    if (!clearArmed) { setClearArmed(true); void say('dh_clear_ask'); setTimeout(() => alive() && setClearArmed(false), 6000); return }
+    setClearArmed(false)
+    commit({ ...scene, stickers: [], ink: [], weather: 'clear' })
+    setSel(null); sfx.whoosh(); void say('dh_cleared')
+  }
+
+  /* 서랍 카드: 탭 = 자동 자리, (형 모드) 위로 끌어서 도화지에 놓기 */
+  const cardDown = useRef<{ x: number; y: number; pid: number; dragging: boolean; def: StickerDef; m?: SentMonster } | null>(null)
+  const cDown = (e: RPE<HTMLButtonElement>, def: StickerDef, m?: SentMonster) => {
+    cardDown.current = { x: e.clientX, y: e.clientY, pid: e.pointerId, dragging: false, def, m }
+    e.currentTarget.classList.add('pressing')
+  }
+  const cMove = (e: RPE<HTMLButtonElement>) => {
+    const c = cardDown.current
+    if (!c || c.pid !== e.pointerId || !rules.drag) return
+    if (!c.dragging && c.y - e.clientY > 22 && Math.abs(c.x - e.clientX) < c.y - e.clientY) {
+      c.dragging = true
+      try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* 무시 */ }
+    }
+    if (c.dragging) setDrag({ def: c.def, m: c.m, x: e.clientX, y: e.clientY })
+  }
+  const cUp = (e: RPE<HTMLButtonElement>) => {
+    const c = cardDown.current
+    e.currentTarget.classList.remove('pressing')
+    if (!c || c.pid !== e.pointerId) return
+    cardDown.current = null
+    setDrag(null)
+    if (!c.dragging) {
+      const r = e.currentTarget.getBoundingClientRect()
+      if (Math.abs(e.clientX - c.x) < 30 && e.clientY > r.top - 30) add(c.def, c.m)
+      return
+    }
+    const box = boardBox.current?.querySelector('svg')?.getBoundingClientRect()
+    if (box && e.clientX > box.left && e.clientX < box.right && e.clientY > box.top && e.clientY < box.bottom) {
+      add(c.def, c.m, { x: ((e.clientX - box.left) / box.width) * W, y: ((e.clientY - box.top) / box.height) * H })
+    }
+  }
+
+  const cards: { def: StickerDef; m?: SentMonster; key: string }[] = drawer === 'monster'
+    ? monsters.map((m) => ({ def: stickerById('monster')!, m, key: m.id + (m.color ?? '') + m.at }))
+    : drawer ? drawerList(drawer, mode, off).map((d) => ({ def: d, key: d.id })) : []
+
+  const cardCtx: ArtCtx = { ...ctx, season: scene.world.season }
+  const showAsk = project && finale === 'none' && ask < asks.length ? asks[ask] : null
+
+  return (
+    <div className={css.deco}>
+      <div className={css.topbar}>
+        <Tap className={css.topBtn} aria-label="나라 바꾸기" onTap={() => { sfx.pop(); setPanel(panel === 'world' ? 'none' : 'world') }}>🌍</Tap>
+        {rules.weather && <Tap className={css.topBtn} aria-label="날씨" onTap={() => { sfx.pop(); setPanel(panel === 'weather' ? 'none' : 'weather') }}>{{ clear: '☀️', rain: '🌧️', snow: '❄️', wind: '🌬️', rainbow: '🌈' }[scene.weather]}</Tap>}
+        <Tap className={css.topBtn + ' ' + css.moveBtn + (moving ? ' ' + css.on : '')} aria-label="움직여라" onTap={toggleMove}>{moving ? '⏸️' : '▶️'}</Tap>
+        <Tap className={'big-btn ' + css.doneBtn} onTap={() => { setMoving(false); onDone(scene) }}>다 그렸어!</Tap>
+      </div>
+
+      {panel === 'weather' && (
+        <div className={css.popRow}>
+          {(['clear', 'rain', 'snow', 'wind', 'rainbow'] as Weather[]).map((wt) => (
+            <Tap key={wt} className={css.chip + (scene.weather === wt ? ' ' + css.chipOn : '')} aria-label={wt} onTap={() => setWeather(wt)}>{{ clear: '☀️', rain: '🌧️', snow: '❄️', wind: '🌬️', rainbow: '🌈' }[wt]}</Tap>
+          ))}
+        </div>
+      )}
+
+      <div className={css.boardBox} ref={boardBox}>
+        <Board scene={scene} ctx={ctx} names={names} tool={tool} color={color} width={width} stamp={stamp}
+          canDrag={rules.drag} moving={moving} sel={sel} hl={hl} onSel={(u) => { if (u != null) sfx.pop(); setSel(u) }}
+          onTapSticker={moving ? tapMoving : undefined}
+          onCommit={(n) => { commit(n); if (tool === 'crayon') sfx.crayon(); if (tool === 'stamp') sfx.stamp() }}
+          onDropSticker={(u, x, y) => {
+            const p = scene.stickers.find((s) => s.u === u)!
+            const def = stickerById(p.id)
+            commit({ ...scene, stickers: scene.stickers.map((s) => (s.u === u ? { ...s, x, y } : s)) })
+            sfx.pop()
+            if (def && placeJoke(def, y, scene.world)) void say('dh_sky_car')
+          }}
+        />
+        {selP && !moving && <SelButtons p={selP} resize={rules.resize} onEdit={edit} />}
+        {showAsk && (
+          <Tap className={css.askBubble} aria-label="든든이 부탁 다시 듣기" onTap={() => void say('dh_ask', { text: showAsk.line })}>
+            <Dundeuni face="joy" className={css.askDun} />
+            <span className={css.askPics}>{showAsk.want.slice(0, 2).map((id) => <svg key={id} viewBox="-30 -20 260 230"><StickerArt id={id} ctx={cardCtx} /></svg>)}</span>
+            <span className={css.askDots}>{asks.map((_, i) => <i key={i} className={i < ask ? css.on : ''} />)}</span>
+          </Tap>
+        )}
+        {finale === 'ribbon' && (
+          <Tap className={css.ribbon} aria-label="리본 자르기" onTap={() => { sfx.click(); finish(project!) }}>
+            <span>🎀</span><span className={css.scissors}>✂️</span>
+          </Tap>
+        )}
+      </div>
+
+      <div className={css.tools}>
+        {([['hand', '✋', '손'], ['crayon', '🖍️', '크레용'], ['stamp', '🌟', '도장'], ['eraser', '🧽', '지우개']] as [Tool, string, string][]).map(([t, ic, nm]) => (
+          <Tap key={t} className={css.tool + (tool === t && !moving ? ' ' + css.toolOn : '')} aria-label={nm} onTap={() => pickTool(t)}>{ic}</Tap>
+        ))}
+        <Tap className={css.tool + ' ' + css.undo} aria-label="되돌리기" onTap={undo}>↶</Tap>
+        <Tap className={css.tool + (clearArmed ? ' ' + css.armed : '')} aria-label="새 도화지" onTap={clearAll}>🧹</Tap>
+      </div>
+
+      {(tool === 'crayon' || tool === 'stamp') && !moving && (
+        <div className={css.palette}>
+          {tool === 'stamp' && Object.keys(STAMPS).map((k) => (
+            <Tap key={k} className={css.chip + (stamp === k ? ' ' + css.chipOn : '')} aria-label={k} onTap={() => { sfx.pop(); setStamp(k) }}>
+              <svg viewBox="-30 -30 60 60"><path d={STAMPS[k]} fill={color === 'rainbow' ? '#F7A541' : color} stroke="#3B3651" strokeWidth="2.5" /></svg>
+            </Tap>
+          ))}
+          {(rules.allColors ? [...COLORS, 'rainbow'] : ['rainbow']).map((c) => (
+            <Tap key={c} className={css.color + (color === c ? ' ' + css.colorOn : '')} style={{ background: c === 'rainbow' ? 'linear-gradient(90deg,#F26B6B,#F7A541,#F2D43C,#5FC46B,#4F94E8,#9A6AE0)' : c }} aria-label={c === 'rainbow' ? '무지개 크레용' : '크레용 색'} onTap={() => { sfx.pop(); setColor(c) }} />
+          ))}
+          {tool === 'crayon' && rules.widths && ([1, 2] as const).map((wd) => (
+            <Tap key={wd} className={css.chip + (width === wd ? ' ' + css.chipOn : '')} aria-label={wd === 1 ? '가늘게' : '굵게'} onTap={() => { sfx.pop(); setWidth(wd) }}>
+              <svg viewBox="0 0 60 60"><path d="M10 40 Q30 10 50 30" fill="none" stroke="#3B3651" strokeWidth={wd === 1 ? 5 : 11} strokeLinecap="round" /></svg>
+            </Tap>
+          ))}
+        </div>
+      )}
+
+      {drawer && (
+        <div className={css.cardStrip} key={drawer}>
+          {cards.map((c) => (
+            <button key={c.key} type="button" className={css.sCard} aria-label={c.m ? monsterName(c.m.id) : names[c.def.id] ?? c.def.name}
+              onPointerDown={(e) => cDown(e, c.def, c.m)} onPointerMove={cMove} onPointerUp={cUp}
+              onPointerCancel={(e) => { e.currentTarget.classList.remove('pressing'); cardDown.current = null; setDrag(null) }}
+              onClick={(e) => { if (e.detail === 0) add(c.def, c.m) }}>
+              <svg viewBox="-30 -20 260 230"><StickerArt id={c.m ? 'monster' : c.def.id} ctx={c.m ? { ...cardCtx, monster: c.m } : cardCtx} /></svg>
+            </button>
+          ))}
+        </div>
+      )}
+      <div className={css.drawers}>
+        {drawers.map((d) => (
+          <Tap key={d.id} className={css.drawer + (drawer === d.id ? ' ' + css.drawerOn : '') + (showAsk?.drawer === d.id && drawer !== d.id ? ' ' + css.drawerAsk : '')} aria-label={d.name}
+            onTap={() => { sfx.click(); setDrawer(drawer === d.id ? null : d.id); setTool('hand'); if (moving) setMoving(false) }}>{d.icon}</Tap>
+        ))}
+      </div>
+
+      {drag && <span className={css.dragGhost} style={{ left: drag.x, top: drag.y }}><svg viewBox="-30 -20 260 230"><StickerArt id={drag.m ? 'monster' : drag.def.id} ctx={drag.m ? { ...cardCtx, monster: drag.m } : cardCtx} /></svg></span>}
+      {panel === 'world' && <WorldPicker overlay value={scene.world} mode={mode} level={level} onPick={setWorld} onClose={() => setPanel('none')} scene={scene} ctx={ctx} />}
+    </div>
+  )
+}
+
+/* 붙인 스티커를 누르면 주변에 나타나는 큰 동그란 버튼: 크게 · 작게 · 뒤집기 · 버리기 */
+function SelButtons({ p, resize, onEdit }: { p: Placed; resize: boolean; onEdit: (f: (p: Placed) => Placed | null) => void }) {
+  const def = stickerById(p.id)
+  const k = ((def?.h ?? 150) / 200) * [0.72, 1, 1.4][p.s]
+  const top = Math.max(0, (p.y - 210 * k) / H) * 100
+  const left = Math.min(92, Math.max(8, (p.x / W) * 100))
+  const below = top < 18
+  return (
+    <div className={css.selBtns} style={{ left: left + '%', top: (below ? (p.y / H) * 100 : top) + '%', transform: below ? 'translate(-50%, 10px)' : 'translate(-50%, calc(-100% - 10px))' }}>
+      {resize && <Tap className={css.selBtn} aria-label="크게" disabled={p.s >= 2} onTap={() => { sfx.boing(); onEdit((s) => ({ ...s, s: Math.min(2, s.s + 1) as 0 | 1 | 2 })) }}>➕</Tap>}
+      {resize && <Tap className={css.selBtn} aria-label="작게" disabled={p.s <= 0} onTap={() => { sfx.pop(); onEdit((s) => ({ ...s, s: Math.max(0, s.s - 1) as 0 | 1 | 2 })) }}>➖</Tap>}
+      {resize && <Tap className={css.selBtn} aria-label="뒤집기" onTap={() => { sfx.whoosh(); onEdit((s) => ({ ...s, f: !s.f })) }}>↔️</Tap>}
+      <Tap className={css.selBtn} aria-label="버리기" onTap={() => { sfx.whoosh(); onEdit(() => null) }}>🗑️</Tap>
+    </div>
+  )
+}
