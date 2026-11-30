@@ -12,7 +12,8 @@ import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
    host: 메인 카드 없이 다른 게임 「안에」 들어가는 게임 — 그 게임 첫 화면의 입구 버튼으로 열고, 집 버튼을 누르면 그 게임으로 돌아감
          (1단계 복사본의 입구 버튼은 postMessage {type:'dundeuni:open', id} 로 게임방에 부탁함 — LegacyFrame) */
 
-export type GameProps = { onExit: () => void }
+/** openGuest: 이 게임 안에 들어가는 게임(host)을 열기 — 2단계 게임의 입구 버튼용 */
+export type GameProps = { onExit: () => void; openGuest?: (id: string) => void }
 
 type Base = {
   id: string
@@ -36,6 +37,7 @@ export const GAMES: Game[] = [
   /* 다른 게임 안에 들어가는 게임 (메인 카드 없음) */
   { id: 'monster-maker', name: '괴물 그림판', color: '#9D7FDA', kind: 'module', component: lazy(() => import('./monster-maker')), host: 'blocks' },
   { id: 'sangsang-dohwaji', name: '상상도화지', color: '#5DBB6B', kind: 'module', component: lazy(() => import('./sangsang-dohwaji')), host: 'trace' },
+  { id: 'puzzle', name: '쏙쏙 퍼즐', color: '#DE7BA8', kind: 'module', component: lazy(() => import('./puzzle')), host: 'hyeonga-rang' },
 ]
 
 /** 메인 화면에 카드로 나오는 게임 */

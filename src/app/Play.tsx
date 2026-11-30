@@ -32,7 +32,7 @@ export function Play() {
         <LegacyFrame key={game.id} game={game} onOpen={(g) => go('/play/' + g)} />
       ) : (
         <Suspense fallback={<div className={css.center}><Dundeuni face="cheer" className={css.emptyPic} /></div>}>
-          <game.component onExit={home} />
+          <game.component onExit={home} openGuest={(g) => { if (gameById(g)?.host === game.id && !s.gamesOff.includes(g)) go('/play/' + g) }} />
         </Suspense>
       )}
     </GameShell>

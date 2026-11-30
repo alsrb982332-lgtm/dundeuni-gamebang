@@ -9,7 +9,7 @@ import type { Settings } from '../progress'
 const TITLE = '형아랑 같이'
 const DECO = ['🌉', '🧱', '🎨', '📦', '🖐️', '💛', '⭐', '🌈']
 
-export function Start({ s, total, onStart, onBoard, onSettings }: { s: Settings; total: number; onStart: () => void; onBoard: () => void; onSettings: () => void }) {
+export function Start({ s, total, onStart, onBoard, onSettings, onPuzzle }: { s: Settings; total: number; onStart: () => void; onBoard: () => void; onSettings: () => void; onPuzzle?: () => void }) {
   const deco = useMemo(
     () => Array.from({ length: 14 }, (_, k) => ({ e: DECO[k % DECO.length], l: Math.random() * 92, t: Math.random() * 90, fs: 26 + Math.random() * 26, d: 3 + Math.random() * 3, dl: Math.random() * 5, r: Math.random() * 40 - 20 })),
     [],
@@ -36,6 +36,16 @@ export function Start({ s, total, onStart, onBoard, onSettings }: { s: Settings;
       <Tap className={cx('big-btn soft')} aria-label="우리 별 스티커판" onTap={onBoard}>
         <StarSticker style={{ width: 48, height: 48 }} /> 우리 별 {total}
       </Tap>
+      {/* 이 게임 안에 들어가는 게임: 쏙쏙 퍼즐 (2026-11-30) */}
+      {onPuzzle && (
+        <Tap className={cx('big-btn soft puzzle-door')} aria-label="쏙쏙 퍼즐" onTap={() => { sfx.pop(); onPuzzle() }}>
+          <svg viewBox="0 0 100 100" width="64" height="64" aria-hidden="true">
+            <path d="M14 30 H40 Q36 14 50 14 Q64 14 60 30 H86 V56 Q70 52 70 66 Q70 80 86 76 V90 H14Z" fill="#F7B4C4" stroke="#3B3651" strokeWidth="5" strokeLinejoin="round" />
+            <circle cx="36" cy="56" r="5" fill="#3B3651" /><circle cx="56" cy="56" r="5" fill="#3B3651" /><path d="M38 70 Q46 78 54 70" fill="none" stroke="#3B3651" strokeWidth="4" strokeLinecap="round" />
+          </svg>
+          쏙쏙 퍼즐
+        </Tap>
+      )}
     </div>
   )
 }

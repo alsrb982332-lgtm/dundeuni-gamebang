@@ -6,6 +6,10 @@ import { monsterStore, setMonsterSettings, sharedMonsters, type KidKey } from '.
 import { levelOf as drawLevel, STICKER_DATA, WORLDS } from '../games/sangsang-dohwaji/logic'
 import { deletePicture, dohwajiStore, galleryOf, GALLERY_MAX, setDohwajiSettings, type Picture } from '../games/sangsang-dohwaji/progress'
 import { SceneView } from '../games/sangsang-dohwaji/Canvas'
+import { useEffect, useSyncExternalStore } from 'react'
+import { PICTURES } from '../games/puzzle/pictures'
+import { addFamily, familyPhotos, FAMILY_MAX, loadFamily, removeFamily, subscribeFamily } from '../games/puzzle/photos'
+import { puzzleStore, setPuzzleSettings } from '../games/puzzle/progress'
 
 /* 부모 설정 안 「괴물 그림판」(블록 놀이 안) · 「상상도화지」(따라 쓰기 안) 항목 — 2026-11-30 추가
    부모 설정을 열 때만 불러옴 (React.lazy) */
@@ -135,6 +139,64 @@ async function savePng(svg: SVGSVGElement | null | undefined, p: Picture) {
   } finally { URL.revokeObjectURL(url) }
 }
 
-export default function NewGamesSettings({ which }: { which: 'monster' | 'dohwaji' }) {
-  return which === 'monster' ? <MonsterSettings /> : <DohwajiSettings />
+/* 쏙쏙 퍼즐: 우리 가족 사진(이 기기에만), 그림 퍼즐 켜고 끄기, 기록 */
+export function PuzzleSettings() {
+  const st = puzzleStore.use()
+  const s = useSettings()
+  const photos = useSyncExternalStore(subscribeFamily, familyPhotos, familyPhotos)
+  const file = useRef<HTMLInputElement>(null)
+  const [msg, setMsg] = useState('')
+  const [armed, setArmed] = useState<string | null>(null)
+  useEffect(() => { void loadFamily() }, [])
+  const kidName = (k: KidKey) => (k === 'both' ? '둘이 같이' : nameOf(s, k))
+  return (
+    <>
+      <h3>📷 우리 가족 사진 퍼즐 ({photos.length}/{FAMILY_MAX}장)</h3>
+      <p className="note">태블릿에 있는 사진을 고르면 퍼즐이 돼요. <b>사진은 이 태블릿 안에만 저장</b>되고 인터넷·게임방 주소·기록 백업 파일에는 올라가지 않아요. (태블릿을 바꾸면 다시 넣어 주세요)</p>
+      <div className="start-row" style={{ justifyContent: 'flex-start' }}>
+        <Tap className="toolbtn" disabled={photos.length >= FAMILY_MAX} onTap={() => file.current?.click()}>➕ 사진 넣기</Tap>
+        <input ref={file} type="file" accept="image/*" multiple style={{ display: 'none' }} onChange={async (e) => {
+          const f = e.target.files
+          if (!f?.length) return
+          setMsg('사진을 넣는 중…')
+          try { const k = await addFamily(f); setMsg(`사진 ${k}장을 넣었어요.`) } catch (err) { setMsg('사진을 넣지 못했어요: ' + (err as Error).message) }
+          e.target.value = ''
+        }} />
+      </div>
+      {msg && <p className="note">{msg}</p>}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: 10 }}>
+        {photos.map((p) => (
+          <div key={p.id} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <img src={p.url} alt="" style={{ width: '100%', aspectRatio: '1', objectFit: 'cover', borderRadius: 12 }} />
+            <Tap className="danger" onTap={() => {
+              if (armed !== p.id) { setArmed(p.id); setTimeout(() => setArmed(null), 3000); return }
+              setArmed(null); void removeFamily(p.id)
+            }}>{armed === p.id ? '한 번 더 누르면 지워져요' : '🗑️ 빼기'}</Tap>
+          </div>
+        ))}
+      </div>
+      <p className="note">세로 사진은 가운데를 정사각형으로 잘라서 써요. 얼굴이 가운데 있는 사진이 맞추기 좋아요.</p>
+      <div className="name-row">형 레벨<Seg value={st.settings.level} options={[[0, `자동 (지금 ${st.kids.hyeong?.level ?? 1})`], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']]} onChange={(v) => setPuzzleSettings({ level: v })} /></div>
+      <p className="note">동생: 5조각 네모·진한 그림자·탭→탭. 형 레벨 1: 5조각 · 2: 6조각 · 3: 6조각 볼록오목 · 4: 8조각 · 5: 9조각·그림자 없이(👀 보기). 앨범에서 아이가 조각 수를 직접 고를 수도 있어요(5·6·8·9·10). 도와줘 없이 3번 완성하면 한 단계 위, 도와줘를 3번 넘게 누른 판이 두 번 이어지면 한 단계 아래로 가요.</p>
+      <h3>그림 퍼즐 켜고 끄기</h3>
+      <div className="toggles">
+        {PICTURES.map((p) => {
+          const on = !st.settings.off.includes(p.id)
+          return <Tap key={p.id} className="toggle" aria-pressed={on} onTap={() => setPuzzleSettings({ off: on ? [...st.settings.off, p.id] : st.settings.off.filter((x) => x !== p.id) })}><span className="box">{on ? '✔' : ''}</span><span>{p.name}</span></Tap>
+        })}
+      </div>
+      <h3>우리 아이 기록</h3>
+      {KIDS.map((k) => {
+        const r = st.kids[k]
+        if (!r?.plays) return null
+        const top = Object.entries(r.counts).sort((a, b) => b[1] - a[1])[0]
+        return <p key={k} className="note">{kidName(k)}: 맞춘 퍼즐 {r.plays}번 (서로 다른 그림 {Object.keys(r.done).length}개) · 주로 {top?.[0]}조각 · 도와줘 {r.helps}번</p>
+      })}
+      {!KIDS.some((k) => st.kids[k]?.plays) && <p className="note">아직 기록이 없어요.</p>}
+    </>
+  )
+}
+
+export default function NewGamesSettings({ which }: { which: 'monster' | 'dohwaji' | 'puzzle' }) {
+  return which === 'monster' ? <MonsterSettings /> : which === 'puzzle' ? <PuzzleSettings /> : <DohwajiSettings />
 }

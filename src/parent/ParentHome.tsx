@@ -176,6 +176,10 @@ function Settings() {
             <Suspense fallback={<p className="note">불러오는 중…</p>}><NewGamesSettings which="dohwaji" /></Suspense>
           </Row>
 
+          <Row title="형아랑 같이 › 쏙쏙 퍼즐">
+            <Suspense fallback={<p className="note">불러오는 중…</p>}><NewGamesSettings which="puzzle" /></Suspense>
+          </Row>
+
           <Row title="엄마·아빠 목소리 녹음">
             <Recorder />
           </Row>

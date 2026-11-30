@@ -65,7 +65,10 @@
 | 6 | 반짝반짝 생활 습관 놀이 | `banjjak-habits` | `legacy/banjjak-habits/` |
 | 7 | 괴물 그림판 (**블록 놀이 안**) | `monster-maker` | 새로 만듦 — `추가 개발 앱/05_괴물그림판_앱제작의뢰서.md` |
 | 8 | 상상도화지 (**따라 쓰기 안**) | `sangsang-dohwaji` | 새로 만듦 — `추가 개발 앱/06_상상도화지_앱제작의뢰서.md` |
+| 9 | 쏙쏙 퍼즐 (**형아랑 같이 안**) | `puzzle` | 새로 만듦 — `추가 개발 앱/07_퍼즐맞추기_앱제작의뢰서.md` (5~10조각) |
 
+- 쏙쏙 퍼즐의 가족 사진(`추가 개발 앱/퍼즐맞추기/`)은 아이 얼굴이 있어 **앱에 넣지 않음** → 부모 설정에서 태블릿 사진을 골라 그 기기 IndexedDB(`dundeuni-puzzle-family`)에만 저장. 기본 퍼즐은 상상도화지 그림으로 만든 그림 퍼즐 10개 + 내 그림.
+- 2단계 게임 안에 들어가는 게임은 `GameProps.openGuest(id)` 로 엶 (형아랑 같이 첫 화면 「쏙쏙 퍼즐」 버튼).
 - 메인 화면 카드는 6개 그대로. 7·8번은 `registry.ts` 의 `host` 로 다른 게임 안에 넣음 → 그 게임 첫 화면의 입구 버튼(`subDoor`, postMessage `dundeuni:open`)으로 열고, 집 버튼은 그 게임으로 돌아감.
 - `추가 개발 앱/` 폴더도 저장소 제외(의뢰서에 아이 실명). 의뢰서의 아이 이름은 코드에서 「형」「동생」(`hyeong`·`dong`)으로 씀.
 - 개발용 점검 페이지(`npm run dev` 에서만): `#/dev/monsters` · `#/dev/worlds` · `#/dev/stickers` · `#/dev/scene` · `#/dev/deco` · `#/dev/maker`

@@ -21,6 +21,7 @@ import { Moving } from './games/Moving/Moving'
 import type { GameProps } from '../registry'
 import { registerLines } from '../../shared/useVoice'
 import { moveLegacyStars } from './progress'
+import { useSettings } from '../../shared/settings'
 import { css, cx } from './cx'
 import VOICE from './data/voice.json'
 
@@ -37,7 +38,9 @@ type Session = { bot: Role | null; startAt: number; played: number; stars: numbe
 
 const GAME_VIEW = { bridge: Bridge, tower: Tower, coloring: Coloring, moving: Moving }
 
-export default function HyeongaRang({ onExit }: GameProps) {
+export default function HyeongaRang({ onExit, openGuest }: GameProps) {
+  const app = useSettings()
+  const puzzleOn = !!openGuest && !app.gamesOff.includes('puzzle')
   const { settings, setSettings, progress, addStar, reset } = useProgress()
   const [screen, setScreen] = useState<Screen>({ s: 'start' })
   const [panel, setPanel] = useState<'none' | 'gate' | 'settings'>('none')
@@ -78,7 +81,7 @@ export default function HyeongaRang({ onExit }: GameProps) {
   let view = null
   switch (screen.s) {
     case 'start':
-      view = <Start s={settings} total={progress.total} onStart={() => { unlockAudio(); go({ s: 'players' }) }} onBoard={() => { unlockAudio(); go({ s: 'board', back: 'start' }) }} onSettings={() => setPanel('gate')} />
+      view = <Start s={settings} total={progress.total} onStart={() => { unlockAudio(); go({ s: 'players' }) }} onBoard={() => { unlockAudio(); go({ s: 'board', back: 'start' }) }} onSettings={() => setPanel('gate')} onPuzzle={puzzleOn ? () => { stopVoice(); openGuest!('puzzle') } : undefined} />
       break
     case 'players':
       view = <Players s={settings} onHome={() => go({ s: 'start' })} onPick={(bot) => { setSession({ bot, startAt: Date.now(), played: 0, stars: 0 }); go({ s: 'select' }) }} />

@@ -156,6 +156,8 @@
 .finish-card { background: var(--sheet); border-radius: 40px; padding: 24px 30px; box-shadow: 0 10px 0 var(--toy), inset 0 0 0 6px var(--kc); display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: min(94vw, 680px) }
 .finish-card h2 { font-size: clamp(30px, 5vh, 44px) }
 .finish-card :global(.big-btn):global(.soft) { background: var(--chip) }
+/* 쏙쏙 퍼즐 입구 (이 게임 안에 들어가는 게임) */
+.puzzle-door { box-shadow: 0 8px 0 var(--toy), inset 0 0 0 5px #DE7BA8; gap: 10px }
 .star-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center }
 .star-row svg { width: clamp(48px, 9vh, 76px); height: auto; animation: starIn .7s cubic-bezier(.3,1.7,.5,1) both }
 .board { gap: 16px }

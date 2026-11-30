@@ -1,0 +1,74 @@
+/* 쏙쏙 퍼즐 (세로 태블릿 기준) — 파스텔, 번쩍임 없음 */
+.root { --kc: #DE7BA8; position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; background: #FCEFF5; background-image: radial-gradient(rgba(222,123,168,.13) 2.5px, transparent 3px); background-size: 30px 30px }
+
+/* ---------- 앨범 ---------- */
+.album { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding: 14px 16px 16px }
+.albumTop { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-left: var(--home-space); min-height: 76px }
+.title { font-size: clamp(32px, 5vh, 48px); text-shadow: 0 4px 0 var(--toy) }
+.byeBtn { min-width: 0; padding: 10px 24px; font-size: 26px }
+.tabs { display: flex; gap: 12px; justify-content: center }
+.tab { min-width: 120px; height: 100px; border-radius: 28px; background: #fff; box-shadow: 0 6px 0 var(--toy); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 20px; padding: 6px 14px }
+.tab:global(.pressing) { transform: translateY(4px) }
+.tabOn { box-shadow: 0 6px 0 var(--toy), inset 0 0 0 6px var(--kc); background: #FFF5FA }
+.tabIc { font-size: 42px; line-height: 1 }
+.counts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap }
+.countBtn { width: 96px; height: 96px; border-radius: 24px; background: #fff; box-shadow: 0 5px 0 var(--toy); padding: 10px }
+.countBtn svg { width: 100%; height: 100% }
+.countBtn:global(.pressing) { transform: translateY(3px) }
+.countOn { box-shadow: 0 5px 0 var(--toy), inset 0 0 0 6px var(--kc); background: #FFF5FA }
+.grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: max-content; gap: 16px; align-content: start; padding: 6px 4px 12px }
+.card { position: relative; padding: 8px; border-radius: 24px; background: #fff; box-shadow: 0 6px 0 var(--toy); min-height: 96px }
+.card:global(.pressing) { transform: translateY(4px) }
+.thumb { display: block; width: 100%; height: auto; object-fit: cover; border-radius: 16px; pointer-events: none }
+.cardNew .thumb { filter: saturate(.55) brightness(1.06); opacity: .8 }
+.badges { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 2px; background: rgba(255,255,255,.9); border-radius: 999px; padding: 2px 8px; font-size: 22px }
+.empty { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 6vh; max-width: 560px; justify-self: center; text-align: center }
+.emptyDun { width: min(50vw, 26vh, 240px); aspect-ratio: 5/4 }
+
+/* ---------- 맞추기 ---------- */
+.play { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 14px 16px; padding-top: calc(12px + var(--home-space) * .55) }
+.boardWrap { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center }
+.boardSvg { width: 100%; height: 100%; max-width: 900px; display: block; overflow: visible; touch-action: none }
+.boardBg { filter: drop-shadow(0 8px 0 rgba(31,42,68,.16)) }
+.tray { fill: rgba(255,255,255,.55); stroke: rgba(222,123,168,.35); stroke-width: 4; stroke-dasharray: 14 12 }
+.piece { cursor: grab }
+.lifted { filter: drop-shadow(0 14px 10px rgba(31,42,68,.28)) }
+.selected > g { animation: pickBob .7s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50% }
+@keyframes pickBob { 50% { transform: translateY(-18px) scale(1.04) } }
+.placed { pointer-events: none }
+.shake { animation: shake .45s ease; transform-box: fill-box }
+@keyframes shake { 20% { transform: translateX(-14px) } 40% { transform: translateX(14px) } 60% { transform: translateX(-8px) } 80% { transform: translateX(8px) } }
+.wiggle { animation: wiggleP .4s ease-in-out 4; transform-box: fill-box; transform-origin: 50% 50% }
+@keyframes wiggleP { 25% { transform: rotate(-5deg) } 75% { transform: rotate(5deg) } }
+.glow { animation: glowP 1s ease-in-out 2 }
+@keyframes glowP { 50% { fill-opacity: .15 } }
+.sparks path { transform-box: fill-box; transform-origin: 50% 50%; animation: spark .9s ease-out both }
+@keyframes spark { from { transform: rotate(var(--a)) translateY(0) scale(.3); opacity: 1 } to { transform: rotate(var(--a)) translateY(-90px) scale(1); opacity: 0 } }
+.breathe { transform-box: fill-box; transform-origin: 50% 60%; animation: breathe 2.4s ease-in-out 3 }
+@keyframes breathe { 50% { transform: scale(1.03) } }
+.fall { animation: fallP 6s linear infinite }
+@keyframes fallP { from { transform: translate(0, 0) rotate(0) } to { transform: translate(60px, 1100px) rotate(300deg) } }
+.rise { animation: riseP 4s ease-out infinite; transform-box: fill-box }
+@keyframes riseP { from { transform: translateY(0); opacity: 0 } 15% { opacity: 1 } to { transform: translateY(-900px); opacity: 0 } }
+.twinkle { animation: tw 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50% }
+@keyframes tw { 0%, 100% { transform: scale(.4); opacity: .2 } 50% { transform: scale(1); opacity: 1 } }
+.waveMove { animation: waveP 4s ease-in-out infinite alternate }
+@keyframes waveP { to { transform: translateX(-100px) } }
+
+.playBtns { min-height: 110px; display: flex; align-items: center; justify-content: center; gap: 16px; width: 100% }
+.helpBtn { height: 104px; padding: 4px 22px 4px 8px; border-radius: 999px; background: #FFF3C4; box-shadow: 0 6px 0 var(--toy); display: flex; align-items: center; gap: 4px; font-size: 40px }
+.helpBtn:global(.pressing) { transform: translateY(4px) }
+.helpDun { width: 110px; aspect-ratio: 5/4 }
+.peekBtn { width: 104px; height: 104px; border-radius: 50%; background: #fff; box-shadow: 0 6px 0 var(--toy); font-size: 48px }
+.doneBtns { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; opacity: 0; transition: opacity 1s ease }
+.doneBtns.show { opacity: 1 }
+.doneBtns :global(.big-btn) { min-width: 0; padding: 14px 28px; font-size: clamp(24px, 3.6vh, 32px) }
+
+/* ---------- 오늘은 여기까지 ---------- */
+.finish { justify-content: center }
+.finTitle { font-size: clamp(38px, 6vh, 56px) }
+.pieces { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 520px; font-size: 48px }
+.pieces span { animation: drop .6s cubic-bezier(.3,1.6,.5,1) both }
+@keyframes drop { from { transform: translateY(-60px); opacity: 0 } }
+
+@media (prefers-reduced-motion: reduce) { .selected > g, .fall, .rise, .twinkle, .waveMove { animation: none } }
