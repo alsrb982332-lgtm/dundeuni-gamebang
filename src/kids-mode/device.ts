@@ -14,14 +14,22 @@ export const isStandalone = () =>
   matchMedia('(display-mode: standalone)').matches ||
   (navigator as Navigator & { standalone?: boolean }).standalone === true
 
-/** 안드로이드: 시작 버튼을 누를 때 전체 화면 요청 (아이폰·아이패드는 지원 안 함 → 홈 화면에 추가로 해결) */
+/** 전체 화면 요청 — 사람이 화면을 누를 때만 됨 (안드로이드 크롬·삼성 인터넷, 아이패드 사파리)
+    아이폰은 지원 안 함 → 홈 화면에 추가로 해결. 홈 화면 앱으로 열었으면 이미 꽉 찬 화면이라 안 함 */
 export function requestAppFullscreen() {
   try {
-    const kind = deviceKind()
-    if (kind === 'ipad' || kind === 'iphone') return
-    if (document.fullscreenElement || matchMedia('(display-mode: fullscreen)').matches) return
-    void document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {})
+    if (deviceKind() === 'iphone' || isStandalone()) return
+    const d = document as Document & { webkitFullscreenElement?: Element | null }
+    if (d.fullscreenElement || d.webkitFullscreenElement) return
+    const el = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void }
+    if (el.requestFullscreen) void el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {})
+    else el.webkitRequestFullscreen?.()
   } catch { /* 무시 */ }
+}
+
+/** 화면 어디를 눌러도 전체 화면으로 (처음 켤 때·뒤로 가기로 풀렸을 때 다시). 게임 iframe 문서에도 붙임 */
+export function installAutoFullscreen(doc: Document = document) {
+  doc.addEventListener('pointerup', () => requestAppFullscreen(), true)
 }
 
 /* ---------- 화면 꺼짐 방지 (Screen Wake Lock, 지원 기기만) ---------- */

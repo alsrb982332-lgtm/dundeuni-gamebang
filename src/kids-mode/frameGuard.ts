@@ -1,6 +1,8 @@
 /* 1단계 게임(iframe 안의 HTML)에도 실수 조작 막기를 적용
    같은 주소(origin)에 있는 게임이라 바깥에서 안쪽 문서에 직접 넣을 수 있음 — 원본 파일은 고치지 않음 */
 
+import { installAutoFullscreen } from './device'
+
 const CSS = `
 html, body { overscroll-behavior: none !important; -webkit-user-select: none; user-select: none;
   -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100% }
@@ -30,6 +32,8 @@ export function guardFrame(frame: HTMLIFrameElement) {
   try { doc = frame.contentDocument } catch { return }
   if (!doc || (doc as Document & { __ddGuard?: boolean }).__ddGuard) return
   ;(doc as Document & { __ddGuard?: boolean }).__ddGuard = true
+
+  installAutoFullscreen(doc)
 
   const style = doc.createElement('style')
   style.textContent = CSS

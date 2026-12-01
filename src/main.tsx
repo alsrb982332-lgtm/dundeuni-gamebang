@@ -7,6 +7,7 @@ import { profileStore } from './shared/useProfile'
 if (profileStore.get().who) profileStore.patch({ who: null })
 import App from './App'
 import { installNoZoom } from './kids-mode/noZoom'
+import { installAutoFullscreen } from './kids-mode/device'
 import { registerLines } from './shared/useVoice'
 import { loadRecordings } from './shared/recordings'
 import { stickerStore } from './shared/useStickers'
@@ -18,6 +19,8 @@ import BANJJAK_LINES from './games/banjjak-habits/data/voice.json'
 
 /* 실수 조작 막기: 두 손가락 확대, 당겨서 새로고침, 길게 눌러 메뉴, 글자 선택, 그림 끌기 */
 installNoZoom()
+/* 브라우저로 열었을 때 주소창 없이 꽉 찬 화면 (아무 데나 한 번 누르면) */
+installAutoFullscreen()
 
 registerLines(APP_LINES)
 /* 2단계로 옮긴 게임의 문장도 미리 등록 → 부모 녹음 화면에 나옴 (게임 코드는 열 때 불러옴) */
