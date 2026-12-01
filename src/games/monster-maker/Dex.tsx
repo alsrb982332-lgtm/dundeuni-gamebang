@@ -8,15 +8,18 @@ import { Monster, PartIcon, type Fx } from './MonsterArt'
 import { recordFeed, type DexEntry, type KidKey } from './progress'
 import css from './monster.module.css'
 
-/* 괴물 도감: 머리별 4쪽 × 12칸. 처음엔 물음표, 만든 괴물만 열림. 숫자·퍼센트 대신 채워진 칸 그림만
-   한 쪽(같은 머리 12마리)을 다 모으면 그 쪽에 왕관 */
+/* 괴물 도감: 머리별 4쪽. 만난 괴물만 차례로 채워지고 뒤에 물음표 칸 (조합이 5천 가지가 넘어서 전부 보여 주지 않음)
+   숫자·퍼센트 대신 채워진 칸 그림만. 한 쪽에 12마리를 모으면 그 쪽에 왕관 */
 export function Dex({ dex, kid, prank }: { dex: Record<string, DexEntry>; kid: KidKey; prank: boolean }) {
-  const pages = dexPages()
+  const pages = dexPages(Object.keys(dex))
   const [page, setPage] = useState(0)
   const [open, setOpen] = useState<string | null>(null)
   useEffect(() => { void say('mon_dex') }, [])
   const pg = pages[page]
-  const full = (i: number) => pages[i].ids.every((id) => dex[id])
+  const full = (i: number) => pages[i].ids.length >= 12
+  /* 물음표 칸: 최소 6칸, 마지막 줄을 채우고 한 줄 더 */
+  const n = pg.ids.length
+  const blanks = n < 6 ? 6 - n : ((3 - (n % 3)) % 3) + 3
 
   return (
     <div className={css.dex}>
@@ -29,17 +32,13 @@ export function Dex({ dex, kid, prank }: { dex: Record<string, DexEntry>; kid: K
           </Tap>
         ))}
       </div>
-      <div className={css.dexGrid}>
-        {pg.ids.map((id) => {
-          const e = dex[id]
-          return e ? (
-            <Tap key={id} className={css.cell + ' ' + css.cellOn} aria-label={monsterInfo(id).name} onTap={() => { sfx.pop(); setOpen(id) }}>
-              <Monster pick={parseId(id)!} color={e.color} phase="still" />
-            </Tap>
-          ) : (
-            <div key={id} className={css.cell} aria-label="아직 못 만난 괴물"><span className={css.q}>?</span></div>
-          )
-        })}
+      <div className={css.dexGrid} data-scroll>
+        {pg.ids.map((id) => (
+          <Tap key={id} className={css.cell + ' ' + css.cellOn} aria-label={monsterInfo(id).name} onTap={() => { sfx.pop(); setOpen(id) }}>
+            <Monster pick={parseId(id)!} color={dex[id].color} phase="still" />
+          </Tap>
+        ))}
+        {Array.from({ length: blanks }, (_, i) => <div key={'q' + i} className={css.cell} aria-label="아직 못 만난 괴물"><span className={css.q}>?</span></div>)}
       </div>
       {open && <DexCard id={open} color={dex[open]?.color} kid={kid} prank={prank} onClose={() => setOpen(null)} />}
     </div>
@@ -54,7 +53,7 @@ function DexCard({ id, color, kid, prank, onClose }: { id: string; color?: strin
   const [fx, setFx] = useState<Fx>({})
   const [n, setN] = useState(0)
   const play = () => {
-    setFx({ head: true, body: true, leg: true, extra: true }); setN(Date.now())
+    setFx({ head: true, body: true, leg: true, arm: true, wing: true, horn: true }); setN(Date.now())
     void say('monster.' + id, { text: `나는 ${info.name}${hasBatchim(info.name) ? '이야' : '야'}! ${info.line}`, pitch: head?.pitch, rate: head?.rate })
     setTimeout(() => setFx({}), 3200)
   }

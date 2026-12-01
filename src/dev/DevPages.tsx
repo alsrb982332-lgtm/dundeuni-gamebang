@@ -1,5 +1,5 @@
 import { useParams } from 'react-router'
-import { allCombos, monsterInfo, parseId } from '../games/monster-maker/logic'
+import { allCombos, monsterInfo, parseId, PARTS, SLOTS } from '../games/monster-maker/logic'
 import { Monster } from '../games/monster-maker/MonsterArt'
 import { allWorlds, autoPlace, newScene, PROJECTS, rules, specialOf, stickerById, STICKERS, WORLDS, type Scene } from '../games/sangsang-dohwaji/logic'
 import { Decorate } from '../games/sangsang-dohwaji/Decorate'
@@ -8,7 +8,7 @@ import { SceneView } from '../games/sangsang-dohwaji/Canvas'
 import { StickerArt } from '../games/sangsang-dohwaji/StickerArt'
 
 /* 개발용 점검 페이지 (npm run dev 에서만 — 배포 빌드에는 들어가지 않음)
-   /dev/monsters  괴물 48가지가 어색하지 않게 붙는지
+   /dev/monsters  괴물이 어색하지 않게 붙는지 (부품마다 한 번 이상 나오는 견본 40마리)
    /dev/worlds    상상도화지 나라 72가지
    /dev/stickers  스티커 전체 */
 const wrap = { position: 'absolute', inset: 0, overflow: 'auto', padding: 16, touchAction: 'pan-y', background: '#fff' } as const
@@ -46,9 +46,9 @@ export default function DevPages() {
   )
   if (page === 'monsters') return (
     <div style={wrap} data-scroll>
-      <h2>괴물 {allCombos().length}가지</h2>
+      <h2>괴물 {allCombos().length}가지 중 견본 40마리</h2>
       <div style={grid(150)}>
-        {allCombos().map((id) => (
+        {Array.from({ length: 40 }, (_, i) => SLOTS.map((s, k) => PARTS[s][(i + (i >= 20 ? k * (i % 3 + 1) : 0)) % PARTS[s].length].id).join('-')).filter((id, i, a) => a.indexOf(id) === i).map((id) => (
           <figure key={id} style={{ margin: 0, textAlign: 'center', background: '#F3EEFC', borderRadius: 16, padding: 6 }}>
             <Monster pick={parseId(id)!} phase="still" style={{ height: 180 }} />
             <figcaption style={{ fontSize: 14 }}>{id} {monsterInfo(id).name}</figcaption>

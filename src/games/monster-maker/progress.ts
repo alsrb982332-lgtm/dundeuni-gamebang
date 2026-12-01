@@ -1,7 +1,7 @@
 import { createStore, todayKey } from '../../shared/storage'
 import { addSticker } from '../../shared/useStickers'
 import type { Who } from '../../shared/useProfile'
-import { levelOf, newBadges, pushMonster, type SentMonster } from './logic'
+import { levelOf, newBadges, normalizeId, PARTS, pushMonster, SLOTS, type SentMonster } from './logic'
 
 /* 괴물 그림판 저장
    - dundeuni:monster          아이별 도감·만든 수·따라 만들기 성공 수 + 부모 설정
@@ -22,20 +22,39 @@ export type MonsterSettings = {
   level: number // 형 레벨 고정 (0 = 자동)
 }
 type Store = {
-  version: 1
+  version: 2
   kids: Record<KidKey, KidRec>
   settings: MonsterSettings
   today: { day: string; ids: { id: string; color?: string }[]; sticker: boolean }
 }
 
+/* version 2 (7차, 2026-12-02): 부위 4개 → 6개. 옛 괴물 id 를 새 id 로 옮기고, 없어진 부품 끄기 설정은 버림 */
+const migrateDex = (dex: Record<string, DexEntry> = {}) => {
+  const out: Record<string, DexEntry> = {}
+  for (const [id, e] of Object.entries(dex)) {
+    const k = normalizeId(id)
+    const o = out[k]
+    out[k] = o ? { ...o, times: o.times + e.times, first: o.first < e.first ? o.first : e.first } : e
+  }
+  return out
+}
 export const monsterStore = createStore<Store>('monster', {
-  version: 1,
+  version: 2,
   kids: { hyeong: emptyKid(), dong: emptyKid(), both: emptyKid() },
   settings: { off: [], dice: true, drag: true, prank: true, level: 0 },
   today: { day: '', ids: [], sticker: false },
+}, (old) => {
+  const o = old as Partial<Store>
+  const kids: Partial<Store['kids']> = Object.fromEntries(Object.entries(o.kids ?? {}).map(([k, r]) => [k, { ...emptyKid(), ...r, dex: migrateDex(r?.dex) }]))
+  const valid = new Set(SLOTS.flatMap((s) => PARTS[s].map((p) => s + ':' + p.id)))
+  const out: Partial<Store> = { kids: { ...{ hyeong: emptyKid(), dong: emptyKid(), both: emptyKid() }, ...kids } }
+  if (o.settings) out.settings = { ...o.settings, off: (o.settings.off ?? []).filter((x) => valid.has(x)) }
+  if (o.today) out.today = { ...o.today, ids: (o.today.ids ?? []).map((m) => ({ ...m, id: normalizeId(m.id) })) }
+  return out
 })
 
-export const sharedMonsters = createStore<{ version: 1; list: SentMonster[] }>('shared:myMonsters', { version: 1, list: [] })
+export const sharedMonsters = createStore<{ version: 2; list: SentMonster[] }>('shared:myMonsters', { version: 2, list: [] },
+  (old) => ({ list: ((old.list as SentMonster[] | undefined) ?? []).map((m) => ({ ...m, id: normalizeId(m.id) })) }))
 
 export const kidKey = (who: Who | null): KidKey => (who === 'dong' ? 'dong' : who === 'both' ? 'both' : 'hyeong')
 export const kidRec = (k: KidKey) => monsterStore.get().kids[k] ?? emptyKid()

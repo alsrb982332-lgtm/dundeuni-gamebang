@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Tap } from '../shared/Tap'
 import { useSettings, nameOf } from '../shared/settings'
-import { PARTS, SLOTS, SLOT_NAME, autoNamed, monsterInfo, levelOf as monsterLevel, MY_MONSTERS_MAX } from '../games/monster-maker/logic'
+import { PARTS, SLOTS, SLOT_NAME, allCombos, NAMES, levelOf as monsterLevel, MY_MONSTERS_MAX } from '../games/monster-maker/logic'
 import { monsterStore, setMonsterSettings, sharedMonsters, type KidKey } from '../games/monster-maker/progress'
 import { levelOf as drawLevel, STICKER_DATA, WORLDS } from '../games/sangsang-dohwaji/logic'
 import { deletePicture, dohwajiStore, galleryOf, GALLERY_MAX, setDohwajiSettings, type Picture } from '../games/sangsang-dohwaji/progress'
@@ -25,7 +25,6 @@ export function MonsterSettings() {
   const s = useSettings()
   const kidName = (k: KidKey) => (k === 'both' ? '둘이 같이' : nameOf(s, k))
   const set = st.settings
-  const auto = autoNamed()
   const [armed, setArmed] = useState(false)
   const hy = st.kids.hyeong
   return (
@@ -34,7 +33,7 @@ export function MonsterSettings() {
       <div className="name-row">끌어다 붙이기 (형)<Seg value={set.drag ? 1 : 0} options={[[1, '켜기'], [0, '끄기 (누르기만)']]} onChange={(v) => setMonsterSettings({ drag: v === 1 })} /></div>
       <div className="name-row">장난 대사 (방귀 등)<Seg value={set.prank ? 1 : 0} options={[[1, '그대로'], [0, '다른 대사로']]} onChange={(v) => setMonsterSettings({ prank: v === 1 })} /></div>
       <div className="name-row">형 레벨<Seg value={set.level} options={[[0, `자동 (지금 ${monsterLevel(hy.made, hy.copyOk)})`], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']]} onChange={(v) => setMonsterSettings({ level: v })} /></div>
-      <p className="note">레벨 1: 빈 부위 자동 · 2: 물감 통·따라 만들기(2곳) · 3: 4곳 다 골라야 합체 · 4~: 이름을 먼저 맞혀 보기. 괴물 5마리를 만들면 2, 따라 만들기 3번마다 한 단계씩 올라가요.</p>
+      <p className="note">레벨 1: 빈 부위 자동 · 2: 물감 통·따라 만들기(2곳) · 3: 6곳(머리·몸통·다리·팔·날개·뿔) 다 골라야 합체 · 4~: 이름을 먼저 맞혀 보기. 괴물 5마리를 만들면 2, 따라 만들기 3번마다 한 단계씩 올라가요.</p>
       <h3>부품 켜고 끄기</h3>
       <div className="toggles">
         {SLOTS.flatMap((sl) => PARTS[sl].map((p) => {
@@ -51,15 +50,15 @@ export function MonsterSettings() {
       {KIDS.map((k) => {
         const r = st.kids[k]
         if (!r?.made) return null
-        return <p key={k} className="note">{kidName(k)}: 만든 괴물 {r.made}마리 · 도감 {Object.keys(r.dex).length}/48칸 · 따라 만들기 성공 {r.copyOk}번 · 밥 주기 {r.fed}번</p>
+        return <p key={k} className="note">{kidName(k)}: 만든 괴물 {r.made}마리 · 도감 {Object.keys(r.dex).length}마리 · 따라 만들기 성공 {r.copyOk}번 · 밥 주기 {r.fed}번</p>
       })}
       {!KIDS.some((k) => st.kids[k]?.made) && <p className="note">아직 기록이 없어요.</p>}
-      <p className="note">자동 이름을 쓰는 조합: {auto.length ? auto.map((id) => `${id} ${monsterInfo(id).name}`).join(', ') : '없음 (48가지 모두 이름·대사가 있어요)'}. 부품은 src/games/monster-maker/data/parts.json, 이름은 monsters.json 에 있어요.</p>
+      <p className="note">만들 수 있는 괴물 {allCombos().length.toLocaleString()}가지 · 특별한 이름 {Object.keys(NAMES).length}마리 (나머지는 「다리+몸통+머리」 자동 이름). 부품은 src/games/monster-maker/data/parts.json, 이름은 monsters.json 에 있어요.</p>
       <p className="note">상상도화지로 보낸 괴물 {sent.length}/{MY_MONSTERS_MAX}마리{sent.length >= MY_MONSTERS_MAX ? ' — 꽉 찼어요. 새로 보내면 가장 오래된 괴물부터 서랍에서 빠져요.' : ''}</p>
       {sent.length > 0 && (
         <Tap className="danger" onTap={() => {
           if (!armed) { setArmed(true); setTimeout(() => setArmed(false), 3000); return }
-          setArmed(false); sharedMonsters.set({ version: 1, list: [] })
+          setArmed(false); sharedMonsters.set({ version: 2, list: [] })
         }}>{armed ? '한 번 더 누르면 비워져요' : '「내 괴물」 서랍 비우기'}</Tap>
       )}
     </>

@@ -4,9 +4,10 @@ import NAMES_JSON from './data/monsters.json'
 
 /* 괴물 그림판 규칙 (화면과 분리된 순수 함수 — Vitest 로 시험)
    기준: 추가 개발 앱/05_괴물그림판_앱제작의뢰서.md
-   부품·이름은 data/parts.json, data/monsters.json — 부품을 추가하면 조합이 저절로 늘고, 이름이 없는 조합은 자동 이름 */
+   부품·이름은 data/parts.json, data/monsters.json — 부품을 추가하면 조합이 저절로 늘고, 이름이 없는 조합은 자동 이름
+   7차(2026-12-02): 부위 6개 = 머리 4 · 몸통 4 · 다리 5 · 팔 4 · 날개 4 · 뿔 4 (5,120가지) */
 
-export const SLOTS = ['head', 'body', 'leg', 'extra'] as const
+export const SLOTS = ['head', 'body', 'leg', 'arm', 'wing', 'horn'] as const
 export type Slot = (typeof SLOTS)[number]
 export type Pick = Partial<Record<Slot, string>>
 export type Full = Record<Slot, string>
@@ -27,27 +28,44 @@ export type NameBook = Record<string, { name: string; line: string; prank?: bool
 export const PARTS = PARTS_JSON as unknown as Parts
 export const NAMES = NAMES_JSON as NameBook
 
-export const SLOT_NAME: Record<Slot, string> = { head: '머리', body: '몸통', leg: '다리', extra: '뿔·날개' }
+export const SLOT_NAME: Record<Slot, string> = { head: '머리', body: '몸통', leg: '다리', arm: '팔', wing: '날개', horn: '뿔' }
 
-export const comboId = (c: Full) => `${c.head}-${c.body}-${c.leg}-${c.extra}`
+export const comboId = (c: Full) => SLOTS.map((s) => c[s]).join('-')
+
+/* 7차 전 괴물 id = 머리-몸통-다리-뿔날개 4칸 (A~D · 1~3 · s/d · r/b) → 새 부품으로 옮겨 읽음 (도감·상상도화지 기록이 안 깨지게) */
+const OLD_HEAD: Record<string, string> = { A: 'cy', B: 'li', C: 'dn', D: 'dk' }
+const OLD_LEG: Record<string, string> = { s: 'sp', d: 'bd' }
+const OLD_EXTRA: Record<string, { wing: string; horn: string }> = { r: { wing: 'bd', horn: 'rb' }, b: { wing: 'bug', horn: 'ant' } }
+
 export const parseId = (id: string): Full | null => {
-  const [head, body, leg, extra] = id.split('-')
-  return head && body && leg && extra ? { head, body, leg, extra } : null
+  const v = id.split('-')
+  if (v.length === 4) {
+    const [h, body, l, e] = v
+    const x = OLD_EXTRA[e]
+    return OLD_HEAD[h] && body && OLD_LEG[l] && x ? { head: OLD_HEAD[h], body, leg: OLD_LEG[l], arm: 'hu', ...x } : null
+  }
+  if (v.length !== SLOTS.length || v.some((x) => !x)) return null
+  return Object.fromEntries(SLOTS.map((s, i) => [s, v[i]])) as Full
 }
+/** 옛 id 를 새 id 로 (새 id 는 그대로) */
+export const normalizeId = (id: string) => { const c = parseId(id); return c ? comboId(c) : id }
 export const isFull = (p: Pick): p is Full => SLOTS.every((s) => !!p[s])
 
 export const partOf = (slot: Slot, id: string | undefined, parts: Parts = PARTS) => parts[slot].find((p) => p.id === id)
 
-/** 모든 조합 (머리 × 몸통 × 다리 × 뿔날개) — 부품이 늘면 저절로 늘어남 */
+/** 모든 조합 (머리 × 몸통 × 다리 × 팔 × 날개 × 뿔) — 부품이 늘면 저절로 늘어남 */
 export function allCombos(parts: Parts = PARTS): string[] {
-  const out: string[] = []
-  for (const h of parts.head) for (const b of parts.body) for (const l of parts.leg) for (const e of parts.extra)
-    out.push(comboId({ head: h.id, body: b.id, leg: l.id, extra: e.id }))
-  return out
+  let out: string[][] = [[]]
+  for (const s of SLOTS) out = out.flatMap((pre) => parts[s].map((p) => [...pre, p.id]))
+  return out.map((v) => v.join('-'))
 }
 
-/** 자동 이름 규칙 (이름이 아직 없는 조합): 다리 별명 + 몸통 별명 + 머리 별명(+이)
-    예) 통통 + 젤리 + 왕눈 → 「통통 젤리왕눈이」, 뒤뚱 + 수박 + 하마 → 「뒤뚱 수박하마」 */
+/** 아무 괴물 하나 */
+export const randomId = (rnd: () => number = Math.random, parts: Parts = PARTS) =>
+  SLOTS.map((s) => parts[s][Math.floor(rnd() * parts[s].length)].id).join('-')
+
+/** 자동 이름 규칙: 다리 별명 + 몸통 별명 + 머리 별명(+이)
+    예) 통통 + 젤리 + 외눈 → 「통통 젤리외눈이」, 쿵쿵 + 수박 + 사자 → 「쿵쿵 수박사자」 */
 export function autoName(c: Full, parts: Parts = PARTS) {
   const h = partOf('head', c.head, parts)?.nick ?? '?'
   const b = partOf('body', c.body, parts)?.nick ?? ''
@@ -60,18 +78,17 @@ export function monsterInfo(id: string, opts: { parts?: Parts; names?: NameBook;
   const parts = opts.parts ?? PARTS
   const names = opts.names ?? NAMES
   const c = parseId(id)
-  const known = names[id]
+  const key = c ? comboId(c) : id
+  const known = names[key]
   if (known) {
     const line = known.prank && opts.prank === false && known.calm ? known.calm : known.line
-    return { id, name: known.name, line, auto: false }
+    return { id: key, name: known.name, line, auto: false }
   }
   const name = c ? autoName(c, parts) : id
-  const extra = c ? partOf('extra', c.extra, parts) : undefined
-  return { id, name, line: `안녕! 나는 ${name}${hasBatchim(name) ? '이야' : '야'}! ${extra?.sound ?? ''} 만나서 반가워!`.replace(/\s+/g, ' '), auto: true }
+  /* 자동 대사: 날개 + 팔 이야기 */
+  const say = c ? [partOf('wing', c.wing, parts)?.sound, partOf('arm', c.arm, parts)?.sound].filter(Boolean).join(' ') : ''
+  return { id: key, name, line: (say + ' 만나서 반가워!').trim(), auto: true }
 }
-
-/** 이름·대사가 아직 없어서 자동 이름을 쓰는 조합 (부모 설정에서 보여 줌) */
-export const autoNamed = (parts: Parts = PARTS, names: NameBook = NAMES) => allCombos(parts).filter((id) => !names[id])
 
 /* ---------- 난이도 ---------- */
 export type Mode = 'dong' | 'hyeong'
@@ -90,7 +107,7 @@ export const autoFills = (mode: Mode, level: number) => mode === 'dong' || level
 /** 「합체!」 버튼이 나오는지 */
 export function canMerge(p: Pick, mode: Mode, level: number) {
   const n = SLOTS.filter((s) => p[s]).length
-  return autoFills(mode, level) ? n >= 1 : n === 4
+  return autoFills(mode, level) ? n >= 1 : n === SLOTS.length
 }
 
 /** 빈 부위 채우기 (rnd 로 시험 가능) */
@@ -118,13 +135,12 @@ export function levelOf(made: number, copyOk: number, override = 0) {
   return Math.min(5, 2 + Math.floor(copyOk / 3))
 }
 
-/** 따라 만들기에서 아이가 골라야 하는 부위 (레벨 2 = 2곳만, 나머지는 견본대로 미리 붙여 줌) */
+/** 따라 만들기에서 아이가 골라야 하는 부위 (레벨 2 = 머리·몸통 2곳만, 나머지는 견본대로 미리 붙여 줌) */
 export const copySlots = (level: number): Slot[] => (level <= 2 ? ['head', 'body'] : [...SLOTS])
 
-/** 머리 별로 도감 쪽 나누기 */
-export function dexPages(parts: Parts = PARTS) {
-  const all = allCombos(parts)
-  return parts.head.map((h) => ({ head: h, ids: all.filter((id) => id.startsWith(h.id + '-')) }))
+/** 머리 별로 도감 쪽 나누기 — 조합이 5천 가지가 넘어서 만난 괴물만 보여 줌 */
+export function dexPages(ids: string[], parts: Parts = PARTS) {
+  return parts.head.map((h) => ({ head: h, ids: ids.filter((id) => parseId(id)?.head === h.id) }))
 }
 
 /** 도감 칸 수에 따른 배지 (12·24·36·48) */
@@ -141,6 +157,7 @@ export const FOODS = [
   { id: 'candy', icon: '🍬', name: '무지개 사탕' },
   { id: 'cookie', icon: '⭐', name: '별 과자' },
   { id: 'melon', icon: '🍉', name: '수박 조각' },
+  { id: 'berry', icon: '🍓', name: '딸기' },
 ]
 export const likesFood = (id: string, food: string, parts: Parts = PARTS) => {
   const c = parseId(id)

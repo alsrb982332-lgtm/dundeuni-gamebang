@@ -19,54 +19,69 @@ describe('게임 목록', () => {
 })
 
 describe('괴물 그림판', () => {
-  it('머리 4 × 몸통 3 × 다리 2 × 뿔/날개 2 = 48가지, 모두 고유 이름·대사가 있음', () => {
+  it('7차: 머리 4 × 몸통 4 × 다리 5 × 팔 4 × 날개 4 × 뿔 4 = 5,120가지, 부위마다 4개 이상', () => {
+    expect(M.SLOTS).toEqual(['head', 'body', 'leg', 'arm', 'wing', 'horn'])
+    for (const s of M.SLOTS) expect(M.PARTS[s].length).toBeGreaterThanOrEqual(4)
+    expect(M.PARTS.head.map((p) => p.name)).toEqual(['도깨비 머리', '외눈박이 머리', '공룡 머리', '사자 머리'])
+    expect(M.PARTS.leg.map((p) => p.name)).toEqual(['스프링 다리', '참새 다리', '코끼리 다리', '공룡 다리', '사람 다리'])
+    expect(M.PARTS.wing.map((p) => p.name)).toEqual(['새 날개', '곤충 날개', '공룡 날개', '박쥐 날개'])
     const all = M.allCombos()
-    expect(all).toHaveLength(48)
-    expect(new Set(all).size).toBe(48)
-    for (const id of all) {
-      const info = M.monsterInfo(id)
-      expect(info.auto).toBe(false)
-      expect(info.line.length).toBeGreaterThan(5)
-    }
-    expect(new Set(all.map((id) => M.monsterInfo(id).name)).size).toBe(48)
-    expect(M.autoNamed()).toEqual([])
+    expect(all).toHaveLength(5120)
+    expect(new Set(all).size).toBe(5120)
+    for (const id of Object.keys(M.NAMES)) expect(all).toContain(id)
+    /* 모든 몸통에 좋아하는 간식이 있음 */
+    for (const b of M.PARTS.body) expect(M.FOODS.map((f) => f.id)).toContain(b.food)
   })
 
-  it('부품을 추가하면 조합이 저절로 늘고, 이름 없는 조합은 자동 이름', () => {
-    const parts: M.Parts = { ...M.PARTS, head: [...M.PARTS.head, { id: 'E', name: '구름 머리', nick: '구름', color: '#fff' }] }
-    expect(M.allCombos(parts)).toHaveLength(60)
-    expect(M.autoNamed(parts)).toHaveLength(12)
-    const info = M.monsterInfo('E-1-s-r', { parts })
+  it('이름 없는 조합은 자동 이름 (다리+몸통+머리), 대사는 날개·팔 이야기', () => {
+    const c = { head: 'cy', body: '1', leg: 'sp', arm: 'hu', wing: 'bat', horn: 'rb' }
+    expect(M.autoName(c)).toBe('통통 젤리외눈이')
+    expect(M.autoName({ ...c, head: 'li', body: '3', leg: 'el' })).toBe('쿵쿵 수박사자')
+    const info = M.monsterInfo(M.comboId(c))
     expect(info.auto).toBe(true)
-    expect(info.name).toBe('통통 젤리구름이')
-    expect(M.autoName({ head: 'B', body: '3', leg: 'd', extra: 'b' })).toBe('뒤뚱 수박하마')
+    expect(info.line).toContain('박쥐')
+    expect(M.parseId(M.comboId(c))).toEqual(c)
+  })
+
+  it('옛 괴물 id(4칸)도 새 부품으로 읽힘', () => {
+    expect(M.parseId('A-1-s-r')).toEqual({ head: 'cy', body: '1', leg: 'sp', arm: 'hu', wing: 'bd', horn: 'rb' })
+    expect(M.normalizeId('D-3-d-b')).toBe('dk-3-bd-hu-bug-ant')
+    expect(M.parseId('Z-9')).toBeNull()
   })
 
   it('장난 대사(방귀 등)는 부모가 끄면 다른 대사로', () => {
-    expect(M.monsterInfo('B-1-d-r').line).toContain('방귀')
-    expect(M.monsterInfo('B-1-d-r', { prank: false }).line).not.toContain('방귀')
+    const id = Object.keys(M.NAMES).find((k) => M.NAMES[k].prank)!
+    expect(M.monsterInfo(id).line).toContain('방귀')
+    expect(M.monsterInfo(id, { prank: false }).line).not.toContain('방귀')
   })
 
   it('동생 모드는 부위마다 카드 2개, 빈 부위는 자동으로 채움', () => {
     for (const s of M.SLOTS) expect(M.optionsFor(s, 'dong', 1)).toHaveLength(2)
     expect(M.optionsFor('head', 'hyeong', 1)).toHaveLength(4)
-    expect(M.canMerge({ head: 'A' }, 'dong', 1)).toBe(true)
-    expect(M.canMerge({ head: 'A' }, 'hyeong', 3)).toBe(false)
-    expect(M.canMerge({ head: 'A', body: '1', leg: 's', extra: 'r' }, 'hyeong', 3)).toBe(true)
+    expect(M.optionsFor('leg', 'hyeong', 1)).toHaveLength(5)
+    expect(M.canMerge({ head: 'cy' }, 'dong', 1)).toBe(true)
+    expect(M.canMerge({ head: 'cy' }, 'hyeong', 3)).toBe(false)
+    expect(M.canMerge({ head: 'cy', body: '1', leg: 'sp', arm: 'hu', wing: 'bd' }, 'hyeong', 3)).toBe(false)
+    expect(M.canMerge({ head: 'cy', body: '1', leg: 'sp', arm: 'hu', wing: 'bd', horn: 'rb' }, 'hyeong', 3)).toBe(true)
     const choices = Object.fromEntries(M.SLOTS.map((s) => [s, M.optionsFor(s, 'dong', 1)])) as Record<M.Slot, M.Part[]>
-    expect(M.fillEmpty({ head: 'B' }, choices, seq(0.9))).toEqual({ head: 'B', body: '2', leg: 'd', extra: 'b' })
+    expect(M.fillEmpty({ head: 'li' }, choices, seq(0.9))).toEqual({ head: 'li', body: '2', leg: 'bd', arm: 'mk', wing: 'bug', horn: 'dk' })
     /* 부모가 다 꺼도 하나는 남김 */
-    expect(M.optionsFor('leg', 'hyeong', 1, ['leg:s', 'leg:d'])).toHaveLength(1)
+    expect(M.optionsFor('horn', 'hyeong', 1, M.PARTS.horn.map((p) => 'horn:' + p.id))).toHaveLength(1)
   })
 
   it('따라 만들기: 다른 부위만 힌트 (벌 없음)', () => {
-    const t = { head: 'A', body: '2', leg: 'd', extra: 'b' }
+    const t = { head: 'cy', body: '2', leg: 'bd', arm: 'cr', wing: 'bat', horn: 'ant' }
     expect(M.judgeCopy(t, t).all).toBe(true)
-    const j = M.judgeCopy(t, { ...t, leg: 's' })
+    const j = M.judgeCopy(t, { ...t, wing: 'bd' })
     expect(j.all).toBe(false)
-    expect(j.miss).toBe('leg')
+    expect(j.miss).toBe('wing')
     expect(M.copySlots(2)).toEqual(['head', 'body'])
-    expect(M.copySlots(3)).toHaveLength(4)
+    expect(M.copySlots(3)).toHaveLength(6)
+  })
+
+  it('도감 쪽은 만난 괴물만 머리별로', () => {
+    const pages = M.dexPages(['cy-1-sp-hu-bd-rb', 'A-2-s-b', 'li-1-el-cr-bat-dk'])
+    expect(pages.map((p) => p.ids.length)).toEqual([0, 2, 0, 1])
   })
 
   it('형 레벨: 5마리 만들면 2, 따라 만들기 3번마다 한 단계 (최대 5), 부모 고정 우선', () => {
@@ -93,7 +108,8 @@ describe('괴물 그림판', () => {
 
   it('상상도화지로 보내기: 조합 id + 색, 최대 30마리 (같은 괴물은 한 번만)', () => {
     let l: M.SentMonster[] = []
-    for (let i = 0; i < 40; i++) l = M.pushMonster(l, { id: M.allCombos()[i], at: i })
+    const all = M.allCombos()
+    for (let i = 0; i < 40; i++) l = M.pushMonster(l, { id: all[i], at: i })
     expect(l).toHaveLength(30)
     l = M.pushMonster(l, { id: l[0].id, at: 99 })
     expect(l).toHaveLength(30)

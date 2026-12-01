@@ -1,25 +1,44 @@
 {
   "head": [
-    { "id": "A", "name": "왕눈이 머리", "nick": "왕눈", "color": "#F9CFE0", "top": -116, "sound": "뾰롱?", "sfx": "sparkle", "fx": "blink", "pitch": 1.6, "rate": 0.9 },
-    { "id": "B", "name": "하마입 머리", "nick": "하마", "color": "#C9DCF6", "top": -104, "sound": "하아암~", "sfx": "boing", "fx": "yawn", "pitch": 0.7, "rate": 0.75 },
-    { "id": "C", "name": "브로콜리 머리", "nick": "뽀글", "color": "#FCE3C0", "top": -132, "sound": "뽀글뽀글~", "sfx": "bubble", "fx": "curl", "pitch": 1.35, "rate": 1.0 },
-    { "id": "D", "name": "별사탕 머리", "nick": "별사탕", "color": "#FFE48C", "top": -124, "sound": "반짝!", "sfx": "sparkle", "fx": "twinkle", "pitch": 1.25, "rate": 0.8 }
+    { "id": "dk", "name": "도깨비 머리", "nick": "도깨비", "color": "#FFC4AE", "top": -126, "sound": "뚝딱뚝딱!", "sfx": "thunk", "fx": "curl", "pitch": 1.05, "rate": 0.9 },
+    { "id": "cy", "name": "외눈박이 머리", "nick": "외눈", "color": "#F9CFE0", "top": -116, "sound": "뾰롱?", "sfx": "sparkle", "fx": "blink", "pitch": 1.6, "rate": 0.9 },
+    { "id": "dn", "name": "공룡 머리", "nick": "공룡", "color": "#BFE6A6", "top": -118, "sound": "크아앙~!", "sfx": "boing", "fx": "yawn", "pitch": 0.7, "rate": 0.8 },
+    { "id": "li", "name": "사자 머리", "nick": "사자", "color": "#FFE3A3", "top": -130, "sound": "어흥!", "sfx": "thunk", "fx": "curl", "pitch": 0.8, "rate": 0.8 }
   ],
   "body": [
     { "id": "1", "name": "젤리 몸통", "nick": "젤리", "color": "#AEDFF4", "seam": "jelly", "fx": "bubbles", "food": "candy", "tickle": "출렁출렁~ 히히히, 간지러워!",
       "sockets": { "neck": { "x": 150, "y": 150, "w": 96 }, "hip": { "x": 150, "y": 316, "w": 120 }, "back": { "x": 150, "y": 214 } } },
-    { "id": "2", "name": "털뭉치 몸통", "nick": "털뭉치", "color": "#E6C9F3", "seam": "fur", "fx": "fur", "food": "cookie", "tickle": "히히히, 털이 간질간질해!",
+    { "id": "2", "name": "털복숭이 몸통", "nick": "복슬", "color": "#E6C9F3", "seam": "fur", "fx": "fur", "food": "cookie", "tickle": "히히히, 털이 간질간질해!",
       "sockets": { "neck": { "x": 150, "y": 148, "w": 106 }, "hip": { "x": 150, "y": 318, "w": 130 }, "back": { "x": 150, "y": 212 } } },
     { "id": "3", "name": "수박 몸통", "nick": "수박", "color": "#86CF84", "seam": "melon", "fx": "seeds", "food": "melon", "tickle": "히히히! 수박씨가 톡톡 튀어!",
-      "sockets": { "neck": { "x": 150, "y": 152, "w": 90 }, "hip": { "x": 150, "y": 314, "w": 116 }, "back": { "x": 150, "y": 216 } } }
+      "sockets": { "neck": { "x": 150, "y": 152, "w": 90 }, "hip": { "x": 150, "y": 314, "w": 116 }, "back": { "x": 150, "y": 216 } } },
+    { "id": "4", "name": "비늘 몸통", "nick": "비늘", "color": "#FFD59A", "seam": "jelly", "fx": "shine", "food": "berry", "tickle": "비늘이 반짝반짝~ 히히, 간지러워!",
+      "sockets": { "neck": { "x": 150, "y": 150, "w": 96 }, "hip": { "x": 150, "y": 316, "w": 122 }, "back": { "x": 150, "y": 214 } } }
   ],
   "leg": [
-    { "id": "s", "name": "스프링 다리", "nick": "통통", "color": "#FFB3C7", "sound": "통! 통!", "sfx": "tong", "fx": "bounce" },
-    { "id": "d", "name": "오리발 다리", "nick": "뒤뚱", "color": "#FFD166", "sound": "꽥꽥!", "sfx": "quack", "fx": "waddle" }
+    { "id": "sp", "name": "스프링 다리", "nick": "통통", "color": "#FFB3C7", "sound": "통! 통!", "sfx": "tong", "fx": "bounce" },
+    { "id": "bd", "name": "참새 다리", "nick": "총총", "color": "#F2A65A", "sound": "짹짹! 총총총!", "sfx": "sparkle", "fx": "hop" },
+    { "id": "el", "name": "코끼리 다리", "nick": "쿵쿵", "color": "#BFC8DE", "sound": "쿵! 쿵!", "sfx": "stamp", "fx": "stomp" },
+    { "id": "dn", "name": "공룡 다리", "nick": "쿵쾅", "color": "#A8D98F", "sound": "쿵쾅쿵쾅!", "sfx": "thunk", "fx": "stomp" },
+    { "id": "hu", "name": "사람 다리", "nick": "뚜벅", "color": "#8EC5F5", "sound": "뚜벅뚜벅!", "sfx": "pop", "fx": "waddle" }
   ],
-  "extra": [
-    { "id": "r", "name": "무지개 뿔", "nick": "무지개", "color": "#FFB7B2", "sound": "무지개 퐁!", "sfx": "sparkle", "fx": "rainbow" },
-    { "id": "b", "name": "나비 날개", "nick": "나비", "color": "#F6C6EA", "sound": "팔랑팔랑~", "sfx": "whoosh", "fx": "fly" }
+  "arm": [
+    { "id": "bug", "name": "곤충 팔", "nick": "곤충", "color": "#B9A6E8", "sound": "곤충 팔로 간질간질~", "sfx": "click", "fx": "wave" },
+    { "id": "mk", "name": "원숭이 팔", "nick": "원숭이", "color": "#C99A72", "sound": "원숭이 팔로 나무에 대롱대롱!", "sfx": "boing", "fx": "wave" },
+    { "id": "hu", "name": "사람 팔", "nick": "사람", "color": "#FFB3C7", "sound": "손 흔들어 줄게, 안녕~", "sfx": "pop", "fx": "wave" },
+    { "id": "cr", "name": "집게 팔", "nick": "집게", "color": "#FF9E9E", "sound": "집게 팔로 집게집게, 짝짝!", "sfx": "clap", "fx": "snap" }
+  ],
+  "wing": [
+    { "id": "bd", "name": "새 날개", "nick": "새", "color": "#DDEBFF", "sound": "새 날개로 훨훨 날아갈래!", "sfx": "whoosh", "fx": "fly" },
+    { "id": "bug", "name": "곤충 날개", "nick": "잠자리", "color": "#CDEBFF", "sound": "곤충 날개로 윙윙~", "sfx": "swish", "fx": "fly" },
+    { "id": "dn", "name": "공룡 날개", "nick": "익룡", "color": "#FFC9A0", "sound": "공룡 날개를 펴고 하늘 높이 슝!", "sfx": "whoosh", "fx": "fly" },
+    { "id": "bat", "name": "박쥐 날개", "nick": "박쥐", "color": "#C2B0E6", "sound": "박쥐 날개로 밤하늘을 날아!", "sfx": "swish", "fx": "fly" }
+  ],
+  "horn": [
+    { "id": "rb", "name": "무지개 뿔", "nick": "무지개", "color": "#FFB7B2", "sound": "무지개 퐁!", "sfx": "sparkle", "fx": "rainbow" },
+    { "id": "dk", "name": "도깨비 뿔", "nick": "외뿔", "color": "#FFE08A", "sound": "뿔이 반짝!", "sfx": "sparkle", "fx": "shine" },
+    { "id": "ant", "name": "더듬이", "nick": "더듬이", "color": "#FF9EC4", "sound": "더듬더듬 띠요옹~", "sfx": "boing", "fx": "wobble" },
+    { "id": "deer", "name": "사슴뿔", "nick": "사슴", "color": "#D9A877", "sound": "사슴뿔 멋지지?", "sfx": "ding", "fx": "shine" }
   ],
   "paints": ["#F9C6DA", "#B9E0F7", "#C9EBA6", "#FFE58F", "#D9C7F5", "#FFCBA0"]
 }

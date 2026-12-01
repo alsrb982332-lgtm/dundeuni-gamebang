@@ -42,7 +42,7 @@ export function Born({ id, color, intro, guess, prank, twin, buttons }: {
       setTimeout(() => alive() && celebrate({ big: true }), 700)
       await sleep(1000); if (!alive()) return
       setPhase('show')
-      setFx({ head: true, body: true, leg: true, extra: true })
+      setFx({ head: true, body: true, leg: true, arm: true, wing: true, horn: true })
       playSfx(head?.sfx)
       await sleep(500); if (!alive()) return
       if (guess) { await say('mon_guess'); await sleep(3000); if (!alive()) return }

@@ -7,7 +7,7 @@ import { sfx, unlockAudio } from '../../shared/sfx'
 import { useProfile } from '../../shared/useProfile'
 import { useSettings } from '../../shared/settings'
 import { pick as pickOne } from '../../shared/storage'
-import { allCombos, comboId, copySlots, levelOf, parseId, SLOTS, type Full, type Mode } from './logic'
+import { comboId, copySlots, levelOf, parseId, randomId, SLOTS, type Full, type Mode } from './logic'
 import { Maker, type CopyTask } from './Maker'
 import { Born } from './Born'
 import { Dex } from './Dex'
@@ -16,7 +16,7 @@ import { finishSticker, kidKey, monsterStore, recordCopyOk, recordMonster, sendT
 import css from './monster.module.css'
 import VOICE from './data/voice.json'
 
-/* 👾 괴물 그림판 — 머리·몸통·다리·뿔/날개를 골라 합쳐서 나만의 괴물 만들기 (든든 블록 놀이 안에 들어가는 게임)
+/* 👾 괴물 그림판 — 머리·몸통·다리·팔·날개·뿔을 골라 합쳐서 나만의 괴물 만들기 (상상 놀이 안에 들어가는 게임)
    기준: 추가 개발 앱/05_괴물그림판_앱제작의뢰서.md (2026-11-30 새로 만듦)
    - 누가 놀까: 동생 = 동생 모드(부위마다 카드 2개, 빈 부위 자동), 형 = 형 모드(레벨), 둘이 같이 = 형 모드 + 「형아 괴물 맞히기」
    - 도감·레벨은 아이별 (dundeuni:monster) */
@@ -63,7 +63,7 @@ export default function MonsterMaker({ onExit }: GameProps) {
   /* 따라 만들기: 도감에 있는 괴물(없으면 아무 괴물) 하나를 견본으로 */
   const copyTask = (): CopyTask => {
     const seen = Object.keys(rec.dex)
-    const id = seen.length >= 3 && Math.random() < 0.5 ? pickOne(seen) : pickOne(allCombos())
+    const id = seen.length >= 3 && Math.random() < 0.5 ? pickOne(seen) : randomId()
     return { target: parseId(id)!, color: rec.dex[id]?.color, slots: copySlots(level) }
   }
 
@@ -124,7 +124,7 @@ function Lab({ mode, level, who, todayCount, onMake, onDex, onCopy, onBro, onBye
   mode: Mode; level: number; who: string | null; todayCount: number
   onMake: () => void; onDex: () => void; onCopy: () => void; onBro: () => void; onBye: () => void
 }) {
-  const hero = useMemo(() => pickOne(allCombos()), [])
+  const hero = useMemo(() => randomId(), [])
   const [jump, setJump] = useState(0)
   useEffect(() => {
     const t = setTimeout(() => void say('mon_hello'), 350)

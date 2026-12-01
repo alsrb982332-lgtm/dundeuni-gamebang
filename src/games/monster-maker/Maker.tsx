@@ -8,7 +8,7 @@ import { Monster, PartIcon } from './MonsterArt'
 import type { MonsterSettings } from './progress'
 import css from './monster.module.css'
 
-/* 만들기 화면 (세로 태블릿): 위 = 괴물 틀, 가운데 = 부위 탭 4개 + 🎲, 아래 = 부품 카드 줄, 맨 아래 = 「합체!」
+/* 만들기 화면 (세로 태블릿): 위 = 괴물 틀, 가운데 = 부위 탭 6개(머리·몸통·다리·팔·날개·뿔), 아래 = 부품 카드 줄, 맨 아래 = 🎲 + 「합체!」
    copy 가 있으면 따라 만들기: 오른쪽 위에 견본, 견본과 같게 미리 붙여 둔 부위는 잠금 */
 export type CopyTask = { target: Full; color?: string; slots: Slot[]; two?: boolean }
 
@@ -159,7 +159,6 @@ export function Maker({ mode, level, settings, copy, onMerge }: {
             <SlotIcon slot={s} id={pick[s]} />
           </Tap>
         ))}
-        {settings.dice && !copy && <Tap className={css.dice + (spinning ? ' ' + css.spin : '')} aria-label="뒤죽박죽" onTap={dice}>🎲</Tap>}
       </div>
 
       <div className={css.cards} key={slot}>
@@ -183,6 +182,7 @@ export function Maker({ mode, level, settings, copy, onMerge }: {
       )}
 
       <div className={css.mergeRow}>
+        {settings.dice && !copy && <Tap className={css.dice + (spinning ? ' ' + css.spin : '')} aria-label="뒤죽박죽" onTap={dice}>🎲</Tap>}
         <Tap className={'big-btn ' + css.merge + (ready ? ' ' + css.mergeReady : '')} disabled={!ready} onTap={merge}>💥 합체!</Tap>
       </div>
 
