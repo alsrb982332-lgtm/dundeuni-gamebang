@@ -38,6 +38,7 @@ export const GAMES: Game[] = [
   { id: 'monster-maker', name: '괴물 그림판', color: '#9D7FDA', kind: 'module', component: lazy(() => import('./monster-maker')), host: 'hyeonga-rang' },
   { id: 'sangsang-dohwaji', name: '상상도화지', color: '#5DBB6B', kind: 'module', component: lazy(() => import('./sangsang-dohwaji')), host: 'hyeonga-rang' },
   { id: 'puzzle', name: '쏙쏙 퍼즐', color: '#DE7BA8', kind: 'module', component: lazy(() => import('./puzzle')), host: 'hyeonga-rang' },
+  { id: 'alpha-monster', name: '알파벳 몬스터', color: '#8CC56F', kind: 'module', component: lazy(() => import('./alpha-monster')), host: 'hyeonga-rang' },
 ]
 
 /** 메인 화면에 카드로 나오는 게임 */

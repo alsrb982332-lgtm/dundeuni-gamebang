@@ -5,6 +5,7 @@
 <!-- 6차 (2026-12-01): 공룡 그림 21마리를 그림 파일(images/번호.png, 부모가 준 공룡 그림책에서 큰 그림만 오려 색을 입힘)로 바꿈 · 새 공룡 4마리(101 세이스모사우루스 · 102 에우오플로케팔루스 · 103 친타오사우루스 · 104 토로사우루스) · 도감 공룡 40 → 50마리 -->
 <!-- 5차 (2026-12-01): 탐험대·화석발굴·길찾기 3가지 탭 없이 첫 화면에 모든 놀이 / 시작 화면 건너뜀 -->
 <!-- 4차 (2026-11-30): 화석 발굴 뼈 조각을 네모 칸 대신 몸 구조(머리·목 / 가슴 / 다리 / 꼬리)대로 나눔 (anatomyCells) / 성공하면 게임방 공통 축하 / 공룡 도와주기 「누가 도와줄까」 없앰 -->
+<!-- 9차 (2026-12-03): 부모 녹음 — 말하기 전에 게임방(window.parent.ddSpeak)에 물어 녹음이 있으면 부모 목소리로, 없으면 원래대로 기계 목소리 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1946,11 +1947,13 @@ function makeUtt(text){
   u.rate=.88;u.pitch=1.15;u.volume=1;ddTune(u);return u;
 }
 let clip=null;
-function stopVoice(){try{speechSynthesis.cancel();}catch(e){}if(clip){try{clip.pause();}catch(e){}clip=null;}}
+function stopVoice(){try{speechSynthesis.cancel();}catch(e){}try{window.parent!==window&&window.parent.ddHush&&window.parent.ddHush();}catch(e){}if(clip){try{clip.pause();}catch(e){}clip=null;}}
 /* 말이 끝나면 풀리는 약속(Promise)을 돌려줌 → 다음 문제는 말이 끝난 뒤에 */
+const ddSpk=(parts,g)=>{try{return window.parent!==window&&window.parent.ddSpeak?window.parent.ddSpeak(parts,g):null;}catch(e){return null;}};
 function say(text,caption){
   if(caption) toast('🔈 '+caption);
   if(SET.muted||!text) return Promise.resolve();
+  {const r=ddSpk([[text,'ko-KR']],'dino');if(r) return r;}
   return new Promise(res=>{
     let done=false;const fin=()=>{if(!done){done=true;res();}};
     setTimeout(fin,Math.min(25000,1500+text.length*190));

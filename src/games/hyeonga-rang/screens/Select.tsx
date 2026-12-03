@@ -22,6 +22,7 @@ export const GUESTS: { id: string; name: string; pic: string; kc: string; line: 
   { id: 'sangsang-dohwaji', name: '상상도화지', pic: '🖍️', kc: '#5DBB6B', line: '상상도화지' },
   { id: 'puzzle', name: '쏙쏙 퍼즐', pic: '🧩', kc: '#DE7BA8', line: '쏙쏙 퍼즐' },
   { id: 'monster-maker', name: '괴물 그림판', pic: '👾', kc: '#8E6CE0', line: '괴물 그림판' },
+  { id: 'alpha-monster', name: '알파벳 몬스터', pic: '🍽️', kc: '#8CC56F', line: '알파벳 몬스터' },
 ]
 
 type Props = {

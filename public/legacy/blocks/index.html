@@ -5,6 +5,7 @@
 <!-- 5차 (2026-12-01): 시작 화면 없이 바로 놀이 고르기 / 기본(1~6)·심화(1~11) / 괴물 그림판 입구는 상상 놀이로 옮김 -->
 <!-- 4차 (2026-11-30): 누가 할까요 고르기 없앰(시작 버튼 하나) / 성공하면 게임방 공통 축하 -->
 <!-- 3차 (2026-11-30): 첫 화면에 「괴물 그림판」 입구 버튼 — 이 게임 안에 들어가는 새 게임 (src/games/monster-maker/) -->
+<!-- 9차 (2026-12-03): 부모 녹음 — 말하기 전에 게임방(window.parent.ddSpeak)에 물어 녹음이 있으면 부모 목소리로, 없으면 원래대로 기계 목소리 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -500,8 +501,10 @@ function makeUtt(text){
   u.rate=.85;u.pitch=1.15;u.volume=1;ddTune(u);return u;
 }
 /* 누른 순간 바로 말하고, 시작이 안 되면 한 번 더 시도 (안드로이드 크롬 대비) */
+const ddSpk=(parts,g)=>{try{return window.parent!==window&&window.parent.ddSpeak?window.parent.ddSpeak(parts,g):null;}catch(e){return null;}};
 function speak(text){
   if(muted||!text) return;
+  if(ddSpk([[text,'ko-KR']],'blocks')) return;
   try{
     if(!('speechSynthesis' in window)) return;
     const ss=speechSynthesis;
@@ -517,7 +520,7 @@ function speak(text){
     },700);
   }catch(e){}
 }
-function hush(){try{speechSynthesis.cancel();}catch(e){}}
+function hush(){try{speechSynthesis.cancel();}catch(e){}try{window.parent!==window&&window.parent.ddHush&&window.parent.ddHush();}catch(e){}}
 let unlocked=false;
 function unlockAudio(){
   if(unlocked) return; unlocked=true;

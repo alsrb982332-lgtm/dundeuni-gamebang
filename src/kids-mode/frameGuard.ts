@@ -62,4 +62,5 @@ export function guardFrame(frame: HTMLIFrameElement) {
 /** 게임을 닫을 때 안에서 나오던 목소리 멈추기 */
 export function hushFrame(frame: HTMLIFrameElement | null) {
   try { frame?.contentWindow?.speechSynthesis?.cancel() } catch { /* 무시 */ }
+  try { window.ddHush?.() } catch { /* 무시 */ } /* 9차: 게임방이 대신 틀던 부모 녹음도 */
 }

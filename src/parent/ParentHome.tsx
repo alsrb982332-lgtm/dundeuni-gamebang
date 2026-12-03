@@ -13,6 +13,7 @@ import { useGo } from '../kids-mode/BackGuard'
 import { lockParent } from './access'
 import { playTimeStore } from './playtime'
 import { current, writingStore } from '../shared/writing'
+import { alphaStore, setAlphaLevel } from '../games/alpha-monster/progress'
 import { applyBackup, downloadBackup, parseBackup } from './backup'
 import { Recorder } from './Recorder'
 import { rescueStore } from './rescueSettings'
@@ -55,6 +56,7 @@ function Settings() {
   const s = useSettings()
   const pt = playTimeStore.use()
   const wr = current(writingStore.use(), s.writeGoal)
+  const al = alphaStore.use()
   const set = settingsStore.patch
   const [soundNote, setSoundNote] = useState('')
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
@@ -204,6 +206,15 @@ function Settings() {
 
           <Row title="상상 놀이 › 쏙쏙 퍼즐">
             <Suspense fallback={<p className="note">불러오는 중…</p>}><NewGamesSettings which="puzzle" /></Suspense>
+          </Row>
+
+          <Row title="상상 놀이 › 알파벳 몬스터">
+            <h3>찾아 주기 단계</h3>
+            <Seg value={al.settings.level} options={[[0, `자동 (지금 ${al.findLevel})`], [1, '1 단어'], [2, '2 소리+단어'], [3, '3 소리만']]} onChange={(v) => setAlphaLevel(v)} />
+            <p className="note">
+              1단계 「Let's find an Ant!」 → 2단계 「Find aah, aah, Ant.」 → 3단계 「Find something that starts with aah!」. 처음 누른 게 정답인 문제가 3번 이어지면 저절로 올라가요.
+              지금까지 먹인 음식 {al.fed}개 · 찾은 그림 {al.found}개 · 끝낸 판 {al.rounds}번. 몬스터 말(영어)은 아래 「엄마·아빠 목소리 녹음」에서 녹음할 수 있어요 (첫소리 aah·buh 는 진짜 소리로 녹음하면 더 좋아요).
+            </p>
           </Row>
 
           <Row title="엄마·아빠 목소리 녹음">

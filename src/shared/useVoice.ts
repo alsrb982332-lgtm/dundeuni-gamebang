@@ -1,4 +1,5 @@
 import { recordingURL } from './recordings'
+import { noteHeard } from './heard'
 
 /* 게임방 공통 목소리 안내
    1순위: 부모 설정에서 녹음한 목소리 (이 기기 IndexedDB)
@@ -11,13 +12,20 @@ let volume = 1
 let vars: Record<string, string> = {}
 
 const GROUPS = new Map<string, string[]>()
+const LANGS: Record<string, string> = {}
 
-/** 게임마다 문장 모음(voice.json)을 등록. 이름표가 겹치면 나중 것이 우선. group 은 부모 녹음 화면의 묶음 이름 */
-export function registerLines(lines: Record<string, string>, group = '게임방') {
+/** 게임마다 문장 모음(voice.json)을 등록. 이름표가 겹치면 나중 것이 우선. group 은 부모 녹음 화면의 묶음 이름
+    lang: 영어 문장 모음이면 'en-US' (알파벳 몬스터) */
+export function registerLines(lines: Record<string, string>, group = '게임방', lang?: string) {
   Object.assign(LINES, lines)
+  if (lang) for (const k of Object.keys(lines)) LANGS[k] = lang
   GROUPS.set(group, [...new Set([...(GROUPS.get(group) || []), ...Object.keys(lines)])])
 }
 export const allLines = () => ({ ...LINES })
+export const langOf = (key: string) => LANGS[key] ?? 'ko-KR'
+/** 문장으로 찾는 녹음 이름표 (이름표 없이 나오는 문장·1단계 게임 문장) */
+export const textKey = (text: string, lang = 'ko-KR') => 't:' + lang.slice(0, 2).toLowerCase() + ':' + clean(text)
+const gameNow = () => (typeof location !== 'undefined' ? location.hash.match(/\/play\/([^/?]+)/)?.[1] ?? '' : '')
 /** 부모 녹음 화면용: [묶음 이름, [이름표, 문장][]][] */
 export const voiceGroups = () => [...GROUPS.entries()].map(([g, keys]) => [g, keys.map((k) => [k, LINES[k]] as [string, string])] as const)
 
@@ -88,13 +96,24 @@ function koVoice() {
   return (prefs.name && list.find((v) => v.name === prefs.name)) || list[0] || null
 }
 export const hasKoreanVoice = () => !!koVoice()
+/** 영어 등 다른 말 목소리 (알파벳 몬스터) */
+function langVoice(lang: string) {
+  if (lang.startsWith('ko')) return koVoice()
+  if (!voices.length) loadVoices()
+  const p = lang.slice(0, 2).toLowerCase()
+  const list = voices.filter((v) => vlang(v).startsWith(p)).sort((a, b) => score(b) - score(a) + (vlang(b) === lang.toLowerCase() ? 3 : 0) - (vlang(a) === lang.toLowerCase() ? 3 : 0))
+  return list[0] || null
+}
 
 /** 문장 단위로 나누기 (문장마다 따로 읽어야 쉼이 자연스럽고, 긴 문장이 중간에 끊기지 않음) */
 export const sentences = (t: string) => (t.match(/[^.!?]+[.!?]*/g) || [t]).map((s) => s.trim()).filter(Boolean)
 
 /* 1단계 복사본(iframe) 게임도 같은 목소리·빠르기·다듬기를 쓰게 */
 declare global { interface Window { ddVoice?: { name: () => string | null; rate: number; pitch: number; clean: (t: string) => string } } }
+declare global { interface Window { ddSpeak?: (parts: [string, string][], game?: string) => Promise<void> | null; ddHush?: () => void } }
 if (typeof window !== 'undefined') {
+  window.ddSpeak = (parts, game) => { try { return speakParts(parts, game) } catch { return null } }
+  window.ddHush = () => stopVoice()
   window.ddVoice = { name: () => koVoice()?.name ?? null, get rate() { return prefs.rate }, get pitch() { return prefs.pitch }, clean: (t: string) => clean(t) }
 }
 
@@ -112,6 +131,7 @@ let clip: HTMLAudioElement | null = null
 let finishCurrent: (() => void) | null = null
 
 export function stopVoice() {
+  seq++
   try { if (hasTTS) speechSynthesis.cancel() } catch { /* 무시 */ }
   if (clip) {
     try { clip.pause() } catch { /* 무시 */ }
@@ -122,7 +142,7 @@ export function stopVoice() {
   f?.()
 }
 
-function speakTTS(text: string, tone?: { pitch?: number; rate?: number }): Promise<void> {
+function speakTTS(text: string, tone?: { pitch?: number; rate?: number }, lang = 'ko-KR'): Promise<void> {
   return new Promise((res) => {
     let done = false
     const fin = () => { if (!done) { done = true; if (finishCurrent === fin) finishCurrent = null; res() } }
@@ -139,8 +159,8 @@ function speakTTS(text: string, tone?: { pitch?: number; rate?: number }): Promi
       const parts = sentences(t)
       const mk = (text: string, last: boolean) => {
         const u = new SpeechSynthesisUtterance(text)
-        u.lang = 'ko-KR'
-        const v = koVoice()
+        u.lang = lang
+        const v = langVoice(lang)
         if (v) u.voice = v
         /* 괴물 목소리처럼 따로 정한 높낮이는 기본값 대비 비율로 */
         u.rate = Math.max(0.5, Math.min(1.6, prefs.rate * ((tone?.rate ?? 0.85) / 0.85)))
@@ -165,7 +185,7 @@ function speakTTS(text: string, tone?: { pitch?: number; rate?: number }): Promi
   })
 }
 
-function playURL(url: string, fallbackText: string, tone?: { pitch?: number; rate?: number }): Promise<void> {
+function playURL(url: string, fallbackText: string, tone?: { pitch?: number; rate?: number }, lang = 'ko-KR'): Promise<void> {
   return new Promise((res) => {
     let done = false
     const fin = () => { if (!done) { done = true; if (finishCurrent === fin) finishCurrent = null; res() } }
@@ -175,24 +195,52 @@ function playURL(url: string, fallbackText: string, tone?: { pitch?: number; rat
       a.volume = volume
       clip = a
       a.onended = fin
-      a.onerror = () => { clip = null; finishCurrent = null; speakTTS(fallbackText, tone).then(fin) }
+      a.onerror = () => { clip = null; finishCurrent = null; speakTTS(fallbackText, tone, lang).then(fin) }
       setTimeout(fin, 20000)
-      a.play().catch(() => { clip = null; finishCurrent = null; speakTTS(fallbackText, tone).then(fin) })
+      a.play().catch(() => { clip = null; finishCurrent = null; speakTTS(fallbackText, tone, lang).then(fin) })
     } catch {
-      speakTTS(fallbackText, tone).then(fin)
+      speakTTS(fallbackText, tone, lang).then(fin)
     }
   })
 }
 
 /** 이름표(key)로 말하기. text 를 주면 등록된 문장 대신 그 문장을 읽음 (녹음은 같은 이름표로 찾음)
     pitch·rate: 읽어주기 목소리 높낮이·빠르기 (괴물 목소리 등, 기본 1.2 · 0.85) */
-export function say(key: string, opts?: { text?: string; vars?: Record<string, string>; pitch?: number; rate?: number }): Promise<void> {
+export function say(key: string, opts?: { text?: string; vars?: Record<string, string>; pitch?: number; rate?: number; lang?: string }): Promise<void> {
   stopVoice()
   if (volume <= 0) return Promise.resolve()
   const text = fill(opts?.text ?? LINES[key] ?? key, opts?.vars)
   const tone = { pitch: opts?.pitch, rate: opts?.rate }
+  const lang = opts?.lang ?? langOf(key)
+  /* 9차: 이름표로 녹음한 것 → 문장으로 녹음한 것 → 기계 목소리 (그때 「들은 문장」에 적어 둠) */
+  const custom = opts?.text !== undefined && opts.text !== LINES[key]
+  const tk = textKey(text, lang)
+  const url = (!custom && recordingURL(key)) || recordingURL(tk)
+  if (!url && (custom || !(key in LINES))) noteHeard(tk, clean(text), lang, gameNow())
+  return url ? playURL(url, text, tone, lang) : speakTTS(text, tone, lang)
+}
+
+/* 1단계 복사본 게임(공룡나라·따라 쓰기·블록)의 말: 문장마다 녹음이 있으면 부모 목소리로 (게임방이 대신 읽음), 하나도 없으면 null → 게임이 원래대로 기계 목소리
+   읽은 문장은 「들은 문장」에 적어 둠 */
+let seq = 0
+export function speakParts(parts: [string, string][], game = ''): Promise<void> | null {
+  const items = parts.filter(([t]) => t && t.trim()).map(([t, l]) => { const lang = l || 'ko-KR'; const k = textKey(t, lang); return { t, lang, k, url: recordingURL(k) } })
+  for (const i of items) if (!i.url) noteHeard(i.k, clean(i.t), i.lang, game || gameNow())
+  stopVoice() /* 앞서 게임방이 틀던 녹음은 멈춤 (게임이 기계 목소리로 이어 말할 때도) */
+  if (volume <= 0 || !items.some((i) => i.url)) return null
+  const my = ++seq
+  return (async () => {
+    for (const i of items) {
+      if (my !== seq) return
+      await (i.url ? playURL(i.url, i.t, undefined, i.lang) : speakTTS(i.t, undefined, i.lang))
+    }
+  })()
+}
+/** 녹음 화면 미리 듣기: 문장 이름표(t:..)로 */
+export function sayRecorded(key: string, text: string, lang = 'ko-KR') {
+  stopVoice()
   const url = recordingURL(key)
-  return url ? playURL(url, text, tone) : speakTTS(text, tone)
+  return url ? playURL(url, text, undefined, lang) : speakTTS(text, undefined, lang)
 }
 
 /** 이름표 없이 문장 그대로 읽기 */
