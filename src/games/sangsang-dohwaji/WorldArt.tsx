@@ -1,4 +1,4 @@
-import { memo } from 'react'
+import { memo, type CSSProperties, type ReactNode } from 'react'
 import { H, landOf, W, type Season, type Weather, type World } from './logic'
 import css from './dohwaji.module.css'
 
@@ -239,3 +239,70 @@ export function WorldDefs() {
 export const Background = memo(function Background({ w }: { w: World }) {
   return <g key={w.season + w.land + w.sky} className={css.bgIn}><Sky w={w} /><Land w={w} /></g>
 })
+
+/* ---------- 계절·나라 분위기 효과 (8차, 2026-12-03) ----------
+   늘 천천히 움직임 (번쩍임 없음). 떨어지는 것들은 묶음 하나를 통째로 내려서 가볍게 (요소마다 애니메이션 X)
+   봄 = 꽃잎 날림 · 여름 = 해 쨍쨍(웃는 해 + 햇살) · 가을 = 낙엽 · 겨울 = 눈 / 화산 = 폭발(용암 방울·연기) · 바다 = 파도 · 얼음나라 = 반짝 */
+const fall = (n: number, f: (x: number, y: number, i: number) => ReactNode) => (
+  <>{Array.from({ length: n }, (_, i) => f((i * 167 + 40) % W, ((i * 241) % H) - H, i))}{Array.from({ length: n }, (_, i) => f((i * 167 + 120) % W, (i * 241 + 500) % H, i + n))}</>
+)
+const petal = (x: number, y: number, i: number) => <ellipse key={i} cx={x} cy={y} rx="17" ry="9" fill={i % 3 ? '#FFC9DE' : '#FFE3EE'} stroke="#F7A8C6" strokeWidth="1.5" transform={`rotate(${(i * 47) % 180} ${x} ${y})`} />
+const leaf = (x: number, y: number, i: number) => <path key={i} d={`M${x} ${y - 16} Q${x + 18} ${y} ${x} ${y + 16} Q${x - 18} ${y} ${x} ${y - 16}Z`} fill={['#F4A04E', '#E9784A', '#F7C64A'][i % 3]} transform={`rotate(${(i * 61) % 180} ${x} ${y})`} />
+const flake = (x: number, y: number, i: number) => <circle key={i} cx={x} cy={y} r={4 + (i % 3) * 2.5} fill="#fff" opacity=".95" />
+
+/** layer: 'back' = 스티커 뒤 (해·화산·파도·얼음), 'front' = 스티커 앞 (꽃잎·낙엽·눈) */
+export function AmbientFx({ w, special, weather, layer }: { w: World; special: string | null; weather: Weather; layer: 'back' | 'front' }) {
+  const hz = landOf(w.land).horizon
+  const parts: ReactNode[] = []
+  if (layer === 'front') {
+  if (w.season === 'spring') parts.push(<g key="sp" className={css.petalFall}>{fall(14, petal)}</g>)
+  if (w.season === 'autumn' && special !== 'leaves') parts.push(<g key="au" className={css.leafLoop}>{fall(10, leaf)}</g>)
+  if (w.season === 'winter' && weather !== 'snow') parts.push(<g key="wi" className={css.snowSoft}>{fall(22, flake)}</g>)
+  } else {
+  if (w.season === 'summer' && w.sky === 'day') parts.push(
+    <g key="su">
+      <g className={css.sunBeams} opacity=".22">
+        {[0, 1, 2].map((i) => <path key={i} d={`M${1390 - i * 40} 130 L${560 - i * 260} ${H} L${760 - i * 260} ${H}Z`} fill="#FFF3B0" style={{ animationDelay: i * 1.3 + 's' }} />)}
+      </g>
+      <g transform="translate(1390 130)">
+        <circle r="92" fill="#FFE27A" opacity=".35" className={css.sunHalo} />
+        <circle r="56" fill="#FFE27A" stroke="#F2B84B" strokeWidth="5" />
+        <circle cx="-18" cy="-8" r="6" fill={O} /><circle cx="18" cy="-8" r="6" fill={O} />
+        <path d="M-20 12 Q0 30 20 12" fill="none" stroke={O} strokeWidth="5" strokeLinecap="round" />
+        <ellipse cx="-32" cy="10" rx="9" ry="6" fill="#FF9E7A" opacity=".6" /><ellipse cx="32" cy="10" rx="9" ry="6" fill="#FF9E7A" opacity=".6" />
+      </g>
+    </g>,
+  )
+  /* 나라 */
+  if (w.land === 'volcano') parts.push(
+    <g key="vo">
+      {/* 흘러내리는 용암 (천천히 반짝) */}
+      <g className={css.lavaFlow}>
+        <path d="M748 226 Q730 270 700 300 Q680 330 690 360 Q700 380 670 420" fill="none" stroke="#FF9A52" strokeWidth="22" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M850 226 Q872 280 900 310 Q930 350 912 400 Q904 430 930 470" fill="none" stroke="#FF9A52" strokeWidth="20" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M800 230 Q806 280 790 320" fill="none" stroke="#FF9A52" strokeWidth="18" strokeLinecap="round" />
+        <path d="M748 226 Q730 270 700 300 Q680 330 690 360 Q700 380 670 420 M850 226 Q872 280 900 310 Q930 350 912 400 Q904 430 930 470 M800 230 Q806 280 790 320" fill="none" stroke="#FFE08A" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" opacity=".9" />
+      </g>
+      <ellipse cx="800" cy="224" rx="80" ry="16" fill="#FFE08A" className={css.craterGlow} />
+      <ellipse cx="800" cy="200" rx="120" ry="60" fill="#FFB067" opacity=".25" className={css.sunHalo} />
+      {[[-150, 0], [-70, 0.4], [20, 0.8], [110, 1.2], [170, 1.6], [-20, 2.0], [60, 2.4], [-110, 2.7]].map(([dx, d], i) => (
+        <circle key={i} cx="800" cy="222" r={14 + (i % 3) * 6} fill={i % 2 ? '#FFB067' : '#FF8F5A'} stroke="#E8743A" strokeWidth="3"
+          className={css.lava} style={{ '--dx': dx + 'px', animationDelay: d + 's' } as CSSProperties} />
+      ))}
+      <g className={css.bigSmoke}>
+        {[[800, 150, 40], [760, 90, 52], [830, 40, 62], [790, -20, 70]].map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} fill="#E9E3EE" opacity=".85" style={{ animationDelay: i * 0.7 + 's' }} />)}
+      </g>
+    </g>,
+  )
+  if (w.land === 'sea' && special !== 'waves') parts.push(
+    <g key="se" className={css.waves}>{[650, 740, 850].map((y, i) => <path key={i} d={`M-100 ${y} q50 -16 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0`} fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity=".6" />)}</g>,
+  )
+  if (w.land === 'ice') parts.push(
+    <g key="ic">{[[150, hz - 60], [1320, hz - 90], [690, hz - 40], [1100, hz + 300], [420, hz + 220], [900, hz + 380]].map(([x, y], i) => (
+      <path key={i} d={`M${x} ${y - 14} Q${x + 2} ${y - 2} ${x + 14} ${y} Q${x + 2} ${y + 2} ${x} ${y + 14} Q${x - 2} ${y + 2} ${x - 14} ${y} Q${x - 2} ${y - 2} ${x} ${y - 14}Z`} fill="#fff" className={css.iceTwinkle} style={{ animationDelay: i * 0.6 + 's' }} />
+    ))}</g>,
+  )
+  }
+  if (!parts.length) return null
+  return <g className={css.ambient}>{parts}</g>
+}

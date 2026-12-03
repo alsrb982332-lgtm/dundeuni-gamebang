@@ -32,6 +32,31 @@
 .waves { animation: wavesMove 5s ease-in-out infinite alternate }
 @keyframes wavesMove { to { transform: translateX(-60px) } }
 
+/* 계절·나라 분위기 (8차) — 묶음째 천천히, 누르기는 통과 */
+.ambient, .ambient * { pointer-events: none }
+.petalFall { animation: petalLoop 14s linear infinite }
+@keyframes petalLoop { from { transform: translate(0, 0) } to { transform: translate(160px, 1000px) } }
+.leafLoop { animation: petalLoop 12s linear infinite }
+.snowSoft { animation: fallLoop 16s linear infinite }
+.sunHalo { transform-origin: 50% 50%; animation: halo 3.6s ease-in-out infinite }
+@keyframes halo { 50% { transform: scale(1.18); opacity: .55 } }
+.sunBeams path { animation: beamFade 4s ease-in-out infinite }
+@keyframes beamFade { 50% { opacity: .35 } }
+.craterGlow { animation: twinkle 2.4s ease-in-out infinite }
+.lava { opacity: 0; animation: lava 3s infinite }
+@keyframes lava {
+  0% { transform: translate(0, 0); opacity: 0; animation-timing-function: cubic-bezier(.2,.7,.4,1) }
+  8% { opacity: 1 }
+  45% { transform: translate(var(--dx), -250px); animation-timing-function: cubic-bezier(.6,0,.8,.4) }
+  90% { opacity: 1 }
+  100% { transform: translate(calc(var(--dx) * 1.7), 120px); opacity: 0 }
+}
+.lavaFlow { animation: twinkle 3s ease-in-out infinite }
+.bigSmoke circle { animation: smokeBig 5s ease-in-out infinite }
+@keyframes smokeBig { 50% { transform: translate(14px, -26px) scale(1.12); opacity: .6 } }
+.iceTwinkle { transform-origin: 50% 50%; animation: iceTw 3s ease-in-out infinite }
+@keyframes iceTw { 0%, 100% { transform: scale(.3); opacity: .2 } 50% { transform: scale(1); opacity: 1 } }
+
 /* 날씨 */
 .rain { animation: fallLoop 1.1s linear infinite }
 .snow { animation: fallLoop 9s linear infinite }
@@ -206,4 +231,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .moving * { animation: none !important }
+  .ambient, .ambient * { animation: none !important }
 }

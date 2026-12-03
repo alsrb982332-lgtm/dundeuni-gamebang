@@ -9,7 +9,7 @@ import { monsterInfo, parseId, partOf, type Full, type Slot } from './logic'
 import { Monster, type Fx, type Phase } from './MonsterArt'
 import css from './monster.module.css'
 
-/* 합체 · 탄생 연출 (3~4초) → 이름과 대사 → 괴물이랑 놀기 (10초 뒤 버튼이 천천히 나타남, 자동으로 넘어가지 않음)
+/* 합체 · 탄생 연출 (3~4초) — 8차: 태블릿에서 버벅이지 않게 가볍게 (구름 5개 단색 · 작은 축하 · 동시 효과 줄임) → 이름과 대사 → 괴물이랑 놀기 (10초 뒤 버튼이 천천히 나타남, 자동으로 넘어가지 않음)
    twin: 「둘이 같이」 형아 괴물 맞히기 성공 — 두 마리가 나란히 춤 */
 export function Born({ id, color, intro, guess, prank, twin, buttons }: {
   id: string; color?: string
@@ -39,10 +39,10 @@ export function Born({ id, color, intro, guess, prank, twin, buttons }: {
       ;[250, 500, 750, 1000].forEach((t) => setTimeout(() => alive() && sfx.click(), t))
       await sleep(1300); if (!alive()) return
       setCloud(true); sfx.boing()
-      setTimeout(() => alive() && celebrate({ big: true }), 700)
       await sleep(1000); if (!alive()) return
       setPhase('show')
-      setFx({ head: true, body: true, leg: true, arm: true, wing: true, horn: true })
+      setFx({ head: true, leg: true, wing: true })
+      setTimeout(() => alive() && celebrate({ big: false }), 300)
       playSfx(head?.sfx)
       await sleep(500); if (!alive()) return
       if (guess) { await say('mon_guess'); await sleep(3000); if (!alive()) return }
@@ -87,7 +87,7 @@ export function Born({ id, color, intro, guess, prank, twin, buttons }: {
   return (
     <div className={css.born}>
       <div className={css.stageBox}>
-        {cloud && <div className={css.cloud} aria-hidden="true">{Array.from({ length: 7 }, (_, i) => <i key={i} style={{ ['--i' as string]: i }} />)}</div>}
+        {cloud && <div className={css.cloud} aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <i key={i} style={{ ['--i' as string]: i }} />)}</div>}
         <div className={css.pair}>
           {twin && phase !== 'build' && <Monster pick={parseId(twin.id)!} color={twin.color} phase="idle" className={css.bornMon + ' ' + css.dance} />}
           <div key={react?.n} className={react?.cls}>

@@ -1,6 +1,6 @@
 import { forwardRef, memo, useRef, useState, type CSSProperties, type PointerEvent as RPE, type ReactNode, type SVGProps } from 'react'
 import { addPoint, depthSort, eraseAt, H, SIZES, specialOf, stickerById, W, type Ink, type Placed, type Scene } from './logic'
-import { Background, SpecialFx, WeatherFx, WorldDefs } from './WorldArt'
+import { AmbientFx, Background, SpecialFx, WeatherFx, WorldDefs } from './WorldArt'
 import { StickerArt, type ArtCtx } from './StickerArt'
 import css from './dohwaji.module.css'
 
@@ -72,9 +72,11 @@ export const SceneView = forwardRef<SVGSVGElement, {
       <WorldDefs />
       <Background w={w} />
       <SpecialFx fx={sp?.fx ?? null} w={w} />
+      <AmbientFx w={w} special={sp?.fx ?? null} weather={scene.weather} layer="back" />
       <InkLayer ink={scene.ink} />
       {live}
       <StickerLayer list={scene.stickers} ctx={full} moving={moving} sel={sel} hl={hl} names={names} />
+      <AmbientFx w={w} special={sp?.fx ?? null} weather={scene.weather} layer="front" />
       <WeatherFx weather={scene.weather} w={w} />
     </svg>
   )

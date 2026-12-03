@@ -10,6 +10,7 @@ import { PinGuide } from './parent/PinGuide'
 import { isParentOpen } from './parent/access'
 import { BackGuard } from './kids-mode/BackGuard'
 import { PlayClock } from './kids-mode/PlayClock'
+import { WritingClock } from './kids-mode/WritingClock'
 import { UpdateWatcher } from './kids-mode/UpdateWatcher'
 import { useSettings } from './shared/settings'
 import { profileStore, whoName } from './shared/useProfile'
@@ -51,6 +52,7 @@ export default function App() {
     <HashRouter>
       <BackGuard />
       <PlayClock />
+      <WritingClock />
       <UpdateWatcher />
       <VoiceSync />
       <Routes>

@@ -7,6 +7,8 @@ import { Dundeuni } from '../shared/Dundeuni'
 import { useSettings } from '../shared/settings'
 import { useGo } from '../kids-mode/BackGuard'
 import { isOver, playTimeStore } from '../parent/playtime'
+import { useWriteLeft, WriteBadge, WriteCall } from '../shared/WriteFirst'
+import { WRITE_GAME } from '../shared/writing'
 import css from './app.module.css'
 
 /* 게임 화면: 공통 틀(GameShell) 안에 게임을 띄움 */
@@ -17,6 +19,8 @@ export function Play() {
   const game = gameById(id)
   const blocked = !game || s.gamesOff.includes(game.id) || (!!game.host && s.gamesOff.includes(game.host))
   const over = isOver(playTimeStore.get(), s.dailyLimitMin)
+  const { left } = useWriteLeft()
+  const isWrite = game?.id === WRITE_GAME
 
   useEffect(() => {
     if (blocked) go('/main')
@@ -26,6 +30,8 @@ export function Play() {
 
   /* 다른 게임 안에 들어간 게임은 집 버튼을 누르면 그 게임으로 돌아감 */
   const home = () => go(game.host ? '/play/' + game.host : '/main')
+  /* 쓰기 먼저: 쓰기가 남았으면 다른 놀이 대신 「쓰기 시간」 화면 → 따라 쓰기로 (8차) */
+  if (left > 0 && !isWrite) return <WriteCall key="call" onGo={() => go('/play/' + WRITE_GAME)} />
   return (
     <GameShell onHome={home} onTimeUp={() => go('/sleep')} color={game.color}>
       {game.kind === 'legacy' ? (
@@ -35,6 +41,7 @@ export function Play() {
           <game.component onExit={home} openGuest={(g) => { if (gameById(g)?.host === game.id && !s.gamesOff.includes(g)) go('/play/' + g) }} />
         </Suspense>
       )}
+      {isWrite && <WriteBadge onHome={home} />}
     </GameShell>
   )
 }

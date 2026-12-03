@@ -2,6 +2,7 @@
 <!-- 든든이 게임방 1단계 복사본 · 원본: legacy/든든 따라쓰기.html · 만든 날: 2026-11-22 · scripts/build-legacy.mjs 로 처음 만듦
      바꾼 것: 글꼴 로컬 / 사진→아바타 / 이름→게임방 설정(기본 형·동생) -->
 <!-- 2차 개선 (2026-11-22, 게임방에서 이 복사본을 직접 고침 — build-legacy 로 덮어쓰지 않음): 위 메뉴 한 줄, 쓰는 칸 크게, 다 쓰면 위 메뉴도 흐리게, 큰 글자 뒤 작은 칸 3개 더 쓰기, 글자마다 낱말 4~5개 팝업, 숫자 딸기는 쓰는 칸 오른쪽 -->
+<!-- 8차 (2026-12-03): 쓰기 먼저 — 글자를 다 쓰면 게임방(window.parent.ddWrote)에 알리고 「다른 놀이까지 N개 남았어」를 말해 줌 -->
 <!-- 5차 (2026-12-01): 상상도화지 입구는 상상 놀이로 옮김 -->
 <!-- 4차 (2026-11-30): 작은 칸 더 쓰기를 한 줄 3칸 → 2×2 네 칸(크게) / 성공하면 게임방 공통 축하 / 누가 할까요 고르기 없앰 -->
 <!-- 3차 (2026-11-30): 첫 화면에 「상상도화지」 입구 버튼 — 이 게임 안에 들어가는 새 게임 (src/games/sangsang-dohwaji/) -->
@@ -514,6 +515,7 @@ body.won .top,body.won .chips,body.won .ranges{opacity:.35;filter:grayscale(.35)
 .go-start{display:flex;align-items:center;gap:14px;min-height:112px;padding:14px 48px;border-radius:999px;background:var(--green);color:#fff;font-size:40px;box-shadow:0 8px 0 rgba(0,0,0,.16)}
 .go-start:active{transform:translateY(5px);box-shadow:0 3px 0 rgba(0,0,0,.16)}
 .go-start .gs-stat{font-size:22px;background:rgba(255,255,255,.25);border-radius:999px;padding:4px 14px}
+.write-left{background:#FFF3C4!important;box-shadow:inset 0 0 0 3px #F2C94C!important}
 </style>
 </head>
 <body>
@@ -534,6 +536,7 @@ body.won .top,body.won .chips,body.won .ranges{opacity:.35;filter:grayscale(.35)
   <div class="right">
     <button class="kid-btn" id="kidBtn" aria-label="다른 사람으로 바꾸기"></button>
     <button class="bye-btn" id="byeBtn">🌙 오늘 그만</button>
+    <div class="stars write-left" id="writeLeft" hidden aria-live="polite">✏️ <span id="writeLeftN">5</span>개 남음</div>
     <div class="stars" aria-live="polite">⭐ <span id="starCount">0</span></div>
     <button class="icon" id="albumBtn" aria-label="스티커 모음">📒</button>
     <button class="icon hold" id="setBtn" aria-label="어른 설정, 길게 누르기">⚙️</button>
@@ -833,7 +836,8 @@ function openWordList(c){
     '</div><div class="wl-row"><button class="again">🔈 다시 듣기</button><button class="go">다음 글자 ▶</button></div></div>';
   document.body.appendChild(el);
   const readAll=()=>speak(list.map(([w])=>[w,lang]));
-  setTimeout(readAll,500);
+  const first=writeMsg;writeMsg='';
+  setTimeout(()=>first?speak(list.map(([w])=>[w,lang]).concat([[first,'ko-KR']])):readAll(),500);
   el.querySelectorAll('.wl-item').forEach(b=>b.addEventListener('click',()=>{const [w,e]=list[+b.dataset.i];speak([[w,lang]]);b.style.transform='scale(1.08)';setTimeout(()=>b.style.transform='',250);}));
   el.querySelector('.again').addEventListener('click',readAll);
   el.querySelector('.go').addEventListener('click',()=>{el.remove();$('#nextBtn').click();});
@@ -956,12 +960,32 @@ document.addEventListener('pointerdown',unlockAudio,true);
 document.addEventListener('touchend',unlockAudio,true);
 const nameParts=c=>isEnMode()?[[c.g,'en-US']]:[[c.name,'ko-KR']];
 function sayName(c){speak(nameParts(c));}
-function sayPraise(c){
-  const p=pickOne(PRAISE);
-  if(isEnMode()) speak([[p,'ko-KR'],[c.g,'en-US']]);
-  else if(isKoMode()) speak([[p+' '+c.name+'!','ko-KR']]);
-  else speak([[p+' '+c.name+'!','ko-KR']]);
+function sayPraise(c,extra){
+  const p=pickOne(PRAISE),tail=extra?[[extra,'ko-KR']]:[];
+  if(isEnMode()) speak([[p,'ko-KR'],[c.g,'en-US']].concat(tail));
+  else speak([[p+' '+c.name+'!','ko-KR']].concat(tail));
 }
+/* 8차: 쓰기 먼저 — 게임방에 「한 글자 다 썼어요」 알리고, 남은 개수 안내 말 만들기 */
+const KNUM=['영','한','두','세','네','다섯','여섯','일곱','여덟','아홉','열'];
+let writeMsg='';
+function reportWrote(){
+  try{
+    const r=window.parent!==window&&window.parent.ddWrote?window.parent.ddWrote():null;
+    if(!r) return '';
+    if(r.opened) return (KNUM[r.goal]||r.goal)+' 개 다 썼다! 이제 다른 놀이도 할 수 있어!';
+    if(r.left>0) return '다른 놀이까지 '+(KNUM[r.left]||r.left)+' 개 남았어!';
+  }catch(e){}
+  return '';
+}
+/* 8차: 위 메뉴의 「✏️ N개 남음」 (다른 놀이가 열리면 숨김) */
+function renderWriteLeft(){
+  try{
+    const n=window.parent!==window&&window.parent.ddWriteLeft?window.parent.ddWriteLeft():0;
+    const el=$('#writeLeft');if(!el) return;
+    el.hidden=!(n>0);if(n>0) $('#writeLeftN').textContent=n;
+  }catch(e){}
+}
+setInterval(renderWriteLeft,1500);setTimeout(renderWriteLeft,0);
 
 /* ---------- colors ---------- */
 function readColors(){
@@ -1102,12 +1126,14 @@ function complete(){
   finished=true;
   const isNew=addStar();renderChips();
   const c=cur();
+  writeMsg=reportWrote();renderWriteLeft();
   $('#reward').innerHTML=rewardHTML(c);
   $('#panel').classList.add('won');
   if(mode!=='num') setTimeout(()=>{if(finished&&cur()===c&&play==='write')openWordList(c);},1700);
   if(mode==='num') $('#numSide')&&$('#numSide').classList.add('lit');
   fanfare();
-  setTimeout(()=>sayPraise(c),450);
+  setTimeout(()=>sayPraise(c,mode==='num'?writeMsg:''),450);
+  if(mode==='num') writeMsg='';
   if(isNew) setTimeout(()=>toast('새 스티커를 모았어요! 📒'),900);
   burst();buddy(pickOne(['최고야!','해냈다!','짝짝짝!','별 받았다!']),'jump');popStars();$('#nextBtn').classList.add('ready');
 }
@@ -1681,7 +1707,8 @@ function advWordDone(){
   const a=adv;renderAdv();
   advStar('adv'+a.kind+':'+a.w);
   fanfare();a.pendingNext=true;
-  openWord({word:a.w,emoji:a.e,g:'',say:sayWord(a)[0][0]},[[pickOne(PRAISE),'ko-KR'],...sayWord(a)],'아무 곳이나 누르면 다음 문제!');
+  const wm=reportWrote();renderWriteLeft();
+  openWord({word:a.w,emoji:a.e,g:'',say:sayWord(a)[0][0]},[[pickOne(PRAISE),'ko-KR'],...sayWord(a)].concat(wm?[[wm,'ko-KR']]:[]),'아무 곳이나 누르면 다음 문제!');
 }
 function numNew(){
   const max=level===1?5:level===2?10:20;
@@ -1714,8 +1741,9 @@ function numRight(){
   const a=adv;a.lock=true;renderNum(true);
   advStar(null);fanfare();
   const r=kget('advnum',{add:0,sub:0});r[a.op]=(r[a.op]||0)+1;kset('advnum',r);
-  speak([[pickOne(PRAISE),'ko-KR'],[numQ(a)+' '+sinoZ(a.ans)+'!','ko-KR']]);
-  setTimeout(()=>{if(course==='adv'&&mode==='num'&&adv===a)advNew();},3400);
+  const wm=reportWrote();renderWriteLeft();
+  speak([[pickOne(PRAISE),'ko-KR'],[numQ(a)+' '+sinoZ(a.ans)+'!','ko-KR']].concat(wm?[[wm,'ko-KR']]:[]));
+  setTimeout(()=>{if(course==='adv'&&mode==='num'&&adv===a)advNew();},wm?5200:3400);
 }
 $('#advArea').addEventListener('click',e=>{
   const p=e.target.closest('.pick');if(p&&!p.disabled) return advPick(p);

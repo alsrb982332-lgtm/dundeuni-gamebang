@@ -12,6 +12,7 @@ import { GAMES } from '../games/registry'
 import { useGo } from '../kids-mode/BackGuard'
 import { lockParent } from './access'
 import { playTimeStore } from './playtime'
+import { current, writingStore } from '../shared/writing'
 import { applyBackup, downloadBackup, parseBackup } from './backup'
 import { Recorder } from './Recorder'
 import { rescueStore } from './rescueSettings'
@@ -53,6 +54,7 @@ function Settings() {
   const go = useGo()
   const s = useSettings()
   const pt = playTimeStore.use()
+  const wr = current(writingStore.use(), s.writeGoal)
   const set = settingsStore.patch
   const [soundNote, setSoundNote] = useState('')
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
@@ -125,6 +127,19 @@ function Settings() {
             {(pt.extraMin > 0 || pt.unlockedDay === pt.day) && (
               <Tap className="toolbtn" onTap={() => playTimeStore.patch({ extraMin: 0, unlockedDay: null })}>오늘 더 준 시간 되돌리기</Tap>
             )}
+          </Row>
+
+          <Row title="쓰기 먼저">
+            <Seg value={s.writeFirst ? 1 : 0} options={[[1, '켜기'], [0, '끄기']]} onChange={(v) => set({ writeFirst: v === 1 })} />
+            <h3>다른 놀이가 열리기까지 쓸 글자</h3>
+            <Seg value={s.writeGoal} options={[[3, '3개'], [5, '5개'], [7, '7개'], [10, '10개']]} onChange={(v) => { set({ writeGoal: v }); if (wr.need > v) writingStore.set({ ...wr, need: v }) }} />
+            <h3>다른 놀이를 이만큼 하면 다시 쓰기</h3>
+            <Seg value={s.writeEveryMin} options={[[10, '10분'], [15, '15분'], [20, '20분'], [30, '30분']]} onChange={(v) => set({ writeEveryMin: v })} />
+            <p className="note">
+              하루 처음에는 따라 쓰기(한글·알파벳·숫자)를 {s.writeGoal}개 써야 다른 놀이가 열려요. 다른 놀이를 {s.writeEveryMin}분 하면 다시 「쓰기 시간」 화면이 나오고 따라 쓰기로 가요.
+              오늘 쓴 글자 {wr.today}개 · {wr.need > 0 ? `지금 ${wr.need}개 남음` : `열림 (다른 놀이 ${Math.floor(wr.otherSec / 60)}분 함)`}.
+            </p>
+            {wr.need > 0 && <Tap className="toolbtn" onTap={() => writingStore.set({ ...wr, need: 0, otherSec: 0 })}>지금 바로 열어 주기</Tap>}
           </Row>
 
           <Row title="쉬는 시간 알림">
