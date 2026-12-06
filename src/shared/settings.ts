@@ -19,6 +19,8 @@ export type Settings = {
   pinPromptDone: boolean // 「화면 고정을 설정할까요?」 다시 보지 않기
   voiceName: string // 읽어주기 목소리 이름 (빈 칸 = 자동으로 가장 자연스러운 것)
   voiceRate: number // 읽어주기 빠르기
+  enVoiceName: string // 영어 목소리 (알파벳 몬스터, 빈 칸 = 자동으로 원어민 여자 목소리)
+  enVoiceRate: number // 영어 빠르기
   writeFirst: boolean // 쓰기 먼저 (src/shared/writing.ts)
   writeGoal: number // 다른 놀이가 열리기까지 쓸 글자 수
   writeEveryMin: number // 다른 놀이를 이만큼(분) 하면 다시 쓰기
@@ -37,6 +39,8 @@ export const DEFAULT_SETTINGS: Settings = {
   pinPromptDone: false,
   voiceName: '',
   voiceRate: 0.92,
+  enVoiceName: '',
+  enVoiceRate: 0.9,
   writeFirst: true,
   writeGoal: 5,
   writeEveryMin: 10,

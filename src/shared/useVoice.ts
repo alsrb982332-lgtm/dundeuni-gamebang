@@ -89,20 +89,44 @@ export function koVoices() {
   if (!voices.length) loadVoices()
   return voices.filter((v) => vlang(v).startsWith('ko')).sort((a, b) => score(b) - score(a))
 }
-let prefs: { name: string; rate: number; pitch: number } = { name: '', rate: 0.92, pitch: 1.05 }
+let prefs: { name: string; rate: number; pitch: number; enName: string; enRate: number } = { name: '', rate: 0.92, pitch: 1.05, enName: '', enRate: 0.9 }
 export function setVoicePrefs(p: Partial<typeof prefs>) { prefs = { ...prefs, ...p } }
 function koVoice() {
   const list = koVoices()
   return (prefs.name && list.find((v) => v.name === prefs.name)) || list[0] || null
 }
 export const hasKoreanVoice = () => !!koVoice()
+/* 10차 (2026-12-06): 영어는 원어민 여자 목소리, 아나운서처럼 또박또박 (높낮이 그대로, 조금 천천히)
+   - 자연스러운 목소리(Natural·Neural·Online·Enhanced) → 여자 목소리 이름(Aria·Jenny·Samantha …) → 미국 영어 순
+   - 남자 목소리 이름은 뒤로. 부모 설정에서 직접 고를 수도 있음 */
+const FEMALE = /female|woman|aria|jenny|\bava\b|emma|michelle|\bana\b|sonia|libby|natasha|clara|samantha|allison|susan|karen|moira|tessa|serena|victoria|zira|hazel|catherine|nicky|joanna|salli|kendra|kimberly|\bivy\b|sfg|tpf|tpc|us english/
+const MALE = /\bmale|\bguy\b|davis|tony|jason|eric|christopher|roger|steffan|brian|andrew|ryan|thomas|daniel|\balex\b|fred|aaron|arthur|david|\bmark\b|george|james|matthew|justin|joey|iom|iol|tpd/
+export function enScore(v: SpeechSynthesisVoice) {
+  const n = v.name.toLowerCase()
+  let s = 0
+  if (/natural|neural|online|premium|enhanced/.test(n)) s += 40
+  if (/google/.test(n)) s += 14
+  if (FEMALE.test(n)) s += 25
+  if (MALE.test(n) && !/female/.test(n)) s -= 30
+  if (vlang(v) === 'en-us') s += 8
+  else if (vlang(v) === 'en-gb') s += 3
+  if (v.localService === false) s += 2
+  return s
+}
+export function enVoices() {
+  if (!voices.length) loadVoices()
+  return voices.filter((v) => vlang(v).startsWith('en')).sort((a, b) => enScore(b) - enScore(a))
+}
 /** 영어 등 다른 말 목소리 (알파벳 몬스터) */
 function langVoice(lang: string) {
   if (lang.startsWith('ko')) return koVoice()
+  if (lang.startsWith('en')) {
+    const list = enVoices()
+    return (prefs.enName && list.find((v) => v.name === prefs.enName)) || list[0] || null
+  }
   if (!voices.length) loadVoices()
   const p = lang.slice(0, 2).toLowerCase()
-  const list = voices.filter((v) => vlang(v).startsWith(p)).sort((a, b) => score(b) - score(a) + (vlang(b) === lang.toLowerCase() ? 3 : 0) - (vlang(a) === lang.toLowerCase() ? 3 : 0))
-  return list[0] || null
+  return voices.filter((v) => vlang(v).startsWith(p)).sort((a, b) => score(b) - score(a))[0] || null
 }
 
 /** 문장 단위로 나누기 (문장마다 따로 읽어야 쉼이 자연스럽고, 긴 문장이 중간에 끊기지 않음) */
@@ -162,9 +186,10 @@ function speakTTS(text: string, tone?: { pitch?: number; rate?: number }, lang =
         u.lang = lang
         const v = langVoice(lang)
         if (v) u.voice = v
-        /* 괴물 목소리처럼 따로 정한 높낮이는 기본값 대비 비율로 */
-        u.rate = Math.max(0.5, Math.min(1.6, prefs.rate * ((tone?.rate ?? 0.85) / 0.85)))
-        u.pitch = Math.max(0.5, Math.min(2, prefs.pitch * ((tone?.pitch ?? 1.2) / 1.2)))
+        /* 괴물 목소리처럼 따로 정한 높낮이는 기본값 대비 비율로. 영어는 아나운서처럼: 높낮이 1, 빠르기는 영어 빠르기 */
+        const en = lang.startsWith('en')
+        u.rate = Math.max(0.5, Math.min(1.6, (en ? prefs.enRate : prefs.rate) * ((tone?.rate ?? 0.85) / 0.85)))
+        u.pitch = en ? 1 : Math.max(0.5, Math.min(2, prefs.pitch * ((tone?.pitch ?? 1.2) / 1.2)))
         u.volume = volume
         u.onstart = () => { started = true }
         if (last) u.onend = fin

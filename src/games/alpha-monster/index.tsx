@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent as RPE } from 'react'
+import { useEffect, useRef, useState, type PointerEvent as RPE, type ReactNode } from 'react'
 import type { GameProps } from '../registry'
 import { Tap } from '../../shared/Tap'
 import { registerLines, say, stopVoice } from '../../shared/useVoice'
@@ -6,43 +6,98 @@ import { sfx, unlockAudio } from '../../shared/sfx'
 import { celebrate } from '../../shared/fx'
 import { sleep } from '../../shared/storage'
 import { useAlive } from '../../shared/useAlive'
-import { FOODS, id, lines, makeRound, ROUND_LEN, WORDS, type Round, type Word } from './logic'
+import {
+  FEED_LETTER, FEED_WORD, FIND1, FIND3, FOODS, SOUND, WORDS, ROUND_LEN,
+  feedKey, find1Key, find3Key, id, item, lines, makeRound, nextScene, replyKey, sceneGroup, sceneOptions, scenes, vcount, vkey,
+  type Round, type Scene, type Word,
+} from './logic'
 import { Muncher, type Mood } from './Muncher'
-import { findLevelNow, finishRound, recordFed, recordFound } from './progress'
+import { findLevelNow, finishRound, recordFed, recordFound, recordTalk } from './progress'
 import css from './alpha.module.css'
 import VOICE from './data/voice.json'
 
-/* 🍽️ 알파벳 몬스터 — 배고픈 몬스터에게 첫 글자가 맞는 음식을 끌어다 먹여 주기 · 몬스터가 말한 그림 찾아 주기 (상상 놀이 안)
+/* 🍽️ 알파벳 몬스터 — 배고픈 몬스터에게 첫 글자가 맞는 음식 먹여 주기 · 몬스터가 말한 그림 찾아 주기 · 같이 놀기(생활 대화) (상상 놀이 안)
    기준: 추가 개발 앱/08_알파벳몬스터_개발계획서.md (2026-12-03 새로 만듦, 1차 범위 + 찾아 주기 3단계)
-   - 놀이 화면에는 글자 없이 그림만, 몬스터 말은 영어 (부모 설정 「목소리 녹음」에서 부모 목소리로 바꿀 수 있음)
+   - 몬스터 말은 영어 (부모 설정 「목소리 녹음」에서 부모 목소리로 바꿀 수 있음)
    - 틀려도 벌 없음: 음식을 퉤 뱉고 그 음식 이름을 알려 줌, 두 번 틀리면 정답이 살짝 흔들림
-   - 5개 = 한 판 (배 게이지), 다 먹으면 춤 + 스티커. 다음 판은 저절로 시작하지 않음 */
+   - 5개 = 한 판 (배 게이지), 다 하면 춤 + 스티커. 다음 판은 저절로 시작하지 않음
+   10차 (2026-12-06): 몬스터가 하는 영어 문장을 말풍선 글자로 크게 보여 줌 (정답 낱말·글자는 색으로 강조),
+   보기 그림 아래에 낱말 (첫 글자 색), 밥 주기 보기 6개 · 찾아 주기 2단계부터 6개, 말 여러 가지, 「같이 놀기」 추가 */
+const LINES = lines()
 registerLines(VOICE, '알파벳 몬스터')
-registerLines(lines(), '알파벳 몬스터 (영어)', 'en-US')
+registerLines(LINES, '알파벳 몬스터 (영어)', 'en-US')
+const SCENES = scenes()
+const rndOf = (n: number) => Math.floor(Math.random() * n)
 
-type Mode = 'feed' | 'find'
+type Mode = 'feed' | 'find' | 'talk'
 type Screen = { s: 'menu' } | { s: 'play'; mode: Mode; n: number } | { s: 'done'; mode: Mode }
 
 export default function AlphaMonster(_: GameProps) {
   const [screen, setScreen] = useState<Screen>({ s: 'menu' })
   const go = (n: Screen) => { stopVoice(); setScreen(n) }
+  const done = (mode: Mode) => () => go({ s: 'done', mode })
   return (
     <div className={css.root}>
       {screen.s === 'menu' && <Menu onPick={(mode) => { unlockAudio(); go({ s: 'play', mode, n: Date.now() }) }} />}
-      {screen.s === 'play' && screen.mode === 'feed' && <Feed key={screen.n} onDone={() => go({ s: 'done', mode: 'feed' })} />}
-      {screen.s === 'play' && screen.mode === 'find' && <Find key={screen.n} onDone={() => go({ s: 'done', mode: 'find' })} />}
-      {screen.s === 'done' && <Done onAgain={() => go({ s: 'play', mode: screen.mode, n: Date.now() })} onMenu={() => go({ s: 'menu' })} />}
+      {screen.s === 'play' && screen.mode === 'feed' && <Feed key={screen.n} onDone={done('feed')} />}
+      {screen.s === 'play' && screen.mode === 'find' && <Find key={screen.n} onDone={done('find')} />}
+      {screen.s === 'play' && screen.mode === 'talk' && <Talk key={screen.n} onDone={done('talk')} />}
+      {screen.s === 'done' && <Done mode={screen.mode} onAgain={() => go({ s: 'play', mode: screen.mode, n: Date.now() })} onMenu={() => go({ s: 'menu' })} />}
     </div>
   )
 }
 
+/* ---------- 말풍선 글자 ---------- */
+type Hi = { words?: string[]; letter?: string }
+type Cap = { t: string; hi?: Hi; n: number }
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+/** 강조할 낱말(대소문자 무시)·글자(혼자 있는 대문자)를 색 글자로 */
+function highlight(text: string, hi?: Hi): { t: string; h: boolean }[] {
+  let parts: { t: string; h: boolean }[] = [{ t: text, h: false }]
+  const split = (re: RegExp) => {
+    parts = parts.flatMap((p) => (p.h ? [p] : p.t.split(re).map((t, i) => ({ t, h: i % 2 === 1 })))).filter((p) => p.t)
+  }
+  const words = (hi?.words ?? []).filter(Boolean).sort((a, b) => b.length - a.length)
+  if (words.length) split(new RegExp(`\\b(${words.map(esc).join('|')})\\b`, 'gi'))
+  if (hi?.letter) split(new RegExp(`(?<![A-Za-z'])(${esc(hi.letter)})(?![A-Za-z'])`, 'g'))
+  return parts
+}
+function Caption({ cap }: { cap: Cap | null }) {
+  const nodes: ReactNode[] = cap ? highlight(cap.t, cap.hi).map((p, i) => (p.h ? <b key={i} className={css.hl}>{p.t}</b> : <span key={i}>{p.t}</span>)) : []
+  return (
+    <div className={css.cap} aria-live="polite">
+      {cap && <p key={cap.n} className={css.capText} lang="en">{nodes}</p>}
+    </div>
+  )
+}
+/** 말하면서 말풍선에 그 문장을 보여 줌 */
+function useSpeak() {
+  const [cap, setCap] = useState<Cap | null>(null)
+  const speak = (key: string, hi?: Hi) => {
+    setCap({ t: LINES[key] ?? key, hi, n: Date.now() })
+    return say(key)
+  }
+  return [cap, speak] as const
+}
+/** 그림 아래 낱말: 첫 글자 색 */
+function Label({ w, first = true }: { w: Word; first?: boolean }) {
+  return <span className={css.word} lang="en">{first ? <><b className={css.first}>{w.w[0]}</b>{w.w.slice(1)}</> : w.w}</span>
+}
+const soundHi = (w: Word): Hi => ({ words: [w.w, SOUND[w.l]] })
+
 /* ---------- 처음 화면 ---------- */
 function Menu({ onPick }: { onPick: (m: Mode) => void }) {
   const [mood, setMood] = useState<Mood>('idle')
+  const [cap, speak] = useSpeak()
   useEffect(() => { const t = setTimeout(() => void say('am_hello'), 300); return () => clearTimeout(t) }, [])
   return (
     <div className={css.menu}>
-      <Tap className={css.menuMon} aria-label="알파벳 몬스터" onTap={() => { sfx.boing(); setMood('hungry'); void say('am_hungry'); setTimeout(() => setMood('idle'), 1800) }}>
+      <Caption cap={cap} />
+      <Tap className={css.menuMon} aria-label="알파벳 몬스터" onTap={() => {
+        sfx.boing(); setMood('clap')
+        void speak(vkey('poke', rndOf(vcount('poke'))))
+        setTimeout(() => setMood('idle'), 1500)
+      }}>
         <Muncher mood={mood} />
       </Tap>
       <div className={css.menuRow}>
@@ -51,6 +106,9 @@ function Menu({ onPick }: { onPick: (m: Mode) => void }) {
         </Tap>
         <Tap className={css.modeBtn + ' ' + css.modeFind} aria-label="찾아 주기" onTap={() => onPick('find')}>
           <span className={css.modePic}>🔍🐶</span><span className={css.modeLabel}>찾아 주기</span>
+        </Tap>
+        <Tap className={css.modeBtn + ' ' + css.modeTalk} aria-label="같이 놀기" onTap={() => onPick('talk')}>
+          <span className={css.modePic}>💬🐰</span><span className={css.modeLabel}>같이 놀기</span>
         </Tap>
       </div>
     </div>
@@ -65,11 +123,21 @@ function Gauge({ items }: { items: string[] }) {
     </div>
   )
 }
+function Replay({ onTap }: { onTap: () => void }) {
+  return <Tap className={css.replay} aria-label="다시 듣기" onTap={onTap}>🔊</Tap>
+}
 
 /* ---------- ① 먹이 주기 ---------- */
+type FeedQ = Round & { ask: string; hi: Hi }
+/** 묻기: 글자로(「B 로 시작하는 것」 3가지) 또는 낱말로(「바나나 주세요」 2가지), 보기 6개 */
+function feedQ(recent: string[]): FeedQ {
+  const r = makeRound(FOODS, recent, Math.random, 6)
+  if (Math.random() < 0.6) return { ...r, ask: feedKey(r.target, 'l', rndOf(FEED_LETTER)), hi: { letter: r.target.l } }
+  return { ...r, ask: feedKey(r.target, 'w', rndOf(FEED_WORD)), hi: { words: [r.target.w] } }
+}
 function Feed({ onDone }: { onDone: () => void }) {
   const alive = useAlive()
-  const [round, setRound] = useState<Round>(() => makeRound(FOODS))
+  const [round, setRound] = useState<FeedQ>(() => feedQ([]))
   const recent = useRef<string[]>([round.target.l])
   const [eaten, setEaten] = useState<string[]>([])
   const [mood, setMood] = useState<Mood>('hungry')
@@ -77,14 +145,15 @@ function Feed({ onDone }: { onDone: () => void }) {
   const [wrongN, setWrongN] = useState(0)
   const [spit, setSpit] = useState<string | null>(null)
   const [drag, setDrag] = useState<{ id: string; dx: number; dy: number } | null>(null)
+  const [cap, speak] = useSpeak()
   const busy = useRef(false)
   const mouth = useRef<SVGRectElement>(null)
   const start = useRef<{ id: string; x: number; y: number; cx: number; cy: number; pid: number; moved: boolean } | null>(null)
 
-  const ask = (r: Round) => say('am_feed_' + r.target.l)
+  const ask = (r: FeedQ) => speak(r.ask, r.hi)
   useEffect(() => {
     void (async () => {
-      await say('am_hungry'); if (!alive()) return
+      await speak(vkey('hungry', rndOf(vcount('hungry')))); if (!alive()) return
       setMood('open')
       await ask(round)
     })()
@@ -103,12 +172,13 @@ function Feed({ onDone }: { onDone: () => void }) {
     stopVoice()
     if (w.l === round.target.l) {
       setGone(id(w)); setMood('chew'); sfx.nyam(); recordFed()
-      await say('am_yum_' + id(w)); if (!alive()) return
+      await speak(vkey('thanks', rndOf(vcount('thanks')))); if (!alive()) return
+      await speak('am_yum_' + id(w), soundHi(w)); if (!alive()) return
       const next = [...eaten, w.e]
       setEaten(next)
       if (next.length >= ROUND_LEN) { onDone(); return }
       await sleep(300); if (!alive()) return
-      const r = makeRound(FOODS, recent.current)
+      const r = feedQ(recent.current)
       recent.current = [...recent.current, r.target.l].slice(-4)
       setRound(r); setGone(null); setWrongN(0); setMood('open')
       busy.current = false
@@ -116,9 +186,10 @@ function Feed({ onDone }: { onDone: () => void }) {
     } else {
       setMood('yuck'); setSpit(id(w)); sfx.boing()
       setWrongN((n) => n + 1)
-      await say('am_yuck_' + id(w)); if (!alive()) return
+      await speak('am_yuck_' + id(w), { words: [w.w] }); if (!alive()) return
       setSpit(null); setMood('open')
       busy.current = false
+      await speak(vkey('tryAgain', rndOf(vcount('tryAgain'))))
     }
   }
 
@@ -157,7 +228,8 @@ function Feed({ onDone }: { onDone: () => void }) {
   return (
     <div className={css.play}>
       <Gauge items={eaten} />
-      <Tap className={css.replay} aria-label="다시 듣기" onTap={() => { if (!busy.current) void ask(round) }}>🔊</Tap>
+      <Replay onTap={() => { if (!busy.current) void ask(round) }} />
+      <Caption cap={cap} />
       <div className={css.stage}><Muncher ref={mouth} mood={mood} className={css.bigMon} /></div>
       <div className={css.foods}>
         {round.options.map((w) => {
@@ -166,10 +238,11 @@ function Feed({ onDone }: { onDone: () => void }) {
           return (
             <button key={k} type="button" aria-label={w.w}
               className={[css.food, d && css.dragging, gone === k && css.gone, spit === k && css.spit, wrongN >= 2 && w.l === round.target.l && gone !== k && css.hint].filter(Boolean).join(' ')}
-              style={d ? { transform: `translate(${d.dx}px, ${d.dy}px) scale(1.15)` } : undefined}
+              style={d ? { transform: `translate(${d.dx}px, ${d.dy}px) scale(1.12)` } : undefined}
               onPointerDown={(e) => down(e, w)} onPointerMove={move} onPointerUp={(e) => up(e, w)}
               onPointerCancel={() => { start.current = null; setDrag(null) }}>
-              {w.e}
+              <span className={css.pic}>{w.e}</span>
+              <Label w={w} />
             </button>
           )
         })}
@@ -179,21 +252,28 @@ function Feed({ onDone }: { onDone: () => void }) {
 }
 
 /* ---------- ② 찾아 주기 ---------- */
+type FindQ = Round & { ask: string; hi: Hi }
+function findQ(recent: string[]): FindQ {
+  const lv = findLevelNow()
+  const r = makeRound(WORDS, recent, Math.random, lv >= 2 ? 6 : 4)
+  const w = r.target
+  if (lv >= 3) return { ...r, ask: find3Key(w.l, rndOf(FIND3)), hi: { words: [SOUND[w.l]] } }
+  if (lv === 2) return { ...r, ask: 'am_f2_' + id(w), hi: soundHi(w) }
+  return { ...r, ask: find1Key(w, rndOf(FIND1)), hi: { words: [w.w] } }
+}
 function Find({ onDone }: { onDone: () => void }) {
   const alive = useAlive()
-  const [round, setRound] = useState<Round>(() => makeRound(WORDS))
+  const [round, setRound] = useState<FindQ>(() => findQ([]))
   const recent = useRef<string[]>([round.target.l])
   const [found, setFound] = useState<string[]>([])
   const [mood, setMood] = useState<Mood>('idle')
   const [shake, setShake] = useState<{ k: string; n: number } | null>(null)
   const [right, setRight] = useState<string | null>(null)
+  const [cap, speak] = useSpeak()
   const first = useRef(true)
   const busy = useRef(false)
 
-  const ask = (r: Round) => {
-    const lv = findLevelNow()
-    return say(lv >= 3 ? 'am_f3_' + r.target.l : lv === 2 ? 'am_f2_' + id(r.target) : 'am_f1_' + id(r.target))
-  }
+  const ask = (r: FindQ) => speak(r.ask, r.hi)
   useEffect(() => { const t = setTimeout(() => void ask(round), 300); return () => clearTimeout(t) }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const pick = async (w: Word) => {
@@ -203,12 +283,13 @@ function Find({ onDone }: { onDone: () => void }) {
       busy.current = true
       setRight(id(w)); setMood('clap'); sfx.ding()
       recordFound(first.current)
-      await say('am_yes_' + id(w)); if (!alive()) return
+      if (Math.random() < 0.5) { await speak(vkey('good', rndOf(vcount('good')))); if (!alive()) return }
+      await speak('am_yes_' + id(w), soundHi(w)); if (!alive()) return
       const next = [...found, w.e]
       setFound(next)
       if (next.length >= ROUND_LEN) { onDone(); return }
       await sleep(250); if (!alive()) return
-      const r = makeRound(WORDS, recent.current)
+      const r = findQ(recent.current)
       recent.current = [...recent.current, r.target.l].slice(-5)
       first.current = true
       setRound(r); setRight(null); setMood('idle')
@@ -217,7 +298,7 @@ function Find({ onDone }: { onDone: () => void }) {
     } else {
       first.current = false
       setShake({ k: id(w), n: Date.now() }); setMood('tilt'); sfx.hmm()
-      await say('am_no_' + id(w)); if (!alive()) return
+      await speak('am_no_' + id(w), { words: [w.w] }); if (!alive()) return
       setMood('idle')
     }
   }
@@ -225,15 +306,94 @@ function Find({ onDone }: { onDone: () => void }) {
   return (
     <div className={css.play}>
       <Gauge items={found} />
-      <Tap className={css.replay} aria-label="다시 듣기" onTap={() => { if (!busy.current) void ask(round) }}>🔊</Tap>
+      <Replay onTap={() => { if (!busy.current) void ask(round) }} />
+      <Caption cap={cap} />
       <div className={css.findTop}><Muncher mood={mood} className={css.smallMon} /></div>
-      <div className={css.cards}>
+      <div className={css.cards + (round.options.length > 4 ? ' ' + css.cards6 : '')}>
         {round.options.map((w) => {
           const k = id(w)
           return (
             <Tap key={k + (shake?.k === k ? shake.n : '')} aria-label={w.w}
               className={[css.card, shake?.k === k && css.shake, right === k && css.right].filter(Boolean).join(' ')}
-              onTap={() => void pick(w)}>{w.e}</Tap>
+              onTap={() => void pick(w)}>
+              <span className={css.pic}>{w.e}</span>
+              <Label w={w} />
+            </Tap>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+/* ---------- ③ 같이 놀기 (생활 대화) ---------- */
+type TalkQ = { scene: Scene; options: Word[] }
+function talkQ(recent: string[]): TalkQ {
+  const scene = nextScene(SCENES, recent)
+  return { scene, options: sceneOptions(scene) }
+}
+const hiOf = (s: Scene): Hi | undefined => {
+  if (s.kind !== 'pick' || !s.target) return undefined
+  const w = item(s.target)
+  return { words: [w.w, w.w.replace(/s$/, '')] }
+}
+function Talk({ onDone }: { onDone: () => void }) {
+  const alive = useAlive()
+  const [q, setQ] = useState<TalkQ>(() => talkQ([]))
+  const recent = useRef<string[]>([sceneGroup(q.scene)])
+  const [got, setGot] = useState<string[]>([])
+  const [mood, setMood] = useState<Mood>('idle')
+  const [shake, setShake] = useState<{ k: string; n: number } | null>(null)
+  const [right, setRight] = useState<string | null>(null)
+  const [cap, speak] = useSpeak()
+  const busy = useRef(false)
+
+  const ask = (t: TalkQ) => speak(t.scene.ask, hiOf(t.scene))
+  useEffect(() => { const t = setTimeout(() => void ask(q), 300); return () => clearTimeout(t) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const pick = async (w: Word) => {
+    if (busy.current) return
+    stopVoice()
+    const s = q.scene
+    if (s.kind === 'open' || id(w) === s.target) {
+      busy.current = true
+      setRight(id(w)); setMood(s.mood?.[id(w)] ?? 'clap'); sfx.ding(); recordTalk()
+      await speak(replyKey(s, w), { words: [w.w] }); if (!alive()) return
+      const next = [...got, w.e]
+      setGot(next)
+      if (next.length >= ROUND_LEN) { onDone(); return }
+      await sleep(300); if (!alive()) return
+      const n = talkQ(recent.current)
+      recent.current = [...recent.current, sceneGroup(n.scene)].slice(-4)
+      setQ(n); setRight(null); setMood('idle')
+      busy.current = false
+      await ask(n)
+    } else {
+      setShake({ k: id(w), n: Date.now() }); setMood('tilt'); sfx.hmm()
+      await speak('am_no_' + id(w), { words: [w.w] }); if (!alive()) return
+      setMood('idle')
+    }
+  }
+
+  return (
+    <div className={css.play}>
+      <Gauge items={got} />
+      <Replay onTap={() => { if (!busy.current) void ask(q) }} />
+      <Caption cap={cap} />
+      <div className={css.findTop + (q.scene.guest ? ' ' + css.withGuest : '')}>
+        <Muncher mood={mood} className={css.smallMon} />
+        {q.scene.guest && <span key={q.scene.id} className={css.guest} aria-hidden="true">{q.scene.guest}</span>}
+      </div>
+      <div className={css.cards}>
+        {q.options.map((w) => {
+          const k = id(w)
+          return (
+            <Tap key={k + (shake?.k === k ? shake.n : '')} aria-label={w.w}
+              className={[css.card, shake?.k === k && css.shake, right === k && css.right].filter(Boolean).join(' ')}
+              onTap={() => void pick(w)}>
+              <span className={css.pic}>{w.e}</span>
+              <Label w={w} first={false} />
+            </Tap>
           )
         })}
       </div>
@@ -242,23 +402,25 @@ function Find({ onDone }: { onDone: () => void }) {
 }
 
 /* ---------- 한 판 끝: 배부름 춤 + 스티커 ---------- */
-function Done({ onAgain, onMenu }: { onAgain: () => void; onMenu: () => void }) {
+function Done({ mode, onAgain, onMenu }: { mode: Mode; onAgain: () => void; onMenu: () => void }) {
   const alive = useAlive()
   const [btns, setBtns] = useState(false)
+  const [cap, speak] = useSpeak()
   useEffect(() => {
     finishRound()
     sfx.fanfare()
     setTimeout(() => alive() && celebrate({ big: false, sound: false }), 200)
     void (async () => {
-      await say('am_full'); if (!alive()) return
-      await say('am_done'); if (!alive()) return
+      await speak(vkey('done', mode === 'feed' ? 0 : mode === 'find' ? 1 : 2)); if (!alive()) return
+      await say(mode === 'feed' ? 'am_done' : 'am_done2'); if (!alive()) return
       setBtns(true)
     })()
-    const t = setTimeout(() => alive() && setBtns(true), 6000)
+    const t = setTimeout(() => alive() && setBtns(true), 7000)
     return () => clearTimeout(t)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className={css.done}>
+      <Caption cap={cap} />
       <Muncher mood="full" className={css.doneMon} />
       <div className={css.doneRow + (btns ? ' ' + css.show : '')}>
         {btns && <>

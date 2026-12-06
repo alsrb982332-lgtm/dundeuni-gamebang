@@ -12,10 +12,11 @@ type Store = {
   fed: number // 먹인 음식 수 (모두)
   found: number // 찾은 그림 수 (모두)
   rounds: number // 끝낸 판 수
+  talked: number // 같이 놀기에서 대답한 수 (10차)
   settings: { level: number } // 0 = 자동, 1~3 고정
 }
 
-export const alphaStore = createStore<Store>('alpha-monster', { version: 1, findLevel: 1, streak: 0, fed: 0, found: 0, rounds: 0, settings: { level: 0 } })
+export const alphaStore = createStore<Store>('alpha-monster', { version: 1, findLevel: 1, streak: 0, fed: 0, found: 0, rounds: 0, talked: 0, settings: { level: 0 } })
 
 export const findLevelNow = () => {
   const s = alphaStore.get()
@@ -31,6 +32,8 @@ export function recordFound(firstTry: boolean) {
     return { ...s, found: s.found + 1, findLevel: n.level, streak: n.streak }
   })
 }
+
+export function recordTalk() { alphaStore.set((s) => ({ ...s, talked: (s.talked ?? 0) + 1 })) }
 
 export function finishRound() {
   alphaStore.set((s) => ({ ...s, rounds: s.rounds + 1 }))

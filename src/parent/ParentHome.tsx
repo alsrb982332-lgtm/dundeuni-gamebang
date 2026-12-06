@@ -6,7 +6,7 @@ import type { Kind } from '../shared/art/svg'
 import { DEFAULT_NAMES, settingsStore, useSettings, type ColorKey, type Role } from '../shared/settings'
 import { stickerStore } from '../shared/useStickers'
 import { profileStore } from '../shared/useProfile'
-import { hasKoreanVoice, koVoices, sayText } from '../shared/useVoice'
+import { enVoices, hasKoreanVoice, koVoices, sayRecorded, sayText } from '../shared/useVoice'
 import { sfx, unlockAudio } from '../shared/sfx'
 import { GAMES } from '../games/registry'
 import { useGo } from '../kids-mode/BackGuard'
@@ -160,7 +160,7 @@ function Settings() {
             {soundNote && <p className="note">{soundNote}</p>}
             <h3>읽어주기 목소리</h3>
             <div className="toggles">
-              {[{ name: '', label: '자동 (가장 자연스러운 목소리)' }, ...koVoices().map((v) => ({ name: v.name, label: v.name.replace(/Microsoft |Google |(.*?)/g, '').trim() || v.name }))].map((v) => (
+              {[{ name: '', label: '자동 (가장 자연스러운 목소리)' }, ...koVoices().map((v) => ({ name: v.name, label: v.name.replace(/Microsoft |Google |\(.*?\)/g, '').trim() || v.name }))].map((v) => (
                 <Tap key={v.name || 'auto'} className="toggle" aria-pressed={(s.voiceName || '') === v.name}
                   onTap={() => { set({ voiceName: v.name }); unlockAudio(); setTimeout(() => void sayText('안녕! 나는 든든이야. 오늘도 재미있게 놀자!'), 50) }}>
                   <span className="box">{(s.voiceName || '') === v.name ? '✔' : ''}</span><span>{v.label}</span>
@@ -212,8 +212,25 @@ function Settings() {
             <h3>찾아 주기 단계</h3>
             <Seg value={al.settings.level} options={[[0, `자동 (지금 ${al.findLevel})`], [1, '1 단어'], [2, '2 소리+단어'], [3, '3 소리만']]} onChange={(v) => setAlphaLevel(v)} />
             <p className="note">
-              1단계 「Let's find an Ant!」 → 2단계 「Find aah, aah, Ant.」 → 3단계 「Find something that starts with aah!」. 처음 누른 게 정답인 문제가 3번 이어지면 저절로 올라가요.
-              지금까지 먹인 음식 {al.fed}개 · 찾은 그림 {al.found}개 · 끝낸 판 {al.rounds}번. 몬스터 말(영어)은 아래 「엄마·아빠 목소리 녹음」에서 녹음할 수 있어요 (첫소리 aah·buh 는 진짜 소리로 녹음하면 더 좋아요).
+              1단계 「Let's find the ant!」 → 2단계 「Find aah, aah, ant.」 → 3단계 「Find something that starts with aah!」. 처음 누른 게 정답인 문제가 3번 이어지면 저절로 올라가요. 2단계부터는 그림이 6장이에요.
+              지금까지 먹인 음식 {al.fed}개 · 찾은 그림 {al.found}개 · 같이 놀기 대답 {al.talked ?? 0}번 · 끝낸 판 {al.rounds}번. 몬스터 말(영어)은 아래 「엄마·아빠 목소리 녹음」에서 녹음할 수 있어요 (첫소리 aah·buh 는 진짜 소리로 녹음하면 더 좋아요).
+            </p>
+          </Row>
+
+          <Row title="영어 목소리 (알파벳 몬스터)">
+            <div className="toggles">
+              {[{ name: '', label: '자동 (원어민 여자 목소리 중 가장 자연스러운 것)' }, ...enVoices().slice(0, 12).map((v) => ({ name: v.name, label: `${v.name.replace(/Microsoft |Google |\(.*?\)| - .*$/g, '').trim() || v.name} (${v.lang})` }))].map((v) => (
+                <Tap key={v.name || 'auto'} className="toggle" aria-pressed={(s.enVoiceName || '') === v.name}
+                  onTap={() => { set({ enVoiceName: v.name }); unlockAudio(); setTimeout(() => void sayRecorded('__en_test__', "Hello! I'm the alphabet monster. Let's play together!", 'en-US'), 50) }}>
+                  <span className="box">{(s.enVoiceName || '') === v.name ? '✔' : ''}</span><span>{v.label}</span>
+                </Tap>
+              ))}
+            </div>
+            <div className="name-row">빠르기<Seg value={s.enVoiceRate || 0.9} options={[[0.78, '천천히'], [0.9, '보통'], [1, '원어민 빠르기']]} onChange={(v) => { set({ enVoiceRate: v }); setTimeout(() => void sayRecorded('__en_test__', 'Can I have a banana, please?', 'en-US'), 50) }} /></div>
+            <p className="note">
+              자동으로 고르면 기기에 있는 영어 목소리 중 여자 원어민 목소리(Natural·Neural·Enhanced 가 붙은 것 먼저)를 써요. 높낮이는 그대로 두고 또박또박 읽어요.
+              목소리가 로봇 같으면 태블릿 설정 → 일반 → 텍스트 음성 변환(TTS) → 기본 엔진을 「Google 음성 인식 및 합성」으로 → 언어 「영어(미국)」 음성 데이터를 내려받고 여자 목소리(고음질)를 골라 주세요.
+              삼성 엔진이면 「영어(미국)」 여자 목소리를 내려받으면 돼요. 그래도 아쉬우면 아래 녹음에서 영어 문장을 직접 녹음할 수 있어요.
             </p>
           </Row>
 

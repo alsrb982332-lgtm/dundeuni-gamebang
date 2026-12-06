@@ -67,7 +67,7 @@ export default function Puzzle({ onExit }: GameProps) {
   const start = (src: Src) => { unlockAudio(); sfx.pop(); go({ s: 'play', n: Date.now(), src, tab, count: mode === 'dong' ? base.count : count }) }
 
   if (screen.s === 'play') {
-    const rules = { ...base, count: screen.count, jigsaw: base.jigsaw && LAYOUTS[screen.count].every((n) => n === LAYOUTS[screen.count][0]) }
+    const rules = { ...base, count: screen.count }
     return (
       <div className={css.root}>
         <PuzzlePlay key={screen.n} src={screen.src} rules={rules} both={who === 'both'}

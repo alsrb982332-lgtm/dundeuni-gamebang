@@ -36,8 +36,12 @@ describe('쏙쏙 퍼즐', () => {
     }
     /* 같은 퍼즐은 늘 같은 모양 */
     expect(makePieces(9, 900, { jigsaw: true, seed: 'giraffe' }).map((p) => p.d)).toEqual(ps.map((p) => p.d))
-    /* 줄마다 조각 수가 다른 5조각은 네모로 */
-    expect(makePieces(5, 750, { jigsaw: true, seed: 'a' }).every((p) => !p.pad.t && !p.pad.r && !p.pad.b && !p.pad.l)).toBe(true)
+    /* 10차: 줄마다 조각 수가 다른 5조각(2+3)도 물결 꼭지가 있음, 위아래 맞물림은 오목·볼록 짝 */
+    const five = makePieces(5, 750, { jigsaw: true, seed: 'a' })
+    expect(five.every((p) => p.d.includes('C'))).toBe(true)
+    const conv = (p: { d: string }) => (p.d.match(/C/g) || []).length
+    expect(five.reduce((a, p) => a + conv(p), 0) % 4).toBe(0)
+    for (const p of five) { if (p.row === 0) expect(p.pad.t).toBe(0); if (p.row === 1) expect(p.pad.b).toBe(0) }
   })
 
   it('넉넉한 판정: 조각 크기의 40% 안이면 쏙', () => {
@@ -69,8 +73,8 @@ describe('쏙쏙 퍼즐', () => {
   })
 
   it('난이도: 동생 5조각 네모·탭→탭, 형 레벨 따라 조각·직소·그림자', () => {
-    expect(rulesOf('dong', 5)).toMatchObject({ count: 5, jigsaw: false, tapTap: true })
-    expect(rulesOf('hyeong', 1)).toMatchObject({ count: 5, jigsaw: false })
+    expect(rulesOf('dong', 5)).toMatchObject({ count: 5, jigsaw: true, tapTap: true })
+    expect(rulesOf('hyeong', 1)).toMatchObject({ count: 5, jigsaw: true })
     expect(rulesOf('hyeong', 3)).toMatchObject({ count: 6, jigsaw: true })
     expect(rulesOf('hyeong', 5)).toMatchObject({ count: 9, shadow: 0, peek: true })
   })

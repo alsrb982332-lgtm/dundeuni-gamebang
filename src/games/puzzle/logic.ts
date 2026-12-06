@@ -34,16 +34,28 @@ function edge(ax: number, ay: number, bx: number, by: number, nx: number, ny: nu
 }
 const r = (v: number) => Math.round(v * 10) / 10
 
-/** 조각 나누기. jigsaw = 둥근 볼록·오목 꼭지 (줄마다 조각 수가 같을 때만) */
+/** 조각 나누기. jigsaw = 둥근 볼록·오목 꼭지 (진짜 퍼즐 모양)
+    10차 (2026-12-06): 줄마다 조각 수가 달라도(5조각 = 2+3) 꼭지를 넣음 — 위아래 줄 경계를 두 줄의 세로 금이 만나는 곳마다 나눠
+    짧은 토막(한 칸 너비의 60% 미만)은 평평하게 둠 (꼭지가 너무 작아지지 않게) */
 export function makePieces(count: Count, bh: number, opts: { jigsaw: boolean; seed: string }): Piece[] {
   const rows = LAYOUTS[count]
-  const uniform = rows.every((n) => n === rows[0])
-  const jig = opts.jigsaw && uniform
+  const jig = opts.jigsaw
   const rnd = seeded(opts.seed + ':' + count)
   const rh = bh / rows.length
-  /* 이웃끼리 맞물리는 꼭지: 가로 이음(h[row][col] = 그 칸 오른쪽 변), 세로 이음(v[row][col] = 그 칸 아래 변). +1 = 오른쪽/아래로 볼록 */
+  /* 가로 이음: hz[row][col] = 그 칸 오른쪽 변 (+1 = 오른쪽으로 볼록) */
   const hz = rows.map((n) => Array.from({ length: n }, () => (rnd() < 0.5 ? 1 : -1)))
-  const vt = rows.map((n) => Array.from({ length: n }, () => (rnd() < 0.5 ? 1 : -1)))
+  /* 세로 이음: seams[row] = row 와 row+1 사이 경계 토막들 (s +1 = 아래로 볼록) */
+  type Seg = { a: number; b: number; s: number; tab: number }
+  const seams: Seg[][] = rows.slice(0, -1).map((n, row) => {
+    const m = rows[row + 1]
+    const xs = [...new Set([...Array.from({ length: n + 1 }, (_, k) => r((BW / n) * k)), ...Array.from({ length: m + 1 }, (_, k) => r((BW / m) * k))])].sort((x, y) => x - y)
+    const minW = Math.min(BW / n, BW / m)
+    return xs.slice(0, -1).map((a, k) => {
+      const b = xs[k + 1], len = b - a
+      const s = rnd() < 0.5 ? 1 : -1
+      return { a, b, s: jig && len >= minW * 0.6 ? s : 0, tab: Math.min(len, rh) * 0.2 }
+    })
+  })
   const out: Piece[] = []
   let i = 0
   rows.forEach((n, row) => {
@@ -51,17 +63,21 @@ export function makePieces(count: Count, bh: number, opts: { jigsaw: boolean; se
     for (let col = 0; col < n; col++) {
       const x = col * cw, y = row * rh, w = cw, h = rh
       const tab = Math.min(w, h) * 0.2
-      const top = jig && row > 0 ? -vt[row - 1][col] : 0 // 위 칸이 아래로 볼록 → 이 칸은 오목
-      const bottom = jig && row < rows.length - 1 ? vt[row][col] : 0
+      const inSpan = (g: Seg) => g.a >= r(x) - 0.5 && g.b <= r(x + w) + 0.5
+      const topSegs = row > 0 ? seams[row - 1].filter(inSpan) : []
+      const botSegs = row < rows.length - 1 ? seams[row].filter(inSpan) : []
       const left = jig && col > 0 ? -hz[row][col - 1] : 0
       const right = jig && col < n - 1 ? hz[row][col] : 0
       let d = `M${r(x)} ${r(y)}`
-      d += edge(x, y, x + w, y, 0, -1, top, tab)
+      if (topSegs.length) for (const g of topSegs) d += edge(g.a, y, g.b, y, 0, -1, -g.s, g.tab) // 위 칸이 아래로 볼록 → 이 칸은 오목
+      else d += edge(x, y, x + w, y, 0, -1, 0, tab)
       d += edge(x + w, y, x + w, y + h, 1, 0, right, tab)
-      d += edge(x + w, y + h, x, y + h, 0, 1, bottom, tab)
+      if (botSegs.length) for (const g of [...botSegs].reverse()) d += edge(g.b, y + h, g.a, y + h, 0, 1, g.s, g.tab)
+      else d += edge(x + w, y + h, x, y + h, 0, 1, 0, tab)
       d += edge(x, y + h, x, y, -1, 0, left, tab)
       d += 'Z'
-      const pad = { t: top > 0 ? tab : 0, r: right > 0 ? tab : 0, b: bottom > 0 ? tab : 0, l: left > 0 ? tab : 0 }
+      const maxTab = (gs: Seg[], sign: number) => Math.max(0, ...gs.filter((g) => g.s * sign > 0).map((g) => g.tab))
+      const pad = { t: maxTab(topSegs, -1), r: right > 0 ? tab : 0, b: maxTab(botSegs, 1), l: left > 0 ? tab : 0 }
       out.push({ i: i++, row, col, x, y, w, h, d, pad })
     }
   })
@@ -108,12 +124,12 @@ export function snaps(p: Piece, cx: number, cy: number, ratio = 0.4) {
 
 /* ---------- 난이도 ---------- */
 export type Mode = 'dong' | 'hyeong'
-/** 형 레벨별 조각 수·모양·그림자 (동생은 5조각 네모·진한 그림자·탭→탭) */
+/** 형 레벨별 조각 수·그림자 (동생은 5조각·진한 그림자·탭→탭). 10차: 모양은 모두 진짜 퍼즐(물결 꼭지) */
 export function rulesOf(mode: Mode, level: number) {
-  if (mode === 'dong') return { count: 5 as Count, jigsaw: false, shadow: 0.42, tapTap: true, near: true, peek: false }
+  if (mode === 'dong') return { count: 5 as Count, jigsaw: true, shadow: 0.42, tapTap: true, near: true, peek: false }
   const L = Math.max(1, Math.min(5, level))
   const count: Count = ([5, 6, 6, 8, 9] as const)[L - 1]
-  return { count, jigsaw: L >= 3, shadow: [0.32, 0.28, 0.2, 0.14, 0][L - 1], tapTap: false, near: false, peek: L >= 5 }
+  return { count, jigsaw: true, shadow: [0.32, 0.28, 0.2, 0.14, 0][L - 1], tapTap: false, near: false, peek: L >= 5 }
 }
 
 /** 레벨 오르내리기: 도와줘 없이 3번 완성하면 한 단계 위, 도와줘를 3번 이상 누른 판이 2번 이어지면 한 단계 아래 */

@@ -40,7 +40,7 @@ function VoiceSync() {
     setVoiceVars({ 형: nameOf(s, 'hyeong'), 동생: nameOf(s, 'dong'), 이름: whoName(s, who) })
   }, [s, who])
   useEffect(() => { setVoiceVolume(s.volume); setSfxVolume(s.volume * 0.9) }, [s.volume])
-  useEffect(() => { setVoicePrefs({ name: s.voiceName || '', rate: s.voiceRate || 0.92 }) }, [s.voiceName, s.voiceRate])
+  useEffect(() => { setVoicePrefs({ name: s.voiceName || '', rate: s.voiceRate || 0.92, enName: s.enVoiceName || '', enRate: s.enVoiceRate || 0.9 }) }, [s.voiceName, s.voiceRate, s.enVoiceName, s.enVoiceRate])
   return null
 }
 
