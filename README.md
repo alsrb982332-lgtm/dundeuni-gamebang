@@ -135,6 +135,20 @@ npm run build           (배포용 파일 만들기)
 
 **상상도화지 만들기 놀이** — `projects.json` 에 나라(world)·미리 놓을 것(preset)·든든이 부탁(asks)을 적으면 놀이가 하나 늘어요.
 
+### 물고기 추가 (풍덩 낚시 놀이)
+
+상상도화지 첫 화면 「🎣 낚시 놀이」 — 장난감 물고기를 자석 낚싯줄로 낚아 양동이 놀이를 하고 바다로 놓아줘요. 물고기는 `src/games/sangsang-dohwaji/data/fishing.json` 에 있어요.
+
+```json
+{ "id": "dolphin", "name": "돌고래", "size": "l", "speed": 1, "colors": ["blue", "purple"], "fact": "돌고래는 휘파람 소리로 친구를 불러!", "hint": "점프를 잘하는 친구!" }
+```
+
+- `size`: s·m·l (줄 세우기 놀이에 씀) · `speed`: 1 = 보통 · `colors`: red·orange·yellow·green·blue·purple 중에서 · `bigCatch: true` = 왕물고기(릴 세 번 감기)
+- `fact`: 처음 잡았을 때 들려주는 한마디 (사실과 다르거나 무서운 내용은 빼 주세요) · `hint`: 「돌고래를 잡아 볼까? 점프를 잘하는 친구!」
+- 그림은 `src/games/sangsang-dohwaji/fishing/FishArt.tsx` 에 같은 id 로 그려요. 그림이 없으면 동글 물고기 모양으로 나와요. 입 위치(`MOUTH`)·크기(`HALF`)도 같이 적어 주세요.
+- 든든이 부탁 문장은 `fishing-missions.json` (레벨마다 나오는 부탁 종류). 내 수족관에서 만난 친구는 상상도화지 「🐠 내 물고기」 서랍에 스티커로 나와요.
+- 넣은 뒤 `npm test` 로 빠진 칸이 있는지 검사해요. 부모 설정 → 상상도화지에서 낚시 놀이·부탁 종류·바다 청소·진동·영어를 켜고 끌 수 있어요.
+
 ### 숫자 카드 세트 추가
 
 따라 쓰기에서 숫자(1~10)를 다 쓰면 「숫자 친구 카드」가 나와요: 읽기 세 가지(삼·셋·three) → 그 수만큼 물건이 하나씩 나오며 같이 세기 → 「자동차 세 대!」.

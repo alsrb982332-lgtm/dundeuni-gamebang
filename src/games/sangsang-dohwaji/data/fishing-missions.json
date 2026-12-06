@@ -1,0 +1,18 @@
+{
+  "about": "든든이의 부탁 (앱개선 D) — 레벨마다 나올 수 있는 부탁 종류와 문장. {color} 빨간 · {shape} 별 · {n} 3 · {fish} 꽃게 · {hint} 옆으로 걷는 친구! · {letter} ㄱ",
+  "levels": {
+    "1": ["color"],
+    "2": ["color"],
+    "3": ["color", "shape", "number", "species"],
+    "4": ["color", "shape", "number", "species"],
+    "5": ["letter", "two", "number", "species"]
+  },
+  "lines": {
+    "color": ["{color} 물고기를 잡아 줄래?", "이번엔 {color} 친구를 찾아 볼까?"],
+    "shape": ["{shape} 스티커 물고기!", "{shape} 스티커가 붙은 친구를 잡아 볼까?"],
+    "number": ["숫자 {n} 물고기를 찾아 볼까?", "{n}번 친구를 잡아 줄래?"],
+    "species": ["{fish} 잡아 볼까? {hint}"],
+    "letter": ["{letter} 물고기!", "{letter} 스티커 친구를 찾아 줘!"],
+    "two": ["{color} {n}번 물고기!", "{color} 친구 중에 {n}번을 잡아 볼까?"]
+  }
+}

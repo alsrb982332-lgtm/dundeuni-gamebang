@@ -7,7 +7,8 @@
     { "id": "animal", "name": "동물", "icon": "🐘", "dong": true },
     { "id": "nature", "name": "자연", "icon": "🌳", "dong": true },
     { "id": "play", "name": "놀이·공원", "icon": "🎠" },
-    { "id": "monster", "name": "내 괴물", "icon": "👾" }
+    { "id": "monster", "name": "내 괴물", "icon": "👾" },
+    { "id": "myfish", "name": "내 물고기", "icon": "🐠" }
   ],
   "stickers": [
     { "id": "house", "drawer": "building", "name": "우리 집", "place": "ground", "h": 250, "counter": "채", "motion": "none", "lit": true, "tap": "우리 집이야! 똑똑!" },

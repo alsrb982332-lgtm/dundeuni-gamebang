@@ -1,0 +1,47 @@
+{
+  "about": "풍덩 낚시 놀이 (앱개선 D) — 장난감 물고기. 물고기 하나를 더 넣으려면 fish 에 한 줄 + fishing/FishArt.tsx 에 같은 id 로 그림 (그림이 없으면 동글 물고기 모양). size: s·m·l, speed: 1 = 보통, bigCatch: 왕물고기(릴 감기)",
+  "fish": [
+    { "id": "dongle", "name": "동글 물고기", "size": "m", "speed": 1, "colors": ["red", "orange", "yellow", "green", "blue", "purple"], "fact": "물고기는 물속에서 아가미로 숨을 쉬어!", "hint": "동글동글한 친구!" },
+    { "id": "puffer", "name": "복어", "size": "m", "speed": 0.8, "colors": ["yellow", "orange", "green"], "fact": "복어는 깜짝 놀라면 몸을 풍선처럼 부풀려!", "hint": "풍선처럼 동그란 친구!" },
+    { "id": "octopus", "name": "문어", "size": "m", "speed": 0.8, "colors": ["red", "orange", "purple"], "fact": "문어는 다리가 여덟 개! 먹물을 뿜기도 해.", "hint": "다리가 많은 친구!" },
+    { "id": "crab", "name": "꽃게", "size": "s", "speed": 0.9, "colors": ["red", "orange", "blue"], "fact": "꽃게는 옆으로 옆으로 걸어~", "hint": "옆으로 걷는 친구!" },
+    { "id": "starfish", "name": "불가사리", "size": "s", "speed": 0.6, "colors": ["red", "orange", "yellow", "purple"], "fact": "불가사리는 별 모양이야. 팔이 다섯 개!", "hint": "별 모양 친구!" },
+    { "id": "jelly", "name": "해파리", "size": "m", "speed": 0.7, "colors": ["blue", "purple", "red"], "fact": "해파리는 몸이 말랑말랑 투명해~", "hint": "말랑말랑 둥둥 친구!" },
+    { "id": "turtle", "name": "바다거북", "size": "l", "speed": 0.7, "colors": ["green", "yellow", "blue"], "fact": "바다거북은 바다에서 아주아주 오래 살아!", "hint": "등에 껍데기가 있는 친구!" },
+    { "id": "squid", "name": "오징어", "size": "m", "speed": 1.1, "colors": ["red", "purple", "orange"], "fact": "오징어는 다리가 열 개래!", "hint": "길쭉한 친구!" },
+    { "id": "shrimp", "name": "새우", "size": "s", "speed": 1.2, "colors": ["red", "orange"], "fact": "새우는 뒤로 톡톡 튀어서 헤엄쳐!", "hint": "꼬부랑 작은 친구!" },
+    { "id": "seahorse", "name": "해마", "size": "s", "speed": 0.7, "colors": ["yellow", "orange", "purple", "green"], "fact": "해마는 아빠가 아기를 배 주머니에 품어!", "hint": "말처럼 생긴 친구!" },
+    { "id": "clownfish", "name": "흰동가리", "size": "s", "speed": 1.1, "colors": ["orange"], "fact": "흰동가리는 말미잘 속에 숨어 살아!", "hint": "주황 바탕에 하얀 줄무늬 친구!" },
+    { "id": "babywhale", "name": "아기 고래", "size": "l", "speed": 0.6, "colors": ["blue"], "bigCatch": true, "fact": "고래는 물고기가 아니라 우리처럼 젖을 먹고 자라!", "hint": "아주 큰 친구!" }
+  ],
+  "colors": [
+    { "id": "red", "name": "빨간", "noun": "빨강", "en": "red", "hex": "#F47C7C", "dark": "#D85A5A" },
+    { "id": "orange", "name": "주황", "noun": "주황", "en": "orange", "hex": "#F9A45C", "dark": "#E0843A" },
+    { "id": "yellow", "name": "노란", "noun": "노랑", "en": "yellow", "hex": "#FFD54F", "dark": "#E8B52A" },
+    { "id": "green", "name": "초록", "noun": "초록", "en": "green", "hex": "#7CCB8A", "dark": "#55A866" },
+    { "id": "blue", "name": "파란", "noun": "파랑", "en": "blue", "hex": "#6BB3F0", "dark": "#4A90D0" },
+    { "id": "purple", "name": "보라", "noun": "보라", "en": "purple", "hex": "#B48DE0", "dark": "#916CC0" }
+  ],
+  "shapes": [
+    { "id": "circle", "name": "동그라미", "mark": "○" },
+    { "id": "triangle", "name": "세모", "mark": "△" },
+    { "id": "square", "name": "네모", "mark": "□" },
+    { "id": "star", "name": "별", "mark": "☆" },
+    { "id": "heart", "name": "하트", "mark": "♡" }
+  ],
+  "letters": {
+    "kor": ["ㄱ", "ㄴ", "ㄷ", "ㄹ", "ㅁ", "ㅂ", "ㅅ", "ㅇ", "ㅈ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"],
+    "korNames": ["기역", "니은", "디귿", "리을", "미음", "비읍", "시옷", "이응", "지읒", "치읓", "키읔", "티읕", "피읖", "히읗"],
+    "alpha": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"]
+  },
+  "trash": [
+    { "id": "can", "name": "빈 깡통", "bin": "can" },
+    { "id": "bottle", "name": "페트병", "bin": "plastic" },
+    { "id": "bag", "name": "비닐봉지", "bin": "vinyl" }
+  ],
+  "bins": [
+    { "id": "can", "name": "캔", "color": "#F7C64A" },
+    { "id": "plastic", "name": "플라스틱", "color": "#6BB3F0" },
+    { "id": "vinyl", "name": "비닐", "color": "#7CCB8A" }
+  ]
+}

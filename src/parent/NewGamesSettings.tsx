@@ -10,6 +10,8 @@ import { useEffect, useSyncExternalStore } from 'react'
 import { PICTURES } from '../games/puzzle/pictures'
 import { addFamily, familyPhotos, FAMILY_MAX, loadFamily, removeFamily, subscribeFamily } from '../games/puzzle/photos'
 import { puzzleStore, setPuzzleSettings } from '../games/puzzle/progress'
+import { fishingSettings, fishingStore, kidFishing, setFishingSettings } from '../games/sangsang-dohwaji/fishing/progress'
+import type { MissionsOn } from '../games/sangsang-dohwaji/fishing/logic'
 
 /* 부모 설정 안 「괴물 그림판」(블록 놀이 안) · 「상상도화지」(따라 쓰기 안) 항목 — 2026-11-30 추가
    부모 설정을 열 때만 불러옴 (React.lazy) */
@@ -86,6 +88,34 @@ export function DohwajiSettings() {
       <h3>우리 아이 기록 · 갤러리</h3>
       {KIDS.map((k) => <KidGallery key={k} k={k} name={kidName(k)} rec={st.kids[k]} />)}
       <p className="note">스티커는 src/games/sangsang-dohwaji/data/stickers.json, 만들기 놀이는 projects.json 에 있어요. 그림은 이 기기에만 저장돼요.</p>
+      <FishingSettingsBox kidName={kidName} />
+    </>
+  )
+}
+
+/* 앱개선 D: 🎣 풍덩 낚시 놀이 */
+function FishingSettingsBox({ kidName }: { kidName: (k: KidKey) => string }) {
+  fishingStore.use()
+  const f = fishingSettings()
+  const MK: [keyof MissionsOn, string][] = [['color', '색'], ['shape', '모양'], ['number', '숫자'], ['letter', '글자']]
+  return (
+    <>
+      <h3>🎣 풍덩 낚시 놀이</h3>
+      <div className="name-row">낚시 놀이<Seg value={f.on ? 1 : 0} options={[[1, '켜기'], [0, '끄기']]} onChange={(v) => setFishingSettings({ on: v === 1 })} /></div>
+      <div className="toggles">
+        {MK.map(([k, label]) => <Tap key={k} className="toggle" aria-pressed={f.missions[k]} onTap={() => setFishingSettings({ missions: { ...f.missions, [k]: !f.missions[k] } })}><span className="box">{f.missions[k] ? '✔' : ''}</span><span>든든이 부탁: {label}</span></Tap>)}
+        <Tap className="toggle" aria-pressed={f.clean} onTap={() => setFishingSettings({ clean: !f.clean })}><span className="box">{f.clean ? '✔' : ''}</span><span>바다 청소 (쓰레기 치우기)</span></Tap>
+        <Tap className="toggle" aria-pressed={f.vibrate} onTap={() => setFishingSettings({ vibrate: !f.vibrate })}><span className="box">{f.vibrate ? '✔' : ''}</span><span>물었을 때 짧은 진동</span></Tap>
+        <Tap className="toggle" aria-pressed={f.english} onTap={() => setFishingSettings({ english: !f.english })}><span className="box">{f.english ? '✔' : ''}</span><span>영어로도 한 번 (빨강, red!)</span></Tap>
+      </div>
+      <div className="name-row">형 낚시 레벨<Seg value={f.level} options={[[0, `자동 (지금 ${kidFishing('hyeong').get().level})`], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']]} onChange={(v) => setFishingSettings({ level: v })} /></div>
+      <p className="note">레벨 1~2: 물고기 6마리·낚아챌 시간 3초·색 부탁 · 3~4: 7마리·2초·색·모양·숫자·종류 부탁, 분리수거 통 3개, 노을·밤 낚시터 · 5: 8마리·1.5초·글자·두 가지 조건. 부탁을 첫 번에 들어줄수록 천천히 올라가요. 낚아채기는 화면을 위로 휙 쓸어올리거나 오른쪽 아래 「휙!」 버튼.</p>
+      {KIDS.map((k) => {
+        const r = kidFishing(k).get()
+        if (!r.plays && !r.seen.length) return null
+        return <p key={k} className="note">{kidName(k)}: 풍덩 낚시 {r.plays}판 · 부탁 첫 번에 들어준 비율 {r.missions ? Math.round((r.firstTry / r.missions) * 100) : 0}% · 만난 친구 {r.seen.length}/12 · 치운 쓰레기 {r.trash}개{r.badges.length ? ' · 배지 ' + r.badges.join(', ') : ''}</p>
+      })}
+      <p className="note">물고기는 src/games/sangsang-dohwaji/data/fishing.json, 부탁 문장은 fishing-missions.json 에 있어요. 내 수족관 친구는 상상도화지 「내 물고기」 서랍에 나와요.</p>
     </>
   )
 }

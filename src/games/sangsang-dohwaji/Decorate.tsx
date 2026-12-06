@@ -15,10 +15,11 @@ import css from './dohwaji.module.css'
 type Rules = ReturnType<typeof import('./logic').rules>
 const COLORS = ['#F26B6B', '#F7A541', '#F2D43C', '#5FC46B', '#4F94E8', '#9A6AE0']
 
-export function Decorate({ start, mode, level, rules, ctx, names, monsters, monsterName, habitatOn, drawersOff, off, project, onDone, onProjectDone }: {
+export function Decorate({ start, mode, level, rules, ctx, names, monsters, monsterName, myFish = [], habitatOn, drawersOff, off, project, onDone, onProjectDone }: {
   start: Scene; mode: Mode; level: number; rules: Rules
   ctx: Omit<ArtCtx, 'season' | 'night' | 'rain'>; names: Record<string, string>
   monsters: SentMonster[]; monsterName: (id: string) => string
+  myFish?: string[] /* 앱개선 D: 내 수족관 친구 (낚시 놀이에서 만난 물고기 id) */
   habitatOn: boolean; drawersOff: string[]; off: string[]
   project?: Project
   onDone: (sc: Scene) => void
@@ -44,7 +45,7 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, mons
   const [drag, setDrag] = useState<{ def: StickerDef; m?: SentMonster; x: number; y: number } | null>(null)
   const boardBox = useRef<HTMLDivElement>(null)
 
-  const drawers = STICKER_DATA.drawers.filter((d) => rules.drawers.includes(d.id) && !drawersOff.includes(d.id) && (d.id !== 'monster' || monsters.length))
+  const drawers = STICKER_DATA.drawers.filter((d) => rules.drawers.includes(d.id) && !drawersOff.includes(d.id) && (d.id !== 'monster' || monsters.length) && (d.id !== 'myfish' || myFish.length))
 
   useEffect(() => {
     const t = setTimeout(() => void say(project ? 'dh_ask' : 'dh_drawer', project ? { text: asks[0]?.line } : undefined), 500)
@@ -193,7 +194,7 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, mons
 
   const cards: { def: StickerDef; m?: SentMonster; key: string }[] = drawer === 'monster'
     ? monsters.map((m) => ({ def: stickerById('monster')!, m, key: m.id + (m.color ?? '') + m.at }))
-    : drawer ? drawerList(drawer, mode, off).map((d) => ({ def: d, key: d.id })) : []
+    : drawer ? drawerList(drawer, mode, off).filter((d) => d.drawer !== 'myfish' || myFish.includes(d.id.slice(4))).map((d) => ({ def: d, key: d.id })) : []
 
   const cardCtx: ArtCtx = { ...ctx, season: scene.world.season }
   const showAsk = project && finale === 'none' && ask < asks.length ? asks[ask] : null

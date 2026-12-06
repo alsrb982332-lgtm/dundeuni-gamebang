@@ -2,6 +2,7 @@ import { hasBatchim, josa } from '../../shared/useVoice'
 import WORLDS_JSON from './data/worlds.json'
 import STICKERS_JSON from './data/stickers.json'
 import PROJECTS_JSON from './data/projects.json'
+import { FISH } from './fishing/logic'
 
 /* 상상도화지 규칙 (화면과 분리된 순수 함수 — Vitest 로 시험)
    기준: 추가 개발 앱/06_상상도화지_앱제작의뢰서.md
@@ -34,6 +35,10 @@ export type StickerDef = {
   dong?: boolean; person?: boolean; family?: string; flat?: boolean; road?: boolean; hidden?: boolean; virtual?: boolean
 }
 export const STICKER_DATA = STICKERS_JSON as unknown as { drawers: { id: string; name: string; icon: string; dong?: boolean }[]; stickers: StickerDef[] }
+/* 앱개선 D: 풍덩 낚시 「내 수족관」 친구 → 「내 물고기」 서랍 스티커 (id = sea-<물고기 id>, 만난 친구만 서랍에 보임) */
+for (const f of FISH) {
+  if (!STICKER_DATA.stickers.some((s) => s.id === 'sea-' + f.id)) STICKER_DATA.stickers.push({ id: 'sea-' + f.id, drawer: 'myfish', name: f.name, place: 'water', h: f.size === 'l' ? 170 : f.size === 'm' ? 120 : 90, counter: '마리', motion: 'none', likes: ['water'], tap: f.fact, dong: true })
+}
 export const STICKERS = STICKER_DATA.stickers
 export const stickerById = (id: string) => STICKERS.find((s) => s.id === id)
 

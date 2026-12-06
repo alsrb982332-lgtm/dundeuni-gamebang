@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import type { GameProps } from '../registry'
 import { Tap } from '../../shared/Tap'
 import { Dundeuni } from '../../shared/Dundeuni'
@@ -17,6 +17,7 @@ import { Decorate } from './Decorate'
 import { WorldPicker } from './WorldPicker'
 import { dohwajiStore, drawnToday, finishedDrawing, finishedProject, foundSpecial, galleryOf, kidKey, levelFor, savePicture, type Picture } from './progress'
 import { countAloud } from '../../shared/numerals'
+import { fishingStore, seenFish } from './fishing/progress'
 import css from './dohwaji.module.css'
 import VOICE from './data/voice.json'
 
@@ -24,6 +25,8 @@ import VOICE from './data/voice.json'
    기준: 추가 개발 앱/06_상상도화지_앱제작의뢰서.md (2026-11-30 새로 만듦)
    누가 놀까: 동생 = 동생 모드(땅만 고르기, 서랍 4개·6장, 탭으로만), 형 = 형 모드(레벨), 둘이 같이 = 형 모드 규칙으로 한 도화지 */
 registerLines(VOICE, '상상도화지')
+/* 앱개선 D: 🎣 풍덩 낚시 놀이 — 처음 들어갈 때만 불러옴 */
+const Fishing = lazy(() => import('./fishing/Fishing'))
 
 type Screen =
   | { s: 'start' }
@@ -34,11 +37,13 @@ type Screen =
   | { s: 'view'; pic: Picture }
   | { s: 'projects' }
   | { s: 'finish' }
+  | { s: 'fishing' }
 
 export default function Sangsang({ onExit }: GameProps) {
   const { who, names: nm, avatars } = useProfile()
   const app = useSettings()
   const st = dohwajiStore.use()
+  const fishOn = fishingStore.use().settings.on !== false
   const sent = sharedMonsters.use().list
   const kid = kidKey(who)
   const mode: Mode = who === 'dong' ? 'dong' : 'hyeong'
@@ -83,8 +88,10 @@ export default function Sangsang({ onExit }: GameProps) {
     <div className={css.root}>
       {screen.s === 'start' && (
         <StartScreen mode={mode} onDraw={startDraw} onProjects={() => { unlockAudio(); go({ s: 'projects' }) }} onGallery={() => { unlockAudio(); go({ s: 'gallery' }) }}
+          onFishing={fishOn ? () => { unlockAudio(); go({ s: 'fishing' }) } : undefined}
           onBye={drawnToday() > 0 ? () => go({ s: 'finish' }) : undefined} />
       )}
+      {screen.s === 'fishing' && <Suspense fallback={null}><Fishing kid={kid} who={who} mode={mode} ctx={{ ...ctx, season: 'summer' }} onExit={() => go({ s: 'start' })} /></Suspense>}
       {screen.s === 'world' && (
         <div className={css.worldScreen}>
           <WorldPicker value={world} mode={mode} level={level} onPick={setWorld} scene={newScene(world)} ctx={ctx}
@@ -94,7 +101,7 @@ export default function Sangsang({ onExit }: GameProps) {
       )}
       {screen.s === 'deco' && (
         <Decorate key={screen.n} start={screen.scene} mode={mode} level={level} rules={R} ctx={ctx} names={names}
-          monsters={monsters} monsterName={(id) => monsterInfo(id).name} habitatOn={st.settings.habitat}
+          monsters={monsters} monsterName={(id) => monsterInfo(id).name} myFish={fishOn ? seenFish(kid) : []} habitatOn={st.settings.habitat}
           drawersOff={st.settings.drawersOff} off={st.settings.off} project={screen.project}
           onDone={(sc) => done(sc, screen.pid, screen.project)}
           onProjectDone={(p) => finishedProject(kid, p.id, p.badge, who)} />
@@ -117,7 +124,7 @@ export default function Sangsang({ onExit }: GameProps) {
 }
 
 /* ---------- 시작 고르기 ---------- */
-function StartScreen({ mode, onDraw, onProjects, onGallery, onBye }: { mode: Mode; onDraw: () => void; onProjects: () => void; onGallery: () => void; onBye?: () => void }) {
+function StartScreen({ mode, onDraw, onProjects, onGallery, onFishing, onBye }: { mode: Mode; onDraw: () => void; onProjects: () => void; onGallery: () => void; onFishing?: () => void; onBye?: () => void }) {
   useEffect(() => { const t = setTimeout(() => void say('dh_hello'), 350); return () => clearTimeout(t) }, [])
   const title = '상상도화지'
   return (
@@ -137,6 +144,7 @@ function StartScreen({ mode, onDraw, onProjects, onGallery, onBye }: { mode: Mod
       <div className="start-row">
         <Tap className="big-btn soft" onTap={onProjects}>🏗️ 만들기 놀이</Tap>
         <Tap className="big-btn soft" onTap={onGallery}>🖼️ 우리 갤러리</Tap>
+        {onFishing && <Tap className="big-btn soft" onTap={onFishing}>🎣 낚시 놀이</Tap>}
         {onBye && <Tap className="big-btn soft" onTap={onBye}>🌙 그만</Tap>}
       </div>
       {mode === 'dong' && <span className="sub" aria-hidden="true" />}
