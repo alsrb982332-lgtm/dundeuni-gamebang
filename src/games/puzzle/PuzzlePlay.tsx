@@ -7,6 +7,7 @@ import { celebrate } from '../../shared/fx'
 import { whenIdle, type FxType } from '../../shared/effects'
 import { useAlive } from '../../shared/useAlive'
 import { BW, clampAspect, GAP, makePieces, snaps, trayHeight, trayLayout, type Count } from './logic'
+import { hintAfterAuto, hintFail, hintIdle, hintInit, hintPress, hintSelfPlace, type HintAt, type HintState } from './hint'
 import type { Effect } from './pictures'
 import css from './puzzle.module.css'
 
@@ -14,15 +15,17 @@ import css from './puzzle.module.css'
    - 끌어서 놓기: 제자리 근처(조각 크기의 40%)면 쏙, 아니면 도리도리 → 원래 자리로 통~ (벌 없음)
    - 동생(tapTap): 조각 탭 → 그림판 탭 → 조각이 알아서 제자리로
    - 엉뚱한 곳에 두 번 이어서 놓으면 제자리가 2초 반짝, 10초 동안 가만히 있으면 든든이가 조각 하나를 흔들어 줌
-   - 💡 도와줘: 조각 하나가 저절로 쏙 (몇 번이든, 벌 없음) */
+   - 💡 힌트 버튼 (앱개선 C, 2026-12-06): 처음엔 숨김 → 끌기 실패가 이어지거나 15초 가만히 있으면 그림판 오른쪽 아래에 나옴.
+     누르면 ① 길 안내(손가락 시범) ② 또 누르거나 그 조각을 또 실패하면 대신 넣기. 규칙은 hint.ts */
 export type Src = { id: string; name: string; url: string; aspect: number; fact?: string; effect: Effect; sound?: string }
 type Rules = { count: Count; jigsaw: boolean; shadow: number; tapTap: boolean; near: boolean; peek: boolean }
 type P = { cx: number; cy: number; s: number; placed: boolean }
 const OKS = ['pz_ok1', 'pz_ok2', 'pz_ok3', 'pz_ok4']
+const FAIL_PX = 20 /* 이만큼 넘게 끌어 그림판 위에 놓았는데 안 붙으면 실패 1번 */
 
-export function PuzzlePlay({ src, rules, both, onDone, buttons }: {
-  src: Src; rules: Rules; both: boolean
-  onDone: (helps: number) => void
+export function PuzzlePlay({ src, rules, both, hintAt, onDone, buttons }: {
+  src: Src; rules: Rules; both: boolean; hintAt: HintAt
+  onDone: (helps: number, guides: number) => void
   buttons: ReactNode
 }) {
   const alive = useAlive()
@@ -39,13 +42,22 @@ export function PuzzlePlay({ src, rules, both, onDone, buttons }: {
   const [sel, setSel] = useState<number | null>(null)
   const [shake, setShake] = useState<{ i: number; n: number } | null>(null)
   const [glow, setGlow] = useState<number | null>(null)
+  const glowN = useRef(0)
+  /** 정답 자리 반짝 (ms 뒤 꺼짐 — 나중에 켠 반짝을 앞의 타이머가 끄지 않게) */
+  const flash = (i: number, ms: number) => { const n = ++glowN.current; setGlow(i); setTimeout(() => alive() && glowN.current === n && setGlow(null), ms) }
   const [wiggle, setWiggle] = useState<{ i: number; n: number } | null>(null)
   const [peek, setPeek] = useState(false)
   const [sparks, setSparks] = useState<{ x: number; y: number; n: number }[]>([])
   const [showBtns, setShowBtns] = useState(false)
+  const [slow, setSlow] = useState<number | null>(null)
   const svg = useRef<SVGSVGElement>(null)
   const act = useRef<{ i: number; pid: number; x0: number; y0: number; moved: boolean; t0: number; cx: number; cy: number } | null>(null)
-  const helps = useRef(0)
+  const helps = useRef(0) /* 대신 넣기 (레벨에 셈) */
+  const guides = useRef(0) /* 길 안내 (레벨에 안 셈) */
+  const hs = useRef<HintState>(hintInit(hintAt))
+  const [hint, setHint] = useState<{ shown: boolean; n: number }>({ shown: hintAt === 0, n: 0 })
+  const [guide, setGuide] = useState<{ i: number; n: number } | null>(null)
+  const idleSince = useRef(Date.now())
   const wrongRow = useRef(0)
   const lastTouch = useRef(Date.now())
   const okN = useRef(0)
@@ -70,6 +82,11 @@ export function PuzzlePlay({ src, rules, both, onDone, buttons }: {
   useEffect(() => {
     if (phase !== 'play') return
     const t = setInterval(() => {
+      if (!act.current) {
+        const [s, sh] = hintIdle(hs.current, Date.now() - idleSince.current)
+        hs.current = s
+        if (sh.show) offerHint(sh.speak)
+      }
       if (Date.now() - lastTouch.current < 10000 || act.current) return
       lastTouch.current = Date.now()
       const left = pos.map((p, i) => (p.placed ? -1 : i)).filter((i) => i >= 0)
@@ -91,10 +108,18 @@ export function PuzzlePlay({ src, rules, both, onDone, buttons }: {
     return { x: r.x, y: r.y }
   }
 
+  const posRef = useRef(pos)
+  posRef.current = pos
   const place = (i: number, viaHelp = false) => {
-    const next = pos.map((p, k) => (k === i ? { ...home(i), placed: true } : p))
+    const next = posRef.current.map((p, k) => (k === i ? { ...home(i), placed: true } : p))
     setPos(next)
     setSel(null); setGlow(null); wrongRow.current = 0
+    setGuide((g) => (g?.i === i ? null : g))
+    if (!viaHelp) {
+      const was = hs.current.shown
+      hs.current = hintSelfPlace(hs.current, i, hintAt)
+      if (was !== hs.current.shown) setHint((h) => ({ ...h, shown: hs.current.shown }))
+    }
     const p = pieces[i]
     setSparks((sp) => [...sp, { x: p.x + p.w / 2, y: p.y + p.h / 2, n: Date.now() + i }])
     sfx.pop(); setTimeout(() => sfx.ding(), 90)
@@ -105,17 +130,41 @@ export function PuzzlePlay({ src, rules, both, onDone, buttons }: {
     else if (both) { turn.current = turn.current === 'hyeong' ? 'dong' : 'hyeong'; void say('pz_turn_' + turn.current) }
     else if (Math.random() < 0.6) void say(OKS[okN.current++ % OKS.length])
   }
-  const sendBack = (i: number) => {
+  /** counted = 진짜 끌기 실패 (20px 넘게 끌어 그림판 위에 놓음). 조각 놓는 곳에 다시 둔 건 실패 아님 */
+  const sendBack = (i: number, counted: boolean) => {
     setPos((ps) => ps.map((p, k) => (k === i ? { ...spots[i], placed: false } : p)))
     setShake({ i, n: Date.now() })
     sfx.tong()
+    if (!counted) return
+    const [s, r] = hintFail(hs.current, i, hintAt)
+    hs.current = s
+    if (r.auto) { setTimeout(() => alive() && autoPlace(i), 500); return } /* 길 안내 받은 조각을 또 실패 → 대신 넣기 */
     wrongRow.current++
-    if (wrongRow.current >= 2) { setGlow(i); wrongRow.current = 0; setTimeout(() => alive() && setGlow(null), 2000) }
+    if (wrongRow.current >= 2) { flash(i, 2000); wrongRow.current = 0 }
+    if (r.show) offerHint(r.speak)
+  }
+  /** 힌트 버튼 등장: 통! + 처음 2번만 음성, 그다음은 띠링 */
+  const offerHint = (speak: boolean) => {
+    setHint({ shown: true, n: Date.now() })
+    sfx.boing()
+    if (speak) setTimeout(() => alive() && void say('pz_hint_offer'), 250)
+    else setTimeout(() => alive() && sfx.ding(), 200)
+  }
+  const autoPlace = (i: number) => {
+    helps.current++
+    hs.current = hintAfterAuto(hs.current, hintAt)
+    setHint((h) => ({ ...h, shown: hs.current.shown }))
+    setGuide(null)
+    void say('pz_help')
+    /* 조각이 천천히 날아가 제자리에 쏙 */
+    setSlow(i)
+    setTimeout(() => { if (alive()) { place(i, true); setTimeout(() => alive() && setSlow(null), 900) } }, 60)
   }
   const finish = () => {
     setPhase('done')
-    const h = helps.current
-    whenIdle(() => onDone(h)) /* 앱개선 A: 기록 저장은 한가할 때 */
+    const h = helps.current, g = guides.current
+    setHint((x) => ({ ...x, shown: false })); setGuide(null)
+    whenIdle(() => onDone(h, g)) /* 앱개선 A: 기록 저장은 한가할 때 */
     setTimeout(() => {
       if (!alive()) return
       celebrate({ big: true })
@@ -132,19 +181,29 @@ export function PuzzlePlay({ src, rules, both, onDone, buttons }: {
     }, 450)
   }
   const help = () => {
-    if (phase !== 'play') return
+    if (phase !== 'play' || act.current) return
     const left = pos.map((p, i) => (p.placed ? -1 : i)).filter((i) => i >= 0)
-    if (!left.length) return
-    helps.current++
-    lastTouch.current = Date.now()
-    void say('pz_help')
-    place(sel != null && left.includes(sel) ? sel : left[0], true)
+    lastTouch.current = idleSince.current = Date.now()
+    /* 동생이 조각을 골라 둔 상태면 그 조각부터 */
+    if (sel != null && left.includes(sel) && hs.current.guided == null) hs.current = { ...hs.current, last: sel }
+    const [s, r] = hintPress(hs.current, left, rules.tapTap, hintAt)
+    hs.current = s
+    if (!r) return
+    if (r.act === 'auto') return autoPlace(r.i)
+    /* 길 안내: 조각이 통통 + 손가락이 정답 자리까지 끌어 보이기 + 자리 반짝. 넣기는 아이가 */
+    guides.current++
+    const n = Date.now()
+    setGuide({ i: r.i, n })
+    setTimeout(() => alive() && setGuide((g) => (g?.n === n ? null : g)), 3800)
+    setWiggle({ i: r.i, n: Date.now() })
+    flash(r.i, 2600)
+    void say('pz_guide')
   }
 
   /* ---------- 손가락 ---------- */
   const down = (e: RPE<SVGSVGElement>) => {
     if (phase !== 'play' || act.current) return
-    lastTouch.current = Date.now()
+    lastTouch.current = idleSince.current = Date.now()
     const el = (e.target as Element).closest?.('[data-p]')
     const pt = toSvg(e)
     if (!el) {
@@ -185,7 +244,7 @@ export function PuzzlePlay({ src, rules, both, onDone, buttons }: {
       return
     }
     if (snaps(pieces[a.i], a.cx, a.cy)) place(a.i)
-    else sendBack(a.i)
+    else sendBack(a.i, Math.hypot(a.cx - a.x0, a.cy + pieces[a.i].h * 0.12 - a.y0) > FAIL_PX && a.cy < bh + GAP / 2)
   }
 
   const order = pos.map((_, i) => i).sort((a, b) => (pos[a].placed === pos[b].placed ? (a === drag ? 1 : b === drag ? -1 : 0) : pos[a].placed ? -1 : 1))
@@ -193,7 +252,7 @@ export function PuzzlePlay({ src, rules, both, onDone, buttons }: {
     const p = pos[i], q = pieces[i]
     return {
       transform: `translate(${p.cx}px, ${p.cy}px) scale(${p.s}) translate(${-(q.x + q.w / 2)}px, ${-(q.y + q.h / 2)}px)`,
-      transition: drag === i ? 'none' : phase === 'scatter' ? 'transform .65s cubic-bezier(.3,1.3,.5,1)' : 'transform .32s ease',
+      transition: drag === i ? 'none' : slow === i ? 'transform .9s cubic-bezier(.4,0,.3,1)' : phase === 'scatter' ? 'transform .65s cubic-bezier(.3,1.3,.5,1)' : 'transform .32s ease',
     }
   }
 
@@ -230,6 +289,17 @@ export function PuzzlePlay({ src, rules, both, onDone, buttons }: {
               </g>
             )
           })}
+          {/* 길 안내: 점선 길 + 손가락이 조각 자리에서 정답 자리까지 */}
+          {guide && !pos[guide.i].placed && (() => {
+            const q = pieces[guide.i], from = pos[guide.i], tx = q.x + q.w / 2, ty = q.y + q.h / 2
+            const v = { ['--x0' as string]: from.cx + 'px', ['--y0' as string]: from.cy + 'px', ['--x1' as string]: tx + 'px', ['--y1' as string]: ty + 'px' } as CSSProperties
+            return (
+              <g key={guide.n} pointerEvents="none">
+                <line x1={from.cx} y1={from.cy} x2={tx} y2={ty} stroke="#F2B84B" strokeWidth="8" strokeLinecap="round" strokeDasharray="4 18" className={css.guideLine} />
+                <g className={css.finger} style={v}><text x="-8" y="52" fontSize="72" textAnchor="middle">👆</text></g>
+              </g>
+            )
+          })()}
           {sparks.map((s) => (
             <g key={s.n} transform={`translate(${s.x} ${s.y})`}><g className={css.sparks}>
               {[0, 1, 2].map((k) => <path key={k} d="M0 -22 L6 -6 L22 0 L6 6 L0 22 L-6 6 L-22 0 L-6 -6Z" fill="#FFE27A" stroke="#F2B84B" strokeWidth="3" style={{ ['--a' as string]: k * 120 + 'deg' }} />)}
@@ -242,8 +312,17 @@ export function PuzzlePlay({ src, rules, both, onDone, buttons }: {
           <div className={css.doneBtns + (showBtns ? ' ' + css.show : '')}>{showBtns && buttons}</div>
         ) : (
           <>
-            <Tap className={css.helpBtn} aria-label="도와줘" onTap={help}><Dundeuni face="cheer" className={css.helpDun} /><span>💡</span></Tap>
-            {rules.peek && <Tap className={css.peekBtn} aria-label="그림 보기" onTap={() => { setPeek(true); setTimeout(() => alive() && setPeek(false), 2000) }}>👀</Tap>}
+            <span />
+            <span className={css.peekSlot}>{rules.peek && <Tap className={css.peekBtn} aria-label="그림 보기" onTap={() => { setPeek(true); setTimeout(() => alive() && setPeek(false), 2000) }}>👀</Tap>}</span>
+            {/* 힌트 버튼: 언제나 같은 자리(오른쪽), 필요할 때만 나옴 */}
+            <span className={css.hintSlot}>
+              {hint.shown && phase === 'play' && (
+                <Tap key={hint.n} className={css.hintBtn} aria-label="힌트" onTap={help}>
+                  <Dundeuni face="cheer" className={css.helpDun} /><span className={css.bulb}>💡</span>
+                  {hint.n > 0 && <span className={css.point} aria-hidden="true">👆</span>}
+                </Tap>
+              )}
+            </span>
           </>
         )}
       </div>

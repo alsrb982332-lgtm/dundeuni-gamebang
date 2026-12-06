@@ -176,7 +176,9 @@ export function PuzzleSettings() {
       </div>
       <p className="note">세로 사진은 가운데를 정사각형으로 잘라서 써요. 얼굴이 가운데 있는 사진이 맞추기 좋아요.</p>
       <div className="name-row">형 레벨<Seg value={st.settings.level} options={[[0, `자동 (지금 ${st.kids.hyeong?.level ?? 1})`], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']]} onChange={(v) => setPuzzleSettings({ level: v })} /></div>
-      <p className="note">동생: 5조각 네모·진한 그림자·탭→탭. 형 레벨 1: 5조각 · 2: 6조각 · 3: 6조각 볼록오목 · 4: 8조각 · 5: 9조각·그림자 없이(👀 보기). 앨범에서 아이가 조각 수를 직접 고를 수도 있어요(5·6·8·9·10). 도와줘 없이 3번 완성하면 한 단계 위, 도와줘를 3번 넘게 누른 판이 두 번 이어지면 한 단계 아래로 가요.</p>
+      <p className="note">동생: 5조각 네모·진한 그림자·탭→탭. 형 레벨 1: 5조각 · 2: 6조각 · 3: 6조각 볼록오목 · 4: 8조각 · 5: 9조각·그림자 없이(👀 보기). 앨범에서 아이가 조각 수를 직접 고를 수도 있어요(5·6·8·9·10). 힌트로 「대신 넣기」 없이 3번 완성하면 한 단계 위, 대신 넣기를 3번 넘게 쓴 판이 두 번 이어지면 한 단계 아래로 가요(「길 안내」는 세지 않아요).</p>
+      <div className="name-row">힌트 나오는 시점<Seg value={st.settings.hintAt ?? 2} options={[[1, '실패 1번'], [2, '2번'], [3, '3번'], [0, '항상 보이기']]} onChange={(v) => setPuzzleSettings({ hintAt: v as 0 | 1 | 2 | 3 })} /></div>
+      <p className="note">힌트 버튼(💡 든든이)은 처음엔 숨어 있다가, 조각을 그림판 엉뚱한 곳에 놓는 일이 이어지거나 15초 동안 가만히 있으면 나와요. 스스로 2조각을 더 맞추면 다시 들어가요. 처음 누르면 손가락이 길을 알려 주고(길 안내), 또 누르면 조각을 대신 넣어 줘요(동생은 바로 대신 넣기).</p>
       <h3>그림 퍼즐 켜고 끄기</h3>
       <div className="toggles">
         {PICTURES.map((p) => {
@@ -189,7 +191,7 @@ export function PuzzleSettings() {
         const r = st.kids[k]
         if (!r?.plays) return null
         const top = Object.entries(r.counts).sort((a, b) => b[1] - a[1])[0]
-        return <p key={k} className="note">{kidName(k)}: 맞춘 퍼즐 {r.plays}번 (서로 다른 그림 {Object.keys(r.done).length}개) · 주로 {top?.[0]}조각 · 도와줘 {r.helps}번</p>
+        return <p key={k} className="note">{kidName(k)}: 맞춘 퍼즐 {r.plays}번 (서로 다른 그림 {Object.keys(r.done).length}개) · 주로 {top?.[0]}조각 · 힌트 길 안내 {r.guides ?? 0}번 · 대신 넣기 {r.helps}번</p>
       })}
       {!KIDS.some((k) => st.kids[k]?.plays) && <p className="note">아직 기록이 없어요.</p>}
     </>

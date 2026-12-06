@@ -11,7 +11,7 @@ import { COUNTS, LAYOUTS, rulesOf, type Count, type Mode } from './logic'
 import { cachedUrl, ensureUrls, PICTURES, pictureJob, sceneJob, type Job } from './pictures'
 import { familyPhotos, loadFamily, subscribeFamily } from './photos'
 import { PuzzlePlay, type Src } from './PuzzlePlay'
-import { finishSticker, kidKey, levelFor, puzzleStore, recordDone, todayDone } from './progress'
+import { finishSticker, hintAtOf, kidKey, levelFor, puzzleStore, recordDone, todayDone } from './progress'
 import css from './puzzle.module.css'
 import VOICE from './data/voice.json'
 
@@ -70,8 +70,8 @@ export default function Puzzle({ onExit }: GameProps) {
     const rules = { ...base, count: screen.count }
     return (
       <div className={css.root}>
-        <PuzzlePlay key={screen.n} src={screen.src} rules={rules} both={who === 'both'}
-          onDone={(h) => recordDone(kid, screen.src.id, screen.count, h)}
+        <PuzzlePlay key={screen.n} src={screen.src} rules={rules} both={who === 'both'} hintAt={hintAtOf()}
+          onDone={(h, g) => recordDone(kid, screen.src.id, screen.count, h, g)}
           buttons={<>
             <Tap className="big-btn" onTap={() => go({ ...screen, n: Date.now() })}>🔁 또 하기</Tap>
             <Tap className="big-btn soft" onTap={() => go({ s: 'album' })}>🧩 다른 그림</Tap>
