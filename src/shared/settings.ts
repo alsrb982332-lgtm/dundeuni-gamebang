@@ -21,6 +21,7 @@ export type Settings = {
   voiceRate: number // 읽어주기 빠르기
   enVoiceName: string // 영어 목소리 (알파벳 몬스터, 빈 칸 = 자동으로 원어민 여자 목소리)
   enVoiceRate: number // 영어 빠르기
+  numCardEn: boolean // 숫자 친구 카드에서 영어로도 읽기 (따라 쓰기 복사본이 localStorage 에서 직접 읽음)
   fxLevel: 'auto' | 'high' | 'mid' | 'low' // 축하 효과 양 (자동/많이/보통/조금) — src/shared/effects
   writeFirst: boolean // 쓰기 먼저 (src/shared/writing.ts)
   writeGoal: number // 다른 놀이가 열리기까지 쓸 글자 수
@@ -42,6 +43,7 @@ export const DEFAULT_SETTINGS: Settings = {
   voiceRate: 0.92,
   enVoiceName: '',
   enVoiceRate: 0.9,
+  numCardEn: true,
   fxLevel: 'auto',
   writeFirst: true,
   writeGoal: 5,

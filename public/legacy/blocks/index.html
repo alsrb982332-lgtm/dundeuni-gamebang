@@ -493,7 +493,8 @@ let utts=[],voices=[];
 function loadVoices(){try{voices=speechSynthesis.getVoices()||[];}catch(e){}}
 if('speechSynthesis' in window){loadVoices();try{speechSynthesis.addEventListener('voiceschanged',loadVoices);}catch(e){speechSynthesis.onvoiceschanged=loadVoices;}}
 /* 게임방 4차: 게임방에서 고른 목소리·빠르기·문장 다듬기를 같이 씀 (window.parent.ddVoice) */
-function ddTune(u){try{const P=window.parent!==window&&window.parent.ddVoice;if(!P)return;const n=P.name();if(n){const v=(speechSynthesis.getVoices()||[]).find(x=>x.name===n);if(v)u.voice=v;}u.rate=P.rate;u.pitch=P.pitch;u.text=P.clean(u.text);}catch(e){}}
+/* 앱개선 B: 영어(lang en-*)는 게임방의 영어 목소리·빠르기로 (예전엔 영어 낱말도 한국어 목소리로 읽었음) */
+function ddTune(u){try{const P=window.parent!==window&&window.parent.ddVoice;if(!P)return;const en=/^en/i.test(u.lang||'');const n=en?(P.en?P.en():null):P.name();if(n){const v=(speechSynthesis.getVoices()||[]).find(x=>x.name===n);if(v)u.voice=v;}u.rate=en?(P.enRate||P.rate):P.rate;u.pitch=en?1:P.pitch;u.text=P.clean(u.text);}catch(e){}}
 function makeUtt(text){
   const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';
   if(!voices.length) loadVoices();

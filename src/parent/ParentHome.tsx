@@ -228,7 +228,7 @@ function Settings() {
             </p>
           </Row>
 
-          <Row title="영어 목소리 (알파벳 몬스터)">
+          <Row title="영어 목소리 (알파벳 몬스터 · 따라 쓰기 · 숫자 카드)">
             <div className="toggles">
               {[{ name: '', label: '자동 (원어민 여자 목소리 중 가장 자연스러운 것)' }, ...enVoices().slice(0, 12).map((v) => ({ name: v.name, label: `${v.name.replace(/Microsoft |Google |\(.*?\)| - .*$/g, '').trim() || v.name} (${v.lang})` }))].map((v) => (
                 <Tap key={v.name || 'auto'} className="toggle" aria-pressed={(s.enVoiceName || '') === v.name}
@@ -243,6 +243,8 @@ function Settings() {
               목소리가 로봇 같으면 태블릿 설정 → 일반 → 텍스트 음성 변환(TTS) → 기본 엔진을 「Google 음성 인식 및 합성」으로 → 언어 「영어(미국)」 음성 데이터를 내려받고 여자 목소리(고음질)를 골라 주세요.
               삼성 엔진이면 「영어(미국)」 여자 목소리를 내려받으면 돼요. 그래도 아쉬우면 아래 녹음에서 영어 문장을 직접 녹음할 수 있어요.
             </p>
+            {!enVoices().length && <p className="note" style={{ color: '#B5562F' }}>⚠️ 이 태블릿에는 영어 목소리가 없어요. 영어 낱말·숫자는 글자만 보이고 소리는 건너뛰어요. 설정 → 일반 → 텍스트 음성 변환 → 영어 음성 데이터 설치 (기종마다 메뉴 이름이 조금 달라요).</p>}
+            <div className="toggles"><Tap className="toggle" aria-pressed={s.numCardEn !== false} onTap={() => set({ numCardEn: s.numCardEn === false })}><span className="box">{s.numCardEn !== false ? '✔' : ''}</span><span>숫자 친구 카드에서 영어로도 읽기 (three!)</span></Tap></div>
           </Row>
 
           <Row title="엄마·아빠 목소리 녹음">

@@ -8,6 +8,8 @@
 <!-- 3차 (2026-11-30): 첫 화면에 「상상도화지」 입구 버튼 — 이 게임 안에 들어가는 새 게임 (src/games/sangsang-dohwaji/) -->
 <!-- 앱개선 A (2026-12-06): 다 썼을 때 멈칫(렉) 고침 — 쓰는 칸 캔버스 해상도 2배까지, 다 쓴 뒤 변화 없으면 다시 그리지 않음,
      축하는 게임방 공통 이펙트(다음 프레임에), 별·기록 저장·남은 개수 계산은 한가할 때(requestIdleCallback), 소리는 게임방 AudioContext 하나(window.parent.ddTone) -->
+<!-- 앱개선 B (2026-12-06): 숫자를 다 쓰면 「숫자 친구 카드」(읽기 세 가지 + 그 수만큼의 물건 + 같이 세기, 데이터 numbers.json),
+     영어 낱말은 게임방 영어 목소리로 (ddTune 이 영어도 한국어 목소리로 읽던 문제) -->
 <!-- 9차 (2026-12-03): 부모 녹음 — 말하기 전에 게임방(window.parent.ddSpeak)에 물어 녹음이 있으면 부모 목소리로, 없으면 원래대로 기계 목소리 -->
 <html lang="ko">
 <head>
@@ -498,6 +500,32 @@ body.won .top,body.won .chips,body.won .ranges{opacity:.35;filter:grayscale(.35)
 .num-side i{font-style:normal;font-size:min(4.6vh,46px);line-height:1;opacity:.25;filter:grayscale(.7);transition:opacity .3s,transform .3s,filter .3s}
 .num-side.lit i{opacity:1;filter:none;animation:berry .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i) * 90ms)}
 @keyframes berry{from{transform:scale(.3)}}
+/* 앱개선 B: 숫자 친구 카드 */
+.nc-card{gap:10px}
+.nc-top{display:flex;align-items:center;gap:14px}
+.nc-num{font-size:clamp(80px,13vh,130px);line-height:1;color:var(--kc,#2F7DE1);animation:ncUp .6s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes ncUp{from{transform:translateY(50px) scale(.5);opacity:0}}
+.nc-with{font-size:clamp(60px,9vh,96px);line-height:1}
+.nc-chips{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.nc-chip{min-width:110px;min-height:76px;padding:6px 22px;border-radius:999px;background:var(--chip);box-shadow:0 4px 0 var(--toy);font-size:clamp(30px,4.4vh,42px);transition:transform .2s,background .2s}
+.nc-chip.lit{background:#FFE27A;transform:scale(1.12)}
+.nc-chip.mute{opacity:.75}
+.nc-items{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%;min-height:110px}
+.nc-items.two{max-width:560px}
+.nc-it{position:relative;width:clamp(84px,11vh,104px);height:clamp(84px,11vh,104px);border-radius:22px;background:var(--chip);display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.4);transition:opacity .25s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.nc-it.in{opacity:1;transform:none}
+.nc-it.hop{animation:ncHop .6s ease}
+@keyframes ncHop{40%{transform:translateY(-18px)}}
+.nc-it .e{font-size:clamp(54px,7.5vh,72px);line-height:1}
+.nc-it svg{width:78%;height:78%}
+.nc-it.counted{background:#FFF1B8}
+.nc-badge{position:absolute;top:-8px;right:-8px;min-width:34px;height:34px;border-radius:17px;background:var(--kc,#2F7DE1);color:#fff;font-size:22px;line-height:34px;font-style:normal;display:none}
+.nc-it.counted .nc-badge{display:block}
+.nc-say{font-size:clamp(28px,4.2vh,40px);text-align:center;opacity:0;transform:translateY(10px);transition:opacity .3s,transform .3s;display:flex;flex-direction:column;align-items:center}
+.nc-say.on{opacity:1;transform:none}
+.nc-say small{font-size:.7em;opacity:.85}
+@media (prefers-reduced-motion:reduce){.nc-num,.nc-it.hop{animation:none}}
+
 
 /* 게임방 3차: 낱말 팝업 글자 그림(해당 자음·모음만 색) */
 .wl-syl{display:inline-flex;align-items:center;gap:2px;height:1.3em}
@@ -855,6 +883,82 @@ function openWordList(c){
   el.querySelector('.go').addEventListener('click',()=>{el.remove();$('#nextBtn').click();});
   el.addEventListener('click',e=>{if(e.target===el)el.remove();});
 }
+/* ---------- 앱개선 B (2026-12-06): 숫자 친구 카드 ----------
+   숫자를 다 쓰면 읽기 세 가지(한자어·고유어·영어) + 그 수만큼의 물건 → 같이 세기. 물건을 하나씩 누르며 다시 셀 수 있음.
+   데이터는 numbers.json (세트를 더 넣으면 코드 수정 없이 나옴). 자동으로 다음 숫자로 넘어가지 않음.
+   수 읽기 표는 게임방 src/shared/numerals.ts 와 같음 (고치면 같이) */
+let NUMDATA=null;
+try{fetch('numbers.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.numbers)NUMDATA=j.numbers;}).catch(()=>{});}catch(e){}
+const NAT_C=['영','하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열'],NAT_A=['','한','두','세','네','다섯','여섯','일곱','여덟','아홉','열'];
+const ncPhrase=(set,n)=>n===0||!set.counter?set.name:set.name+' '+(NAT_A[n]||n)+' '+set.counter;
+function ncData(c){
+  if(mode!=='num'||course==='adv'||!NUMDATA||!c) return null; /* 심화편 숫자는 셈 놀이라 카드 없음 */
+  const d=NUMDATA.find(x=>x.digit===c.count);
+  return d&&d.sets&&d.sets.length?d:null;
+}
+function ncEnOn(){try{const s=JSON.parse(localStorage.getItem('dundeuni:settings')||'{}');return s.numCardEn!==false;}catch(e){return true;}}
+function ncHasEn(){try{const P=window.parent!==window&&window.parent.ddVoice;if(P&&P.en)return !!P.en();}catch(e){}return !!voiceFor('en-US');}
+function ncDraw(kind,i,set){
+  const sv=b=>'<svg viewBox="0 0 60 60" aria-hidden="true">'+b+'</svg>';
+  if(kind==='wheel') return sv('<circle cx="30" cy="30" r="25" fill="#3B3651"/><circle cx="30" cy="30" r="12" fill="#C9CEDA"/><circle cx="30" cy="30" r="4" fill="#3B3651"/>');
+  if(kind==='leg') return sv('<path d="M10 14 L30 30 L44 54" fill="none" stroke="#5A3B2E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>');
+  if(kind==='tentacle') return sv('<path d="M30 4 C18 18 44 26 30 38 C20 46 32 56 42 50" fill="none" stroke="#B57AD8" stroke-width="10" stroke-linecap="round"/><circle cx="27" cy="16" r="2.6" fill="#F6E3FF"/><circle cx="33" cy="30" r="2.6" fill="#F6E3FF"/><circle cx="27" cy="44" r="2.6" fill="#F6E3FF"/>');
+  if(kind==='finger') return sv('<rect x="19" y="6" width="22" height="50" rx="11" fill="#FFD3B0" stroke="#D89A72" stroke-width="3"/><rect x="24" y="10" width="12" height="11" rx="5" fill="#FFF1E6"/>');
+  if(kind==='color') return sv('<circle cx="30" cy="30" r="24" fill="'+((set.colors||[])[i]||'#F7D54B')+'" stroke="#fff" stroke-width="4"/>');
+  if(kind==='pin') return sv('<path d="M30 4 C23 4 22 14 25 20 C19 30 18 44 22 56 L38 56 C42 44 41 30 35 20 C38 14 37 4 30 4Z" fill="#fff" stroke="#3B3651" stroke-width="3"/><path d="M24.5 17 H35.5 M23.8 22 H36.2" stroke="#E35B5B" stroke-width="3"/>');
+  return '';
+}
+let ncTok=0;
+function openNumCard(c){
+  const d=ncData(c);
+  if(!d||document.querySelector('.wl')) return;
+  const turn=kget('ncTurn',{})||{},k=turn[d.digit]||0,set=d.sets[k%d.sets.length];
+  turn[d.digit]=k+1;kset('ncTurn',turn);
+  const n=d.digit,enOn=ncEnOn()&&!!d.read.en,enSnd=enOn&&ncHasEn();
+  const chips=[[d.read.sino,'ko-KR','한자어'],[d.read.native,'ko-KR','고유어']].concat(enOn?[[d.read.en,'en-US','영어']]:[]).filter(x=>x[0]);
+  const item=i=>set.emoji?'<span class="e">'+set.emoji+'</span>':ncDraw(set.draw,i,set);
+  const cells=Array.from({length:n},(_,i)=>'<button class="nc-it" data-i="'+i+'" aria-label="'+(i+1)+'">'+item(i)+'<b class="nc-badge"></b></button>');
+  const phrase=ncPhrase(set,n);
+  const el=document.createElement('div');el.className='wl nc';el.setAttribute('role','dialog');
+  el.innerHTML='<div class="wl-card nc-card"><div class="nc-top">'+(set.with?'<span class="nc-with">'+set.with+'</span>':'')+'<span class="nc-num">'+n+'</span></div>'+
+    '<div class="nc-chips">'+chips.map(([t,l,lab],i)=>'<button class="nc-chip'+(l==='en-US'&&!enSnd?' mute':'')+'" data-c="'+i+'" aria-label="'+lab+' '+t+'">'+t+'</button>').join('')+'</div>'+
+    '<div class="nc-items'+(n>5?' two':'')+'">'+cells.join('')+'</div>'+
+    '<div class="nc-say">'+phrase+'!'+(set.fact?'<small>'+set.fact+'</small>':'')+'</div>'+
+    '<div class="wl-row"><button class="again">🔈 다시 듣기</button><button class="go">다음 숫자 ▶</button></div></div>';
+  document.body.appendChild(el);
+  try{if(window.parent!==window&&window.parent.ddCelebrate)window.parent.ddCelebrate('sparkle',{big:false,sound:false});}catch(e){}
+  const its=[...el.querySelectorAll('.nc-it')],chs=[...el.querySelectorAll('.nc-chip')],sayEl=el.querySelector('.nc-say');
+  const sayChip=i=>{const [t,l]=chips[i];if(l==='en-US'&&!enSnd)return;speak([[t,l]]);};
+  let first=writeMsg;writeMsg='';
+  const ending=()=>{sayEl.classList.add('on');its.forEach(b=>b.classList.add('hop'));setTimeout(()=>its.forEach(b=>b.classList.remove('hop')),700);
+    const tail=[[phrase+'!','ko-KR']].concat(set.fact?[[set.fact,'ko-KR']]:[]).concat(first?[[first,'ko-KR']]:[]);first='';speak(tail);};
+  /* 읽기 → 하나씩 나타나며 같이 세기 → 「자동차 세 대!」 */
+  const run=()=>{
+    const my=++ncTok,at=(ms,fn)=>setTimeout(()=>{if(my===ncTok&&el.isConnected)fn();},ms);
+    let t=350;
+    its.forEach(b=>{b.classList.remove('in','counted');b.querySelector('.nc-badge').textContent='';});chs.forEach(b=>b.classList.remove('lit'));sayEl.classList.remove('on');tapN=0;
+    chips.forEach((_,i)=>{at(t,()=>{chs.forEach(b=>b.classList.remove('lit'));chs[i].classList.add('lit');sayChip(i);});t+=950;});
+    at(t-200,()=>chs.forEach(b=>b.classList.remove('lit')));
+    its.forEach((b,i)=>{at(t,()=>{b.classList.add('in');tone(523+i*40,.08,'sine',.05);speak([[NAT_C[i+1]||String(i+1),'ko-KR']]);});t+=600;});
+    at(t+150,ending);
+  };
+  /* 손가락으로 세기: 누른 순서대로 하나, 둘… 다 세면 같이 깡충 */
+  let tapN=0;
+  its.forEach(b=>b.addEventListener('click',()=>{
+    ncTok++;
+    if(tapN>=n){tapN=0;its.forEach(x=>{x.classList.remove('counted');x.querySelector('.nc-badge').textContent='';});sayEl.classList.remove('on');}
+    its.forEach(x=>x.classList.add('in'));
+    if(b.classList.contains('counted')) return;
+    tapN++;b.classList.add('counted');b.querySelector('.nc-badge').textContent=tapN;
+    tone(523+tapN*40,.08,'sine',.05);
+    if(tapN>=n) ending(); else speak([[NAT_C[tapN]||String(tapN),'ko-KR']]);
+  }));
+  chs.forEach((b,i)=>b.addEventListener('click',()=>{ncTok++;chs.forEach(x=>x.classList.remove('lit'));b.classList.add('lit');sayChip(i);}));
+  el.querySelector('.again').addEventListener('click',run);
+  el.querySelector('.go').addEventListener('click',()=>{ncTok++;el.remove();$('#nextBtn').click();});
+  el.addEventListener('click',e=>{if(e.target===el){ncTok++;el.remove();}});
+  run();
+}
 /* 숫자: 딸기는 쓰는 칸 오른쪽에 세로로 (다 쓰면 반짝) */
 function updateNumSide(){
   const wrap=document.querySelector('.board-wrap');if(!wrap) return;
@@ -933,7 +1037,8 @@ function voiceFor(lang){
   return voices.find(v=>norm(v)===lang)||voices.find(v=>norm(v).toLowerCase().startsWith(p))||null;
 }
 /* 게임방 4차: 게임방에서 고른 목소리·빠르기·문장 다듬기를 같이 씀 (window.parent.ddVoice) */
-function ddTune(u){try{const P=window.parent!==window&&window.parent.ddVoice;if(!P)return;const n=P.name();if(n){const v=(speechSynthesis.getVoices()||[]).find(x=>x.name===n);if(v)u.voice=v;}u.rate=P.rate;u.pitch=P.pitch;u.text=P.clean(u.text);}catch(e){}}
+/* 앱개선 B: 영어(lang en-*)는 게임방의 영어 목소리·빠르기로 (예전엔 영어 낱말도 한국어 목소리로 읽었음) */
+function ddTune(u){try{const P=window.parent!==window&&window.parent.ddVoice;if(!P)return;const en=/^en/i.test(u.lang||'');const n=en?(P.en?P.en():null):P.name();if(n){const v=(speechSynthesis.getVoices()||[]).find(x=>x.name===n);if(v)u.voice=v;}u.rate=en?(P.enRate||P.rate):P.rate;u.pitch=en?1:P.pitch;u.text=P.clean(u.text);}catch(e){}}
 function makeUtt(text,lang){
   const u=new SpeechSynthesisUtterance(text);u.lang=lang;
   const v=voiceFor(lang);if(v)u.voice=v;
@@ -1121,7 +1226,7 @@ function wordBtnHTML(c){
     '<button class="wordbtn" aria-label="'+c.word+' 크게 보기"><span class="em">'+c.emoji+'</span><span class="word">'+c.word+'</span><span class="tap">👆 눌러 봐!</span></button></div>';
 }
 function rewardHTML(c){
-  if(mode==='num') return c.count<=10?'<span class="sub">🍓 '+c.count+'개!</span>':dotsHTML(c.count);
+  if(mode==='num') return ncData(c)&&play==='write'?'<button class="wl-again">🔢 '+c.count+' 카드 다시 보기</button>':c.count<=10?'<span class="sub">🍓 '+c.count+'개!</span>':dotsHTML(c.count);
   return '<button class="wl-again">'+c.emoji+' 낱말 다시 보기</button>'; /* 게임방 3차: 한 개짜리 낱말 카드 대신 여러 낱말 팝업 다시 열기 */
 }
 function addStar(){
@@ -1145,7 +1250,8 @@ function complete(){
   const c=cur(),m=mode,t0=performance.now();
   $('#reward').innerHTML=rewardHTML(c);
   $('#panel').classList.add('won');
-  if(m!=='num') setTimeout(()=>{if(finished&&cur()===c&&play==='write')openWordList(c);},1700);
+  const nc=m==='num'&&play==='write'&&ncData(c);
+  setTimeout(()=>{if(finished&&cur()===c&&play==='write')(m==='num'?openNumCard:openWordList)(c);},1700); /* 앱개선 B: 숫자는 숫자 친구 카드 */
   if(m==='num') $('#numSide')&&$('#numSide').classList.add('lit');
   fanfare();
   /* 앱개선 A: 별·기록 저장, 게임방에 「다 썼어요」 알리기는 한가할 때 → 칭찬 말은 그 뒤 (다 쓰고 0.45초 이후) */
@@ -1153,8 +1259,8 @@ function complete(){
     const isNew=addStar();renderChips();
     writeMsg=reportWrote();renderWriteLeft();
     if(m!=='num') ddIdle(()=>{try{wlPrep(c);}catch(e){}});
-    const extra=m==='num'?writeMsg:'';
-    if(m==='num') writeMsg='';
+    const extra=m==='num'&&!nc?writeMsg:'';
+    if(m==='num'&&!nc) writeMsg='';
     setTimeout(()=>sayPraise(c,extra),Math.max(0,450-(performance.now()-t0)));
     if(isNew) setTimeout(()=>toast('새 스티커를 모았어요! 📒'),900);
   });
@@ -1579,7 +1685,7 @@ function openWord(c,sp,hint){
   $('.wp-hint').textContent=hint||'아무 곳이나 누르면 닫혀요';
   setTimeout(()=>speak(sp||wordSpeech(c)),350);
 }
-$('#reward').addEventListener('click',e=>{if(e.target.closest('.wl-again'))openWordList(cur());});
+$('#reward').addEventListener('click',e=>{if(e.target.closest('.wl-again'))(mode==='num'?openNumCard:openWordList)(cur());});
 $('#findMsg').addEventListener('click',e=>{if(e.target.closest('.wordbtn'))openWord(SETS[mode][findTarget]);});
 $('#wordPop').addEventListener('click',e=>{
   if(e.target.closest('#wpSay')){speak(wordSpeech(wpC),wpC?wpC.word:'');return;}

@@ -16,6 +16,7 @@ import { SceneView } from './Canvas'
 import { Decorate } from './Decorate'
 import { WorldPicker } from './WorldPicker'
 import { dohwajiStore, drawnToday, finishedDrawing, finishedProject, foundSpecial, galleryOf, kidKey, levelFor, savePicture, type Picture } from './progress'
+import { countAloud } from '../../shared/numerals'
 import css from './dohwaji.module.css'
 import VOICE from './data/voice.json'
 
@@ -191,11 +192,10 @@ function FrameScreen({ scene, ctx, names, mode, quizOn, countOn, countMax, onGal
     busy.current = true
     await say('dh_count', { text: `${josa(c.name, '이')} 몇 ${c.counter}일까? 같이 세어 보자!` })
     const us = scene.stickers.filter((s) => s.id === c.id && !s.m).map((s) => s.u)
-    const words = ['하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉', '열']
     for (let k = 0; k < us.length; k++) {
       if (!alive()) return
       setHl(us.slice(0, k + 1)); sfx.pop()
-      await say('dh_num', { text: words[k] ?? String(k + 1) })
+      await say('dh_num', { text: countAloud(k + 1) })
       await sleep(250)
     }
     if (!alive()) return

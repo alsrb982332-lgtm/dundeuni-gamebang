@@ -133,12 +133,13 @@ function langVoice(lang: string) {
 export const sentences = (t: string) => (t.match(/[^.!?]+[.!?]*/g) || [t]).map((s) => s.trim()).filter(Boolean)
 
 /* 1단계 복사본(iframe) 게임도 같은 목소리·빠르기·다듬기를 쓰게 */
-declare global { interface Window { ddVoice?: { name: () => string | null; rate: number; pitch: number; clean: (t: string) => string } } }
+/* 앱개선 B: en()·enRate — 복사본이 영어 낱말까지 한국어 목소리로 읽던 문제 (lang 이 en 이면 영어 목소리) */
+declare global { interface Window { ddVoice?: { name: () => string | null; en: () => string | null; rate: number; enRate: number; pitch: number; clean: (t: string) => string } } }
 declare global { interface Window { ddSpeak?: (parts: [string, string][], game?: string) => Promise<void> | null; ddHush?: () => void } }
 if (typeof window !== 'undefined') {
   window.ddSpeak = (parts, game) => { try { return speakParts(parts, game) } catch { return null } }
   window.ddHush = () => stopVoice()
-  window.ddVoice = { name: () => koVoice()?.name ?? null, get rate() { return prefs.rate }, get pitch() { return prefs.pitch }, clean: (t: string) => clean(t) }
+  window.ddVoice = { name: () => koVoice()?.name ?? null, en: () => langVoice('en-US')?.name ?? null, get rate() { return prefs.rate }, get enRate() { return prefs.enRate }, get pitch() { return prefs.pitch }, clean: (t: string) => clean(t) }
 }
 
 /** 읽기 좋게 다듬기: 그림 글자·물결 빼고, 말줄임표는 쉼표로, 느낌표 여러 개는 하나로 */

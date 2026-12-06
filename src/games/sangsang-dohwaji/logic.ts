@@ -173,9 +173,9 @@ export function drawerList(drawer: string, mode: Mode, off: string[] = []) {
 }
 
 /* ---------- 이야기 들려주기 (규칙으로 문장 조립, 인터넷·AI 없음) ---------- */
-const NATIVE = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열']
-/** 고유어 수 (10 이하), 넘으면 숫자 */
-export const countWord = (n: number, counter: string) => `${n <= 10 ? NATIVE[n] : n} ${counter}`
+/** 고유어 수 (10 이하), 넘으면 숫자 — 공통 src/shared/numerals.ts (앱개선 B) */
+import { countWord } from '../../shared/numerals'
+export { countWord }
 
 export function worldPhrase(w: World) {
   const s = WORLDS.seasons.find((x) => x.id === w.season)!

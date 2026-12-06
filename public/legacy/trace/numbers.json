@@ -1,0 +1,59 @@
+{
+  "about": "숫자 친구 카드 (앱개선 B). 숫자마다 sets 를 번갈아 보여 줌. 세트를 더 넣으면 코드 수정 없이 나옴. emoji 대신 draw(wheel·leg·tentacle·finger·color·pin)를 쓰면 간단한 그림. with = 옆에 크게 보여 줄 주인공(세지 않음). colors = draw:color 일 때 하나씩 칠할 색",
+  "numbers": [
+    { "digit": 0, "read": { "sino": "영", "native": "", "en": "zero" },
+      "sets": [
+        { "item": "plate", "name": "빈 접시", "counter": "", "with": "🍽️", "fact": "아무것도 없어요!" }
+      ] },
+    { "digit": 1, "read": { "sino": "일", "native": "하나", "en": "one" },
+      "sets": [
+        { "item": "strawberry", "name": "딸기", "counter": "개", "emoji": "🍓" },
+        { "item": "whale", "name": "고래", "counter": "마리", "emoji": "🐳" }
+      ] },
+    { "digit": 2, "read": { "sino": "이", "native": "둘", "en": "two" },
+      "sets": [
+        { "item": "duck", "name": "오리", "counter": "마리", "emoji": "🦆" },
+        { "item": "shoe", "name": "신발", "counter": "짝", "emoji": "👟", "fact": "발이 두 개니까 신발도 두 짝!" }
+      ] },
+    { "digit": 3, "read": { "sino": "삼", "native": "셋", "en": "three" },
+      "sets": [
+        { "item": "car", "name": "자동차", "counter": "대", "emoji": "🚗" },
+        { "item": "piglet", "name": "아기 돼지", "counter": "마리", "emoji": "🐷" }
+      ] },
+    { "digit": 4, "read": { "sino": "사", "native": "넷", "en": "four" },
+      "sets": [
+        { "item": "apple", "name": "사과", "counter": "개", "emoji": "🍎" },
+        { "item": "wheel", "name": "자동차 바퀴", "counter": "개", "draw": "wheel", "with": "🚙", "fact": "자동차 바퀴는 네 개!" }
+      ] },
+    { "digit": 5, "read": { "sino": "오", "native": "다섯", "en": "five" },
+      "sets": [
+        { "item": "fish", "name": "물고기", "counter": "마리", "emoji": "🐟" },
+        { "item": "finger", "name": "손가락", "counter": "개", "draw": "finger", "with": "✋", "fact": "한 손에 손가락이 다섯 개!" }
+      ] },
+    { "digit": 6, "read": { "sino": "육", "native": "여섯", "en": "six" },
+      "sets": [
+        { "item": "flower", "name": "꽃", "counter": "송이", "emoji": "🌷" },
+        { "item": "antleg", "name": "개미 다리", "counter": "개", "draw": "leg", "with": "🐜", "fact": "개미는 다리가 여섯 개래!" }
+      ] },
+    { "digit": 7, "read": { "sino": "칠", "native": "일곱", "en": "seven" },
+      "sets": [
+        { "item": "star", "name": "별", "counter": "개", "emoji": "⭐" },
+        { "item": "rainbow", "name": "무지개", "counter": "색깔", "draw": "color", "with": "🌈", "colors": ["#F26B6B", "#F7A24B", "#F7D54B", "#7CCB6A", "#5AA9E6", "#4B5FC9", "#A070D6"], "fact": "빨주노초파남보!" }
+      ] },
+    { "digit": 8, "read": { "sino": "팔", "native": "여덟", "en": "eight" },
+      "sets": [
+        { "item": "octoleg", "name": "문어 다리", "counter": "개", "draw": "tentacle", "with": "🐙", "fact": "문어는 다리가 여덟 개!" },
+        { "item": "crayon", "name": "크레용", "counter": "개", "emoji": "🖍️" }
+      ] },
+    { "digit": 9, "read": { "sino": "구", "native": "아홉", "en": "nine" },
+      "sets": [
+        { "item": "balloon", "name": "풍선", "counter": "개", "emoji": "🎈" },
+        { "item": "chick", "name": "병아리", "counter": "마리", "emoji": "🐥" }
+      ] },
+    { "digit": 10, "read": { "sino": "십", "native": "열", "en": "ten" },
+      "sets": [
+        { "item": "finger10", "name": "손가락", "counter": "개", "draw": "finger", "with": "🙌", "fact": "두 손 합치면 열 개!" },
+        { "item": "pin", "name": "볼링핀", "counter": "개", "draw": "pin" }
+      ] }
+  ]
+}
