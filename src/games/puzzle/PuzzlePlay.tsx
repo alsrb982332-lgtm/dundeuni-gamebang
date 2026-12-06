@@ -4,6 +4,7 @@ import { Dundeuni } from '../../shared/Dundeuni'
 import { josa, say } from '../../shared/useVoice'
 import { sfx } from '../../shared/sfx'
 import { celebrate } from '../../shared/fx'
+import { whenIdle, type FxType } from '../../shared/effects'
 import { useAlive } from '../../shared/useAlive'
 import { BW, clampAspect, GAP, makePieces, snaps, trayHeight, trayLayout, type Count } from './logic'
 import type { Effect } from './pictures'
@@ -113,10 +114,14 @@ export function PuzzlePlay({ src, rules, both, onDone, buttons }: {
   }
   const finish = () => {
     setPhase('done')
-    onDone(helps.current)
+    const h = helps.current
+    whenIdle(() => onDone(h)) /* 앱개선 A: 기록 저장은 한가할 때 */
     setTimeout(() => {
       if (!alive()) return
-      celebrate()
+      celebrate({ big: true })
+      /* 그림마다 어울리는 효과 (예전엔 그림 위에 계속 떨어지던 것 → 공통 이펙트로 짧게) */
+      const fx = THEME_FX[src.effect]
+      if (fx) setTimeout(() => alive() && celebrate(fx, { origin: svg.current, big: true }), 1300)
       void (async () => {
         await say('pz_done', { text: `와~ 다 맞췄다! {이름가} ${josa(src.name, '을')} 완성했어!` })
         if (!alive()) return
@@ -246,14 +251,10 @@ export function PuzzlePlay({ src, rules, both, onDone, buttons }: {
   )
 }
 
-/* 다 맞췄을 때 그림 위에 겹치는 가벼운 움직임 (번쩍임 없음) */
+/* 다 맞췄을 때 그림마다 어울리는 효과 — 앱개선 A (2026-12-06): 공통 이펙트 모듈로 합침 (계속 떨어지던 SVG 대신 1.2초 이펙트) */
+const THEME_FX: Partial<Record<Effect, FxType>> = { hearts: 'hearts', snow: 'snow', petals: 'petals', leaves: 'leaves', sparkle: 'sparkle', waves: 'splash' }
+/* 그림 위에 남는 가벼운 움직임: 물결만 (번쩍임 없음) */
 function EffectLayer({ effect, h }: { effect: Effect; h: number }) {
-  const n = 16
-  const xs = Array.from({ length: n }, (_, i) => (i * 617) % BW)
-  if (effect === 'hearts') return <g>{xs.slice(0, 10).map((x, i) => <g key={i} transform={`translate(${x + 40} ${h + 30}) scale(1.4)`}><path className={css.rise} style={{ animationDelay: i * 0.35 + 's' }} d="M0 22 C-30 2 -26 -22 -12 -22 C-4 -22 0 -14 0 -10 C0 -14 4 -22 12 -22 C26 -22 30 2 0 22Z" fill="#FF8AB8" stroke="#fff" strokeWidth="3" /></g>)}</g>
-  if (effect === 'snow') return <g>{xs.map((x, i) => <circle key={i} className={css.fall} style={{ animationDelay: i * 0.4 + 's' }} cx={x} cy={-20} r={8 + (i % 3) * 3} fill="#fff" />)}</g>
-  if (effect === 'petals') return <g>{xs.map((x, i) => <ellipse key={i} className={css.fall} style={{ animationDelay: i * 0.4 + 's' }} cx={x} cy={-20} rx="12" ry="7" fill="#FFC0D9" />)}</g>
-  if (effect === 'leaves') return <g>{xs.map((x, i) => <ellipse key={i} className={css.fall} style={{ animationDelay: i * 0.45 + 's' }} cx={x} cy={-20} rx="14" ry="8" fill={i % 2 ? '#F4A04E' : '#F7C64A'} />)}</g>
   if (effect === 'waves') return <g className={css.waveMove}>{[0.72, 0.82, 0.92].map((k, i) => <path key={i} d={`M-200 ${h * k} ` + Array.from({ length: 14 }, () => 'q50 -18 100 0 t100 0').join(' ')} fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" opacity=".75" />)}</g>
-  return <g>{xs.slice(0, 12).map((x, i) => <g key={i} transform={`translate(${x + 30} ${((i * 271) % (h - 60)) + 30})`}><path className={css.twinkle} style={{ animationDelay: i * 0.3 + 's' }} d="M0 -18 L5 -5 L18 0 L5 5 L0 18 L-5 5 L-18 0 L-5 -5Z" fill="#FFF3A8" stroke="#F2B84B" strokeWidth="2.5" /></g>)}</g>
+  return null
 }

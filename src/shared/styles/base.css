@@ -150,7 +150,7 @@ svg { overflow: visible }
 @keyframes wiggle { 0%,100% { transform: rotate(0) } 25% { transform: rotate(-5deg) } 75% { transform: rotate(5deg) } }
 @keyframes invite { 50% { transform: scale(1.06) } }
 @keyframes softShake { 20% { transform: translateX(-8px) } 40% { transform: translateX(8px) } 60% { transform: translateX(-4px) } 80% { transform: translateX(4px) } }
-@keyframes glowPulse { 50% { box-shadow: var(--sh-2), 0 0 0 8px rgba(255,203,47,.7) } }
+@keyframes glowPulse { 50% { transform: translateY(-4px); opacity: .88 } } /* 앱개선 A: 그림자 대신 위치·투명도 (노란 테두리는 고정으로) */
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important }

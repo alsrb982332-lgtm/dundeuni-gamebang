@@ -113,7 +113,7 @@
 .ecard .lb { font-size: clamp(20px, 3.4vh, 28px) }
 .ecard:global(.pressing), .acard:global(.pressing) { transform: scale(.95) }
 .ecard.hi, .acard.hi { transform: translateY(-8px) scale(1.04) }
-.ecard.hint, .acard.hint { animation: glowPulse 1.2s ease-in-out infinite }
+.ecard.hint, .acard.hint { animation: glowPulse 1.2s ease-in-out infinite; box-shadow: var(--sh-2), 0 0 0 8px rgba(255,203,47,.7) }
 .ecard.wobble, .acard.wobble { animation: softShake .6s }
 .ecard.correct { transform: scale(1.08); box-shadow: var(--sh-2), inset 0 0 0 7px var(--green), 0 0 0 8px rgba(67,194,104,.35) }
 
@@ -179,6 +179,6 @@
 @keyframes invite { 50% { transform: scale(1.06) } }
 @keyframes jump { 30% { transform: translateY(-14%) rotate(-6deg) scale(1.05) } 60% { transform: translateY(0) scale(1.06,.94) } }
 @keyframes softShake { 20% { transform: translateX(-8px) } 40% { transform: translateX(8px) } 60% { transform: translateX(-4px) } 80% { transform: translateX(4px) } }
-@keyframes glowPulse { 50% { box-shadow: var(--sh-2), 0 0 0 8px rgba(255,203,47,.7) } }
+@keyframes glowPulse { 50% { transform: translateY(-4px); opacity: .88 } } /* 앱개선 A: 그림자 대신 위치·투명도 (노란 테두리는 고정으로) */
 @keyframes fadeIn { from { opacity: 0 } }
 @keyframes bob { 50% { transform: translateY(-8px) rotate(2deg) } }

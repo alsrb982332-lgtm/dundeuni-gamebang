@@ -8,6 +8,8 @@ import { stickerStore } from '../shared/useStickers'
 import { profileStore } from '../shared/useProfile'
 import { enVoices, hasKoreanVoice, koVoices, sayRecorded, sayText } from '../shared/useVoice'
 import { sfx, unlockAudio } from '../shared/sfx'
+import { celebrate } from '../shared/fx'
+import { fxStore } from '../shared/effects'
 import { GAMES } from '../games/registry'
 import { useGo } from '../kids-mode/BackGuard'
 import { lockParent } from './access'
@@ -142,6 +144,15 @@ function Settings() {
               오늘 쓴 글자 {wr.today}개 · {wr.need > 0 ? `지금 ${wr.need}개 남음` : `열림 (다른 놀이 ${Math.floor(wr.otherSec / 60)}분 함)`}.
             </p>
             {wr.need > 0 && <Tap className="toolbtn" onTap={() => writingStore.set({ ...wr, need: 0, otherSec: 0 })}>지금 바로 열어 주기</Tap>}
+          </Row>
+
+          <Row title="축하 효과">
+            <Seg value={s.fxLevel ?? 'auto'} options={[['auto', '자동'], ['high', '많이'], ['mid', '보통'], ['low', '조금']]}
+              onChange={(v) => { set({ fxLevel: v }); setTimeout(() => celebrate({ big: true, sound: false }), 60) }} />
+            <p className="note">
+              맞히거나 다 했을 때 나오는 색종이·별의 양이에요. 「자동」은 처음엔 많이 보여 주다가, 이 태블릿에서 화면이 버벅이면 저절로 줄여요
+              (지금 자동 단계: {({ high: '많이', mid: '보통', low: '조금' } as const)[fxStore.get().auto]}). 고르면 바로 한 번 보여 줘요.
+            </p>
           </Row>
 
           <Row title="쉬는 시간 알림">

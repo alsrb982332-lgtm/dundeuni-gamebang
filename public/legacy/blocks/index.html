@@ -475,8 +475,9 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show'
 let ac=null;
 function tone(f,d=.12,type='sine',v=.15,when=0){
   if(muted) return;
+  try{if(window.parent!==window&&window.parent.ddTone&&window.parent.ddTone(f,d,type,v,when)) return;}catch(e){} /* 앱개선 A: 게임방 AudioContext 하나 */
   try{
-    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)(); /* effects-ok: 게임방 밖에서 따로 열었을 때만 */
     if(ac.state==='suspended') ac.resume();
     const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
     o.type=type;o.frequency.value=f;
@@ -525,7 +526,8 @@ let unlocked=false;
 function unlockAudio(){
   if(unlocked) return; unlocked=true;
   try{
-    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(window.parent!==window&&window.parent.ddTone) throw 0; /* 앱개선 A: 게임방 소리 장치를 씀 */
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)(); /* effects-ok */
     if(ac.resume) ac.resume();
     const bf=ac.createBuffer(1,1,22050),src=ac.createBufferSource();src.buffer=bf;src.connect(ac.destination);src.start(0);
   }catch(e){}
@@ -891,7 +893,7 @@ function getCutFx(){
   return cutFx;
 }
 function cutDraw(){
-  const f=cutFx,dpr=devicePixelRatio||1,W=innerWidth,H=innerHeight;
+  const f=cutFx,dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight; /* 앱개선 A: 해상도 2배까지 */
   if(f.cv.width!==Math.round(W*dpr)||f.cv.height!==Math.round(H*dpr)){f.cv.width=Math.round(W*dpr);f.cv.height=Math.round(H*dpr);}
   const c=f.ctx;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
   const a=f.down?1:Math.max(0,1-(performance.now()-f.upT)/800);

@@ -60,7 +60,7 @@
 .fx_wobble .antenna { animation: wobble .4s ease-in-out 5 }
 @keyframes wobble { 25% { transform: rotate(-12deg) } 75% { transform: rotate(12deg) } }
 .fx_shine .hornShine { animation: hornShine .7s ease-in-out 3 }
-@keyframes hornShine { 50% { transform: scale(1.15); filter: brightness(1.12) } }
+@keyframes hornShine { 50% { transform: scale(1.15) } } /* 앱개선 A: 밝기 필터 뺌 */
 .rainbowArc { transform-origin: 50% 100%; animation: rainbow 3s ease-out both }
 @keyframes rainbow { 0% { transform: scale(0); opacity: 0 } 25% { transform: scale(1.05); opacity: 1 } 80% { opacity: 1 } 100% { opacity: 0 } }
 .wing { transform-origin: 100% 50% }

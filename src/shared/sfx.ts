@@ -1,4 +1,15 @@
-/* 부드러운 효과음 (파일 없이 소리를 직접 만들어 냄). 큰 소리·버저 소리는 쓰지 않음 */
+/* 부드러운 효과음 (파일 없이 소리를 직접 만들어 냄). 큰 소리·버저 소리는 쓰지 않음
+   앱개선 개발서 A-3 (2026-12-06): AudioContext 는 게임방 전체에서 「하나」 (1단계 복사본 게임도 window.ddTone 으로 같이 씀),
+   동시에 울리는 소리 마디는 최대 MAX_VOICES 개 (넘으면 그 소리는 건너뜀), 잡음 소리 재료는 소리를 깨울 때 미리 만들어 둠 */
+const MAX_VOICES = 10
+let ends: number[] = []
+/** 이 시각(when)에 소리 마디 하나를 더 낼 수 있나 */
+function voiceFree(c: AudioContext, start: number, end: number) {
+  ends = ends.filter((e) => e > c.currentTime)
+  if (ends.filter((e) => e > start).length >= MAX_VOICES) return false
+  ends.push(end)
+  return true
+}
 let ac: AudioContext | null = null
 let master: GainNode | null = null
 let volume = 0.8
@@ -36,6 +47,7 @@ export function unlockAudio() {
       s.connect(master!)
       s.start(0)
       unlocked = true
+      setTimeout(() => warmNoise(c), 0) /* 박수 소리 재료를 미리 (축하 순간에 만들지 않게) */
     } catch { /* 무시 */ }
   }
   try {
@@ -51,6 +63,7 @@ function tone(f: number, d = 0.15, type: OscillatorType = 'sine', v = 0.14, when
   const c = ctx()
   if (!c || volume <= 0) return
   const t = c.currentTime + when
+  if (!voiceFree(c, t, t + d)) return
   const o = c.createOscillator()
   const g = c.createGain()
   o.type = type
@@ -65,15 +78,18 @@ function tone(f: number, d = 0.15, type: OscillatorType = 'sine', v = 0.14, when
 }
 
 let noiseBuf: AudioBuffer | null = null
+function warmNoise(c: AudioContext) {
+  if (noiseBuf) return
+  noiseBuf = c.createBuffer(1, c.sampleRate, c.sampleRate)
+  const ch = noiseBuf.getChannelData(0)
+  for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1
+}
 function noise(d = 0.1, v = 0.08, when = 0, freq = 2000, q = 1, type: BiquadFilterType = 'bandpass') {
   const c = ctx()
   if (!c || volume <= 0) return
-  if (!noiseBuf) {
-    noiseBuf = c.createBuffer(1, c.sampleRate, c.sampleRate)
-    const ch = noiseBuf.getChannelData(0)
-    for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1
-  }
+  warmNoise(c)
   const t = c.currentTime + when
+  if (!voiceFree(c, t, t + d)) return
   const s = c.createBufferSource()
   s.buffer = noiseBuf
   const f = c.createBiquadFilter()
@@ -142,3 +158,7 @@ export function playMelody(notes: (number | 0)[], beat = 0.32, v = 0.07) {
   notes.forEach((f, i) => { if (f) tone(f, beat * 0.9, 'triangle', v, i * beat) })
   return notes.length * beat * 1000
 }
+
+/* 1단계 복사본(iframe) 게임의 삑·띵 소리도 게임방의 AudioContext 하나로 */
+declare global { interface Window { ddTone?: (f: number, d?: number, type?: OscillatorType, v?: number, when?: number) => boolean } }
+if (typeof window !== 'undefined') window.ddTone = (f, d, type, v, when) => { tone(f, d, type, v, when); return true }

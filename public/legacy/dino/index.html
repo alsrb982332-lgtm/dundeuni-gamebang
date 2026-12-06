@@ -284,8 +284,8 @@ svg{overflow:visible}
 .card.empty.nextc{box-shadow:inset 0 0 0 3px var(--kc)}
 .card.selc{outline:4px solid var(--yellow);outline-offset:2px;transform:translateY(-4px)}
 .card.run{transform:scale(1.15);outline:4px solid var(--ink);outline-offset:2px}
-.card.flash{animation:flash .5s ease-in-out infinite}
-@keyframes flash{50%{transform:scale(1.18) rotate(-6deg);box-shadow:0 0 0 6px var(--yellow),0 4px 0 var(--toy)}}
+.card.flash{animation:flash .5s ease-in-out infinite;box-shadow:0 0 0 6px var(--yellow),0 4px 0 var(--toy)} /* 앱개선 A: 그림자는 고정, 움직임은 transform 만 */
+@keyframes flash{50%{transform:scale(1.18) rotate(-6deg)}}
 .pal{display:grid;grid-template-columns:repeat(3,var(--key));grid-template-rows:repeat(3,var(--key));gap:8px;justify-content:center;grid-template-areas:". u ." "l c r" ". d ."}
 .pal.rel{grid-template-columns:repeat(3,var(--key));grid-template-rows:var(--key);grid-template-areas:"tl f tr"}
 .pal button{border-radius:22px;background:var(--ac);color:#fff;box-shadow:0 6px 0 var(--toy);display:flex;align-items:center;justify-content:center;font-size:16px;flex-direction:column}
@@ -1915,8 +1915,9 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show'
 let ac=null;
 function tone(f,d=.12,type='sine',v=.15,when=0){
   if(SET.muted) return;
+  try{if(window.parent!==window&&window.parent.ddTone&&window.parent.ddTone(f,d,type,v,when)) return;}catch(e){} /* 앱개선 A: 게임방 AudioContext 하나 */
   try{
-    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)(); /* effects-ok: 게임방 밖에서 따로 열었을 때만 */
     if(ac.state==='suspended') ac.resume();
     const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
     o.type=type;o.frequency.value=f;
@@ -1977,7 +1978,8 @@ function say(text,caption){
 let unlocked=false;
 function unlockAudio(){
   if(unlocked) return; unlocked=true;
-  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.resume)ac.resume();
+  try{if(window.parent!==window&&window.parent.ddTone) throw 0; /* 게임방 소리 장치를 씀 */
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.resume)ac.resume(); /* effects-ok */
     const bf=ac.createBuffer(1,1,22050),src=ac.createBufferSource();src.buffer=bf;src.connect(ac.destination);src.start(0);}catch(e){}
   try{if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}}catch(e){}
 }
@@ -2008,7 +2010,7 @@ function sayV(k,text,caption){
     stopVoice();
     return new Promise(res=>{
       setTimeout(res,8000);
-      try{clip=new Audio(vURL[k]);clip.onended=res;clip.onerror=res;clip.play().catch(()=>say(text).then(res));}catch(e){say(text).then(res);}
+      try{clip=new Audio(vURL[k]); /* effects-ok: 부모 녹음 재생 */clip.onended=res;clip.onerror=res;clip.play().catch(()=>say(text).then(res));}catch(e){say(text).then(res);}
     });
   }
   return say(text,caption);
@@ -3289,7 +3291,7 @@ function renderRec(){
   box.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>recAct(b.dataset.a,b.dataset.k)));
 }
 async function recAct(a,k){
-  if(a==='play'){if(vURL[k]){stopVoice();clip=new Audio(vURL[k]);clip.play().catch(()=>{});}return;}
+  if(a==='play'){if(vURL[k]){stopVoice();clip=new Audio(vURL[k]); /* effects-ok: 부모 녹음 재생 */clip.play().catch(()=>{});}return;}
   if(a==='del'){await vPut(k,null).catch(()=>{});await vLoad();renderRec();toast('지웠어요');return;}
   if(recK===k){stopRec();return;}
   if(recK) stopRec();

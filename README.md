@@ -143,7 +143,18 @@ npm run build           (배포용 파일 만들기)
 | 소리가 안 나요 | ⚙️ → 「소리 점검하기」. 기기 무음 모드·음량 확인. 한국어 TTS 가 없으면 기기 설정에서 내려받기 |
 | 태블릿을 바꿔요 | 옛 태블릿 ⚙️ → **기록 내보내기**(JSON 파일) → 새 태블릿으로 옮겨서 ⚙️ → **기록 가져오기** (녹음은 다시) |
 | 「든든이가 졸려요」에서 안 넘어가요 | 오늘 놀이 시간이 끝난 거예요. 오른쪽 아래 「🔓 어른」 → 덧셈 → 10분 더 / 오늘은 제한 없이 |
+| 축하할 때 화면이 멈칫해요 | ⚙️ → 「축하 효과」를 **보통**이나 **조금**으로. 주소 끝에 `?fps=1` 을 붙여 열면 오른쪽 아래에 fps(초당 화면 수)가 나와요 — 30 아래면 느린 거예요 (`?fps=0` 으로 끔) |
 | 배포가 안 돼요 | GitHub 저장소 **Actions** 탭에서 빨간 ✗ 를 눌러 오류 확인 → Claude Code 에게 보여 주기 |
+
+### 이펙트 규칙 (개발용 — 렉이 다시 생기지 않게)
+
+- 축하·반짝 효과는 **공통 `celebrate()`** (`src/shared/fx.ts` → `src/shared/effects/`)만 씀. 1단계 복사본은 `window.parent.ddCelebrate()`
+  - `celebrate({ big, sound })` 색종이 · `celebrate('stars' | 'hearts' | 'bubbles' | 'sparkle' | 'splash' | 'snow' | 'petals' | 'leaves', { origin, big })`
+- 파티클은 동시에 **40 / 24 / 10개**까지 (많이·보통·조금), 한 번에 **1.2초** 이내, 캔버스 1장·루프 1개
+- 움직임은 **transform·opacity** 만 (top/left/width/height/box-shadow/filter 애니메이션 금지), 캔버스 해상도는 2배까지
+- 효과음은 공통 `sfx` (AudioContext 하나, 1단계 복사본은 `window.parent.ddTone`)
+- 완료 순간 무거운 일(기록 저장)은 `whenIdle()` 로 미루기
+- `npm run check:effects` 가 규칙에 어긋난 코드를 경고 (배포 때도 경고만 표시). 일부러 그렇게 한 줄은 `effects-ok` 주석
 
 ---
 
