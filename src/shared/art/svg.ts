@@ -287,6 +287,15 @@ export const GAME_ART: Record<string, () => string> = {
     `<path d="M88 102 L84 90 L94 99 M112 102 L116 90 L106 99" fill="#FFD166" ${st(2.5)}/>` +
     `<path d="M92 132 Q100 137 108 132" fill="none" ${st(2.5)}/>` +
     `<path d="M168 40 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3Z M34 46 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2Z" fill="#FFD34D"/>`,
+  /* 12차: 든든 영어 마을 (ABC 지붕 집 + 글자 풍선 + 든든이) */
+  'english-town': () =>
+    `<path d="M0 136 Q60 120 110 132 T200 128 V160 H0 Z" fill="#BFE6C4"/>` +
+    `<rect x="92" y="74" width="80" height="62" rx="6" fill="#FFF6E0" ${st(3)}/><path d="M84 78 L132 36 L180 78 Z" fill="#7CC9D8" ${st(3)}/>` +
+    `<rect x="122" y="104" width="20" height="32" rx="9" fill="#F2B84B" ${st(2.5)}/><rect x="100" y="88" width="16" height="16" rx="3" fill="#BFE3FF" ${st(2.5)}/><rect x="148" y="88" width="16" height="16" rx="3" fill="#BFE3FF" ${st(2.5)}/>` +
+    `<text x="132" y="70" font-size="19" text-anchor="middle" fill="#fff" font-family="Jua, sans-serif">ABC</text>` +
+    `<path d="M40 53 L46 100" stroke="${OUT}" stroke-width="2"/><ellipse cx="38" cy="34" rx="17" ry="20" fill="#FF9AA8" ${st(3)}/><text x="38" y="42" font-size="20" text-anchor="middle" fill="#fff" font-family="Jua, sans-serif">A</text>` +
+    `<path d="M73 43 L62 100" stroke="${OUT}" stroke-width="2"/><ellipse cx="74" cy="26" rx="15" ry="18" fill="#FFE27A" ${st(3)}/><text x="74" y="33" font-size="18" text-anchor="middle" fill="${OUT}" font-family="Jua, sans-serif">b</text>` +
+    g(6, 76, 0.5, dundunSVG('happy', true)),
   dino: () =>
     `<path d="M0 132 Q50 104 100 124 T200 118 V160 H0 Z" fill="#B9E3A5"/>` +
     `<path d="M150 40 q14 -26 30 -10 q-18 -2 -24 16 q22 -6 26 12 q-16 -8 -30 0 Z" fill="#7CC36B" ${st(2.5)}/>` +

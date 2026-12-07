@@ -22,6 +22,8 @@ type Base = {
   color: string
   together?: boolean
   host?: string
+  /** 메인 화면에서 한 줄을 다 차지하는 카드 (12차: 상상 놀이) */
+  wide?: boolean
 }
 export type LegacyGame = Base & { kind: 'legacy'; src: string }
 export type ModuleGame = Base & { kind: 'module'; component: LazyExoticComponent<ComponentType<GameProps>> }
@@ -32,7 +34,9 @@ export const GAMES: Game[] = [
   { id: 'trace', name: '따라 쓰기 놀이', color: '#5C9FDA', kind: 'legacy', src: 'legacy/trace/index.html' },
   { id: 'blocks', name: '든든 블록 놀이', color: '#E58F3E', kind: 'legacy', src: 'legacy/blocks/index.html' },
   { id: 'maeum-nalssi', name: '마음 날씨', color: '#E9B92A', kind: 'module', component: lazy(() => import('./maeum-nalssi')), host: 'hyeonga-rang' },
-  { id: 'hyeonga-rang', name: '상상 놀이', color: '#DE7BA8', kind: 'module', component: lazy(() => import('./hyeonga-rang')), art: 'sangsang-nori' },
+  /* 12차: 메인 2×2 + 맨 아래 한 줄 — 영어 마을이 상상 놀이 자리로, 상상 놀이는 맨 아래 넓은 카드 */
+  { id: 'english-town', name: '든든 영어 마을', color: '#4FB6C9', kind: 'module', component: lazy(() => import('./english-town')) },
+  { id: 'hyeonga-rang', name: '상상 놀이', color: '#DE7BA8', kind: 'module', component: lazy(() => import('./hyeonga-rang')), art: 'sangsang-nori', wide: true },
   { id: 'banjjak-habits', name: '반짝반짝 습관 놀이', color: '#9D7FDA', kind: 'module', component: lazy(() => import('./banjjak-habits')), host: 'hyeonga-rang' },
   /* 다른 게임 안에 들어가는 게임 (메인 카드 없음) */
   { id: 'monster-maker', name: '괴물 그림판', color: '#9D7FDA', kind: 'module', component: lazy(() => import('./monster-maker')), host: 'hyeonga-rang' },

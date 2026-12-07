@@ -11,8 +11,9 @@ const seq = (...v: number[]) => { let i = 0; return () => v[i++ % v.length] }
 beforeEach(() => localStorage.clear())
 
 describe('게임 목록', () => {
-  it('5차: 메인 카드 4개(2×2), 상상 놀이 안에 마음 날씨·습관·상상도화지·퍼즐·괴물 그림판', () => {
-    expect(MAIN_GAMES.map((g) => g.id)).toEqual(['dino', 'trace', 'blocks', 'hyeonga-rang'])
+  it('5차·12차: 메인 카드 2×2(공룡나라·따라 쓰기·블록·영어 마을) + 맨 아래 넓은 상상 놀이, 상상 놀이 안에 마음 날씨·습관·상상도화지·퍼즐·괴물 그림판', () => {
+    expect(MAIN_GAMES.map((g) => g.id)).toEqual(['dino', 'trace', 'blocks', 'english-town', 'hyeonga-rang'])
+    expect(MAIN_GAMES.filter((g) => g.wide).map((g) => g.id)).toEqual(['hyeonga-rang'])
     expect(GAMES.find((g) => g.id === 'hyeonga-rang')?.name).toBe('상상 놀이')
     for (const id of ['maeum-nalssi', 'banjjak-habits', 'sangsang-dohwaji', 'puzzle', 'monster-maker']) expect(GAMES.find((g) => g.id === id)?.host).toBe('hyeonga-rang')
   })

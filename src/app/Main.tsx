@@ -17,7 +17,8 @@ import { kcount, useWriteLeft, WriteBanner } from '../shared/WriteFirst'
 import { WRITE_GAME } from '../shared/writing'
 import css from './app.module.css'
 
-/* 게임방 메인: 게임 그림 카드 6개 (가로 3×2, 세로 2×3) — 4차: 깔끔한 머리글 + 카드, 누가 놀까 버튼 없앰 */
+/* 게임방 메인: 게임 그림 카드 — 4차: 깔끔한 머리글 + 카드, 누가 놀까 버튼 없앰
+   12차: 2×2 + 맨 아래 넓은 카드 한 줄(상상 놀이, registry 의 wide) */
 export function Main() {
   const go = useGo()
   const alive = useAlive()
@@ -30,6 +31,10 @@ export function Main() {
   const { left, goal, again } = useWriteLeft()
   const locked = (id: string) => left > 0 && id !== WRITE_GAME
   const list = MAIN_GAMES.filter((g) => !s.gamesOff.includes(g.id))
+  /* 넓은 카드는 나머지 카드가 짝수일 때만 (홀수면 빈칸이 생겨서 보통 카드로) */
+  const narrow = list.filter((g) => !g.wide).length
+  const wideOk = narrow % 2 === 0
+  const five = wideOk && list.some((g) => g.wide)
   const total = book.list.length + GAMES.reduce((a, g) => a + (g.kind === 'legacy' ? readLegacyStars(g.id) : 0), 0)
 
   useEffect(() => {
@@ -66,7 +71,7 @@ export function Main() {
         </div>
       </header>
       {left > 0 && !over && <WriteBanner left={left} goal={goal} onTap={() => open(WRITE_GAME)} />}
-      <main className={css.grid + (list.length <= 4 ? ' ' + css.grid4 : '')}>
+      <main className={css.grid + (five ? ' ' + css.gridWide : list.length <= 4 ? ' ' + css.grid4 : '')} style={five ? ({ '--rows': narrow / 2 + 1 } as CSSProperties) : undefined}>
         {list.map((g) => (
           <Card
             key={g.id}
@@ -75,7 +80,7 @@ export function Main() {
             dim={over || locked(g.id)}
             glow={left > 0 && g.id === WRITE_GAME}
             badge={over || locked(g.id) ? '🔒' : undefined}
-            className={busy === g.id ? css.picked : undefined}
+            className={[busy === g.id && css.picked, five && g.wide && css.wide].filter(Boolean).join(' ') || undefined}
             style={{ '--kc': g.color } as CSSProperties}
             onTap={() => open(g.id)}
           />

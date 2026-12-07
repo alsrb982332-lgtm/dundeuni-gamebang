@@ -20,10 +20,12 @@ import { applyBackup, downloadBackup, parseBackup } from './backup'
 import { Recorder } from './Recorder'
 import { rescueStore } from './rescueSettings'
 import { PinGuide } from './PinGuide'
+import { UsagePanel } from './UsagePanel'
 import css from './parent.module.css'
 
 /* 블록 놀이 안 「괴물 그림판」, 따라 쓰기 안 「상상도화지」 설정 (부모 설정을 열 때만 불러옴) */
 const NewGamesSettings = lazy(() => import('./NewGamesSettings'))
+const ParentEnglish = lazy(() => import('../games/english-town/ParentEnglish'))
 
 /* 부모 설정 (어른 확인을 통과해야 들어옴)
    /parent       설정
@@ -91,6 +93,10 @@ function Settings() {
           <Tap className="icon small" aria-label="닫기" onTap={close}>✕</Tap>
         </div>
         <div className={css.body} data-scroll>
+          <Row title="📊 어떤 놀이를 많이 했을까?">
+            <UsagePanel />
+          </Row>
+
           <Row title="아이 이름">
             <div className="name-row">
               {(['hyeong', 'dong'] as Role[]).map((r) => (
@@ -207,6 +213,10 @@ function Settings() {
             <p className="note">친구 목록은 public/legacy/dino/rescue.json 에 있어요. 아이별 기록은 공룡나라 안 ⚙️ 설정의 기록에 나와요.</p>
           </Row>
 
+          <Row title="🏡 든든 영어 마을">
+            <Suspense fallback={<p className="note">불러오는 중…</p>}><ParentEnglish /></Suspense>
+          </Row>
+
           <Row title="상상 놀이 › 괴물 그림판">
             <Suspense fallback={<p className="note">불러오는 중…</p>}><NewGamesSettings which="monster" /></Suspense>
           </Row>
@@ -228,7 +238,7 @@ function Settings() {
             </p>
           </Row>
 
-          <Row title="영어 목소리 (알파벳 몬스터 · 따라 쓰기 · 숫자 카드)">
+          <Row title="영어 목소리 (영어 마을 · 알파벳 몬스터 · 따라 쓰기 · 숫자 카드)">
             <div className="toggles">
               {[{ name: '', label: '자동 (원어민 여자 목소리 중 가장 자연스러운 것)' }, ...enVoices().slice(0, 12).map((v) => ({ name: v.name, label: `${v.name.replace(/Microsoft |Google |\(.*?\)| - .*$/g, '').trim() || v.name} (${v.lang})` }))].map((v) => (
                 <Tap key={v.name || 'auto'} className="toggle" aria-pressed={(s.enVoiceName || '') === v.name}

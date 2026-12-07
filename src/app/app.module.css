@@ -95,3 +95,8 @@
 /* 스티커판 */
 .gameSum { box-shadow: var(--sh-1); border-top: 6px solid var(--kc) }
 .day { box-shadow: var(--sh-1) }
+
+/* 12차: 2×2 + 맨 아래 넓은 카드 한 줄 (가로·세로 모두) */
+.grid.gridWide { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(var(--rows, 3), 1fr) }
+.wide { grid-column: 1 / -1 }
+.wide > span:first-child svg { width: auto; max-width: 100% }
