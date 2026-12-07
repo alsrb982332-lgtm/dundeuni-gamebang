@@ -8,7 +8,9 @@ import { setVoiceVars } from '../../shared/useVoice'
 import { sfx, unlockAudio } from '../../shared/sfx'
 import { useAlive } from '../../shared/useAlive'
 import { sleep } from '../../shared/storage'
-import { englishSettings, PLAY_NAME, startPlay, type KidId, type PlayId, type Who } from './progress'
+import { englishSettings, PLAY_NAME, startPlay, type KidId, type PlayId, type Who, useKid } from './progress'
+import { SONG_ROOM } from './course'
+import { DailyPath, MailboxBtn, MailOverlay, TownLayer } from './daily/Daily'
 import { hushEnglish, sayKo, sayWord } from './voice'
 import { WordPic } from './ui'
 import type { Word } from './logic'
@@ -18,13 +20,21 @@ import css from './english.module.css'
    기준: 추가 개발 앱/09_든든이영어마을_통합앱개발서.md
    - 마을 지도에 집 5채: 동물 풍선 팡 · 알파벳 기차 · 든든이 심부름 · 별 잇기 · 앵무새 따라쟁이
    - 지도 오른쪽 위에서 노는 사람(형 · 동생 = 아기 모드 · 둘이 번갈아)을 고름 — 게임방의 「누가 놀까」는 4차에 없어져서 여기서만
-   - 한 판이 끝나면 마무리 화면(오늘 만난 단어 다시 듣기) → 지도. 다음 판은 저절로 시작하지 않음 */
+   - 한 판이 끝나면 마무리 화면(오늘 만난 단어 다시 듣기) → 지도. 다음 판은 저절로 시작하지 않음
+   확장 과정 (10번 개발서, 2026-12-07): 그림책 도서관 · 자주 보는 단어 · 소리 합치기 공장 · 전화 놀이 · 파닉스 2단계(🔒 부모 설정에서 열기) · 노래방(꺼 둠)
+   + 지도 위 「오늘 갈 길」·우체통·마을 꾸미기. 아기 모드(동생)는 09번 놀이 + 그림책(들려줘)만 */
 const Balloon = lazy(() => import('./games/Balloon'))
 const Train = lazy(() => import('./games/Train'))
 const Errand = lazy(() => import('./games/Errand'))
 const Star = lazy(() => import('./games/Star'))
 const Parrot = lazy(() => import('./games/ParrotEcho'))
-const VIEW = { balloon: Balloon, train: Train, errand: Errand, star: Star, parrot: Parrot }
+const Library = lazy(() => import('./courses/library/Library'))
+const Sight = lazy(() => import('./courses/sight-words/Sight'))
+const Blend = lazy(() => import('./courses/blending-factory/Blend'))
+const Talk = lazy(() => import('./courses/talk-time/Talk'))
+const SongRoom = lazy(() => import('./courses/song-room/SongRoom'))
+const Plus = lazy(() => import('./courses/phonics-plus/Plus'))
+const VIEW = { balloon: Balloon, train: Train, errand: Errand, star: Star, parrot: Parrot, library: Library, sight: Sight, blend: Blend, talk: Talk, song: SongRoom, plus: Plus }
 
 /** 놀이 화면이 받는 것 — who: 놀이별로 정해진 사람 (둘이 번갈아는 풍선 팡·심부름만) */
 export type PlayProps = { who: Who; onDone: (met: Word[]) => void }
@@ -35,7 +45,16 @@ const HOUSES: { id: PlayId; icon: string; roof: string; wall: string }[] = [
   { id: 'errand', icon: '🧺', roof: '#F2B84B', wall: '#FFF6E0' },
   { id: 'star', icon: '⭐', roof: '#9D8BE0', wall: '#F1EDFF' },
   { id: 'parrot', icon: '🦜', roof: '#8CC56F', wall: '#EEF8E6' },
+  { id: 'library', icon: '📚', roof: '#E8A07A', wall: '#FFF3E8' },
+  { id: 'sight', icon: '👀', roof: '#6FB7E8', wall: '#EAF4FF' },
+  { id: 'blend', icon: '🏭', roof: '#B59BE0', wall: '#F4EEFF' },
+  { id: 'talk', icon: '📞', roof: '#F49AC1', wall: '#FFEFF6' },
+  { id: 'song', icon: '🎤', roof: '#F2B84B', wall: '#FFF8E1' },
+  { id: 'plus', icon: '🔤', roof: '#9CCB7E', wall: '#EFF8E8' },
 ]
+const OLD: PlayId[] = ['balloon', 'train', 'errand', 'star', 'parrot']
+/** 노래방은 개발만 해 둠: 켜기 전에는 개발 서버(npm run dev)에서만 「🔧」 표시와 함께 보임 */
+const songShown = SONG_ROOM || import.meta.env.DEV
 
 type Screen = { s: 'map' } | { s: 'play'; p: PlayId; n: number } | { s: 'done'; p: PlayId; met: Word[] }
 
@@ -72,14 +91,24 @@ export default function EnglishTown(_: GameProps) {
 /* ---------- 마을 지도 ---------- */
 function TownMap({ onPick }: { onPick: (p: PlayId) => void }) {
   const alive = useAlive()
+  const set = englishSettings.use()
+  const k: KidId = set.who === 'both' ? 'hyeong' : set.who
+  const baby = set.who === 'dong'
+  const st = useKid(k)
   const [busy, setBusy] = useState<PlayId | null>(null)
-  useEffect(() => { const t = setTimeout(() => void sayKo('et_hello'), 350); return () => clearTimeout(t) }, [])
+  const [mail, setMail] = useState(false)
+  const [deco, setDeco] = useState(false)
+  useEffect(() => { const t = setTimeout(() => void sayKo(!baby && st.newMail ? 'et_daily_done' : 'et_hello'), 350); return () => clearTimeout(t) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const locked = (p: PlayId) => p === 'plus' && !set.plusOpen
   const pick = async (p: PlayId) => {
-    if (busy) return
-    unlockAudio(); sfx.pop(); setBusy(p)
+    if (busy || deco) return
+    unlockAudio(); sfx.pop()
+    if (locked(p)) { void sayKo('et_locked'); return }
+    setBusy(p)
     await sayKo('et_' + p)
     if (alive()) onPick(p)
   }
+  const houses = HOUSES.filter((h) => (h.id === 'song' ? songShown : baby ? OLD.includes(h.id) || h.id === 'library' : true))
   return (
     <div className={css.map}>
       <header className={css.mapTop}>
@@ -87,12 +116,10 @@ function TownMap({ onPick }: { onPick: (p: PlayId) => void }) {
         <h1 className={css.mapTitle}>든든 영어 마을</h1>
         <WhoChip />
       </header>
-      <div className={css.town}>
-        <svg className={css.road} viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M25 22 C25 50 75 40 75 22 M50 75 C30 70 25 50 25 22 M50 75 C70 70 75 50 75 22 M50 75 C30 85 25 105 25 128 M50 75 C70 85 75 105 75 128" fill="none" stroke="#F6E7C1" strokeWidth="9" strokeLinecap="round" />
-        </svg>
-        {HOUSES.map((h, i) => (
-          <Tap key={h.id} className={css.house + ' ' + (css['h' + i] ?? '') + (busy === h.id ? ' ' + css.picked : '')} aria-label={PLAY_NAME[h.id]} onTap={() => void pick(h.id)}
+      {!baby && set.who !== 'both' && <DailyPath kid={k} onPick={(p) => void pick(p)} />}
+      <div className={css.town3}>
+        {houses.map((h) => (
+          <Tap key={h.id} className={css.house + (busy === h.id ? ' ' + css.picked : '') + (locked(h.id) ? ' ' + css.houseLocked : '')} aria-label={PLAY_NAME[h.id] + (locked(h.id) ? ' (잠김)' : '')} onTap={() => void pick(h.id)}
             style={{ '--roof': h.roof, '--wall': h.wall } as CSSProperties}>
             <svg viewBox="0 0 120 110" className={css.houseSvg} aria-hidden="true">
               <rect x="16" y="46" width="88" height="60" rx="8" fill="var(--wall)" stroke="#3B3651" strokeWidth="4" />
@@ -100,10 +127,14 @@ function TownMap({ onPick }: { onPick: (p: PlayId) => void }) {
               <rect x="48" y="72" width="24" height="34" rx="11" fill="var(--roof)" stroke="#3B3651" strokeWidth="3.5" />
             </svg>
             <span className={css.houseIcon}>{h.icon}</span>
-            <span className={css.houseName}>{PLAY_NAME[h.id]}</span>
+            <span className={css.houseName}>{PLAY_NAME[h.id]}{h.id === 'song' && !SONG_ROOM ? ' 🔧' : ''}</span>
+            {locked(h.id) && <span className={css.houseLock}>🔒</span>}
           </Tap>
         ))}
+        {!baby && <MailboxBtn kid={k} onOpen={() => setMail(true)} />}
+        {!baby && <TownLayer kid={k} decorate={deco} onDone={() => setDeco(false)} />}
       </div>
+      {mail && <MailOverlay kid={k} onClose={() => setMail(false)} onDecorate={() => { setMail(false); setDeco(true) }} />}
     </div>
   )
 }

@@ -1,0 +1,151 @@
+/* 영어 마을 확장 과정 화면 (그림책 · 자주 보는 단어 · 소리 합치기 · 전화 놀이 · 노래방) — 영어 마을 테마(파스텔·Jua·부드러운 그림자) 그대로 */
+.page { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 1.8vh, 20px); padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(124px + env(safe-area-inset-bottom, 0px)); overflow-y: auto }
+.title { margin: 4px 0 0; font-size: clamp(30px, 4.4vh, 42px); font-weight: normal; color: #2E3350 }
+.en { font-family: 'Jua', system-ui, sans-serif; font-size: clamp(22px, 3vh, 30px); color: #2E3350 }
+.dunPic { aspect-ratio: 5/4 }
+.dots { display: flex; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .8) }
+.dots i { width: 16px; height: 16px; border-radius: 50%; background: #E4E7F0 }
+.dots i.dotOn { background: #F2B84B }
+.next { min-height: 96px; min-width: 140px; padding: 0 32px; border-radius: 999px; background: #FFE27A; box-shadow: var(--sh-2); font-size: clamp(26px, 3.4vh, 34px) }
+.next:global(.pressing) { transform: translateY(3px) }
+.nextSpace { min-height: 96px; min-width: 140px }
+.wob { animation: wob .5s ease }
+@keyframes wob { 25% { transform: rotate(-7deg) } 50% { transform: rotate(6deg) } 75% { transform: rotate(-3deg) } }
+.ask { margin: 0; padding: 10px 26px; border-radius: 30px; background: #fff; box-shadow: var(--sh-2), inset 0 0 0 4px #BDE6EE; font-family: 'Jua', system-ui, sans-serif; font-size: clamp(30px, 4.4vh, 44px); color: #2E3350 }
+.ask b { font-weight: normal; color: #E0663C }
+
+/* 문장 (낱말마다 누르기 · 불 켜기) */
+.sentence { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; max-width: 92%; padding: 10px 18px; border-radius: 26px; background: rgba(255, 255, 255, .9); box-shadow: var(--sh-1) }
+.sentenceBig .tok { font-size: clamp(36px, 5.6vh, 58px) }
+.tok { min-height: 64px; padding: 2px 6px; border-radius: 14px; font-family: 'Jua', system-ui, sans-serif; font-size: clamp(30px, 4.4vh, 44px); color: #2E3350; transition: background .15s, color .15s, transform .15s }
+.tokOn { background: #FFE27A; color: #C2410C; transform: translateY(-3px) }
+.tokBlank { border-bottom: 5px dashed #F2B84B; border-radius: 6px; min-width: 90px }
+
+/* ---------- 그림책 도서관 ---------- */
+.libBg { background: linear-gradient(#FFF6E6, #F7EBDA) }
+.shelf { width: min(100%, 860px); display: flex; flex-direction: column; gap: 16px }
+.shelfRow { display: flex; align-items: flex-end; gap: 10px; padding: 12px 10px 16px; border-radius: 22px; background: linear-gradient(transparent 82%, #D9B98E 82%); }
+.shelfLv { writing-mode: vertical-rl; font-size: 22px; letter-spacing: -4px }
+.shelfBooks { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px }
+.cover { position: relative; aspect-ratio: 3/4; min-height: 150px; border-radius: 10px 22px 22px 10px; background: var(--bk); box-shadow: var(--sh-2), inset 10px 0 0 rgba(59, 54, 81, .12); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px 8px }
+.cover:global(.pressing) { transform: translateY(-4px) rotate(-2deg) }
+.coverPic { width: 60%; height: 46%; font-size: clamp(44px, 6vh, 64px) }
+.coverTitle { font-family: 'Jua', system-ui, sans-serif; font-size: clamp(17px, 2.2vh, 22px); text-align: center; line-height: 1.1; color: #2E3350 }
+.coverStars { position: absolute; top: 6px; right: 8px; font-size: 14px; letter-spacing: -3px }
+.locked { filter: grayscale(.8) opacity(.55) }
+.lock { position: absolute; inset: 0; display: grid; place-items: center; font-size: 46px }
+.bigCover { width: min(60vw, 340px); aspect-ratio: 3/4; border-radius: 14px 34px 34px 14px; background: var(--bk); box-shadow: var(--sh-3), inset 14px 0 0 rgba(59, 54, 81, .12); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; font-family: 'Jua', system-ui, sans-serif; font-size: clamp(28px, 4vh, 40px); text-align: center; padding: 16px; animation: pop .4s ease-out }
+.bigCoverPic { width: 70%; height: 55%; font-size: clamp(90px, 13vh, 140px) }
+@keyframes pop { from { transform: scale(.85); opacity: 0 } }
+.modes { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center }
+.mode { width: 170px; min-height: 150px; border-radius: 30px; background: #fff; box-shadow: var(--sh-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 26px }
+.mode:global(.pressing) { transform: scale(.96) }
+.modeIc { font-size: 54px; line-height: 1 }
+.bookBg { background: linear-gradient(var(--bk), #FFFDF8 70%) }
+.bookPage { flex: 1; min-height: 0; width: min(100%, 820px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(12px, 2.4vh, 26px); border-radius: 34px; background: #FFFDF8; box-shadow: var(--sh-2); padding: 20px 14px; animation: turn .45s ease-out }
+@keyframes turn { from { transform: perspective(900px) rotateY(-18deg); opacity: .3 } }
+.art { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; gap: 4%; flex-wrap: wrap }
+.artPic { width: clamp(110px, 24vw, 220px); height: clamp(110px, 24vw, 220px); font-size: clamp(96px, 20vw, 190px); animation: pop .4s ease-out both }
+.artBig .artPic:last-child { width: clamp(170px, 38vw, 330px); height: clamp(170px, 38vw, 330px); font-size: clamp(150px, 32vw, 290px) }
+.twist { animation: twist .9s ease-out both }
+@keyframes twist { 0% { transform: scale(.4) rotate(-12deg); opacity: 0 } 60% { transform: scale(1.12) rotate(4deg); opacity: 1 } }
+.peek { width: 200px; height: 200px; border-radius: 36px; background: #F3EEFF; box-shadow: var(--sh-2); font-size: 100px }
+.blankCard { position: relative; width: 170px; height: 170px; border-radius: 34px; background: #FFF4C9; box-shadow: var(--sh-2), inset 0 0 0 5px #F2B84B; display: grid; place-items: center; animation: glow 1.6s ease-in-out infinite alternate }
+@keyframes glow { to { box-shadow: var(--sh-2), inset 0 0 0 5px #F2B84B, 0 0 0 10px rgba(242, 184, 75, .25) } }
+.blankPic { width: 120px; height: 120px; font-size: 100px }
+.tapHint { position: absolute; right: -10px; bottom: -14px; font-size: 44px }
+.pageNav { width: min(100%, 820px); display: flex; justify-content: space-between; align-items: center; padding-left: 100px }
+.navBtn { width: 96px; height: 96px; border-radius: 50%; background: #fff; box-shadow: var(--sh-2); font-size: 38px; color: #5A5F7A }
+.navSpace { width: 96px }
+.quizRow { display: flex; gap: clamp(10px, 3vw, 30px); justify-content: center; flex: 1; align-items: center }
+.quizBalloon { display: flex; flex-direction: column; align-items: center; gap: 8px; width: clamp(150px, 26vw, 220px); animation: pop .5s ease-out both }
+.qPic { width: 60%; height: 60%; font-size: clamp(54px, 9vw, 90px) }
+
+/* ---------- 자주 보는 단어 ---------- */
+.pondBg { background: linear-gradient(#E4F4FF 0 26%, #A9DDF0 26%, #8ACDE6) }
+.trainBg2 { background: linear-gradient(#EAF7FA, #E9F6E4) }
+.cardBg { background: linear-gradient(#F3EEFF, #FFF6E6) }
+.sceneBox { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px; animation: pop .4s ease-out }
+.scenePic { width: clamp(150px, 30vw, 260px); height: clamp(150px, 30vw, 260px); font-size: clamp(130px, 26vw, 230px) }
+.scenePicSm { width: clamp(110px, 22vw, 180px); height: clamp(110px, 22vw, 180px); font-size: clamp(96px, 18vw, 160px) }
+.pond { flex: 1; width: min(100%, 760px); display: grid; grid-template-columns: 1fr 1fr; gap: 24px 20px; align-content: center }
+.fish { position: relative; width: 100%; aspect-ratio: 2/1; min-height: 120px; animation: swim 3.2s ease-in-out infinite alternate }
+.fish svg { position: absolute; inset: 0; width: 100%; height: 100% }
+.fishWord { position: relative; margin-right: 18%; font-family: 'Jua', system-ui, sans-serif; font-size: clamp(36px, 5.4vh, 56px); color: #2E3350 }
+@keyframes swim { from { transform: translateX(-10px) rotate(-2deg) } to { transform: translateX(10px) rotate(2deg) } }
+.frame { margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; padding: 14px 22px; border-radius: 26px; background: #fff; box-shadow: var(--sh-2); font-family: 'Jua', system-ui, sans-serif; font-size: clamp(36px, 5.6vh, 58px); color: #2E3350 }
+.slot { display: inline-grid; place-items: center; min-width: 150px; min-height: 84px; border-radius: 18px; background: #FFF4C9; box-shadow: inset 0 0 0 5px #F2B84B; color: #E3C77E; margin-right: 8px }
+.cards { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; min-height: 130px }
+.wcard { min-width: 170px; min-height: 120px; padding: 0 20px; border-radius: 26px; background: #fff; box-shadow: var(--sh-2), inset 0 0 0 4px #BDE6EE; font-family: 'Jua', system-ui, sans-serif; font-size: clamp(38px, 5.6vh, 56px); color: #2E3350; touch-action: none; animation: pop .4s ease-out both }
+.flashBox { perspective: 900px }
+.flash { position: relative; width: min(60vw, 340px); aspect-ratio: 4/3; transform-style: preserve-3d; transition: transform .6s ease }
+.flipped { transform: rotateY(180deg) }
+.flashFront, .flashBack { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 32px; box-shadow: var(--sh-2); backface-visibility: hidden }
+.flashFront { background: #fff; font-family: 'Jua', system-ui, sans-serif; font-size: clamp(64px, 10vh, 110px); color: #2E3350 }
+.flashBack { background: #9D8BE0; transform: rotateY(180deg); font-size: 90px }
+
+/* ---------- 소리 합치기 공장 ---------- */
+.factoryBg { background: linear-gradient(#FFF3E2, #F4E8FF); justify-content: center }
+.family { margin: 0; font-family: 'Jua', system-ui, sans-serif; font-size: 44px; color: #9D8BE0; padding: 2px 22px; border-radius: 999px; background: #fff; box-shadow: var(--sh-1) }
+.wantPic { width: clamp(120px, 22vw, 180px); height: clamp(120px, 22vw, 180px); font-size: clamp(100px, 18vw, 160px) }
+.belt { position: relative; width: min(100%, 760px); min-height: 200px; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 20px 10px 34px; background: linear-gradient(transparent 78%, #9AA0B4 78% 80%, #C5CAD8 80%); border-radius: 20px }
+.block { min-width: clamp(110px, 18vw, 150px); height: clamp(110px, 18vw, 150px); padding: 0 12px; border-radius: 24px; background: #FFE08A; box-shadow: var(--sh-2), inset 0 -8px 0 rgba(59, 54, 81, .12); font-family: 'Jua', system-ui, sans-serif; font-size: clamp(64px, 10vw, 92px); color: #2E3350; animation: beltIn .5s ease-out both; transition: transform .2s, background .2s }
+.vowel { background: #FFC2C7 }
+.digraph { background: #B9E4C9 }
+.blockEmpty { background: #fff; box-shadow: inset 0 0 0 5px #E3C77E; color: #E3C77E; animation: none }
+.blockOn { transform: translateY(-14px) scale(1.06); background: #FFF4C9; box-shadow: var(--sh-3), inset 0 0 0 5px #F2B84B }
+.merge { transition: transform .4s ease }
+@keyframes beltIn { from { transform: translateX(-60vw) } }
+.blockOpts { display: flex; gap: 14px; justify-content: center }
+.blockOpt { animation: pop .4s ease-out both; background: #E4F4FF }
+.madeBox { display: flex; flex-direction: column; align-items: center; gap: 6px; font-family: 'Jua', system-ui, sans-serif; font-size: 58px; animation: pop .5s ease-out }
+.madePic { width: 180px; height: 180px; font-size: 160px }
+.lever { position: relative; width: min(92%, 680px); height: 100px; border-radius: 999px; background: #E4E7F0; box-shadow: inset 0 4px 10px rgba(59, 54, 81, .12); touch-action: none; opacity: .5 }
+.leverOn { opacity: 1; background: linear-gradient(90deg, #FFF4C9, #FFE08A) }
+.leverTrack { position: absolute; inset: 0; display: grid; place-items: center; font-size: 28px; color: #8A6A1E; pointer-events: none }
+.knob { position: absolute; top: 10px; width: 80px; height: 80px; border-radius: 50%; background: #fff; box-shadow: var(--sh-2); display: grid; place-items: center; font-size: 42px; pointer-events: none; transition: left .05s linear }
+
+/* ---------- 전화 놀이 ---------- */
+.talkBg { background: linear-gradient(#EAF7FA, #FFF1F4); justify-content: center }
+.phone { width: 220px; height: 220px; border-radius: 50%; background: #fff; box-shadow: var(--sh-3); font-size: 130px; animation: ring 1.3s ease-in-out infinite; margin-top: 8vh }
+@keyframes ring { 0%, 50%, 100% { transform: rotate(0) } 10%, 30% { transform: rotate(-9deg) } 20%, 40% { transform: rotate(9deg) } }
+.caller { display: flex; flex-direction: column; align-items: center; gap: 12px }
+.screen { width: clamp(170px, 32vw, 250px); aspect-ratio: 3/4; border-radius: 34px; background: #3B3651; padding: 14px; display: grid; place-items: center; box-shadow: var(--sh-2) }
+.callerPic { width: 90%; height: 80%; font-size: clamp(100px, 20vw, 170px); background: #DDF2FB; border-radius: 24px; display: grid; place-items: center }
+.talkBubble { margin: 0; padding: 10px 26px; border-radius: 30px; background: #fff; box-shadow: var(--sh-2), inset 0 0 0 4px #F7C9D1; font-family: 'Jua', system-ui, sans-serif; font-size: clamp(30px, 4.6vh, 46px); color: #2E3350; text-align: center; animation: pop .35s ease-out }
+.showPic { width: 120px; height: 120px; font-size: 100px }
+.answers { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center }
+.answer { width: clamp(170px, 28vw, 230px); min-height: 170px; border-radius: 30px; background: #fff; box-shadow: var(--sh-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px; font-family: 'Jua', system-ui, sans-serif; font-size: clamp(24px, 3.2vh, 32px); color: #2E3350; text-align: center; animation: pop .4s ease-out both }
+.answer:global(.pressing) { transform: scale(.96) }
+.answerPic { width: 90px; height: 90px; font-size: 74px }
+.sayBox { display: flex; flex-direction: column; align-items: center; gap: 14px }
+.mine { margin: 0; padding: 10px 26px; border-radius: 30px; background: #FFF4C9; font-family: 'Jua', system-ui, sans-serif; font-size: clamp(30px, 4.6vh, 46px); color: #2E3350 }
+.mic { width: 140px; height: 140px; border-radius: 50%; border: 0; background: #fff; box-shadow: var(--sh-3), inset 0 0 0 6px #F7C9D1; font-size: 70px; touch-action: none; -webkit-user-select: none; user-select: none }
+.micOn { background: #FFE1E6; transform: scale(1.08); box-shadow: var(--sh-3), inset 0 0 0 6px #F07C6C }
+
+/* ---------- 노래방 ---------- */
+.songBg { background: linear-gradient(#2F3566, #4F4A8C 60%, #6C5FA8); color: #fff }
+.songBg .title { color: #fff }
+.themeSongs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: min(100%, 760px) }
+.songBtn { min-height: 96px; border-radius: 26px; background: #FFE27A; box-shadow: var(--sh-2); font-family: 'Jua', system-ui, sans-serif; font-size: 26px; color: #2E3350; position: relative }
+.abcSongs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; width: min(100%, 760px) }
+.abcBtn { position: relative; min-height: 96px; border-radius: 22px; background: #fff; box-shadow: var(--sh-1); font-family: 'Jua', system-ui, sans-serif; font-size: 34px; color: #2E3350 }
+.abcBtn small, .songBtn small { position: absolute; top: 4px; right: 6px; font-size: 14px }
+.songTitle { margin: 0; font-family: 'Jua', system-ui, sans-serif; font-weight: normal; font-size: 40px }
+.stage { position: relative; width: min(100%, 700px); display: flex; align-items: center; justify-content: center; gap: 20px; min-height: 200px }
+.dancer { width: 180px; aspect-ratio: 5/4; transition: transform .25s }
+.danceA { transform: rotate(-10deg) translateY(-12px) }
+.danceB { transform: rotate(10deg) translateY(-12px) }
+.bounce { display: flex; gap: 12px }
+.bouncePic { width: 110px; height: 110px; font-size: 90px; animation: bounce .6s ease-in-out infinite alternate both }
+@keyframes bounce { from { transform: translateY(0) } to { transform: translateY(-18px) } }
+.lyrics { width: min(100%, 700px); display: flex; flex-direction: column; gap: 8px }
+.lyrics p { margin: 0; padding: 8px 18px; border-radius: 18px; font-family: 'Jua', system-ui, sans-serif; font-size: clamp(26px, 3.8vh, 38px); color: rgba(255, 255, 255, .55); transition: all .25s }
+.lyrics p.lyricOn { color: #2E3350; background: #FFE27A; transform: scale(1.04) }
+.lyrics p.lyricPast { color: rgba(255, 255, 255, .8) }
+.beatDots { display: flex; gap: 14px }
+.beatDots i { width: 22px; height: 22px; border-radius: 50%; background: rgba(255, 255, 255, .25) }
+.beatDots i.beatOn { background: #FFE27A }
+.songBtns { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center }
+.clap { min-height: 110px; padding: 0 36px; border-radius: 999px; background: #F7A8C4; box-shadow: var(--sh-2); font-size: 32px; color: #2E3350 }
+.clap:global(.pressing) { transform: scale(.95) }

@@ -24,6 +24,7 @@ export function WordPic({ pic, className, style }: { pic: string; className?: st
       </svg>
     )
   }
+  if (pic.startsWith('txt:')) return <span className={(className ?? '') + ' ' + css.txtPic} style={style} lang="en" aria-hidden="true">{pic.slice(4)}</span>
   if (pic === 'svg:table') return <svg viewBox="0 0 100 100" className={className} style={style} aria-hidden="true"><Table /></svg>
   return <span className={(className ?? '') + ' ' + css.emo} style={style} aria-hidden="true">{pic}</span>
 }
