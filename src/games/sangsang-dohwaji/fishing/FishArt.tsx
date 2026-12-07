@@ -13,6 +13,8 @@ export const MOUTH: Record<string, { x: number; y: number }> = {
   dongle: { x: 84, y: 8 }, puffer: { x: 66, y: 8 }, octopus: { x: 52, y: 6 }, crab: { x: 62, y: 4 }, starfish: { x: 58, y: 0 },
   jelly: { x: 50, y: 4 }, turtle: { x: 122, y: 6 }, squid: { x: 104, y: 4 }, shrimp: { x: 74, y: -14 }, seahorse: { x: 62, y: -52 },
   clownfish: { x: 82, y: 8 }, babywhale: { x: 118, y: 22 },
+  /* 장난감: 입 대신 위쪽 고리 */
+  robot: { x: 0, y: -104 }, teddy: { x: 0, y: -86 }, car: { x: 12, y: -64 }, ball: { x: 0, y: -66 }, duck: { x: 30, y: -76 }, rocket: { x: 0, y: -40 },
 }
 export const mouthOf = (sp: string) => MOUTH[sp] ?? MOUTH.dongle
 /** 그림 크기 (반폭·반높이, 크기 1 기준) — 화면 안에 두기·탭 판정 */
@@ -20,6 +22,7 @@ export const HALF: Record<string, { w: number; h: number }> = {
   dongle: { w: 110, h: 60 }, puffer: { w: 80, h: 68 }, octopus: { w: 64, h: 80 }, crab: { w: 90, h: 56 }, starfish: { w: 70, h: 70 },
   jelly: { w: 60, h: 80 }, turtle: { w: 130, h: 70 }, squid: { w: 120, h: 50 }, shrimp: { w: 80, h: 50 }, seahorse: { w: 60, h: 90 },
   clownfish: { w: 108, h: 58 }, babywhale: { w: 140, h: 80 },
+  robot: { w: 80, h: 100 }, teddy: { w: 70, h: 92 }, car: { w: 100, h: 64 }, ball: { w: 60, h: 66 }, duck: { w: 88, h: 76 }, rocket: { w: 100, h: 60 },
 }
 export const halfOf = (sp: string) => HALF[sp] ?? HALF.dongle
 
@@ -35,6 +38,13 @@ const Key = ({ x, y }: { x: number; y: number }) => (
 /** 입 (열림/닫힘) + 자석 고리 */
 const Mouth = ({ sp }: { sp: string }) => {
   const m = mouthOf(sp)
+  if (fishById(sp).toy) return (
+    <g>
+      <path d={`M${m.x} ${m.y + 8} V${m.y + 20}`} stroke={O} strokeWidth="5" />
+      <circle cx={m.x} cy={m.y} r="9" fill="none" stroke="#8A93A6" strokeWidth="5" />
+      <circle cx={m.x} cy={m.y} r="9" fill="none" stroke="#E3E7EF" strokeWidth="2" />
+    </g>
+  )
   return (
     <g>
       <ellipse className={css.mo} cx={m.x - 6} cy={m.y} rx="9" ry="10" fill="#7A2E3A" stroke={O} strokeWidth="3" />
@@ -135,6 +145,82 @@ function body(sp: string, c: string, d: string): ReactNode {
         <Gloss x={-40} y={-46} rx={30} ry={10} /><Eye x={86} y={-10} r={10} /><Key x={-70} y={-62} />
       </g>
     )
+    /* ---------- 장난감 (로봇·곰 인형·자동차·공·고무 오리·로켓) ---------- */
+    case 'robot': return (
+      <g>
+        <rect x="-36" y="40" width="22" height="34" rx="6" fill={d} {...S} /><rect x="14" y="40" width="22" height="34" rx="6" fill={d} {...S} />
+        <rect x="-74" y="-8" width="24" height="42" rx="11" fill={d} {...S} /><rect x="50" y="-8" width="24" height="42" rx="11" fill={d} {...S} />
+        <rect x="-50" y="-16" width="100" height="62" rx="14" fill={c} {...S} />
+        <path d="M0 -76 V-96" stroke={O} strokeWidth="5" />
+        <rect x="-42" y="-78" width="84" height="58" rx="16" fill={c} {...S} />
+        <circle cx="-17" cy="-52" r="13" fill="#fff" stroke={O} strokeWidth="3.5" /><circle cx="17" cy="-52" r="13" fill="#fff" stroke={O} strokeWidth="3.5" />
+        <Eye x={-14} y={-52} r={6} /><Eye x={20} y={-52} r={6} />
+        <rect x="-16" y="-36" width="32" height="9" rx="4" fill="#fff" stroke={O} strokeWidth="3" />
+        <path d="M-6 -36 V-27 M6 -36 V-27" stroke={O} strokeWidth="2.5" />
+        <circle cx="-34" cy="-2" r="5" fill="#FFE27A" stroke={O} strokeWidth="2.5" /><circle cx="34" cy="-2" r="5" fill="#F47C7C" stroke={O} strokeWidth="2.5" />
+        <Gloss x={-22} y={-68} rx={12} ry={5} />
+      </g>
+    )
+    case 'teddy': return (
+      <g>
+        <circle cx="-38" cy="-62" r="18" fill={c} {...S} /><circle cx="38" cy="-62" r="18" fill={c} {...S} />
+        <circle cx="-38" cy="-62" r="8" fill="#FFD9C2" /><circle cx="38" cy="-62" r="8" fill="#FFD9C2" />
+        <ellipse cx="-28" cy="76" rx="20" ry="14" fill={c} {...S} /><ellipse cx="28" cy="76" rx="20" ry="14" fill={c} {...S} />
+        <ellipse cx="-48" cy="30" rx="14" ry="24" fill={c} {...S} transform="rotate(20 -48 30)" /><ellipse cx="48" cy="30" rx="14" ry="24" fill={c} {...S} transform="rotate(-20 48 30)" />
+        <ellipse cx="0" cy="38" rx="44" ry="40" fill={c} {...S} />
+        <ellipse cx="0" cy="42" rx="27" ry="24" fill="#FFE9D6" />
+        <circle cx="0" cy="-28" r="46" fill={c} {...S} />
+        <ellipse cx="10" cy="-14" rx="21" ry="16" fill="#FFE9D6" stroke={O} strokeWidth="3" />
+        <ellipse cx="14" cy="-20" rx="8" ry="6" fill={O} />
+        <path d="M14 -14 V-6 M6 -4 Q14 0 22 -4" fill="none" stroke={O} strokeWidth="3" strokeLinecap="round" />
+        <Eye x={-12} y={-38} r={6} /><Eye x={26} y={-38} r={6} />
+        <ellipse cx="-24" cy="-18" rx="7" ry="4.5" fill="#FF8AB8" opacity=".55" />
+        <Gloss x={-20} y={-56} rx={12} ry={6} />
+      </g>
+    )
+    case 'car': return (
+      <g>
+        <path d="M-96 18 Q-96 -6 -70 -8 L-40 -10 L-22 -44 Q-16 -54 -2 -54 L40 -54 Q52 -54 58 -44 L74 -10 Q98 -8 98 16 V28 Q98 36 90 36 H-88 Q-96 36 -96 28Z" fill={c} {...S} />
+        <path d="M-28 -12 L-14 -42 H8 V-12Z" fill="#CFEBFF" stroke={O} strokeWidth="3.5" strokeLinejoin="round" />
+        <path d="M20 -12 V-42 H38 Q46 -42 50 -34 L60 -12Z" fill="#CFEBFF" stroke={O} strokeWidth="3.5" strokeLinejoin="round" />
+        <circle cx="90" cy="8" r="7" fill="#FFE27A" stroke={O} strokeWidth="3" />
+        <path d="M-96 12 H-84" stroke={d} strokeWidth="6" strokeLinecap="round" />
+        {[-56, 58].map((x) => <g key={x}><circle cx={x} cy="38" r="21" fill="#5A5670" {...S} /><circle cx={x} cy="38" r="8" fill="#E3E7EF" /></g>)}
+        <Gloss x={-56} y={-2} rx={14} ry={5} />
+      </g>
+    )
+    case 'ball': return (
+      <g>
+        <circle r="56" fill={c} {...S} />
+        <path d="M-50 -24 Q0 4 50 -24" fill="none" stroke="#fff" strokeWidth="10" opacity=".9" />
+        <path d="M-50 30 Q0 2 50 30" fill="none" stroke="#fff" strokeWidth="10" opacity=".9" />
+        <circle r="56" fill="none" {...S} />
+        <Gloss x={-22} y={-32} rx={14} ry={7} />
+      </g>
+    )
+    case 'duck': return (
+      <g>
+        <path d="M-62 -2 L-88 -24 L-74 12Z" fill={c} {...S} />
+        <ellipse cx="-6" cy="16" rx="68" ry="38" fill={c} {...S} />
+        <path d="M-34 8 Q-8 -12 18 8 Q-6 30 -34 8Z" fill={d} stroke={O} strokeWidth="3.5" strokeLinejoin="round" />
+        <circle cx="32" cy="-36" r="34" fill={c} {...S} />
+        <path d="M60 -42 Q88 -42 86 -30 Q76 -20 60 -26Z" fill="#FF8F5A" {...S} />
+        <Eye x={42} y={-46} r={6} />
+        <ellipse cx="30" cy="-26" rx="7" ry="4.5" fill="#FF8AB8" opacity=".5" />
+        <Gloss x={-24} y={-4} rx={18} ry={7} />
+      </g>
+    )
+    case 'rocket': return (
+      <g>
+        <path d="M-70 -14 L-100 0 L-70 14Z" fill="#FFD54F" stroke={O} strokeWidth="3.5" strokeLinejoin="round" />
+        <path d="M-50 -26 L-82 -58 L-64 -26Z M-50 26 L-82 58 L-64 26Z" fill={c} {...S} />
+        <path d="M-72 -28 H30 Q76 -28 98 0 Q76 28 30 28 H-72Z" fill="#F4F6FA" {...S} />
+        <path d="M30 -28 Q76 -28 98 0 Q76 28 30 28Z" fill={c} {...S} />
+        <circle cx="10" cy="0" r="13" fill="#CFEBFF" stroke={O} strokeWidth="4" />
+        <path d="M-72 -28 V28" stroke={d} strokeWidth="6" />
+        <Gloss x={-8} y={-16} rx={18} ry={5} />
+      </g>
+    )
     case 'clownfish': return (
       <g>
         <path d="M-74 0 L-110 -32 L-104 0 L-110 32Z" fill="#F9A45C" {...S} />
@@ -160,6 +246,7 @@ const BADGE: Record<string, { x: number; y: number }> = {
   dongle: { x: -4, y: 12 }, puffer: { x: -8, y: 16 }, octopus: { x: 0, y: -40 }, crab: { x: 0, y: 4 }, starfish: { x: 0, y: 8 },
   jelly: { x: 0, y: -30 }, turtle: { x: -4, y: -32 }, squid: { x: -10, y: 4 }, shrimp: { x: -6, y: -26 }, seahorse: { x: 6, y: 6 },
   clownfish: { x: -8, y: 12 }, babywhale: { x: -20, y: 10 },
+  robot: { x: 0, y: 18 }, teddy: { x: 0, y: 42 }, car: { x: -60, y: 4 }, ball: { x: 0, y: 2 }, duck: { x: -40, y: 22 }, rocket: { x: -34, y: 0 },
 }
 
 export const ToyFish = memo(function ToyFish({ sp, color, st, open = false }: { sp: string; color: string; st?: Sticker; open?: boolean }) {

@@ -149,3 +149,17 @@
 .songBtns { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center }
 .clap { min-height: 110px; padding: 0 36px; border-radius: 999px; background: #F7A8C4; box-shadow: var(--sh-2); font-size: 32px; color: #2E3350 }
 .clap:global(.pressing) { transform: scale(.95) }
+
+/* ---------- 화면 꽉 차게 (2026-12-07) ---------- */
+.page { justify-content: space-evenly }
+.block { min-width: clamp(120px, 21vw, 180px); height: clamp(120px, 21vw, 180px) }
+.belt { min-height: 240px }
+.phone { width: 280px; height: 280px; font-size: 160px; margin-top: 0 }
+.answer { width: clamp(180px, 29vw, 250px); min-height: clamp(190px, 24vh, 260px) }
+.fish { min-height: 150px }
+.ringInfo { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 34px; border-radius: 32px; background: rgba(255, 255, 255, .85); box-shadow: var(--sh-1); font-size: clamp(24px, 3vh, 30px); color: #2E3350; animation: ringPop 2.6s ease-in-out infinite }
+.ringInfo p { margin: 0 }
+.ringInfo b { font-family: 'Jua', system-ui, sans-serif; color: #2F7DE1; font-weight: normal }
+.ringPic { font-size: clamp(110px, 16vh, 170px); width: 180px; height: 170px }
+.ringTopic { font-size: clamp(20px, 2.5vh, 24px); color: #8A86A0 }
+@keyframes ringPop { 50% { transform: translateY(-6px) } }

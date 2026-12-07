@@ -8,6 +8,8 @@ import { setVoiceVars } from '../../shared/useVoice'
 import { sfx, unlockAudio } from '../../shared/sfx'
 import { useAlive } from '../../shared/useAlive'
 import { sleep } from '../../shared/storage'
+import { HouseIcon } from './HouseIcon'
+import { PlayHeader } from './PlayHeader'
 import { englishSettings, PLAY_NAME, startPlay, type KidId, type PlayId, type Who, useKid } from './progress'
 import { SONG_ROOM } from './course'
 import { DailyPath, MailboxBtn, MailOverlay, TownLayer } from './daily/Daily'
@@ -34,23 +36,25 @@ const Blend = lazy(() => import('./courses/blending-factory/Blend'))
 const Talk = lazy(() => import('./courses/talk-time/Talk'))
 const SongRoom = lazy(() => import('./courses/song-room/SongRoom'))
 const Plus = lazy(() => import('./courses/phonics-plus/Plus'))
-const VIEW = { balloon: Balloon, train: Train, errand: Errand, star: Star, parrot: Parrot, library: Library, sight: Sight, blend: Blend, talk: Talk, song: SongRoom, plus: Plus }
+const Fishing = lazy(() => import('./courses/fishing/EnFishing'))
+const VIEW = { balloon: Balloon, train: Train, errand: Errand, star: Star, parrot: Parrot, library: Library, sight: Sight, blend: Blend, talk: Talk, song: SongRoom, plus: Plus, fishing: Fishing }
 
 /** 놀이 화면이 받는 것 — who: 놀이별로 정해진 사람 (둘이 번갈아는 풍선 팡·심부름만) */
 export type PlayProps = { who: Who; onDone: (met: Word[]) => void }
 
-const HOUSES: { id: PlayId; icon: string; roof: string; wall: string }[] = [
-  { id: 'balloon', icon: '🎈', roof: '#FF9AA8', wall: '#FFF1F2' },
-  { id: 'train', icon: '🚂', roof: '#7CC9D8', wall: '#EAF8FB' },
-  { id: 'errand', icon: '🧺', roof: '#F2B84B', wall: '#FFF6E0' },
-  { id: 'star', icon: '⭐', roof: '#9D8BE0', wall: '#F1EDFF' },
-  { id: 'parrot', icon: '🦜', roof: '#8CC56F', wall: '#EEF8E6' },
-  { id: 'library', icon: '📚', roof: '#E8A07A', wall: '#FFF3E8' },
-  { id: 'sight', icon: '👀', roof: '#6FB7E8', wall: '#EAF4FF' },
-  { id: 'blend', icon: '🏭', roof: '#B59BE0', wall: '#F4EEFF' },
-  { id: 'talk', icon: '📞', roof: '#F49AC1', wall: '#FFEFF6' },
-  { id: 'song', icon: '🎤', roof: '#F2B84B', wall: '#FFF8E1' },
-  { id: 'plus', icon: '🔤', roof: '#9CCB7E', wall: '#EFF8E8' },
+const HOUSES: { id: PlayId; roof: string; wall: string }[] = [
+  { id: 'balloon', roof: '#FF9AA8', wall: '#FFF1F2' },
+  { id: 'train', roof: '#7CC9D8', wall: '#EAF8FB' },
+  { id: 'errand', roof: '#F2B84B', wall: '#FFF6E0' },
+  { id: 'star', roof: '#9D8BE0', wall: '#F1EDFF' },
+  { id: 'parrot', roof: '#8CC56F', wall: '#EEF8E6' },
+  { id: 'library', roof: '#E8A07A', wall: '#FFF3E8' },
+  { id: 'sight', roof: '#6FB7E8', wall: '#EAF4FF' },
+  { id: 'blend', roof: '#B59BE0', wall: '#F4EEFF' },
+  { id: 'talk', roof: '#F49AC1', wall: '#FFEFF6' },
+  { id: 'song', roof: '#F2B84B', wall: '#FFF8E1' },
+  { id: 'plus', roof: '#9CCB7E', wall: '#EFF8E8' },
+  { id: 'fishing', roof: '#6BB3F0', wall: '#E6F4FF' },
 ]
 const OLD: PlayId[] = ['balloon', 'train', 'errand', 'star', 'parrot']
 /** 노래방은 개발만 해 둠: 켜기 전에는 개발 서버(npm run dev)에서만 「🔧」 표시와 함께 보임 */
@@ -77,9 +81,12 @@ export default function EnglishTown(_: GameProps) {
     const V = VIEW[screen.p]
     return (
       <div className={css.root}>
-        <Suspense fallback={<div className={css.wait}><Dundeuni face="cheer" className={css.waitPic} /></div>}>
-          <V key={screen.n} who={whoFor(screen.p)} onDone={(met) => go({ s: 'done', p: screen.p, met })} />
-        </Suspense>
+        <PlayHeader p={screen.p} />
+        <div className={css.playArea}>
+          <Suspense fallback={<div className={css.wait}><Dundeuni face="cheer" className={css.waitPic} /></div>}>
+            <V key={screen.n} who={whoFor(screen.p)} onDone={(met) => go({ s: 'done', p: screen.p, met })} />
+          </Suspense>
+        </div>
         <Tap className={css.backMap} aria-label="영어 마을 지도로" onTap={() => { sfx.pop(); go({ s: 'map' }) }}>🗺️</Tap>
       </div>
     )
@@ -108,7 +115,7 @@ function TownMap({ onPick }: { onPick: (p: PlayId) => void }) {
     await sayKo('et_' + p)
     if (alive()) onPick(p)
   }
-  const houses = HOUSES.filter((h) => (h.id === 'song' ? songShown : baby ? OLD.includes(h.id) || h.id === 'library' : true))
+  const houses = HOUSES.filter((h) => (h.id === 'song' ? songShown : baby ? OLD.includes(h.id) || h.id === 'library' || h.id === 'fishing' : true))
   return (
     <div className={css.map}>
       <header className={css.mapTop}>
@@ -126,7 +133,7 @@ function TownMap({ onPick }: { onPick: (p: PlayId) => void }) {
               <path d="M6 52 L60 8 L114 52 Z" fill="var(--roof)" stroke="#3B3651" strokeWidth="4" strokeLinejoin="round" />
               <rect x="48" y="72" width="24" height="34" rx="11" fill="var(--roof)" stroke="#3B3651" strokeWidth="3.5" />
             </svg>
-            <span className={css.houseIcon}>{h.icon}</span>
+            <HouseIcon id={h.id} className={css.houseIcon} />
             <span className={css.houseName}>{PLAY_NAME[h.id]}{h.id === 'song' && !SONG_ROOM ? ' 🔧' : ''}</span>
             {locked(h.id) && <span className={css.houseLock}>🔒</span>}
           </Tap>

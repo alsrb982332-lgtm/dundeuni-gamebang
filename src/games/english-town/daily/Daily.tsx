@@ -7,10 +7,11 @@ import { say } from '../../../shared/useVoice'
 import { sleep } from '../../../shared/storage'
 import { useAlive } from '../../../shared/useAlive'
 import { itemsFor, letterText, LETTERS_PER_ITEM, lettersToNext } from '../course'
-import { dailyOf, englishSettings, pathFor, PLAY_ICON, PLAY_NAME, placeItem, readMail, type KidId, type PlayId, useKid } from '../progress'
+import { dailyOf, englishSettings, pathFor, PLAY_NAME, placeItem, readMail, type KidId, type PlayId, useKid } from '../progress'
 import { sayEn, sayKo } from '../voice'
 import { TownItemArt } from './TownItem'
 import css from './daily.module.css'
+import { HouseIcon } from '../HouseIcon'
 
 /* 오늘의 학습 (Daily Path) · 든든이 우체통 · 마을 꾸미기
    - 지도 위 「오늘 갈 길」: 배우기 1개 + 복습 1개 (노래방이 켜지면 노래 1곡 먼저) → 끝에 선물 상자
@@ -33,7 +34,7 @@ export function DailyPath({ kid, onPick }: { kid: KidId; onPick: (p: PlayId) => 
             <span key={p + i} className={css.stepWrap}>
               {i > 0 && <i className={css.dash + (done ? ' ' + css.dashDone : '')} />}
               <Tap className={css.step + (done ? ' ' + css.stepDone : '')} aria-label={PLAY_NAME[p]} onTap={() => onPick(p)}>
-                <span className={css.stepIc}>{PLAY_ICON[p]}</span>
+                <HouseIcon id={p} className={css.stepIc} />
                 {done && <span className={css.check}>✔</span>}
               </Tap>
             </span>

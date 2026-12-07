@@ -9,16 +9,19 @@ import MISSIONS from '../data/fishing-missions.json'
 export const SEA = { W: 1000, H: 1400, SURFACE: 470, TOP: 560, BOTTOM: 1320 } as const
 
 export type Size = 's' | 'm' | 'l'
-export type FishDef = { id: string; name: string; size: Size; speed: number; colors: string[]; fact: string; hint: string; bigCatch?: boolean }
+export type FishDef = { id: string; en: string; toy?: boolean; name: string; size: Size; speed: number; colors: string[]; fact: string; hint: string; bigCatch?: boolean }
 export type ColorDef = { id: string; name: string; noun: string; en: string; hex: string; dark: string }
 export type TrashDef = { id: string; name: string; bin: string }
 export const DATA = FISHING as unknown as {
-  fish: FishDef[]; colors: ColorDef[]; shapes: { id: string; name: string; mark: string }[]
+  fish: FishDef[]; colors: ColorDef[]; shapes: { id: string; en: string; name: string; mark: string }[]
   letters: { kor: string[]; korNames: string[]; alpha: string[] }; trash: TrashDef[]; bins: { id: string; name: string; color: string }[]
 }
 export const FISH = DATA.fish
 export const fishById = (id: string) => FISH.find((f) => f.id === id) ?? FISH[0]
 export const colorById = (id: string) => DATA.colors.find((c) => c.id === id) ?? DATA.colors[0]
+export const isToy = (sp: string) => !!fishById(sp).toy
+/** 장난감이 걸릴 확률 (물고기 대신) */
+export const TOY_RATE = 0.25
 export const SIZE_SCALE: Record<Size, number> = { s: 0.78, m: 1, l: 1.32 }
 
 /* ---------- 몸 옆 스티커 ---------- */
@@ -41,8 +44,10 @@ export function makeSticker(kind: StickerKind, rnd: Rnd): Sticker {
 
 export type Fish = { uid: number; sp: string; color: string; st: Sticker; size: Size }
 let uidN = 1
-export function makeFish(rnd: Rnd, kind: StickerKind, p: Partial<Omit<Fish, 'uid'>> = {}, pool = FISH.filter((f) => !f.bigCatch)): Fish {
-  const def = p.sp ? fishById(p.sp) : pick(pool, rnd)
+export function makeFish(rnd: Rnd, kind: StickerKind, p: Partial<Omit<Fish, 'uid'>> = {}, pool?: FishDef[]): Fish {
+  /* 기본: 물고기 넷에 장난감 하나쯤 (로봇·곰 인형·자동차…) */
+  const toy = !p.sp && !pool && rnd() < TOY_RATE
+  const def = p.sp ? fishById(p.sp) : pick(pool ?? FISH.filter((f) => !f.bigCatch && !!f.toy === toy), rnd)
   const color = p.color && def.colors.includes(p.color) ? p.color : pick(def.colors, rnd)
   return { uid: uidN++, sp: def.id, color, st: p.st ?? makeSticker(kind, rnd), size: def.size }
 }
@@ -98,23 +103,23 @@ const LINES = (MISSIONS as { lines: Record<MissionKind, string[]> }).lines
 export const kindsFor = (level: number) => LV[String(Math.max(1, Math.min(5, level)))] ?? ['color']
 
 /** 이번 판 물고기 몸 스티커 종류 (부탁과 맞게) */
-export function roundSticker(level: number, on: MissionsOn, rnd: Rnd): StickerKind {
-  const ks = kindsFor(level).filter((k) => kindOn(k, on))
+export function roundSticker(level: number, on: MissionsOn, rnd: Rnd, kinds = kindsFor(level), noKor = false): StickerKind {
+  const ks = kinds.filter((k) => kindOn(k, on))
   const opts: StickerKind[] = []
   if (ks.includes('shape')) opts.push('shape')
   if (ks.includes('number') || ks.includes('two')) opts.push('number')
-  if (ks.includes('letter')) opts.push(rnd() < 0.5 ? 'kor' : 'alpha')
+  if (ks.includes('letter')) opts.push(noKor || rnd() >= 0.5 ? 'alpha' : 'kor')
   return opts.length ? pick(opts, rnd) : 'number'
 }
 const kindOn = (k: MissionKind, on: MissionsOn) =>
   k === 'color' ? on.color : k === 'shape' ? on.shape : k === 'number' ? on.number : k === 'letter' ? on.letter : k === 'two' ? on.color && on.number : true
 
 /** 바다에 있는 물고기 하나를 골라 그 물고기로 부탁을 만듦 → 부탁한 물고기는 늘 바다에 있음 */
-export function pickMission(level: number, sea: Fish[], on: MissionsOn, rnd: Rnd, prev?: Mission | null): Mission | null {
+export function pickMission(level: number, sea: Fish[], on: MissionsOn, rnd: Rnd, prev?: Mission | null, kindList = kindsFor(level)): Mission | null {
   const fish = sea.filter((f) => !fishById(f.sp).bigCatch)
   if (!fish.length) return null
   const stKind = fish[0].st.kind
-  const ok = kindsFor(level).filter((k) => kindOn(k, on)).filter((k) =>
+  const ok = kindList.filter((k) => kindOn(k, on)).filter((k) =>
     k === 'shape' ? stKind === 'shape' : k === 'number' || k === 'two' ? stKind === 'number' : k === 'letter' ? stKind === 'kor' || stKind === 'alpha' : true)
   const kinds: MissionKind[] = ok.length ? ok : ['species']
   for (let tries = 0; tries < 6; tries++) {
@@ -149,7 +154,7 @@ export function ensureTarget(sea: Fish[], m: Mission | null, rnd: Rnd): Fish[] {
   const kind = sea[i].st.kind
   const st: Sticker | undefined = m.kind === 'shape' ? { kind: 'shape', v: m.shape! } : m.kind === 'number' || m.kind === 'two' ? { kind: 'number', v: m.n! } : m.kind === 'letter' ? { kind: /[A-Z]/.test(m.letter!) ? 'alpha' : 'kor', v: m.letter! } : undefined
   let sp = m.sp
-  if (!sp && m.color) sp = (FISH.find((d) => !d.bigCatch && d.colors.includes(m.color!) && d.id === sea[i].sp) ?? FISH.find((d) => !d.bigCatch && d.colors.includes(m.color!)))?.id
+  if (!sp && m.color) sp = (FISH.find((d) => !d.bigCatch && d.colors.includes(m.color!) && d.id === sea[i].sp) ?? FISH.find((d) => !d.bigCatch && !d.toy && d.colors.includes(m.color!)))?.id
   const f = makeFish(rnd, kind, { sp: sp ?? sea[i].sp, color: m.color, st })
   return sea.map((x, k) => (k === i ? { ...f, uid: x.uid } : x))
 }
@@ -168,6 +173,28 @@ export function missionText(m: Mission, rnd: Rnd = Math.random) {
 }
 /** 잡은 물고기 이름: 「빨간 복어」 */
 export const fishLabel = (f: Fish) => `${colorById(f.color).name} ${fishById(f.sp).name}`
+
+/* ---------- 영어 (영어 마을 「영어 낚시」) ---------- */
+/** a / an: 「an orange crab」 */
+export const aOrAn = (w: string) => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w
+/** 「red crab」 */
+export const fishLabelEn = (f: Fish) => `${colorById(f.color).en} ${fishById(f.sp).en}`
+const EN_LINES: Record<MissionKind, string[]> = {
+  color: ['Catch a {color} one!', 'Can you find something {color}?'],
+  shape: ['Find the {shape} sticker!', 'Catch the one with a {shape}!'],
+  number: ['Find number {n}!', 'Catch number {n}!'],
+  species: ['Catch the {fish}!', 'Where is the {fish}?'],
+  letter: ['Find the letter {letter}!', 'Catch letter {letter}!'],
+  two: ['Catch the {color} number {n}!', 'Find {color} number {n}!'],
+}
+export function missionTextEn(m: Mission, rnd: Rnd = Math.random) {
+  const v: Record<string, string> = {
+    color: m.color ? colorById(m.color).en : '',
+    shape: m.shape ? DATA.shapes.find((x) => x.id === m.shape)?.en ?? m.shape : '',
+    n: m.n ?? '', fish: m.sp ? fishById(m.sp).en : '', letter: m.letter ?? '',
+  }
+  return fill(pick(EN_LINES[m.kind], rnd), v)
+}
 
 /* ---------- 양동이 놀이 (D-6 ②) ---------- */
 export const sizesOf = (list: Fish[]) => new Set(list.map((f) => f.size))

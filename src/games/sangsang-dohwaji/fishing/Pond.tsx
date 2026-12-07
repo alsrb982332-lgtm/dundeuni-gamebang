@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Tap } from '../../../shared/Tap'
 import { Dundeuni } from '../../../shared/Dundeuni'
-import { enVoices, josa, say, stopVoice } from '../../../shared/useVoice'
+import { enVoices, josa, registerLines, say, stopVoice } from '../../../shared/useVoice'
 import { sfx } from '../../../shared/sfx'
 import { celebrate } from '../../../shared/fx'
 import { useAlive } from '../../../shared/useAlive'
@@ -12,7 +12,9 @@ import type { World } from '../logic'
 import {
   BITE_R, canBite, colorById, DATA, ensureTarget, fishById, fishLabel, isSwipeUp, makeFish, matches, missionText, pickMission, roundSticker,
   SEA, SIZE_SCALE, trashTurns, type Fish, type Mission, type Pt, type TrashDef, fishRules,
+  aOrAn, fishLabelEn, isToy, missionTextEn, type MissionKind,
 } from './logic'
+import VOICE_EN from './voice-en.json'
 import { halfOf, mouthOf, ToyFish, TrashArt } from './FishArt'
 import type { FishingSettings, RoundResult } from './progress'
 import css from './fishing.module.css'
@@ -25,14 +27,19 @@ import css from './fishing.module.css'
 type Live = {
   x: number; y: number; dir: 1 | -1; flip?: boolean; v: number; ph: number; homeY: number; sc: number; open: boolean
   st: 'swim' | 'bite' | 'flee' | 'gone' | 'fly' | 'reel'; t: number; fx?: { x0: number; y0: number; t0: number }; rise: number
+  toy?: boolean /* 장난감은 고리가 늘 열려 있음 */
 }
 type Trash = { uid: number; def: TrashDef }
 const BUCKET = { x: 860, y: 400 }
 const ROD_TIP = { x: 430, y: 236 }
 let trashUid = -1
+/* 영어 마을 「영어 낚시」: 같은 낚시터를 영어로 (en) — 말은 fse_* (영어 목소리), 부탁은 missionTextEn */
+registerLines(VOICE_EN, '영어 낚시', 'en-US')
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 
-export function Pond({ world, mode, level, settings, ctx, isNew, onDone }: {
+export function Pond({ world, mode, level, settings, ctx, isNew, onDone, en = false, kinds }: {
   world: World; mode: 'dong' | 'hyeong'; level: number; settings: FishingSettings; ctx: ArtCtx
+  en?: boolean; kinds?: MissionKind[]
   isNew: (sp: string) => boolean
   onDone: (caught: Fish[], r: RoundResult) => void
 }) {
@@ -40,7 +47,7 @@ export function Pond({ world, mode, level, settings, ctx, isNew, onDone }: {
   const R = fishRules(mode, level)
   const rnd = Math.random
   const missionsOn = R.missions && Object.values(settings.missions).some(Boolean)
-  const stKind = useMemo(() => roundSticker(level, settings.missions, rnd), []) // eslint-disable-line react-hooks/exhaustive-deps
+  const stKind = useMemo(() => roundSticker(level, settings.missions, rnd, kinds, en), []) // eslint-disable-line react-hooks/exhaustive-deps
   const [sea, setSea] = useState<Fish[]>(() => Array.from({ length: R.count }, () => makeFish(rnd, stKind)))
   const [trash, setTrashS] = useState<Trash | null>(null)
   const trashRef = useRef<Trash | null>(null) /* rAF·말 이어가기는 처음 만든 함수를 계속 쓰므로 ref 로 */
@@ -73,6 +80,12 @@ export function Pond({ world, mode, level, settings, ctx, isNew, onDone }: {
   const pts = useRef<Pt[] | null>(null)
   const tipShown = useRef(false)
 
+  /* 말하기: 영어 낚시면 영어 문장 (fse_*), 아니면 그대로 */
+  const V = (key: string, ko?: string, enT?: string) => en
+    ? say('fse_' + key.slice(3), enT !== undefined ? { text: enT, lang: 'en-US' } : undefined)
+    : say(key, ko !== undefined ? { text: ko } : undefined)
+  const mText = (m: Mission, r = rnd) => (en ? missionTextEn(m, r) : missionText(m, r))
+
   useEffect(() => setMurk(turns.length * 0.08), [turns.length])
 
   /* 새 물고기는 화면 옆에서 헤엄쳐 들어옴 */
@@ -84,7 +97,7 @@ export function Pond({ world, mode, level, settings, ctx, isNew, onDone }: {
     const homeY = SEA.TOP + 40 + rnd() * (SEA.BOTTOM - SEA.TOP - 80 - hh.h * sc)
     live.current.set(f.uid, {
       x: fromEdge ? (dir === 1 ? -hh.w * sc : SEA.W + hh.w * sc) : 120 + rnd() * (SEA.W - 240), y: homeY, homeY, dir,
-      v: (55 + rnd() * 45) * def.speed * R.speed, ph: rnd() * 6, sc, open: false, st: 'swim', t: 0, rise: 0,
+      v: (55 + rnd() * 45) * def.speed * R.speed, ph: rnd() * 6, sc, open: false, st: 'swim', t: 0, rise: 0, toy: isToy(f.sp),
     })
   }
   useEffect(() => { for (const f of sea) enter(f, false) }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -92,14 +105,14 @@ export function Pond({ world, mode, level, settings, ctx, isNew, onDone }: {
   const missionFish = () => seaRef.current.filter((f) => matches(f, mission.current)).map((f) => f.uid)
   const newMission = async (first = false) => {
     if (!missionsOn) { mission.current = null; return }
-    const m = pickMission(level, seaRef.current, settings.missions, rnd, mission.current)
+    const m = pickMission(level, seaRef.current, settings.missions, rnd, mission.current, kinds)
     mission.current = m; missionMiss.current = 0; helpUid.current = null
     if (!m) return
     const next = ensureTarget(seaRef.current, m, rnd)
     if (next !== seaRef.current) { swapFish(next); }
-    const t = missionText(m, rnd)
+    const t = mText(m)
     setBubble(t)
-    if (!first) await say('fs_mission', { text: t })
+    if (!first) await V('fs_mission', t, t)
   }
   /* 물고기 바꾸기 (같은 uid 의 모양이 바뀌면 그 자리에서 새로 그림) */
   const swapFish = (next: Fish[]) => { seaRef.current = next; setSea(next) }
@@ -107,12 +120,12 @@ export function Pond({ world, mode, level, settings, ctx, isNew, onDone }: {
   /* 시작: 안내 → 첫 부탁 */
   useEffect(() => {
     void (async () => {
-      await say(R.tapFish ? 'fs_drop_dong' : 'fs_drop')
+      await V(R.tapFish ? 'fs_drop_dong' : 'fs_drop')
       if (!alive()) return
       if (missionsOn) {
         await newMission(true)
         if (!alive()) return
-        if (mission.current) await say('fs_mission', { text: missionText(mission.current, () => 0) })
+        if (mission.current) { const t0 = mText(mission.current, () => 0); await V('fs_mission', t0, t0) }
       }
       if (alive() && phase.current === 'intro') phase.current = 'wait'
     })()
@@ -167,7 +180,7 @@ export function Pond({ world, mode, level, settings, ctx, isNew, onDone }: {
             if (L.x < hw * 0.6 && L.dir === -1) L.dir = 1
             L.y = L.homeY + Math.sin(L.t * 1.3 + L.ph) * 12
           }
-          const open = uid < 0 ? true : Math.sin(L.ph + now / 380) > 0.1
+          const open = uid < 0 || L.toy ? true : Math.sin(L.ph + now / 380) > 0.1
           if (open !== L.open) { L.open = open; el?.classList.toggle(css.open, open) }
           /* 입질 */
           if (phase.current === 'wait' && h?.settled) {
@@ -237,8 +250,8 @@ export function Pond({ world, mode, level, settings, ctx, isNew, onDone }: {
     setBiting(true)
     sfx.tong(); setTimeout(() => sfx.tong(), 160) /* 툭툭 */
     if (settings.vibrate) try { navigator.vibrate?.(50) } catch { /* 무시 */ }
-    if (uid < 0) return void say('fs_bite', { text: '앗, 뭔가 걸렸다! 휙!' })
-    void say(R.tapFish ? 'fs_bite_dong' : 'fs_bite')
+    if (uid < 0) return void V('fs_bite', '앗, 뭔가 걸렸다! 휙!', 'Something is biting! Swipe up!')
+    void V(R.tapFish ? 'fs_bite_dong' : 'fs_bite')
   }
   const missFish = (uid: number, L: Live) => {
     phase.current = 'wait'
@@ -248,9 +261,9 @@ export function Pond({ world, mode, level, settings, ctx, isNew, onDone }: {
     stats.current.misses++; missionMiss.current++; streak.current++
     sfx.boing()
     void (async () => {
-      await say('fs_miss')
+      await V('fs_miss')
       if (!alive()) return
-      if (!tipShown.current || streak.current >= 3) { tipShown.current = true; await say('fs_miss_tip') }
+      if (!tipShown.current || streak.current >= 3) { tipShown.current = true; await V('fs_miss_tip') }
     })()
     if (streak.current >= 2 && mission.current) helpUid.current = missionFish().find((u) => u !== uid && live.current.get(u)?.st === 'swim') ?? null
   }
@@ -264,7 +277,7 @@ export function Pond({ world, mode, level, settings, ctx, isNew, onDone }: {
     setYank((n) => n + 1)
     if (big.current && uid === big.current.uid) {
       phase.current = 'reel'; L.st = 'reel'; L.rise = 0; setReel(0)
-      void say('fs_big'); return
+      void V('fs_big'); return
     }
     fly(uid, L)
   }
@@ -286,7 +299,7 @@ export function Pond({ world, mode, level, settings, ctx, isNew, onDone }: {
     L.rise = n / 3
     sfx.click(); sfx.pop()
     if (n >= 3) { setReel(null); setTimeout(() => alive() && fly(big.current!.uid, L), 350) }
-    else void say('fs_heave', { text: n === 1 ? '으샤!' : '으샤으샤!' })
+    else void V('fs_heave', n === 1 ? '으샤!' : '으샤으샤!', n === 1 ? 'Pull!' : 'Pull, pull!')
   }
 
   /* ---------- 양동이에 퐁 ---------- */
@@ -311,15 +324,15 @@ export function Pond({ world, mode, level, settings, ctx, isNew, onDone }: {
     phase.current = 'talk'
     void (async () => {
       const label = fishLabel(f)
-      if (isBig) await say('fs_big_got')
-      else await say('fs_got', { text: pickLine(label) })
+      if (isBig) await V('fs_big_got')
+      else await V('fs_got', pickLine(label), pickLineEn(f))
       if (!alive()) return
-      if (isNew(f.sp)) { await say('fs_new'); if (!alive()) return; await say('fs_fact_' + f.sp, { text: fishById(f.sp).fact }) }
+      if (isNew(f.sp)) { await V('fs_new'); if (!alive()) return; if (!en) await say('fs_fact_' + f.sp, { text: fishById(f.sp).fact }) }
       if (!alive()) return
       if (m && hit) {
-        await say('fs_thanks')
-        if (settings.english && enVoices().length) await englishLine(m)
-      } else if (m && !isBig) await say('fs_other', { text: `${josa(label, '이')}네! 예쁘다~ ${missionText(m, rnd)}` })
+        await V('fs_thanks')
+        if (!en && settings.english && enVoices().length) await englishLine(m)
+      } else if (m && !isBig) await V('fs_other', `${josa(label, '이')}네! 예쁘다~ ${missionText(m, rnd)}`, `${cap(aOrAn(fishLabelEn(f)))}! Nice! ${missionTextEn(m, rnd)}`)
       if (!alive()) return
       if (done) { phase.current = 'end'; return onDone(caught.current, stats.current) }
       /* 쓰레기 차례 · 왕물고기 */
@@ -424,6 +437,7 @@ export function Pond({ world, mode, level, settings, ctx, isNew, onDone }: {
     sfx.pop() /* 퐁 */
   }
 
+  const pickLineEn = (f: Fish) => { const l = aOrAn(fishLabelEn(f)); return [`I got ${l}!`, `Wow! ${cap(l)}!`, `${cap(l)}! Into the bucket!`][Math.floor(rnd() * 3)] }
   const pickLine = (label: string) => [`잡았다! ${josa(label, '이')}야!`, `우와, ${josa(label, '이')} 날아올랐어!`, `${label}! 양동이에 퐁!`, `${josa(label, '을')} 잡았어!`][Math.floor(rnd() * 4)]
 
   return (
@@ -476,7 +490,7 @@ export function Pond({ world, mode, level, settings, ctx, isNew, onDone }: {
 
       {/* 든든이 말풍선 (부탁) */}
       {bubble && (
-        <Tap className={css.bubble} aria-label="부탁 다시 듣기" onTap={() => { stopVoice(); void say('fs_mission', { text: bubble }) }}>
+        <Tap className={css.bubble} aria-label="부탁 다시 듣기" onTap={() => { stopVoice(); void V('fs_mission', bubble, bubble) }}>
           <Dundeuni face="cheer" className={css.bubbleDun} /><span>{bubble}</span>
         </Tap>
       )}

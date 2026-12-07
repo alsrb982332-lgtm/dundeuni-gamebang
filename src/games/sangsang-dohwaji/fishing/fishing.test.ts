@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  ALL_ON, bucketGame, canBite, DATA, ensureTarget, FISH, fishRules, isSwipeUp, makeFish, matches, missionText, nextLevel, orderPick,
+  ALL_ON, aOrAn, bucketGame, canBite, DATA, ensureTarget, FISH, fishRules, isSwipeUp, makeFish, matches, missionText, missionTextEn, fishLabelEn, nextLevel, orderPick,
   pickMission, roundSticker, sortTanks, trashTurns, type Fish, type Mission,
 } from './logic'
 
@@ -8,8 +8,11 @@ let seed = 7
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
 
 describe('풍덩 낚시: fishing.json', () => {
-  it('물고기 12종 + 아기 고래는 왕물고기, 색은 모두 있는 색', () => {
-    expect(FISH).toHaveLength(12)
+  it('물고기 12종 + 장난감 6개, 아기 고래는 왕물고기, 색은 모두 있는 색, 영어 이름', () => {
+    expect(FISH.filter((f) => !f.toy)).toHaveLength(12)
+    expect(FISH.filter((f) => f.toy).map((f) => f.id)).toEqual(['robot', 'teddy', 'car', 'ball', 'duck', 'rocket'])
+    for (const f of FISH) expect(f.en, f.id).toMatch(/^[a-z ]+$/)
+    for (const sh of DATA.shapes) expect(sh.en, sh.id).toBeTruthy()
     expect(FISH.filter((f) => f.bigCatch).map((f) => f.id)).toEqual(['babywhale'])
     const cols = DATA.colors.map((c) => c.id)
     for (const f of FISH) {
@@ -17,6 +20,32 @@ describe('풍덩 낚시: fishing.json', () => {
       for (const c of f.colors) expect(cols, f.id).toContain(c)
       expect(f.fact && f.name && f.hint, f.id).toBeTruthy()
     }
+  })
+})
+
+describe('풍덩 낚시: 장난감 · 영어', () => {
+  it('기본으로 장난감이 가끔 (넷에 하나쯤) 섞여 나옴, 왕물고기는 안 나옴', () => {
+    let s2 = 3
+    const r = () => ((s2 = (s2 * 16807) % 2147483647) / 2147483647)
+    const list = Array.from({ length: 400 }, () => makeFish(r, 'number'))
+    const toys = list.filter((f) => FISH.find((d) => d.id === f.sp)!.toy).length
+    expect(toys).toBeGreaterThan(50)
+    expect(toys).toBeLessThan(160)
+    expect(list.some((f) => f.sp === 'babywhale')).toBe(false)
+    expect(list.some((f) => f.sp === 'robot')).toBe(true)
+  })
+  it('영어 부탁·이름', () => {
+    expect(missionTextEn({ kind: 'color', color: 'red' }, () => 0)).toBe('Catch a red one!')
+    expect(missionTextEn({ kind: 'species', sp: 'robot' }, () => 0)).toBe('Catch the robot!')
+    expect(missionTextEn({ kind: 'two', color: 'blue', n: '3' }, () => 0)).toBe('Catch the blue number 3!')
+    expect(missionTextEn({ kind: 'letter', letter: 'B' }, () => 0)).toBe('Find the letter B!')
+    expect(missionTextEn({ kind: 'shape', shape: 'heart' }, () => 0)).toBe('Find the heart sticker!')
+    expect(fishLabelEn({ uid: 1, sp: 'teddy', color: 'orange', st: { kind: 'number', v: '1' }, size: 'm' })).toBe('orange teddy bear')
+    expect(aOrAn('orange crab')).toBe('an orange crab')
+    expect(aOrAn('red robot')).toBe('a red robot')
+  })
+  it('영어 낚시: 한글 스티커 없이 알파벳', () => {
+    for (let i = 0; i < 20; i++) expect(roundSticker(5, ALL_ON, rnd, ['letter'], true)).toBe('alpha')
   })
 })
 
@@ -84,9 +113,9 @@ describe('풍덩 낚시: 든든이의 부탁', () => {
   })
   it('부탁 문장', () => {
     expect(missionText({ kind: 'species', sp: 'crab' }, () => 0)).toBe('꽃게를 잡아 볼까? 옆으로 걷는 친구!')
-    expect(missionText({ kind: 'color', color: 'red' }, () => 0)).toBe('빨간 물고기를 잡아 줄래?')
-    expect(missionText({ kind: 'two', color: 'blue', n: '2' }, () => 0)).toBe('파란 2번 물고기!')
-    expect(missionText({ kind: 'letter', letter: 'ㄱ' }, () => 0)).toBe('기역 물고기!')
+    expect(missionText({ kind: 'color', color: 'red' }, () => 0)).toBe('빨간 친구를 잡아 줄래?')
+    expect(missionText({ kind: 'two', color: 'blue', n: '2' }, () => 0)).toBe('파란 2번 친구!')
+    expect(missionText({ kind: 'letter', letter: 'ㄱ' }, () => 0)).toBe('기역 스티커 친구!')
   })
 })
 

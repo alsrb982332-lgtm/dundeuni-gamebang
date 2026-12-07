@@ -14,11 +14,12 @@ import { Speaker, WordPic } from '../../ui'
 import type { PlayProps } from '../../index'
 import { Dots, NextBtn, Pic } from '../common'
 import { useMic } from './useMic'
+import { SayCheck } from '../../SayCheck'
 import css from '../courses.module.css'
 
 /* 📞 과정 E: 든든이 전화 놀이 (Talk Time)
    따르릉 → 눌러서 받기 → 영어 마을 친구가 묻기 → 대답 카드(그림+영어) 고르기 → 앱이 그 대답을 읽음
-   → 🎤 꾹 누르고 따라 말하기(내 목소리를 다시 들려줌, 채점·저장 없음) → 친구 반응 → 4턴이면 통화 끝 → 스티커
+   → 🎤 꾹 누르고 따라 말하기 → 목소리가 잘 들렸는지 확인(SayCheck, 들렸으면 내 목소리를 다시 들려주고 저절로 다음, 채점·저장 없음) → 친구 반응 → 4턴이면 통화 끝 → 스티커
    {name} 은 부모 설정의 영어 이름 표기로 읽음. 비어 있으면 그 부분만 한국어 목소리로 이름을 읽음 */
 
 export default function Talk({ who, onDone }: PlayProps) {
@@ -110,12 +111,16 @@ export default function Talk({ who, onDone }: PlayProps) {
     setT(t + 1)
     await ask(t + 1)
   }
-  mic.onPlayed((ok) => { if (!ok) void sayKo('et_parrot_hold'); else sfx.sparkle() })
 
   if (phase === 'ring') {
     return (
       <div className={css.page + ' ' + css.talkBg}>
         <p className={css.title}>📞 따르릉!</p>
+        <div className={css.ringInfo}>
+          <WordPic pic={friend.pic} className={css.ringPic} />
+          <p>누가 전화했을까? <b lang="en">{friend.en}</b></p>
+          <p className={css.ringTopic}>오늘 이야기: {topic.title}</p>
+        </div>
         <Tap className={css.phone} aria-label="전화 받기" onTap={() => void pickUp()}>☎️</Tap>
       </div>
     )
@@ -143,12 +148,9 @@ export default function Talk({ who, onDone }: PlayProps) {
       {phase === 'say' && chosen && (
         <div className={css.sayBox}>
           <p className={css.mine} lang="en">{shown(chosen.t)}</p>
-          {mic.state === 'on' && (
-            <button type="button" className={css.mic + (mic.rec ? ' ' + css.micOn : '')} aria-label="꾹 누르고 말하기"
-              onPointerDown={(e) => { try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* 무시 */ } hushEnglish(); mic.start() }}
-              onPointerUp={mic.stop} onPointerCancel={mic.stop} onContextMenu={(e) => e.preventDefault()}>🎤</button>
-          )}
-          <NextBtn show={!mic.rec} onTap={() => void react()} label="다음 ▶" />
+          {mic.state === 'on'
+            ? <SayCheck key={t} mic={mic} text={shown(chosen.t)} replay={() => sayName(chosen.t)} onDone={() => void react()} />
+            : <NextBtn show onTap={() => void react()} label="다음 ▶" />}
         </div>
       )}
     </div>

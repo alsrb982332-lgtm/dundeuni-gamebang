@@ -10,12 +10,12 @@ import { dayNum, DEFAULT_WEEK, SONG_ROOM, todayPath, type DayPlan } from './cour
    - dundeuni:english:settings — 부모 설정(한국어 뜻·끈 단어·단계 고정) + 지금 노는 사람 */
 
 export const GAME_ID = 'english-town'
-export type PlayId = 'balloon' | 'train' | 'errand' | 'star' | 'parrot' | 'library' | 'sight' | 'blend' | 'talk' | 'song' | 'plus'
+export type PlayId = 'balloon' | 'train' | 'errand' | 'star' | 'parrot' | 'library' | 'sight' | 'blend' | 'talk' | 'song' | 'plus' | 'fishing'
 export const PLAY_NAME: Record<PlayId, string> = {
   balloon: '동물 풍선 팡', train: '알파벳 기차', errand: '든든이 심부름', star: '별 잇기 글자 놀이', parrot: '앵무새 따라쟁이',
-  library: '그림책 도서관', sight: '자주 보는 단어', blend: '소리 합치기 공장', talk: '든든이 전화 놀이', song: '든든이 노래방', plus: '파닉스 2단계',
+  library: '그림책 도서관', sight: '자주 보는 단어', blend: '소리 합치기 공장', talk: '든든이 전화 놀이', song: '든든이 노래방', plus: '파닉스 2단계', fishing: '영어 낚시',
 }
-export const PLAY_ICON: Record<PlayId, string> = { balloon: '🎈', train: '🚂', errand: '🧺', star: '⭐', parrot: '🦜', library: '📚', sight: '👀', blend: '🏭', talk: '📞', song: '🎤', plus: '🔤' }
+export const PLAY_ICON: Record<PlayId, string> = { balloon: '🎈', train: '🚂', errand: '🧺', star: '⭐', parrot: '🦜', library: '📚', sight: '👀', blend: '🏭', talk: '📞', song: '🎤', plus: '🔤', fishing: '🎣' }
 export type KidId = 'hyeong' | 'dong'
 export type Who = KidId | 'both'
 

@@ -1,18 +1,24 @@
 {
-  "about": "풍덩 낚시 놀이 (앱개선 D) — 장난감 물고기. 물고기 하나를 더 넣으려면 fish 에 한 줄 + fishing/FishArt.tsx 에 같은 id 로 그림 (그림이 없으면 동글 물고기 모양). size: s·m·l, speed: 1 = 보통, bigCatch: 왕물고기(릴 감기)",
+  "about": "풍덩 낚시 놀이 (앱개선 D) — 장난감 물고기. 물고기 하나를 더 넣으려면 fish 에 한 줄 + fishing/FishArt.tsx 에 같은 id 로 그림 (그림이 없으면 동글 물고기 모양). size: s·m·l, speed: 1 = 보통, bigCatch: 왕물고기(릴 감기), toy: 장난감(물고기 대신 가끔 걸림 — 로봇·곰 인형·자동차·공·고무 오리·로켓, 입 대신 등에 고리), en: 영어 마을 낚시의 영어 이름",
   "fish": [
-    { "id": "dongle", "name": "동글 물고기", "size": "m", "speed": 1, "colors": ["red", "orange", "yellow", "green", "blue", "purple"], "fact": "물고기는 물속에서 아가미로 숨을 쉬어!", "hint": "동글동글한 친구!" },
-    { "id": "puffer", "name": "복어", "size": "m", "speed": 0.8, "colors": ["yellow", "orange", "green"], "fact": "복어는 깜짝 놀라면 몸을 풍선처럼 부풀려!", "hint": "풍선처럼 동그란 친구!" },
-    { "id": "octopus", "name": "문어", "size": "m", "speed": 0.8, "colors": ["red", "orange", "purple"], "fact": "문어는 다리가 여덟 개! 먹물을 뿜기도 해.", "hint": "다리가 많은 친구!" },
-    { "id": "crab", "name": "꽃게", "size": "s", "speed": 0.9, "colors": ["red", "orange", "blue"], "fact": "꽃게는 옆으로 옆으로 걸어~", "hint": "옆으로 걷는 친구!" },
-    { "id": "starfish", "name": "불가사리", "size": "s", "speed": 0.6, "colors": ["red", "orange", "yellow", "purple"], "fact": "불가사리는 별 모양이야. 팔이 다섯 개!", "hint": "별 모양 친구!" },
-    { "id": "jelly", "name": "해파리", "size": "m", "speed": 0.7, "colors": ["blue", "purple", "red"], "fact": "해파리는 몸이 말랑말랑 투명해~", "hint": "말랑말랑 둥둥 친구!" },
-    { "id": "turtle", "name": "바다거북", "size": "l", "speed": 0.7, "colors": ["green", "yellow", "blue"], "fact": "바다거북은 바다에서 아주아주 오래 살아!", "hint": "등에 껍데기가 있는 친구!" },
-    { "id": "squid", "name": "오징어", "size": "m", "speed": 1.1, "colors": ["red", "purple", "orange"], "fact": "오징어는 다리가 열 개래!", "hint": "길쭉한 친구!" },
-    { "id": "shrimp", "name": "새우", "size": "s", "speed": 1.2, "colors": ["red", "orange"], "fact": "새우는 뒤로 톡톡 튀어서 헤엄쳐!", "hint": "꼬부랑 작은 친구!" },
-    { "id": "seahorse", "name": "해마", "size": "s", "speed": 0.7, "colors": ["yellow", "orange", "purple", "green"], "fact": "해마는 아빠가 아기를 배 주머니에 품어!", "hint": "말처럼 생긴 친구!" },
-    { "id": "clownfish", "name": "흰동가리", "size": "s", "speed": 1.1, "colors": ["orange"], "fact": "흰동가리는 말미잘 속에 숨어 살아!", "hint": "주황 바탕에 하얀 줄무늬 친구!" },
-    { "id": "babywhale", "name": "아기 고래", "size": "l", "speed": 0.6, "colors": ["blue"], "bigCatch": true, "fact": "고래는 물고기가 아니라 우리처럼 젖을 먹고 자라!", "hint": "아주 큰 친구!" }
+    { "id": "dongle", "en": "fish", "name": "동글 물고기", "size": "m", "speed": 1, "colors": ["red", "orange", "yellow", "green", "blue", "purple"], "fact": "물고기는 물속에서 아가미로 숨을 쉬어!", "hint": "동글동글한 친구!" },
+    { "id": "puffer", "en": "puffer fish", "name": "복어", "size": "m", "speed": 0.8, "colors": ["yellow", "orange", "green"], "fact": "복어는 깜짝 놀라면 몸을 풍선처럼 부풀려!", "hint": "풍선처럼 동그란 친구!" },
+    { "id": "octopus", "en": "octopus", "name": "문어", "size": "m", "speed": 0.8, "colors": ["red", "orange", "purple"], "fact": "문어는 다리가 여덟 개! 먹물을 뿜기도 해.", "hint": "다리가 많은 친구!" },
+    { "id": "crab", "en": "crab", "name": "꽃게", "size": "s", "speed": 0.9, "colors": ["red", "orange", "blue"], "fact": "꽃게는 옆으로 옆으로 걸어~", "hint": "옆으로 걷는 친구!" },
+    { "id": "starfish", "en": "starfish", "name": "불가사리", "size": "s", "speed": 0.6, "colors": ["red", "orange", "yellow", "purple"], "fact": "불가사리는 별 모양이야. 팔이 다섯 개!", "hint": "별 모양 친구!" },
+    { "id": "jelly", "en": "jellyfish", "name": "해파리", "size": "m", "speed": 0.7, "colors": ["blue", "purple", "red"], "fact": "해파리는 몸이 말랑말랑 투명해~", "hint": "말랑말랑 둥둥 친구!" },
+    { "id": "turtle", "en": "turtle", "name": "바다거북", "size": "l", "speed": 0.7, "colors": ["green", "yellow", "blue"], "fact": "바다거북은 바다에서 아주아주 오래 살아!", "hint": "등에 껍데기가 있는 친구!" },
+    { "id": "squid", "en": "squid", "name": "오징어", "size": "m", "speed": 1.1, "colors": ["red", "purple", "orange"], "fact": "오징어는 다리가 열 개래!", "hint": "길쭉한 친구!" },
+    { "id": "shrimp", "en": "shrimp", "name": "새우", "size": "s", "speed": 1.2, "colors": ["red", "orange"], "fact": "새우는 뒤로 톡톡 튀어서 헤엄쳐!", "hint": "꼬부랑 작은 친구!" },
+    { "id": "seahorse", "en": "seahorse", "name": "해마", "size": "s", "speed": 0.7, "colors": ["yellow", "orange", "purple", "green"], "fact": "해마는 아빠가 아기를 배 주머니에 품어!", "hint": "말처럼 생긴 친구!" },
+    { "id": "clownfish", "en": "clownfish", "name": "흰동가리", "size": "s", "speed": 1.1, "colors": ["orange"], "fact": "흰동가리는 말미잘 속에 숨어 살아!", "hint": "주황 바탕에 하얀 줄무늬 친구!" },
+    { "id": "babywhale", "en": "baby whale", "name": "아기 고래", "size": "l", "speed": 0.6, "colors": ["blue"], "bigCatch": true, "fact": "고래는 물고기가 아니라 우리처럼 젖을 먹고 자라!", "hint": "아주 큰 친구!" },
+    { "id": "robot", "en": "robot", "toy": true, "name": "로봇 장난감", "size": "m", "speed": 0.5, "colors": ["blue", "green", "purple", "red"], "fact": "로봇 장난감이 바다에 빠졌었대! 태엽을 감으면 삐빅 걸어가.", "hint": "삐빅삐빅 네모난 친구!" },
+    { "id": "teddy", "en": "teddy bear", "toy": true, "name": "곰 인형", "size": "m", "speed": 0.45, "colors": ["orange", "yellow", "purple"], "fact": "곰 인형이 둥둥 떠 있었어. 꼭 안아 주자!", "hint": "폭신폭신 귀가 동그란 친구!" },
+    { "id": "car", "en": "car", "toy": true, "name": "장난감 자동차", "size": "m", "speed": 0.6, "colors": ["red", "yellow", "blue", "green"], "fact": "장난감 자동차는 바퀴가 네 개! 부릉부릉~", "hint": "바퀴가 달린 친구!" },
+    { "id": "ball", "en": "ball", "toy": true, "name": "공", "size": "s", "speed": 0.55, "colors": ["red", "yellow", "blue", "green", "purple"], "fact": "공은 동글동글해서 데굴데굴 굴러가!", "hint": "동글동글 통통 튀는 친구!" },
+    { "id": "duck", "en": "duck", "toy": true, "name": "고무 오리", "size": "s", "speed": 0.5, "colors": ["yellow", "orange"], "fact": "고무 오리는 물에 둥둥 떠! 목욕할 때 같이 놀아.", "hint": "꽥꽥 둥둥 뜨는 친구!" },
+    { "id": "rocket", "en": "rocket", "toy": true, "name": "장난감 로켓", "size": "m", "speed": 0.6, "colors": ["red", "blue", "purple"], "fact": "로켓은 슈웅~ 하늘 높이 우주까지 날아가!", "hint": "뾰족하게 하늘로 날아가는 친구!" }
   ],
   "colors": [
     { "id": "red", "name": "빨간", "noun": "빨강", "en": "red", "hex": "#F47C7C", "dark": "#D85A5A" },
@@ -23,11 +29,11 @@
     { "id": "purple", "name": "보라", "noun": "보라", "en": "purple", "hex": "#B48DE0", "dark": "#916CC0" }
   ],
   "shapes": [
-    { "id": "circle", "name": "동그라미", "mark": "○" },
-    { "id": "triangle", "name": "세모", "mark": "△" },
-    { "id": "square", "name": "네모", "mark": "□" },
-    { "id": "star", "name": "별", "mark": "☆" },
-    { "id": "heart", "name": "하트", "mark": "♡" }
+    { "id": "circle", "en": "circle", "name": "동그라미", "mark": "○" },
+    { "id": "triangle", "en": "triangle", "name": "세모", "mark": "△" },
+    { "id": "square", "en": "square", "name": "네모", "mark": "□" },
+    { "id": "star", "en": "star", "name": "별", "mark": "☆" },
+    { "id": "heart", "en": "heart", "name": "하트", "mark": "♡" }
   ],
   "letters": {
     "kor": ["ㄱ", "ㄴ", "ㄷ", "ㄹ", "ㅁ", "ㅂ", "ㅅ", "ㅇ", "ㅈ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"],

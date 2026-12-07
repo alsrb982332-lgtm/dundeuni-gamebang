@@ -6,7 +6,7 @@
 .step { position: relative; width: 96px; height: 96px; border-radius: 50%; background: #FFF8E1; box-shadow: var(--sh-2), inset 0 0 0 4px #F6D98A }
 .step:global(.pressing) { transform: scale(.95) }
 .stepDone { background: #E6F5DD; box-shadow: var(--sh-1), inset 0 0 0 4px #A8D88F }
-.stepIc { font-size: 46px; line-height: 1 }
+.stepIc { width: 54px; height: 54px }
 .check { position: absolute; right: -4px; bottom: -4px; width: 36px; height: 36px; border-radius: 50%; background: #6CBF57; color: #fff; font-size: 22px; display: grid; place-items: center; box-shadow: 0 0 0 3px #fff }
 .dash { width: clamp(18px, 4vw, 40px); height: 0; border-top: 6px dotted #E3C77E }
 .dashDone { border-top-color: #8CC56F }
