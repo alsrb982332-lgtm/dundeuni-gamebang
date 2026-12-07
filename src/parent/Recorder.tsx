@@ -6,6 +6,7 @@ import { heardStore } from '../shared/heard'
 import { GAMES, gameById } from '../games/registry'
 import { lines as alphaLines } from '../games/alpha-monster/logic'
 import css from './parent.module.css'
+import { PH_GROUP, PH_LINES, WORD_GROUP, WORD_LINES } from '../games/english-town/lines'
 
 /* 부모 목소리 녹음
    태블릿에서 직접 녹음 → 이 기기(IndexedDB)에만 저장. 서버로 보내지 않고 저장소에도 들어가지 않음
@@ -29,12 +30,22 @@ function catalog(): Group[] {
   for (const [path, lines] of Object.entries(VOICE_FILES)) {
     const id = path.match(/games\/([^/]+)\//)?.[1] ?? 'app'
     registerLines(lines, nameOf(id))
-    out.push({ id, name: nameOf(id), lines: Object.entries(lines).map(([k, text]) => ({ k, text, lang: 'ko-KR' })) })
+    const ls = Object.entries(lines).map(([k, text]) => ({ k, text, lang: 'ko-KR' }))
+    /* 한 게임에 voice.json 이 여럿이면(상상도화지 + 낚시 놀이) 한 묶음으로 */
+    const same = out.find((g) => g.id === id)
+    if (same) same.lines.push(...ls)
+    else out.push({ id, name: nameOf(id), lines: ls })
+  }
+  /* 12차: 영어 마을 낱말·첫소리 (영어) */
+  for (const [gid, name, lines] of [['english-town-w', WORD_GROUP, WORD_LINES], ['english-town-p', PH_GROUP, PH_LINES]] as const) {
+    registerLines(lines, name, 'en-US')
+    out.push({ id: gid, name, lines: Object.entries(lines).map(([k, text]) => ({ k, text, lang: 'en-US' })) })
   }
   const en = alphaLines()
   registerLines(en, nameOf('alpha-monster-en'), 'en-US')
   out.push({ id: 'alpha-monster-en', name: nameOf('alpha-monster-en'), lines: Object.entries(en).map(([k, text]) => ({ k, text, lang: 'en-US' })) })
-  return out.sort((a, b) => order(a.id === 'alpha-monster-en' ? 'alpha-monster' : a.id) - order(b.id === 'alpha-monster-en' ? 'alpha-monster' : b.id))
+  const base = (id: string) => (id === 'alpha-monster-en' ? 'alpha-monster' : id.startsWith('english-town') ? 'english-town' : id)
+  return out.sort((a, b) => order(base(a.id)) - order(base(b.id)))
 }
 
 export function Recorder() {
