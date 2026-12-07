@@ -5,9 +5,10 @@
 import WORDS from './data/words.json'
 import PH from './data/phonics.json'
 import SEN from './data/sentences.json'
+import SW from './data/sight-words.json'
 
-export type Category = 'animal' | 'food' | 'home' | 'body' | 'color' | 'number' | 'thing' | 'extra'
-/** pic: 이모지 · 'color:#hex' 물감 · 'num:3' 숫자 · 'svg:table' 그림 */
+export type Category = 'animal' | 'food' | 'home' | 'body' | 'color' | 'number' | 'thing' | 'extra' | 'sight'
+/** pic: 이모지 · 'color:#hex' 물감 · 'num:3' 숫자 · 'svg:table' 그림 · 'txt:see' 글자 카드(사이트 워드) */
 export type Word = { id: string; en: string; ko: string; category: Category; level: number; firstSound: string; letters: number; pic: string; ph?: boolean; cvc?: boolean; audio?: string }
 export type Stat = { s: number; seen: number; miss: number }
 export type Stats = Record<string, Stat>
@@ -15,7 +16,9 @@ export type Stats = Record<string, Stat>
 export const WORD_LIST = WORDS.words as Word[]
 /** 알파벳 기차에만 쓰는 낱말 (phonics.json 의 extra) */
 export const EXTRA_LIST: Word[] = PH.extra.map((w) => ({ ...w, category: 'extra' as const, level: 2, firstSound: w.en[0], letters: w.en.length }))
-const BY = new Map([...EXTRA_LIST, ...WORD_LIST].map((w) => [w.id, w]))
+/** 과정 D 자주 보는 단어 (그림 대신 글자 카드, 별 기록은 sw-<단어>) */
+export const SIGHT_LIST: (Word & { sentence: string; scene: string })[] = SW.words.map((w) => ({ id: 'sw-' + w.en.toLowerCase(), en: w.en, ko: '', category: 'sight' as const, level: 1, firstSound: w.en[0].toLowerCase(), letters: w.en.length, pic: 'txt:' + w.en, ph: false, sentence: w.sentence, scene: w.pic }))
+const BY = new Map([...EXTRA_LIST, ...SIGHT_LIST, ...WORD_LIST].map((w) => [w.id, w]))
 export const word = (id: string) => {
   const w = BY.get(id)
   if (!w) throw new Error('없는 낱말: ' + id)
@@ -23,7 +26,7 @@ export const word = (id: string) => {
 }
 export const hasWord = (id: string) => BY.has(id)
 
-export const CATEGORY_NAME: Record<Category, string> = { animal: '동물', food: '음식', home: '집', body: '몸', color: '색깔', number: '숫자', thing: '탈것·자연', extra: '기차 낱말' }
+export const CATEGORY_NAME: Record<Category, string> = { animal: '동물', food: '음식', home: '집', body: '몸', color: '색깔', number: '숫자', thing: '탈것·자연', extra: '기차 낱말', sight: '자주 보는 단어' }
 
 /* ---------- 영어 문장 다듬기 ---------- */
 export const up = (s: string) => s[0].toUpperCase() + s.slice(1)

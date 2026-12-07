@@ -1,5 +1,6 @@
 {
-  "_설명": "녹음 파일 목록. 파일을 public/audio/en/words/<id>.mp3 · public/audio/en/phonics/<글자>.mp3 로 넣고 여기 이름을 적으면 기계 목소리 대신 그 파일을 틀어요 (예: \"words\": [\"lion\"], \"phonics\": [\"b\", \"s\"]).",
+  "_설명": "녹음 파일 목록. 파일을 public/audio/en/words/<id>.mp3 · public/audio/en/phonics/<글자>.mp3 (sh ch th ck 도 같은 방식) · public/audio/en/songs/<노래 id>.mp3 로 넣고 여기 이름을 적으면 기계 목소리 대신 그 파일을 틀어요 (예: \"words\": [\"lion\"], \"phonics\": [\"b\", \"s\"], \"songs\": [\"chant-a\"]).",
   "words": [],
-  "phonics": []
+  "phonics": [],
+  "songs": []
 }

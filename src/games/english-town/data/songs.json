@@ -1,0 +1,1121 @@
+{
+ "version": 1,
+ "_설명": "과정 A 든든이 노래방 (지금은 꺼 둠 — courses.ts SONG_ROOM). 가사는 모두 새로 쓴 오리지널: 알파벳 챈트 26곡(글자 이름 → 소리 → 낱말 3개 → 손뼉) + 주제 챈트 6곡. t = 줄 시작 ms, words = 그 줄에서 통통 튈 낱말 id, phonics = 첫소리 줄. 음원이 public/audio/en/songs/<id>.mp3 에 있고 manifest.json songs 에 적혀 있으면 그 파일이 먼저",
+ "songs": [
+  {
+   "id": "chant-s",
+   "kind": "abc",
+   "title": "S Chant",
+   "bpm": 90,
+   "letter": "s",
+   "lines": [
+    {
+     "t": 0,
+     "text": "S, S, Ss!",
+     "words": []
+    },
+    {
+     "t": 2667,
+     "text": "/s/ /s/ /s/",
+     "phonics": "s",
+     "words": []
+    },
+    {
+     "t": 5334,
+     "text": "sun, sock, star!",
+     "words": [
+      "sun",
+      "sock",
+      "star"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Clap, clap, S!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "chant-a",
+   "kind": "abc",
+   "title": "A Chant",
+   "bpm": 90,
+   "letter": "a",
+   "lines": [
+    {
+     "t": 0,
+     "text": "A, A, Aa!",
+     "words": []
+    },
+    {
+     "t": 2667,
+     "text": "/a/ /a/ /a/",
+     "phonics": "a",
+     "words": []
+    },
+    {
+     "t": 5334,
+     "text": "apple, ant, alligator!",
+     "words": [
+      "apple",
+      "ant",
+      "alligator"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Clap, clap, A!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "chant-t",
+   "kind": "abc",
+   "title": "T Chant",
+   "bpm": 90,
+   "letter": "t",
+   "lines": [
+    {
+     "t": 0,
+     "text": "T, T, Tt!",
+     "words": []
+    },
+    {
+     "t": 2667,
+     "text": "/t/ /t/ /t/",
+     "phonics": "t",
+     "words": []
+    },
+    {
+     "t": 5334,
+     "text": "tiger, tree, table!",
+     "words": [
+      "tiger",
+      "tree",
+      "table"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Clap, clap, T!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "chant-p",
+   "kind": "abc",
+   "title": "P Chant",
+   "bpm": 90,
+   "letter": "p",
+   "lines": [
+    {
+     "t": 0,
+     "text": "P, P, Pp!",
+     "words": []
+    },
+    {
+     "t": 2667,
+     "text": "/p/ /p/ /p/",
+     "phonics": "p",
+     "words": []
+    },
+    {
+     "t": 5334,
+     "text": "pig, pink, pizza!",
+     "words": [
+      "pig",
+      "color-pink",
+      "pizza"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Clap, clap, P!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "chant-i",
+   "kind": "abc",
+   "title": "I Chant",
+   "bpm": 90,
+   "letter": "i",
+   "lines": [
+    {
+     "t": 0,
+     "text": "I, I, Ii!",
+     "words": []
+    },
+    {
+     "t": 2667,
+     "text": "/i/ /i/ /i/",
+     "phonics": "i",
+     "words": []
+    },
+    {
+     "t": 5334,
+     "text": "insect, iguana!",
+     "words": [
+      "insect",
+      "iguana"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Clap, clap, I!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "chant-n",
+   "kind": "abc",
+   "title": "N Chant",
+   "bpm": 90,
+   "letter": "n",
+   "lines": [
+    {
+     "t": 0,
+     "text": "N, N, Nn!",
+     "words": []
+    },
+    {
+     "t": 2667,
+     "text": "/n/ /n/ /n/",
+     "phonics": "n",
+     "words": []
+    },
+    {
+     "t": 5334,
+     "text": "nose, nut, noodles!",
+     "words": [
+      "nose",
+      "nut",
+      "noodles"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Clap, clap, N!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "chant-m",
+   "kind": "abc",
+   "title": "M Chant",
+   "bpm": 90,
+   "letter": "m",
+   "lines": [
+    {
+     "t": 0,
+     "text": "M, M, Mm!",
+     "words": []
+    },
+    {
+     "t": 2667,
+     "text": "/m/ /m/ /m/",
+     "phonics": "m",
+     "words": []
+    },
+    {
+     "t": 5334,
+     "text": "milk, moon, monkey!",
+     "words": [
+      "milk",
+      "moon",
+      "monkey"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Clap, clap, M!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "chant-d",
+   "kind": "abc",
+   "title": "D Chant",
+   "bpm": 90,
+   "letter": "d",
+   "lines": [
+    {
+     "t": 0,
+     "text": "D, D, Dd!",
+     "words": []
+    },
+    {
+     "t": 2667,
+     "text": "/d/ /d/ /d/",
+     "phonics": "d",
+     "words": []
+    },
+    {
+     "t": 5334,
+     "text": "dog, duck, door!",
+     "words": [
+      "dog",
+      "duck",
+      "door"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Clap, clap, D!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "chant-g",
+   "kind": "abc",
+   "title": "G Chant",
+   "bpm": 90,
+   "letter": "g",
+   "lines": [
+    {
+     "t": 0,
+     "text": "G, G, Gg!",
+     "words": []
+    },
+    {
+     "t": 2667,
+     "text": "/g/ /g/ /g/",
+     "phonics": "g",
+     "words": []
+    },
+    {
+     "t": 5334,
+     "text": "goat, green, grape!",
+     "words": [
+      "goat",
+      "color-green",
+      "grape"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Clap, clap, G!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "chant-o",
+   "kind": "abc",
+   "title": "O Chant",
+   "bpm": 90,
+   "letter": "o",
+   "lines": [
+    {
+     "t": 0,
+     "text": "O, O, Oo!",
+     "words": []
+    },
+    {
+     "t": 2667,
+     "text": "/o/ /o/ /o/",
+     "phonics": "o",
+     "words": []
+    },
+    {
+     "t": 5334,
+     "text": "octopus, ox!",
+     "words": [
+      "octopus",
+      "ox"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Clap, clap, O!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "chant-c",
+   "kind": "abc",
+   "title": "C Chant",
+   "bpm": 90,
+   "letter": "c",
+   "lines": [
+    {
+     "t": 0,
+     "text": "C, C, Cc!",
+     "words": []
+    },
+    {
+     "t": 2667,
+     "text": "/c/ /c/ /c/",
+     "phonics": "c",
+     "words": []
+    },
+    {
+     "t": 5334,
+     "text": "cat, cow, cup!",
+     "words": [
+      "cat",
+      "cow",
+      "cup"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Clap, clap, C!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "chant-k",
+   "kind": "abc",
+   "title": "K Chant",
+   "bpm": 90,
+   "letter": "k",
+   "lines": [
+    {
+     "t": 0,
+     "text": "K, K, Kk!",
+     "words": []
+    },
+    {
+     "t": 2667,
+     "text": "/k/ /k/ /k/",
+     "phonics": "k",
+     "words": []
+    },
+    {
+     "t": 5334,
+     "text": "key, koala, kangaroo!",
+     "words": [
+      "key",
+      "koala",
+      "kangaroo"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Clap, clap, K!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "chant-e",
+   "kind": "abc",
+   "title": "E Chant",
+   "bpm": 90,
+   "letter": "e",
+   "lines": [
+    {
+     "t": 0,
+     "text": "E, E, Ee!",
+     "words": []
+    },
+    {
+     "t": 2667,
+     "text": "/e/ /e/ /e/",
+     "phonics": "e",
+     "words": []
+    },
+    {
+     "t": 5334,
+     "text": "egg, elephant, envelope!",
+     "words": [
+      "egg",
+      "elephant",
+      "envelope"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Clap, clap, E!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "chant-u",
+   "kind": "abc",
+   "title": "U Chant",
+   "bpm": 90,
+   "letter": "u",
+   "lines": [
+    {
+     "t": 0,
+     "text": "U, U, Uu!",
+     "words": []
+    },
+    {
+     "t": 2667,
+     "text": "/u/ /u/ /u/",
+     "phonics": "u",
+     "words": []
+    },
+    {
+     "t": 5334,
+     "text": "umbrella, up!",
+     "words": [
+      "umbrella",
+      "up"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Clap, clap, U!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "chant-r",
+   "kind": "abc",
+   "title": "R Chant",
+   "bpm": 90,
+   "letter": "r",
+   "lines": [
+    {
+     "t": 0,
+     "text": "R, R, Rr!",
+     "words": []
+    },
+    {
+     "t": 2667,
+     "text": "/r/ /r/ /r/",
+     "phonics": "r",
+     "words": []
+    },
+    {
+     "t": 5334,
+     "text": "rabbit, red, rocket!",
+     "words": [
+      "rabbit",
+      "color-red",
+      "rocket"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Clap, clap, R!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "chant-h",
+   "kind": "abc",
+   "title": "H Chant",
+   "bpm": 90,
+   "letter": "h",
+   "lines": [
+    {
+     "t": 0,
+     "text": "H, H, Hh!",
+     "words": []
+    },
+    {
+     "t": 2667,
+     "text": "/h/ /h/ /h/",
+     "phonics": "h",
+     "words": []
+    },
+    {
+     "t": 5334,
+     "text": "horse, hat, hand!",
+     "words": [
+      "horse",
+      "hat",
+      "hand"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Clap, clap, H!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "chant-b",
+   "kind": "abc",
+   "title": "B Chant",
+   "bpm": 90,
+   "letter": "b",
+   "lines": [
+    {
+     "t": 0,
+     "text": "B, B, Bb!",
+     "words": []
+    },
+    {
+     "t": 2667,
+     "text": "/b/ /b/ /b/",
+     "phonics": "b",
+     "words": []
+    },
+    {
+     "t": 5334,
+     "text": "bear, ball, banana!",
+     "words": [
+      "bear",
+      "ball",
+      "banana"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Clap, clap, B!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "chant-f",
+   "kind": "abc",
+   "title": "F Chant",
+   "bpm": 90,
+   "letter": "f",
+   "lines": [
+    {
+     "t": 0,
+     "text": "F, F, Ff!",
+     "words": []
+    },
+    {
+     "t": 2667,
+     "text": "/f/ /f/ /f/",
+     "phonics": "f",
+     "words": []
+    },
+    {
+     "t": 5334,
+     "text": "fish, frog, foot!",
+     "words": [
+      "fish",
+      "frog",
+      "foot"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Clap, clap, F!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "chant-l",
+   "kind": "abc",
+   "title": "L Chant",
+   "bpm": 90,
+   "letter": "l",
+   "lines": [
+    {
+     "t": 0,
+     "text": "L, L, Ll!",
+     "words": []
+    },
+    {
+     "t": 2667,
+     "text": "/l/ /l/ /l/",
+     "phonics": "l",
+     "words": []
+    },
+    {
+     "t": 5334,
+     "text": "lion, lemon, leaf!",
+     "words": [
+      "lion",
+      "lemon",
+      "leaf"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Clap, clap, L!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "chant-j",
+   "kind": "abc",
+   "title": "J Chant",
+   "bpm": 90,
+   "letter": "j",
+   "lines": [
+    {
+     "t": 0,
+     "text": "J, J, Jj!",
+     "words": []
+    },
+    {
+     "t": 2667,
+     "text": "/j/ /j/ /j/",
+     "phonics": "j",
+     "words": []
+    },
+    {
+     "t": 5334,
+     "text": "juice, jacket, jet!",
+     "words": [
+      "juice",
+      "jacket",
+      "jet"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Clap, clap, J!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "chant-v",
+   "kind": "abc",
+   "title": "V Chant",
+   "bpm": 90,
+   "letter": "v",
+   "lines": [
+    {
+     "t": 0,
+     "text": "V, V, Vv!",
+     "words": []
+    },
+    {
+     "t": 2667,
+     "text": "/v/ /v/ /v/",
+     "phonics": "v",
+     "words": []
+    },
+    {
+     "t": 5334,
+     "text": "van, violin, volcano!",
+     "words": [
+      "van",
+      "violin",
+      "volcano"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Clap, clap, V!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "chant-w",
+   "kind": "abc",
+   "title": "W Chant",
+   "bpm": 90,
+   "letter": "w",
+   "lines": [
+    {
+     "t": 0,
+     "text": "W, W, Ww!",
+     "words": []
+    },
+    {
+     "t": 2667,
+     "text": "/w/ /w/ /w/",
+     "phonics": "w",
+     "words": []
+    },
+    {
+     "t": 5334,
+     "text": "water, watermelon, watch!",
+     "words": [
+      "water",
+      "watermelon",
+      "watch"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Clap, clap, W!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "chant-y",
+   "kind": "abc",
+   "title": "Y Chant",
+   "bpm": 90,
+   "letter": "y",
+   "lines": [
+    {
+     "t": 0,
+     "text": "Y, Y, Yy!",
+     "words": []
+    },
+    {
+     "t": 2667,
+     "text": "/y/ /y/ /y/",
+     "phonics": "y",
+     "words": []
+    },
+    {
+     "t": 5334,
+     "text": "yellow, yo-yo, yarn!",
+     "words": [
+      "color-yellow",
+      "yoyo",
+      "yarn"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Clap, clap, Y!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "chant-z",
+   "kind": "abc",
+   "title": "Z Chant",
+   "bpm": 90,
+   "letter": "z",
+   "lines": [
+    {
+     "t": 0,
+     "text": "Z, Z, Zz!",
+     "words": []
+    },
+    {
+     "t": 2667,
+     "text": "/z/ /z/ /z/",
+     "phonics": "z",
+     "words": []
+    },
+    {
+     "t": 5334,
+     "text": "zebra, zero!",
+     "words": [
+      "zebra",
+      "zero"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Clap, clap, Z!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "chant-x",
+   "kind": "abc",
+   "title": "X Chant",
+   "bpm": 90,
+   "letter": "x",
+   "lines": [
+    {
+     "t": 0,
+     "text": "X, X, Xx!",
+     "words": []
+    },
+    {
+     "t": 2667,
+     "text": "/x/ /x/ /x/",
+     "phonics": "x",
+     "words": []
+    },
+    {
+     "t": 5334,
+     "text": "fox, box, six!",
+     "words": [
+      "fox",
+      "box",
+      "six"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Clap, clap, X!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "chant-q",
+   "kind": "abc",
+   "title": "Q Chant",
+   "bpm": 90,
+   "letter": "q",
+   "lines": [
+    {
+     "t": 0,
+     "text": "Q, Q, Qq!",
+     "words": []
+    },
+    {
+     "t": 2667,
+     "text": "/q/ /q/ /q/",
+     "phonics": "q",
+     "words": []
+    },
+    {
+     "t": 5334,
+     "text": "queen, question!",
+     "words": [
+      "queen",
+      "question"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Clap, clap, Q!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "theme-animals",
+   "kind": "theme",
+   "title": "Animal Chant",
+   "bpm": 90,
+   "lines": [
+    {
+     "t": 0,
+     "text": "Cat, cat, I see a cat.",
+     "words": [
+      "cat"
+     ]
+    },
+    {
+     "t": 2667,
+     "text": "Dog, dog, I see a dog.",
+     "words": [
+      "dog"
+     ]
+    },
+    {
+     "t": 5334,
+     "text": "Duck, duck, I see a duck.",
+     "words": [
+      "duck"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Pig, pig, I see a pig.",
+     "words": [
+      "pig"
+     ]
+    },
+    {
+     "t": 10668,
+     "text": "Big, big elephant!",
+     "words": [
+      "elephant"
+     ]
+    },
+    {
+     "t": 13335,
+     "text": "Clap, clap, animals!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "theme-food",
+   "kind": "theme",
+   "title": "Yum Yum Chant",
+   "bpm": 90,
+   "lines": [
+    {
+     "t": 0,
+     "text": "Red, red, red apple.",
+     "words": [
+      "apple"
+     ]
+    },
+    {
+     "t": 2667,
+     "text": "Yellow, yellow, yellow banana.",
+     "words": [
+      "banana"
+     ]
+    },
+    {
+     "t": 5334,
+     "text": "Purple, purple, purple grapes.",
+     "words": [
+      "grape"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Orange, orange, orange carrot.",
+     "words": [
+      "carrot"
+     ]
+    },
+    {
+     "t": 10668,
+     "text": "Yum, yum, I like it!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "theme-colors",
+   "kind": "theme",
+   "title": "Color Chant",
+   "bpm": 90,
+   "lines": [
+    {
+     "t": 0,
+     "text": "Red, red, I see red.",
+     "words": [
+      "color-red"
+     ]
+    },
+    {
+     "t": 2667,
+     "text": "Blue, blue, I see blue.",
+     "words": [
+      "color-blue"
+     ]
+    },
+    {
+     "t": 5334,
+     "text": "Green, green, I see green.",
+     "words": [
+      "color-green"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Yellow, yellow, I see yellow.",
+     "words": [
+      "color-yellow"
+     ]
+    },
+    {
+     "t": 10668,
+     "text": "Colors, colors, look and see!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "theme-numbers",
+   "kind": "theme",
+   "title": "Number Chant",
+   "bpm": 90,
+   "lines": [
+    {
+     "t": 0,
+     "text": "One, two, three, jump!",
+     "words": [
+      "num-one",
+      "num-two",
+      "num-three"
+     ]
+    },
+    {
+     "t": 2667,
+     "text": "Four, five, six, hop!",
+     "words": [
+      "num-four",
+      "num-five"
+     ]
+    },
+    {
+     "t": 5334,
+     "text": "Seven, eight, nine, clap!",
+     "words": []
+    },
+    {
+     "t": 8001,
+     "text": "Ten! Ten! Yay, we did it!",
+     "words": []
+    }
+   ]
+  },
+  {
+   "id": "theme-body",
+   "kind": "theme",
+   "title": "Touch Chant",
+   "bpm": 90,
+   "lines": [
+    {
+     "t": 0,
+     "text": "Touch your nose, nose, nose.",
+     "words": [
+      "nose"
+     ]
+    },
+    {
+     "t": 2667,
+     "text": "Touch your ear, ear, ear.",
+     "words": [
+      "ear"
+     ]
+    },
+    {
+     "t": 5334,
+     "text": "Touch your mouth, mouth, mouth.",
+     "words": [
+      "mouth"
+     ]
+    },
+    {
+     "t": 8001,
+     "text": "Show your hand, hand, hand.",
+     "words": [
+      "hand"
+     ]
+    },
+    {
+     "t": 10668,
+     "text": "Stomp your foot, foot, foot!",
+     "words": [
+      "foot"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "theme-hello",
+   "kind": "theme",
+   "title": "Hello Chant",
+   "bpm": 90,
+   "lines": [
+    {
+     "t": 0,
+     "text": "Hello, hello, how are you?",
+     "words": []
+    },
+    {
+     "t": 2667,
+     "text": "I am happy, thank you!",
+     "words": []
+    },
+    {
+     "t": 5334,
+     "text": "Hello, hello, let us play!",
+     "words": []
+    },
+    {
+     "t": 8001,
+     "text": "Bye-bye, bye-bye, see you!",
+     "words": []
+    }
+   ]
+  }
+ ]
+}

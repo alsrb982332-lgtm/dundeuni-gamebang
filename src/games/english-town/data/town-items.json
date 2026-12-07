@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "_설명": "든든이 우체통 보상 — 편지 5통마다 하나씩 이 순서로 받음. 그림은 daily/TownItem.tsx 의 오리지널 SVG. 실제 선물·구매와 연결하지 않음",
+  "per": 5,
+  "items": [
+    { "id": "tree", "ko": "나무", "en": "tree" },
+    { "id": "flowers", "ko": "꽃밭", "en": "flowers" },
+    { "id": "swing", "ko": "그네", "en": "swing" },
+    { "id": "fountain", "ko": "분수", "en": "fountain" },
+    { "id": "bench", "ko": "의자", "en": "bench" },
+    { "id": "slide", "ko": "미끄럼틀", "en": "slide" },
+    { "id": "pond", "ko": "연못", "en": "pond" },
+    { "id": "lamp", "ko": "가로등", "en": "lamp" },
+    { "id": "kite", "ko": "연", "en": "kite" },
+    { "id": "balloons", "ko": "풍선", "en": "balloons" }
+  ]
+}

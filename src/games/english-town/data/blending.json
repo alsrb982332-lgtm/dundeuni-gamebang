@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "_설명": "과정 B 소리 합치기 공장 · 과정 F 파닉스 2단계. 모음은 a → i → o → u → e 순서로 하나씩 열림. pic 은 이모지(오래된 태블릿에서도 나오는 것만) 또는 words.json 낱말 id. 블록 소리는 첫소리 녹음(etp_<글자>)·public/audio/en/phonics/ 파일을 씀",
+  "vowels": ["a", "i", "o", "u", "e"],
+  "pics": {
+    "cat": "cat", "hat": "hat", "bat": "🦇", "rat": "🐀", "map": "🗺️", "can": "🥫", "van": "🚐", "pan": "🍳",
+    "pig": "pig", "dig": "⛏️", "big": "elephant", "pin": "📌", "bin": "🗑️", "lip": "👄", "six": "num:6",
+    "dog": "dog", "fox": "🦊", "box": "box", "hot": "🔥", "pot": "🍲", "dot": "⚫",
+    "sun": "sun", "bus": "bus", "bug": "🐛", "hug": "🤗", "mug": "☕", "run": "🏃", "bun": "🍞", "nut": "🥜", "cut": "✂️", "cup": "cup",
+    "hen": "🐔", "pen": "🖊️", "ten": "🔟", "bed": "bed", "red": "color-red", "net": "🥅", "jet": "✈️", "wet": "💦", "web": "🕸️"
+  },
+  "singles": {
+    "a": ["cat", "hat", "map", "van", "can", "bat"],
+    "i": ["pig", "pin", "lip", "six", "bin", "dig"],
+    "o": ["dog", "fox", "box", "hot", "pot", "dot"],
+    "u": ["sun", "bus", "bug", "cup", "nut", "mug"],
+    "e": ["hen", "pen", "ten", "bed", "net", "jet"]
+  },
+  "families": [
+    { "rime": "at", "v": "a", "words": ["cat", "hat", "bat", "rat"] },
+    { "rime": "an", "v": "a", "words": ["can", "van", "pan"] },
+    { "rime": "ig", "v": "i", "words": ["pig", "dig", "big"] },
+    { "rime": "in", "v": "i", "words": ["pin", "bin"] },
+    { "rime": "ot", "v": "o", "words": ["hot", "pot", "dot"] },
+    { "rime": "ox", "v": "o", "words": ["box", "fox"] },
+    { "rime": "ug", "v": "u", "words": ["bug", "hug", "mug"] },
+    { "rime": "un", "v": "u", "words": ["sun", "run", "bun"] },
+    { "rime": "en", "v": "e", "words": ["hen", "pen", "ten"] },
+    { "rime": "et", "v": "e", "words": ["net", "jet", "wet"] }
+  ],
+  "plus": {
+    "_설명": "과정 F (잠금 — 부모 설정에서만 열림). 이번에는 이중자음 4개만. 자음 섞임(bl fr st sn)·매직 e 는 같은 구조로 나중에 추가",
+    "groups": [
+      { "id": "sh", "kind": "digraph", "hint": "ship", "words": [{ "w": "ship", "parts": ["sh", "i", "p"], "pic": "🚢" }, { "w": "fish", "parts": ["f", "i", "sh"], "pic": "fish" }] },
+      { "id": "ch", "kind": "digraph", "hint": "chick", "words": [{ "w": "chick", "parts": ["ch", "i", "ck"], "pic": "🐤" }, { "w": "chip", "parts": ["ch", "i", "p"], "pic": "🍟" }] },
+      { "id": "th", "kind": "digraph", "hint": "bath", "words": [{ "w": "bath", "parts": ["b", "a", "th"], "pic": "🛁" }, { "w": "path", "parts": ["p", "a", "th"], "pic": "🛤️" }] },
+      { "id": "ck", "kind": "digraph", "hint": "duck", "words": [{ "w": "duck", "parts": ["d", "u", "ck"], "pic": "duck" }, { "w": "sock", "parts": ["s", "o", "ck"], "pic": "sock" }] }
+    ],
+    "later": ["bl", "fr", "st", "sn", "a_e", "i_e", "o_e", "u_e"]
+  }
+}

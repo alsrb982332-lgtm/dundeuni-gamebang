@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "_설명": "과정 C 그림책 도서관 — 모두 새로 쓴 오리지널 그림책 12권(레벨별 4권). 한 쪽에 문장 하나(6단어 이내). art = 그림(words.json 낱말 id · 이모지 · dun=든든이), blank = 「같이 읽자」에서 아이가 그림을 눌러 읽는 낱말. 마지막 쪽은 작은 반전. 책에 쓰는 낱말은 words.json + sight-words.json + 아래 extra 안에서만",
+  "extra": ["where", "under", "what", "hello", "good", "night", "this", "an", "oh", "little", "sky"],
+  "books": [
+    {
+      "id": "i-see", "level": 1, "title": "I See", "cover": "cat", "color": "#FFD9DE",
+      "pages": [
+        { "t": "I see a cat.", "art": ["cat"], "blank": "cat" },
+        { "t": "I see a dog.", "art": ["dog"], "blank": "dog" },
+        { "t": "I see a duck.", "art": ["duck"], "blank": "duck" },
+        { "t": "I see a pig.", "art": ["pig"], "blank": "pig" },
+        { "t": "I see a cow.", "art": ["cow"], "blank": "cow" },
+        { "t": "I see a big elephant!", "art": ["elephant"], "blank": "elephant", "big": true }
+      ]
+    },
+    {
+      "id": "i-like", "level": 1, "title": "I Like", "cover": "apple", "color": "#FFE7B8",
+      "pages": [
+        { "t": "I like apples.", "art": ["apple", "apple", "apple"], "blank": "apples" },
+        { "t": "I like bananas.", "art": ["banana", "banana"], "blank": "bananas" },
+        { "t": "I like grapes.", "art": ["grape"], "blank": "grapes" },
+        { "t": "I like cookies.", "art": ["cookie", "cookie", "cookie"], "blank": "cookies" },
+        { "t": "I like milk.", "art": ["milk"], "blank": "milk" },
+        { "t": "And I like you!", "art": ["dun", "🤗"], "blank": "you" }
+      ]
+    },
+    {
+      "id": "look", "level": 1, "title": "Look!", "cover": "bus", "color": "#CDEBF5",
+      "pages": [
+        { "t": "Look! A bus.", "art": ["bus"], "blank": "bus" },
+        { "t": "Look! A car.", "art": ["car"], "blank": "car" },
+        { "t": "Look! A train.", "art": ["train"], "blank": "train" },
+        { "t": "Look! A bird.", "art": ["bird"], "blank": "bird" },
+        { "t": "Look! A star.", "art": ["star"], "blank": "star" },
+        { "t": "Look! A big ball!", "art": ["ball"], "blank": "ball", "big": true }
+      ]
+    },
+    {
+      "id": "colors", "level": 1, "title": "I See Colors", "cover": "color-red", "color": "#E3F3D8",
+      "pages": [
+        { "t": "I see a red apple.", "art": ["apple"], "blank": "red" },
+        { "t": "I see a yellow banana.", "art": ["banana"], "blank": "yellow" },
+        { "t": "I see a green frog.", "art": ["frog"], "blank": "green" },
+        { "t": "I see a blue car.", "art": ["🚙"], "blank": "blue" },
+        { "t": "I see an orange fish.", "art": ["🐠"], "blank": "orange" },
+        { "t": "I see a pink cow!", "art": ["cow", "color-pink"], "blank": "pink" }
+      ]
+    },
+    {
+      "id": "my-room", "level": 2, "title": "My Room", "cover": "bed", "color": "#EBE3FB",
+      "pages": [
+        { "t": "This is my bed.", "art": ["bed"], "blank": "bed" },
+        { "t": "This is my ball.", "art": ["ball"], "blank": "ball" },
+        { "t": "This is my book.", "art": ["book"], "blank": "book" },
+        { "t": "This is my toy.", "art": ["toy"], "blank": "toy" },
+        { "t": "This is my hat.", "art": ["hat"], "blank": "hat" },
+        { "t": "Oh! This is my dog!", "art": ["bed", "dog"], "blank": "dog" }
+      ]
+    },
+    {
+      "id": "my-face", "level": 2, "title": "This Is Me", "cover": "dun", "color": "#FFE1CC",
+      "pages": [
+        { "t": "This is my eye.", "art": ["eye"], "blank": "eye" },
+        { "t": "This is my nose.", "art": ["nose"], "blank": "nose" },
+        { "t": "This is my mouth.", "art": ["mouth"], "blank": "mouth" },
+        { "t": "This is my ear.", "art": ["ear"], "blank": "ear" },
+        { "t": "This is my hand.", "art": ["hand"], "blank": "hand" },
+        { "t": "And this is my foot!", "art": ["foot", "dun"], "blank": "foot" }
+      ]
+    },
+    {
+      "id": "what-color", "level": 2, "title": "The Frog Is Green", "cover": "frog", "color": "#D8F1E6",
+      "pages": [
+        { "t": "The apple is red.", "art": ["apple"], "blank": "red" },
+        { "t": "The banana is yellow.", "art": ["banana"], "blank": "yellow" },
+        { "t": "The frog is green.", "art": ["frog"], "blank": "green" },
+        { "t": "The milk is white.", "art": ["milk"], "blank": "white" },
+        { "t": "The sky is blue.", "art": ["sun", "color-blue"], "blank": "blue" },
+        { "t": "Oh! The dog is pink!", "art": ["dog", "color-pink"], "blank": "pink" }
+      ]
+    },
+    {
+      "id": "my-pets", "level": 2, "title": "My Pets", "cover": "fish", "color": "#D6EAFB",
+      "pages": [
+        { "t": "This is my fish.", "art": ["fish"], "blank": "fish" },
+        { "t": "The fish is little.", "art": ["fish"], "blank": "little" },
+        { "t": "This is my bird.", "art": ["bird"], "blank": "bird" },
+        { "t": "The bird is yellow.", "art": ["🐤"], "blank": "yellow" },
+        { "t": "This is my frog.", "art": ["frog"], "blank": "frog" },
+        { "t": "The frog is big!", "art": ["frog"], "blank": "big", "big": true }
+      ]
+    },
+    {
+      "id": "where-duck", "level": 3, "title": "Where Is the Duck?", "cover": "duck", "color": "#FFF2B3",
+      "pages": [
+        { "t": "Where is the duck?", "art": ["dun", "❓"], "blank": "duck" },
+        { "t": "Is it in the box? No!", "art": ["box"], "blank": "box" },
+        { "t": "Is it on the bed? No!", "art": ["bed"], "blank": "bed" },
+        { "t": "Is it under the chair? No!", "art": ["chair"], "blank": "chair" },
+        { "t": "Is it in the cup? No!", "art": ["cup"], "blank": "cup" },
+        { "t": "Look! It is on my head!", "art": ["dun", "duck"], "blank": "head" }
+      ]
+    },
+    {
+      "id": "go-go", "level": 3, "title": "Go, Go, Go!", "cover": "car", "color": "#FFDCCB",
+      "pages": [
+        { "t": "The bus can go. Go, bus!", "art": ["bus"], "blank": "bus" },
+        { "t": "The car can go. Go, car!", "art": ["car"], "blank": "car" },
+        { "t": "The train can go. Go, train!", "art": ["train"], "blank": "train" },
+        { "t": "The horse can go. Go, horse!", "art": ["horse"], "blank": "horse" },
+        { "t": "Can the cow go? No!", "art": ["cow", "💤"], "blank": "cow" },
+        { "t": "We can go! Go, go, go!", "art": ["dun", "bus"], "blank": "we" }
+      ]
+    },
+    {
+      "id": "good-night", "level": 3, "title": "Good Night", "cover": "moon", "color": "#DCDDF7",
+      "pages": [
+        { "t": "I see the moon. Hello, moon!", "art": ["moon"], "blank": "moon" },
+        { "t": "I see a star. Hello, star!", "art": ["star"], "blank": "star" },
+        { "t": "I see a tree. Hello, tree!", "art": ["tree"], "blank": "tree" },
+        { "t": "I see a bird. Hello, bird!", "art": ["bird"], "blank": "bird" },
+        { "t": "I see my bed. Yes!", "art": ["bed"], "blank": "bed" },
+        { "t": "Good night, moon. Good night!", "art": ["moon", "dun"], "blank": "moon" }
+      ]
+    },
+    {
+      "id": "big-box", "level": 3, "title": "What Is in the Box?", "cover": "box", "color": "#F3E6D3",
+      "pages": [
+        { "t": "A big box! What is in it?", "art": ["box"], "blank": "box", "big": true },
+        { "t": "Is it a cat? No!", "art": ["box", "cat"], "blank": "cat" },
+        { "t": "Is it a dog? No!", "art": ["box", "dog"], "blank": "dog" },
+        { "t": "Is it a pig? No!", "art": ["box", "pig"], "blank": "pig" },
+        { "t": "Is it a ball? No!", "art": ["box", "ball"], "blank": "ball" },
+        { "t": "Look! It is a giraffe!", "art": ["box", "giraffe"], "blank": "giraffe", "big": true }
+      ]
+    }
+  ]
+}

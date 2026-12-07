@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "_설명": "과정 E 든든이 전화 놀이. 주제마다 4턴: 친구 질문(q) → 대답 카드(a: t 문장·pic 그림·r 이 대답에만 하는 반응·no=그림과 안 맞는 대답) → 친구 반응(r). {name} = 부모 설정의 아이 영어 이름. pic 은 words.json 낱말 id 또는 이모지",
+  "topics": [
+    {
+      "id": "hello", "title": "인사", "friend": "rabbit", "order": 1,
+      "turns": [
+        { "q": "Hi! I'm Rabbit.", "a": [{ "t": "Hi!", "pic": "👋" }, { "t": "Hello!", "pic": "🙋" }], "r": "Hello, hello!" },
+        { "q": "How are you?", "a": [{ "t": "I'm good!", "pic": "👍" }, { "t": "I'm happy!", "pic": "😊" }], "r": "Me too!" },
+        { "q": "Let's play!", "a": [{ "t": "Okay!", "pic": "👌" }, { "t": "Yes!", "pic": "🙆" }], "r": "Yay!" },
+        { "q": "Bye-bye!", "a": [{ "t": "Bye-bye!", "pic": "👋" }, { "t": "See you!", "pic": "🙋" }], "r": "See you!" }
+      ]
+    },
+    {
+      "id": "name", "title": "이름", "friend": "bear", "order": 2,
+      "turns": [
+        { "q": "Hi! I'm Bear.", "a": [{ "t": "Hi, Bear!", "pic": "👋" }, { "t": "Hello!", "pic": "🙋" }], "r": "Hi!" },
+        { "q": "What's your name?", "a": [{ "t": "My name is {name}.", "pic": "me" }], "r": "Nice to meet you, {name}!" },
+        { "q": "Nice to meet you!", "a": [{ "t": "Nice to meet you!", "pic": "🤝" }, { "t": "Hi, Bear!", "pic": "👋" }], "r": "Let's be friends!" },
+        { "q": "Bye-bye!", "a": [{ "t": "Bye-bye!", "pic": "👋" }, { "t": "See you!", "pic": "🙋" }], "r": "See you, {name}!" }
+      ]
+    },
+    {
+      "id": "feel", "title": "기분", "friend": "cat", "order": 3,
+      "turns": [
+        { "q": "Hi! It's me, Cat.", "a": [{ "t": "Hi, Cat!", "pic": "👋" }, { "t": "Hello!", "pic": "🙋" }], "r": "Meow!" },
+        { "q": "How are you?", "a": [{ "t": "I'm happy.", "pic": "😊", "r": "Yay! Me too!" }, { "t": "I'm sleepy.", "pic": "😴", "r": "Oh! Nap time!" }, { "t": "I'm hungry.", "pic": "😋", "r": "Here is an apple!" }], "r": "Okay!" },
+        { "q": "Do you want a hug?", "a": [{ "t": "Yes!", "pic": "🤗", "r": "Hug, hug!" }, { "t": "No, thank you.", "pic": "🙅", "r": "Okay!" }], "r": "Okay!" },
+        { "q": "Bye-bye!", "a": [{ "t": "Bye-bye!", "pic": "👋" }, { "t": "See you!", "pic": "🙋" }], "r": "See you!" }
+      ]
+    },
+    {
+      "id": "like", "title": "좋아하는 것", "friend": "dog", "order": 4,
+      "turns": [
+        { "q": "Woof! I'm Dog.", "a": [{ "t": "Hi, Dog!", "pic": "👋" }, { "t": "Hello!", "pic": "🙋" }], "r": "Woof, woof!" },
+        { "q": "What do you like?", "a": [{ "t": "I like apples.", "pic": "apple" }, { "t": "I like dogs.", "pic": "dog", "r": "Me too! Woof!" }, { "t": "I like cars.", "pic": "car" }], "r": "Cool!" },
+        { "q": "Do you like cake?", "a": [{ "t": "Yes, I do!", "pic": "🙆", "r": "Yummy!" }, { "t": "No, I don't.", "pic": "🙅", "r": "Okay!" }], "r": "Okay!" },
+        { "q": "Bye-bye!", "a": [{ "t": "Bye-bye!", "pic": "👋" }, { "t": "See you!", "pic": "🙋" }], "r": "See you!" }
+      ]
+    },
+    {
+      "id": "age", "title": "나이", "friend": "monkey", "order": 5,
+      "turns": [
+        { "q": "Hello! I'm Monkey.", "a": [{ "t": "Hello!", "pic": "🙋" }, { "t": "Hi, Monkey!", "pic": "👋" }], "r": "Hi, hi!" },
+        { "q": "How old are you?", "a": [{ "t": "I'm three.", "pic": "num:3" }, { "t": "I'm four.", "pic": "num:4" }, { "t": "I'm five.", "pic": "num:5" }], "r": "Wow! Great!" },
+        { "q": "Can you jump?", "a": [{ "t": "Yes, I can!", "pic": "🙆" }, { "t": "Look at me!", "pic": "🙌" }], "r": "Jump, jump, jump!" },
+        { "q": "Bye-bye!", "a": [{ "t": "Bye-bye!", "pic": "👋" }, { "t": "See you!", "pic": "🙋" }], "r": "See you!" }
+      ]
+    },
+    {
+      "id": "color", "title": "색깔", "friend": "frog", "order": 6,
+      "turns": [
+        { "q": "Ribbit! Hi!", "a": [{ "t": "Hi, Frog!", "pic": "👋" }, { "t": "Hello!", "pic": "🙋" }], "r": "Ribbit!" },
+        { "q": "What color is it?", "show": "🍎", "a": [{ "t": "It's red.", "pic": "color-red" }, { "t": "It's blue.", "pic": "color-blue", "no": true }], "r": "Yes! It's red!" },
+        { "q": "What color is it?", "show": "frog", "a": [{ "t": "It's yellow.", "pic": "color-yellow", "no": true }, { "t": "It's green.", "pic": "color-green" }], "r": "Yes! I'm green!" },
+        { "q": "Bye-bye!", "a": [{ "t": "Bye-bye!", "pic": "👋" }, { "t": "See you!", "pic": "🙋" }], "r": "See you!" }
+      ]
+    },
+    {
+      "id": "thanks", "title": "고마워", "friend": "elephant", "order": 7,
+      "turns": [
+        { "q": "Hello! Here you are.", "show": "🎁", "a": [{ "t": "Thank you!", "pic": "🙏" }, { "t": "Wow! Thanks!", "pic": "😊" }], "r": "You're welcome!" },
+        { "q": "Here is a cookie.", "show": "cookie", "a": [{ "t": "Thank you!", "pic": "🙏" }, { "t": "Yummy!", "pic": "😋" }], "r": "You're welcome!" },
+        { "q": "Can I have the ball?", "show": "ball", "a": [{ "t": "Here you are.", "pic": "🤲" }, { "t": "Okay!", "pic": "👌" }], "r": "Thank you!" },
+        { "q": "Bye-bye!", "a": [{ "t": "Bye-bye!", "pic": "👋" }, { "t": "See you!", "pic": "🙋" }], "r": "See you!" }
+      ]
+    },
+    {
+      "id": "sorry", "title": "미안해", "friend": "duck", "order": 8,
+      "turns": [
+        { "q": "Quack! Hi!", "a": [{ "t": "Hi, Duck!", "pic": "👋" }, { "t": "Hello!", "pic": "🙋" }], "r": "Quack, quack!" },
+        { "q": "Oops! You bumped me.", "a": [{ "t": "I'm sorry.", "pic": "🙇" }], "r": "That's okay!" },
+        { "q": "Oops! I'm sorry.", "a": [{ "t": "That's okay!", "pic": "👌" }, { "t": "It's okay!", "pic": "🙂" }], "r": "Thank you!" },
+        { "q": "Bye-bye!", "a": [{ "t": "Bye-bye!", "pic": "👋" }, { "t": "See you!", "pic": "🙋" }], "r": "See you!" }
+      ]
+    }
+  ]
+}

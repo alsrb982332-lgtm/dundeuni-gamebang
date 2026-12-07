@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "_설명": "오늘의 학습 요일표 기본값 (0=일 … 6=토). 주말은 자유 놀이(길 없음). warmup = 노래 1곡(노래방이 켜져 있을 때만), 배우기 1개, 복습 1개(별 적은 낱말이 많은 09번 놀이). 부모 설정에서 요일마다 바꿀 수 있음",
+  "warmup": "song",
+  "week": { "1": "library", "2": "blend", "3": "talk", "4": "sight", "5": "library" },
+  "review": ["balloon", "train", "errand", "star"]
+}
