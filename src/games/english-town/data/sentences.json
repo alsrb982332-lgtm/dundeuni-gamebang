@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "_설명": "든든이 심부름 문장 재료. 1단계 「Apple!」 · 2단계 Give the ○ to the △ · 3단계 Put the ○ in/on/under the △ · 4단계 Give the (색) ○ to the △. who·gifts·things 는 words.json 의 id",
+  "scenes": [
+    { "id": "kitchen", "ko": "부엌", "bg": "#FFF1DC", "floor": "#F2D3A8", "who": ["bear", "cat", "monkey"], "gifts": ["apple", "banana", "milk", "cookie", "carrot", "bread", "egg", "cake", "juice"] },
+    { "id": "living", "ko": "거실", "bg": "#EAF2FF", "floor": "#CFE0F5", "who": ["dog", "rabbit", "pig"], "gifts": ["ball", "book", "toy", "hat", "cup", "sock"] },
+    { "id": "playground", "ko": "놀이터", "bg": "#E6F6E2", "floor": "#BFE3B0", "who": ["duck", "lion", "frog"], "gifts": ["ball", "apple", "hat", "flower", "star", "banana"] }
+  ],
+  "places": [
+    { "id": "box", "en": "box", "preps": ["in", "on"] },
+    { "id": "table", "en": "table", "preps": ["on", "under"] },
+    { "id": "chair", "en": "chair", "preps": ["on", "under"] },
+    { "id": "basket", "en": "basket", "preps": ["in"] }
+  ],
+  "placeThings": ["ball", "cup", "book", "toy", "hat", "apple"],
+  "colorThings": [
+    { "id": "balloon", "en": "balloon", "colors": ["red", "blue", "yellow", "green"] },
+    { "id": "block", "en": "block", "colors": ["red", "blue", "yellow", "green"] }
+  ],
+  "baby": ["apple", "banana", "milk", "cookie", "ball", "cup", "book", "fish"],
+  "lines": {
+    "1": "{Item}!",
+    "2": "Give the {item} to the {who}.",
+    "3": "Put the {item} {prep} the {place}.",
+    "4": "Give the {color} {item} to the {who}."
+  },
+  "thanks": ["Thank you!", "Yummy! Thank you!", "Wow! Thank you!", "Thanks a lot!"]
+}

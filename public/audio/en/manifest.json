@@ -1,0 +1,5 @@
+{
+  "_설명": "녹음 파일 목록. 파일을 public/audio/en/words/<id>.mp3 · public/audio/en/phonics/<글자>.mp3 로 넣고 여기 이름을 적으면 기계 목소리 대신 그 파일을 틀어요 (예: \"words\": [\"lion\"], \"phonics\": [\"b\", \"s\"]).",
+  "words": [],
+  "phonics": []
+}

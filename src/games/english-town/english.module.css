@@ -1,0 +1,189 @@
+/* 🏡 든든 영어 마을 (세로 태블릿 기준) — 파스텔, 번쩍임 없음, 움직임은 천천히, 누르는 것은 96px 이상 */
+.root { --kc: #4FB6C9; position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; background: #EAF7FA }
+.wait { flex: 1; display: grid; place-items: center }
+.waitPic { width: min(40vw, 220px); aspect-ratio: 5/4 }
+.emo { display: inline-flex; align-items: center; justify-content: center; line-height: 1; font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif }
+.en { font-family: 'Jua', system-ui, sans-serif; font-size: clamp(22px, 3vh, 30px); color: #2E3350; letter-spacing: .02em; line-height: 1.1 }
+.backMap { position: absolute; left: calc(12px + env(safe-area-inset-left, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); width: 96px; height: 96px; border-radius: 50%; background: #fff; box-shadow: var(--sh-2); font-size: 44px; z-index: 5 }
+.backMap:global(.pressing) { transform: translateY(3px) }
+
+/* ---------- 마을 지도 ---------- */
+.map { flex: 1; min-height: 0; display: flex; flex-direction: column; background: linear-gradient(#DDF2FB 0 18%, #E9F6E4 18%) }
+.mapTop { display: flex; align-items: center; gap: 12px; padding: calc(16px + env(safe-area-inset-top, 0px)) 18px 6px calc(112px + env(safe-area-inset-left, 0px)) }
+.mapDun { width: 82px; aspect-ratio: 5/4; flex: none }
+.mapTitle { flex: 1; font-size: clamp(30px, 4.6vh, 44px); font-weight: normal; letter-spacing: -.01em; color: #2E3350 }
+.who { min-height: 96px; min-width: 120px; padding: 6px 16px; border-radius: 28px; background: #fff; box-shadow: var(--sh-2); display: flex; flex-direction: column; align-items: center; gap: 2px }
+.who:global(.pressing) { transform: scale(.96) }
+.whoPics { display: flex; height: 56px }
+.whoPic { width: 52px; height: 56px }
+.whoName { font-size: 20px; white-space: nowrap }
+.town { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; gap: clamp(10px, 2vh, 22px) clamp(12px, 3vw, 30px); padding: 10px clamp(16px, 4vw, 44px) calc(24px + env(safe-area-inset-bottom, 0px)) }
+.road { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+.house { position: relative; min-height: 150px; border-radius: 34px; background: rgba(255, 255, 255, .72); box-shadow: var(--sh-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px }
+.house:global(.pressing) { transform: scale(.96) }
+.h2 { grid-column: 1 / -1; justify-self: center; width: min(52%, 360px) }
+.houseSvg { width: auto; height: 62%; max-width: 92%; flex: 1 1 auto; min-height: 0 }
+.houseIcon { position: absolute; top: 44%; left: 50%; transform: translate(-50%, -50%); font-size: clamp(40px, 6vh, 62px); line-height: 1; margin-top: 4% }
+.houseName { font-size: clamp(22px, 3vh, 30px); text-align: center; word-break: keep-all; line-height: 1.15 }
+.picked { animation: jump .6s ease }
+@keyframes jump { 30% { transform: translateY(-8%) rotate(-3deg) scale(1.04) } 60% { transform: translateY(0) scale(1.03, .97) } }
+
+/* ---------- 놀이 화면 공통 ---------- */
+.play { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 1.6vh, 18px); padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(124px + env(safe-area-inset-bottom, 0px)) }
+.skyBg { background: linear-gradient(#D7EEFF, #F3FAFF 70%, #E3F4DA) }
+.trainBg { background: linear-gradient(#E4F4FF 0 56%, #E9F6E4 56%) }
+.nightBg { background: linear-gradient(#253064, #3F4C8E 70%, #5B5F9E); color: #fff }
+.parrotBg { background: linear-gradient(#EEF8E6, #FFF8E8) }
+.speaker { position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); right: 16px; width: 96px; height: 96px; border-radius: 50%; background: #fff; box-shadow: var(--sh-2); font-size: 44px; z-index: 4 }
+.speaker:global(.pressing) { transform: translateY(3px) }
+.dots { display: flex; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .8) }
+.dots i { width: 16px; height: 16px; border-radius: 50%; background: #E4E7F0 }
+.dots i.dotOn { background: #F2B84B }
+.bubbleWrap { width: 100%; max-width: 640px; min-height: clamp(84px, 10vh, 116px); display: flex; align-items: center; justify-content: center; padding: 0 96px }
+.bubble { margin: 0; padding: 12px 26px; border-radius: 30px; background: #fff; box-shadow: var(--sh-2), inset 0 0 0 4px #BDE6EE; font-family: 'Jua', system-ui, sans-serif; font-size: clamp(28px, 4.2vh, 42px); line-height: 1.25; color: #2E3350; text-align: center; animation: capIn .35s ease-out }
+.hl { font-weight: normal; color: #E0663C }
+@keyframes capIn { from { transform: translateY(8px); opacity: 0 } }
+.turn { display: flex; align-items: center; gap: 8px; padding: 4px 20px 4px 6px; border-radius: 999px; background: #FFF1B8; font-size: 26px; animation: capIn .4s ease-out }
+.turnPic { width: 56px; height: 60px }
+.bigBtn { min-height: 96px; padding: 0 34px; border-radius: 999px; background: #FFE27A; box-shadow: var(--sh-2); font-size: clamp(26px, 3.4vh, 34px) }
+.bigBtn:global(.pressing) { transform: translateY(3px) }
+.bigBtnAlt { background: #BFE8F0 }
+.floatBtn { position: absolute; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%) }
+.floatBtn:global(.pressing) { transform: translateX(-50%) translateY(3px) }
+.wob { animation: wob .5s ease-in-out 2 }
+@keyframes wob { 25% { transform: rotate(-6deg) } 75% { transform: rotate(6deg) } }
+.dragging { z-index: 20; box-shadow: var(--sh-3) !important }
+
+/* ---------- 1. 풍선 팡 ---------- */
+.balloons { flex: 1; min-height: 0; width: 100%; max-width: 760px; display: grid; gap: clamp(10px, 2vw, 24px); align-items: center; justify-items: center }
+.b2 { grid-template-columns: repeat(2, 1fr) }
+.b3 { grid-template-columns: repeat(3, 1fr) }
+.b4 { grid-template-columns: repeat(2, 1fr) }
+.balloon { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border-radius: 30px; animation: rise 1.4s cubic-bezier(.25, .9, .35, 1) both }
+.balloon:global(.pressing) { transform: scale(.97) }
+@keyframes rise { from { transform: translateY(55vh); opacity: 0 } 30% { opacity: 1 } }
+.balloonArt { position: relative; display: block; width: clamp(150px, 25vh, 250px); aspect-ratio: 120 / 170; animation: bob 3.4s ease-in-out infinite }
+.b3 .balloonArt { width: min(28vw, 22vh, 230px) }
+.b4 .balloonArt { width: min(36vw, 19vh, 210px) }
+.balloonSvg { width: 100%; height: 100% }
+@keyframes bob { 50% { transform: translateY(-10px) } }
+.balloonIn { position: absolute; left: 8%; right: 8%; top: 8%; height: 62%; display: flex; align-items: center; justify-content: center }
+.bPic { font-size: clamp(54px, 8vh, 84px); width: 70%; height: 70% }
+.countPics { display: flex; flex-wrap: wrap; justify-content: center; gap: 0; width: 90% }
+.countPic { font-size: clamp(24px, 3.4vh, 34px); width: 34%; height: auto }
+.popped { animation: popAway .45s ease-in forwards }
+@keyframes popAway { 40% { transform: scale(1.18) } to { transform: scale(0); opacity: 0 } }
+.sayBack { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); background: #fff; border-radius: 16px; padding: 2px 12px; font-family: 'Jua', sans-serif; font-size: 24px; box-shadow: var(--sh-1); animation: capIn .3s ease-out }
+
+/* ---------- 2. 알파벳 기차 ---------- */
+.signRow { min-height: 120px; display: flex; align-items: center; justify-content: center }
+.sign { font-family: 'Jua', sans-serif; font-size: clamp(80px, 12vh, 120px); line-height: 1; color: #2F7DE1; background: #fff; padding: 6px 30px; border-radius: 30px; box-shadow: var(--sh-2) }
+.sign small { font-size: .8em; color: #E0663C; margin-left: .1em }
+.track { width: 100%; overflow: hidden; padding: 10px 0 22px; background: linear-gradient(transparent 82%, #B9A58E 82%, #B9A58E 86%, transparent 86%) }
+.train { display: flex; align-items: flex-end; gap: 10px; padding: 0 16px; width: max-content; margin: 0 auto; transition: transform 1.8s ease-in }
+.going { transform: translateX(-130vw) }
+.engine { position: relative; width: clamp(150px, 22vw, 200px); order: -1 }
+.engine svg { width: 100%; display: block }
+.engineSign { position: absolute; left: 14%; top: 34%; width: 20%; text-align: center; font-family: 'Jua', sans-serif; font-size: clamp(16px, 2.4vh, 24px); color: #2E3350 }
+.car { position: relative; width: clamp(120px, 18vw, 160px); height: clamp(110px, 15vh, 140px); border-radius: 18px; background: #FFF6E0; border: 5px solid #3B3651; display: grid; place-items: center; margin-bottom: 14px }
+.carOn { background: #FFF1B8; animation: carIn .45s cubic-bezier(.3, 1.6, .5, 1) }
+@keyframes carIn { from { transform: scale(.8) } }
+.carPic { font-size: clamp(54px, 8vh, 76px); width: 70%; height: 70% }
+.carEmpty { font-family: 'Jua', sans-serif; font-size: 46px; color: #C9CEDD }
+.wheel { position: absolute; bottom: -20px; width: 28px; height: 28px; border-radius: 50%; background: #3B3651; left: 16% }
+.wheel + .wheel { left: auto; right: 16% }
+.platform { flex: 1; min-height: 0; display: flex; gap: clamp(12px, 2.4vw, 24px); align-items: center; justify-content: center; flex-wrap: wrap; touch-action: none }
+.pcard { width: clamp(170px, 28vw, 230px); height: clamp(180px, 25vh, 250px); border-radius: 32px; background: #fff; box-shadow: var(--sh-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; touch-action: none; position: relative; z-index: 1 }
+.pcardPic { font-size: clamp(64px, 9vh, 96px); width: 70%; height: 62% }
+
+/* ---------- 3. 심부름 ---------- */
+.receivers { flex: 1; min-height: 0; width: 100%; max-width: 760px; display: flex; align-items: center; justify-content: space-evenly; gap: 16px }
+.friend { position: relative; width: clamp(180px, 30vw, 250px); height: clamp(200px, 28vh, 270px); border-radius: 40px; background: rgba(255, 255, 255, .85); box-shadow: var(--sh-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; transition: transform .3s }
+.friendPic { font-size: clamp(90px, 13vh, 140px); width: 80%; height: 70% }
+.gotIt { position: absolute; right: -6px; top: -6px; width: 84px; height: 84px; display: grid; place-items: center; font-size: 56px; animation: carIn .45s cubic-bezier(.3, 1.6, .5, 1) }
+.gotIt svg { width: 100%; height: 100% }
+.chew { animation: chew .35s ease-in-out 4 }
+@keyframes chew { 50% { transform: scale(1.06, .94) } }
+.tilt { animation: tilt 1s ease-in-out }
+@keyframes tilt { 30%, 70% { transform: rotate(-10deg) } }
+.wave { animation: waveHi 1s ease-in-out infinite }
+@keyframes waveHi { 50% { transform: translateY(-8px) } }
+.glowHint { box-shadow: var(--sh-2), 0 0 0 8px #FFE27A }
+.placeBox { position: relative; width: min(70vw, 420px); height: min(34vh, 400px); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; border-radius: 30px }
+.placeSvg { width: 100%; flex: 1; min-height: 0 }
+.placed { position: absolute; left: 50%; width: 30%; aspect-ratio: 1; display: grid; place-items: center; font-size: clamp(54px, 8vh, 80px); transform: translateX(-50%); animation: carIn .45s cubic-bezier(.3, 1.6, .5, 1) }
+.placed svg { width: 100%; height: 100% }
+.z_on { top: -12% }
+.z_in { top: 36% }
+.z_under { bottom: 12% }
+.items { display: flex; gap: clamp(12px, 2.4vw, 24px); justify-content: center; flex-wrap: wrap; touch-action: none; min-height: 170px }
+.item { width: clamp(140px, 22vw, 180px); height: clamp(150px, 20vh, 190px); border-radius: 30px; background: #fff; box-shadow: var(--sh-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; touch-action: none; position: relative; z-index: 1 }
+.item .balloonArt { width: 64px; animation: none }
+.itemPic { font-size: clamp(60px, 8vh, 84px); width: 70%; height: 62% }
+.block { width: 60%; height: 55% }
+.hintWiggle { animation: hintWiggle 1.2s ease-in-out infinite }
+@keyframes hintWiggle { 0%, 60%, 100% { transform: rotate(0) } 15% { transform: rotate(-8deg) } 30% { transform: rotate(8deg) } 45% { transform: rotate(-4deg) } }
+
+/* ---------- 4. 별 잇기 ---------- */
+.traceWrap { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px }
+.traceSvg { width: min(88vw, 56vh, 620px); aspect-ratio: 1; touch-action: none; overflow: visible }
+.guide { fill: none; stroke: rgba(255, 255, 255, .14); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round }
+.starLine { fill: none; stroke: #FFE27A; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round }
+.starOff { fill: rgba(255, 255, 255, .45) }
+.starOn { fill: #FFE27A; stroke: #fff; stroke-width: .5 }
+.starNext { fill: #FFF6C4; stroke: #FFE27A; stroke-width: 1; animation: blink 1.1s ease-in-out infinite }
+@keyframes blink { 50% { opacity: .35 } }
+.arrow path { fill: none; stroke: #9EE6F0; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
+.constEmoji { font-size: 50px; animation: fadeUp 1s ease-out both; font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif }
+@keyframes fadeUp { from { opacity: 0 } }
+.traceLetter { margin: 0; font-family: 'Jua', sans-serif; font-size: 40px; color: #FFE27A }
+.fill { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(16px, 3vh, 30px); width: 100% }
+.fillPic { font-size: clamp(110px, 16vh, 170px); width: 40%; height: 22vh }
+.slots { display: flex; gap: 14px }
+.slot { width: clamp(100px, 15vw, 130px); height: clamp(110px, 15vh, 140px); border-radius: 24px; background: #fff; color: #2E3350; font-family: 'Jua', sans-serif; font-size: clamp(64px, 9vh, 90px); display: grid; place-items: center; transition: transform .2s, background .2s }
+.slotEmpty { background: rgba(255, 255, 255, .25); border: 5px dashed #FFE27A }
+.slotSpell { background: #FFE27A; transform: translateY(-10px) }
+.letterCards { display: flex; gap: 18px; touch-action: none }
+.letterCard { width: clamp(100px, 15vw, 126px); height: clamp(110px, 15vh, 136px); border-radius: 26px; background: #BFE8F0; color: #2E3350; box-shadow: var(--sh-2); font-family: 'Jua', sans-serif; font-size: clamp(60px, 8vh, 84px); touch-action: none; position: relative; z-index: 1 }
+.babySky { flex: 1; min-height: 0; width: 100%; touch-action: none }
+.babyStar { fill: #FFE27A; animation: twinkle 1.6s ease-in-out infinite alternate }
+@keyframes twinkle { to { opacity: .55 } }
+
+/* ---------- 5. 앵무새 ---------- */
+.wordCard { width: min(60vw, 340px); min-height: clamp(200px, 26vh, 280px); border-radius: 40px; background: #fff; box-shadow: var(--sh-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; animation: capIn .4s ease-out }
+.wordCard:global(.pressing) { transform: scale(.97) }
+.wordCardPic { font-size: clamp(100px, 14vh, 150px); width: 60%; height: 70% }
+.parrotRow { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center }
+.parrot { height: 100%; max-height: 300px; width: auto }
+.count { position: absolute; right: -40px; top: 10px; font-size: 70px; font-family: 'Jua', sans-serif; color: #E0663C; animation: carIn .4s ease-out }
+.parrotBtns { display: flex; gap: 18px; align-items: center; justify-content: center; flex-wrap: wrap; min-height: 140px }
+.mic { width: 140px; height: 140px; border-radius: 50%; background: #FF9AA8; border: 8px solid #fff; box-shadow: var(--sh-2); font-size: 64px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
+.micOn { background: #F0605D; transform: scale(1.1); box-shadow: var(--sh-2), 0 0 0 12px rgba(240, 96, 93, .25) }
+.micNote { font-size: 22px; color: var(--muted) }
+.pBody { transform-origin: 50% 90%; transform-box: fill-box }
+.pJaw, .pBeak, .pCrest, .pWing { transform-box: fill-box }
+.pJaw { transform-origin: 0 0 }
+.p_idle .pBody { animation: breathe 3s ease-in-out infinite }
+@keyframes breathe { 50% { transform: scale(1.02, .985) } }
+.p_listen .pCrest { transform-origin: 50% 100%; animation: perk .6s ease-in-out infinite alternate }
+@keyframes perk { to { transform: rotate(-12deg) scale(1.1) } }
+.p_listen .pBody { transform: rotate(-6deg); transition: transform .3s }
+.p_talk .pJaw { animation: talk .22s ease-in-out infinite alternate }
+@keyframes talk { to { transform: rotate(22deg) } }
+.p_joy .pBody { animation: hop .5s ease-in-out 2 }
+.p_joy .pWing { transform-origin: 80% 10%; animation: flap .25s ease-in-out 4 }
+@keyframes hop { 50% { transform: translateY(-14px) } }
+@keyframes flap { 50% { transform: rotate(-24deg) } }
+.pWaves { animation: blink 1s ease-in-out infinite }
+
+/* ---------- 마무리 ---------- */
+.done { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(16px, 3vh, 30px); padding: 24px 16px; background: linear-gradient(#FFF8E8, #EAF7FA) }
+.doneDun { width: min(46vw, 24vh, 240px); aspect-ratio: 5/4 }
+.metRow { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; max-width: 760px }
+.met { width: 130px; min-height: 140px; border-radius: 28px; background: #fff; box-shadow: var(--sh-1); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; transition: transform .25s, background .25s }
+.metOn { background: #FFF1B8; transform: translateY(-8px) scale(1.06) }
+.metPic { font-size: 64px; width: 70%; height: 80px }
+.doneBtns { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center }
+
+@media (prefers-reduced-motion: reduce) { .balloonArt, .wave, .hintWiggle, .starNext, .babyStar, .p_idle .pBody, .p_talk .pJaw, .p_listen .pCrest { animation: none } }
+.constSmall { font-size: 26px }

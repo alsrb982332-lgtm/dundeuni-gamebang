@@ -66,6 +66,7 @@
 | 7 | 괴물 그림판 (**상상 놀이 안**) | `monster-maker` | 새로 만듦 — `추가 개발 앱/05_괴물그림판_앱제작의뢰서.md` |
 | 8 | 상상도화지 (**상상 놀이 안**) | `sangsang-dohwaji` | 새로 만듦 — `추가 개발 앱/06_상상도화지_앱제작의뢰서.md` |
 | 9 | 쏙쏙 퍼즐 (**상상 놀이 안**) | `puzzle` | 새로 만듦 — `추가 개발 앱/07_퍼즐맞추기_앱제작의뢰서.md` (5~10조각) |
+| 11 | 든든 영어 마을 (**메인 카드**) | `english-town` | 새로 만듦 — `추가 개발 앱/09_든든이영어마을_통합앱개발서.md` (놀이 5개) |
 | 10 | 알파벳 몬스터 (**상상 놀이 안**) | `alpha-monster` | 새로 만듦 — `추가 개발 앱/08_알파벳몬스터_개발계획서.md` (먹이 주기·찾아 주기 1~3단계) |
 
 - 쏙쏙 퍼즐의 가족 사진(`추가 개발 앱/퍼즐맞추기/`)은 아이 얼굴이 있어 **앱에 넣지 않음** → 부모 설정에서 태블릿 사진을 골라 그 기기 IndexedDB(`dundeuni-puzzle-family`)에만 저장. 기본 퍼즐은 상상도화지 그림으로 만든 그림 퍼즐 10개 + 내 그림.
@@ -80,6 +81,7 @@
 - 11차(앱개선 C): 쏙쏙 퍼즐 힌트 버튼은 처음엔 숨김 → 끌기 실패 연속 N번(부모 설정 `hintAt`, 기본 2·0=항상)이나 15초 가만히 있으면 등장, 스스로 2조각 맞추면 들어감. 누르면 길 안내 → 대신 넣기(동생 탭→탭은 바로 대신 넣기). 규칙은 `src/games/puzzle/hint.ts`, 레벨에는 대신 넣기(`helps`)만, 길 안내는 `guides`.
 - 11차(앱개선 B): 따라 쓰기 숫자(1~10, 기본편)를 다 쓰면 「숫자 친구 카드」(`openNumCard`, 데이터 `public/legacy/trace/numbers.json` — 세트 번갈아). 수 읽기는 `src/shared/numerals.ts`(복사본에도 같은 표). 1단계 복사본 `ddTune` 은 lang 이 en 이면 게임방 영어 목소리(`ddVoice.en()`·`enRate`). 부모 설정 `numCardEn`.
 - 11차(앱개선 D): 상상도화지 「🎣 낚시 놀이」 = `src/games/sangsang-dohwaji/fishing/`(lazy). 규칙 `fishing/logic.ts`(쓸어올리기·입질·부탁·양동이 놀이·레벨), 그림 `FishArt.tsx`(장난감 물고기 12종, 입 열림/닫힘 class), 화면 `Pond.tsx`(rAF 하나·transform 만), 데이터 `data/fishing.json`·`fishing-missions.json`, 저장 `dundeuni:dohwaji:fishing(:<아이>)`. 내 수족관 → 「내 물고기」 서랍(스티커 id `sea-<물고기>`). 세어 보기 결과는 `src/shared/NumberCard.tsx`. 「둘이 같이」 화면 나누기는 누가 놀까가 없어져서 만들지 않음.
+- 12차(2026-12-07): 메인 = 2×2(공룡나라·따라 쓰기·블록·**영어 마을**) + 맨 아래 넓은 상상 놀이(`registry.ts` 의 `wide`). 부모 설정 맨 위 「어떤 놀이를 많이 했을까?」 = `src/parent/usage.ts`(`dundeuni:usage`, 연 횟수는 `PlayClock` 이 셈, 게임 안 놀이는 `noteUse(게임, 놀이, 이름)`). 영어 마을 = `src/games/english-town/`: 단어 `data/words.json`(그림은 이모지), 규칙 `logic.ts`, 저장 `dundeuni:english:progress`(아이별)·`english:settings`(노는 사람 `who` 는 지도에서 고름 — 아기 모드·둘이 번갈아는 여기서만), 소리 `voice.ts`(녹음 `etw_*`·`etp_*` → `public/audio/en/` 파일 → TTS), 부모 `ParentEnglish.tsx`.
 - (4차까지) 메인 화면 카드는 6개 그대로. 7·8번은 `registry.ts` 의 `host` 로 다른 게임 안에 넣음 → 그 게임 첫 화면의 입구 버튼(`subDoor`, postMessage `dundeuni:open`)으로 열고, 집 버튼은 그 게임으로 돌아감.
 - `추가 개발 앱/` 폴더도 저장소 제외(의뢰서에 아이 실명). 의뢰서의 아이 이름은 코드에서 「형」「동생」(`hyeong`·`dong`)으로 씀.
 - 개발용 점검 페이지(`npm run dev` 에서만): `#/dev/monsters` · `#/dev/worlds` · `#/dev/stickers` · `#/dev/scene` · `#/dev/deco` · `#/dev/maker`

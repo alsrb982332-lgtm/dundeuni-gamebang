@@ -44,7 +44,7 @@ export default defineConfig(({ command, isPreview }) => ({
       },
       workbox: {
         /* 모든 게임의 그림·글꼴·코드를 미리 저장 (precache) */
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,json,txt}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,json,txt,mp3}'], // 12차: 영어 마을 녹음 파일(public/audio/en)도
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: 'index.html',
         navigateFallbackDenylist: [/\/legacy\//],
