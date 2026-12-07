@@ -1,0 +1,47 @@
+/* 오늘의 학습 · 우체통 · 마을 꾸미기 (영어 마을 지도 위) */
+.path { display: flex; align-items: center; gap: 10px; margin: 0 clamp(16px, 4vw, 44px) 4px; padding: 8px 16px; border-radius: 30px; background: rgba(255, 255, 255, .82); box-shadow: var(--sh-1) }
+.pathLabel { font-size: clamp(20px, 2.6vh, 26px); white-space: nowrap; color: #5A5F7A }
+.steps { flex: 1; display: flex; align-items: center; justify-content: center; gap: 0 }
+.stepWrap { display: flex; align-items: center }
+.step { position: relative; width: 96px; height: 96px; border-radius: 50%; background: #FFF8E1; box-shadow: var(--sh-2), inset 0 0 0 4px #F6D98A }
+.step:global(.pressing) { transform: scale(.95) }
+.stepDone { background: #E6F5DD; box-shadow: var(--sh-1), inset 0 0 0 4px #A8D88F }
+.stepIc { font-size: 46px; line-height: 1 }
+.check { position: absolute; right: -4px; bottom: -4px; width: 36px; height: 36px; border-radius: 50%; background: #6CBF57; color: #fff; font-size: 22px; display: grid; place-items: center; box-shadow: 0 0 0 3px #fff }
+.dash { width: clamp(18px, 4vw, 40px); height: 0; border-top: 6px dotted #E3C77E }
+.dashDone { border-top-color: #8CC56F }
+.gift { font-size: 50px; line-height: 1; filter: saturate(.8) }
+.giftOpen { animation: gift 1.2s ease 1 }
+@keyframes gift { 30% { transform: scale(1.25) rotate(-8deg) } 60% { transform: scale(1.1) rotate(6deg) } }
+
+.mailbox { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 34px; background: rgba(255, 255, 255, .72); box-shadow: var(--sh-2); padding: 8px; min-height: 120px }
+.mailbox:global(.pressing) { transform: scale(.96) }
+.mailSvg { height: 62%; max-height: 120px; width: auto; flex: 1 1 auto; min-height: 0 }
+.mailName { font-size: clamp(20px, 2.6vh, 26px) }
+.mailNew .mailSvg { animation: wiggle 1.6s ease-in-out 2 }
+@keyframes wiggle { 20% { transform: rotate(-6deg) } 40% { transform: rotate(5deg) } 60% { transform: rotate(-3deg) } }
+
+.overlay { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(59, 54, 81, .28); padding: 20px }
+.sheet { width: min(92vw, 620px); border-radius: 36px; background: #FFFBF2; box-shadow: var(--sh-3); padding: 28px 22px; display: flex; flex-direction: column; align-items: center; gap: 20px; animation: up .35s ease-out }
+@keyframes up { from { transform: translateY(24px); opacity: 0 } }
+.empty { font-size: 28px; text-align: center; line-height: 1.4 }
+.letter { width: 100%; min-height: 180px; border-radius: 24px; background: #fff; box-shadow: inset 0 0 0 4px #F7C9D1; display: grid; place-items: center; padding: 18px }
+.letterOpen { background: repeating-linear-gradient(#fff 0 46px, #F3E9F6 46px 48px) }
+.letterText { font-family: 'Jua', system-ui, sans-serif; font-size: clamp(34px, 5vh, 48px); color: #2E3350; text-align: center }
+.envs { display: flex; align-items: center; gap: 6px; font-size: 40px }
+.envOn { filter: none }
+.envOff { opacity: .25; filter: grayscale(1) }
+.envGift { font-size: 34px; margin-left: 8px }
+.sheetBtns { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center }
+.btn { min-height: 96px; padding: 0 30px; border-radius: 999px; background: #FFE27A; box-shadow: var(--sh-2); font-size: 28px }
+.btn:global(.pressing) { transform: translateY(3px) }
+.btnAlt { background: #BFE8F0 }
+
+.layer { position: absolute; inset: 0; pointer-events: none; z-index: 1 }
+.layerOn { pointer-events: auto; background: rgba(255, 255, 255, .25); z-index: 10; outline: 6px dashed rgba(242, 184, 75, .7); outline-offset: -10px; border-radius: 24px }
+.item { position: absolute; width: clamp(64px, 11vw, 96px); aspect-ratio: 1; transform: translate(-50%, -60%); touch-action: none }
+.layerOn .item { cursor: grab; filter: drop-shadow(0 4px 6px rgba(59, 54, 81, .25)) }
+.itemFresh { animation: hop 1s ease-in-out infinite alternate }
+@keyframes hop { to { transform: translate(-50%, -72%) } }
+.itemArt { width: 100%; height: 100% }
+.doneBtn { position: absolute; right: 20px; bottom: 20px; min-height: 96px; padding: 0 30px; border-radius: 999px; background: #FFE27A; box-shadow: var(--sh-2); font-size: 28px; pointer-events: auto }

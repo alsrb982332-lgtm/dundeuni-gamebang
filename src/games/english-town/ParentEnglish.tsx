@@ -1,11 +1,21 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Tap } from '../../shared/Tap'
 import { nameOf, useSettings } from '../../shared/settings'
 import { enVoices } from '../../shared/useVoice'
 import { unlockAudio } from '../../shared/sfx'
 import { CATEGORY_NAME, WORD_LIST, type Category } from './logic'
 import { englishSettings, englishStore, freshKid, hardWords, PLAY_NAME, type KidId, type PlayId } from './progress'
-import { hasWord, TRAIN_ORDER, word } from './logic'
+import { hasWord, SIGHT_LIST, TRAIN_ORDER, word } from './logic'
+import { BOOK_LIST, homePhrases, SONG_ROOM, TOPICS, VOWELS, type CourseId, type DayPlan } from './course'
+import { sayEn } from './voice'
+const PrintSheets = lazy(() => import('./print/PrintSheets'))
+const DAYS = ['일', '월', '화', '수', '목', '금', '토']
+const LEARN: [CourseId | '', string][] = [['', '자유 놀이'], ['library', '그림책'], ['blend', '소리 합치기'], ['talk', '전화 놀이'], ['sight', '자주 보는 단어'], ['plus', '파닉스 2단계'], ['song', '노래방']]
+/** 이번 주 월요일 ~ 일요일 날짜 이름 (YYYY-MM-DD) */
+function weekDays(now = new Date()) {
+  const mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7))
+  return Array.from({ length: 7 }, (_, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') })
+}
 
 /* 부모 설정 「든든 영어 마을」 (부모 설정을 열 때만 불러옴)
    한국어 뜻 켜기/끄기 · 놀이 단계 · 아이별 기록(만난 단어·별 3개·어려운 단어 Top 5·놀이별 횟수) · 단어 켜고 끄기 · 영어 소리 테스트 */
@@ -35,7 +45,7 @@ export default function ParentEnglish() {
   const app = useSettings()
   const es = englishSettings.use()
   const pr = englishStore.use()
-  const [open, setOpen] = useState<'' | 'words' | 'test'>('')
+  const [open, setOpen] = useState<'' | 'words' | 'test' | 'print'>('')
   const [armed, setArmed] = useState('')
   const set = englishSettings.patch
   const cats = [...new Set(WORD_LIST.map((w) => w.category))] as Category[]
@@ -50,6 +60,37 @@ export default function ParentEnglish() {
         둘이 번갈아는 풍선 팡·심부름만 되고, 다른 놀이는 형 난이도로 해요.
       </p>
 
+      <h3>확장 과정</h3>
+      <div className="name-row">파닉스 2단계 (sh·ch·th·ck)<Seg value={es.plusOpen ? 1 : 0} options={[[0, '🔒 잠금'], [1, '열기']]} onChange={(v) => set({ plusOpen: v === 1 })} /></div>
+      <div className="name-row">소리 합치기 단계<Seg value={es.blendFix} options={[[0, '자동'], [1, '1 합치기'], [2, '2 가족'], [3, '3 바꾸기'], [4, '4 고르기']]} onChange={(v) => set({ blendFix: v })} /></div>
+      <div className="name-row">그림책 레벨<Seg value={es.books} options={[['auto', '차례로 열기'], ['all', '모두 열기']]} onChange={(v) => set({ books: v })} /></div>
+      <p className="note">파닉스 2단계는 만 5세 이후용이라 처음엔 잠겨 있어요. 그림책 레벨 2·3은 앞 레벨 책을 2권 읽으면 열려요. 🎤 노래방은 {SONG_ROOM ? '켜져 있어요.' : '준비 중이라 아직 지도에 나오지 않아요.'}</p>
+      {(['hyeong', 'dong'] as KidId[]).map((k) => (
+        <div className="name-row" key={'en' + k}>
+          {nameOf(app, k)} 영어 이름
+          <input className="text-in" value={es.enName[k] ?? ''} placeholder="영어 철자 (비우면 한국어로)" maxLength={20} lang="en"
+            onChange={(e) => set({ enName: { ...es.enName, [k]: e.target.value.replace(/[^A-Za-z' -]/g, '') } })} />
+          <Tap className="toolbtn" onTap={() => { unlockAudio(); void sayEn(`My name is ${es.enName[k]?.trim() || 'Dundeuni'}.`) }}>🔊 들어 보기</Tap>
+        </div>
+      ))}
+      <p className="note">전화 놀이(「My name is ○○.」)·우체통 편지에서 영어 목소리가 읽을 이름이에요. 들어 보고 발음이 어색하면 철자를 바꿔 보세요 (이 태블릿에만 저장).</p>
+      <div className="name-row" style={{ flexWrap: 'wrap' }}>오늘의 학습 요일표
+        {[1, 2, 3, 4, 5, 6, 0].map((d) => (
+          <label key={d} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginRight: 8 }}>{DAYS[d]}
+            <select value={es.week[String(d)] ?? ''} onChange={(e) => set({ week: { ...es.week, [String(d)]: e.target.value as CourseId | '' } as DayPlan })} style={{ fontSize: 18, minHeight: 44 }}>
+              {LEARN.filter(([c]) => (c !== 'song' || SONG_ROOM) && (c !== 'plus' || es.plusOpen)).map(([c, n]) => <option key={c} value={c}>{n}</option>)}
+            </select>
+          </label>
+        ))}
+      </div>
+      <p className="note">요일마다 배우기 1개 + 복습 1개(별 적은 낱말이 많은 놀이)가 지도 위 「오늘 갈 길」로 나와요. 안 해도 다른 놀이는 자유롭고, 놓친 날은 쌓이지 않아요. 연속 일수는 아이 화면에 보이지 않아요.</p>
+      <div className="name-row">우체통 선물 메모
+        <input className="text-in" value={es.giftMemo} placeholder="예: 편지 10통이면 공원 나들이" maxLength={60} onChange={(e) => set({ giftMemo: e.target.value })} />
+      </div>
+      <p className="note">앱은 결제·실제 선물과 연결하지 않아요. 메모는 이 화면에서만 보여요. 편지 5통마다 앱 안의 마을 꾸미기 아이템(나무·그네·분수 …)을 받아요.</p>
+      <Tap className="toolbtn" onTap={() => setOpen(open === 'print' ? '' : 'print')}>🖨️ 활동지 인쇄 (A4 흑백 4종)</Tap>
+      {open === 'print' && <Suspense fallback={null}><PrintSheets onClose={() => setOpen('')} /></Suspense>}
+
       {(['hyeong', 'dong'] as KidId[]).map((k) => {
         const kd = { ...freshKid(), ...pr.kids[k] }
         const st = kd.words
@@ -60,9 +101,15 @@ export default function ParentEnglish() {
           <div key={k} className="note" style={{ background: 'var(--chip)', borderRadius: 16, padding: '10px 14px', margin: '8px 0' }}>
             <b>{nameOf(app, k)}</b> — 만난 단어 {metN}개 · 별 3개 {three.length}개 · 끝낸 판 {kd.rounds}번
             {k === 'hyeong' && <> · 풍선 {kd.balloonLevel}단계 · 심부름 {kd.errandLevel}단계 · 기차 다음 글자 {TRAIN_ORDER[kd.trainAt % TRAIN_ORDER.length].toUpperCase()}</>}
-            <br />놀이별: {(Object.keys(PLAY_NAME) as PlayId[]).map((p) => `${PLAY_NAME[p]} ${kd.plays[p] ?? 0}`).join(' · ')}
+            <br />놀이별: {(Object.keys(PLAY_NAME) as PlayId[]).filter((p) => (p !== 'song' || SONG_ROOM) && (p !== 'plus' || es.plusOpen)).map((p) => `${PLAY_NAME[p]} ${kd.plays[p] ?? 0}`).join(' · ')}
             {three.length > 0 && <><br />⭐⭐⭐ {three.map((id) => word(id).en).join(', ')}</>}
-            {hard.length > 0 && <><br />어려워하는 단어: {hard.map((id) => `${word(id).en}(${word(id).ko}) ${st[id].miss}번`).join(', ')}</>}
+            {hard.length > 0 && <><br />어려워하는 단어: {hard.map((id) => `${word(id).en}(${word(id).ko || '자주 보는 단어'}) ${st[id].miss}번`).join(', ')}</>}
+            <br />📚 읽은 그림책: {BOOK_LIST.filter((b) => kd.books[b.id]).map((b) => `${b.title} ${kd.books[b.id]}번`).join(', ') || '아직 없음'}
+            <br />👀 자주 보는 단어: 익힌 단어(별 2개 이상) {SIGHT_LIST.filter((w) => (st[w.id]?.s ?? 0) >= 2).length} / {SIGHT_LIST.length}
+            <br />🏭 소리 합치기: {es.blendFix || kd.blendStage}단계 · 모음 {VOWELS.slice(0, kd.blendVowels).join(' ')}{es.plusOpen ? ` · 파닉스 2단계 ${kd.plusAt}판` : ''}
+            <br />📞 전화 놀이: {TOPICS.map((t) => `${t.title} ${kd.talks[t.id] ?? 0}`).join(' · ')}
+            {k === 'hyeong' && <><br />🗓️ 이번 주 오늘의 학습: {weekDays().map((d, i) => `${DAYS[(i + 1) % 7]}${kd.dailyDays.includes(d) ? '✔' : '·'}`).join(' ')} · 우체통 편지 {kd.letters}통{es.giftMemo ? ` (메모: ${es.giftMemo})` : ''}
+              <br />💬 이번 주 집에서 해 볼 말: {homePhrases(kd.week.talks, kd.week.books, () => 0.3).map((p) => `「${p}」`).join(' ')}</>}
             <br />
             <Tap className="toolbtn" onTap={() => {
               if (armed !== k) { setArmed(k); setTimeout(() => setArmed(''), 3000); return }
