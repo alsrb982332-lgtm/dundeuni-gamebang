@@ -1,138 +1,157 @@
 {
-  "version": 1,
-  "_설명": "과정 C 그림책 도서관 — 모두 새로 쓴 오리지널 그림책 12권(레벨별 4권). 한 쪽에 문장 하나(6단어 이내). art = 그림(words.json 낱말 id · 이모지 · dun=든든이), blank = 「같이 읽자」에서 아이가 그림을 눌러 읽는 낱말. 마지막 쪽은 작은 반전. 책에 쓰는 낱말은 words.json + sight-words.json + 아래 extra 안에서만",
-  "extra": ["where", "under", "what", "hello", "good", "night", "this", "an", "oh", "little", "sky"],
+  "version": 2,
+  "_설명": "과정 C 그림책 도서관 — 18차(2026-12-08) 「살아 있는 그림책」으로 새로 씀: 오리지널 그림책 12권(레벨별 4권). 쪽마다 배경(scene)·우리말(ko)·만지기 놀이(do). q = 넘기기 전 질문(덮개 flap 을 열면 t 가 나옴). do: count 세기 · feed 먹여 주기 · give 건네주기 · act 따라 하기(act·doKo) · magic 눌러서 바뀌기(into·gray) · sleep 재우기 · zoom 출발. no = 거절(먹지 않음·가지 않음). art = 그림(words.json 낱말 id · 이모지 · dun=든든이 · me=아이 아바타). blank = 「같이 읽자」에서 아이가 그림을 눌러 읽는 낱말. 책에 쓰는 낱말은 words.json + sight-words.json + 아래 extra 안에서만. 이모지는 오래된 태블릿에서도 나오는 것만",
+  "extra": [
+    "where", "under", "behind", "what", "who", "hello", "good", "night", "this", "an", "oh", "little", "sky", "up", "out", "now", "me", "am", "have", "how", "today", "together",
+    "peekaboo", "meow", "woof", "quack", "oink", "moo", "ribbit", "tweet", "twinkle", "splash", "buzz", "beep", "vroom", "choo", "whoosh", "brr", "zzz", "shh", "yay", "yum", "yuck", "gulp", "pop", "drip", "drop",
+    "count", "hungry", "full", "please", "thank", "love", "rainbow",
+    "like", "jump", "fly", "swim", "stomp", "roar", "sleep", "hug",
+    "let", "raining", "umbrella",
+    "seed", "shine", "growing", "wait", "bee",
+    "boat", "plane",
+    "sunny", "cloud", "cloudy", "rainy", "windy", "snowy", "cold",
+    "birthday", "gift", "make", "wish", "blow", "happy"
+  ],
   "books": [
     {
-      "id": "i-see", "level": 1, "title": "I See", "cover": "cat", "color": "#FFD9DE",
+      "id": "peekaboo", "level": 1, "title": "Peekaboo!", "ko": "까꿍! 누구일까?", "cover": "🙈", "color": "#FFD9DE", "scene": "meadow",
       "pages": [
-        { "t": "I see a cat.", "art": ["cat"], "blank": "cat" },
-        { "t": "I see a dog.", "art": ["dog"], "blank": "dog" },
-        { "t": "I see a duck.", "art": ["duck"], "blank": "duck" },
-        { "t": "I see a pig.", "art": ["pig"], "blank": "pig" },
-        { "t": "I see a cow.", "art": ["cow"], "blank": "cow" },
-        { "t": "I see a big elephant!", "art": ["elephant"], "blank": "elephant", "big": true }
+        { "q": "Peekaboo! Who is it?", "qko": "까꿍! 누구일까?", "flap": "🌳", "t": "A cat! Meow!", "ko": "고양이야! 야옹!", "art": ["cat"], "blank": "cat" },
+        { "q": "Peekaboo! Who is it?", "qko": "까꿍! 누구일까?", "flap": "📦", "t": "A dog! Woof!", "ko": "강아지야! 멍멍!", "art": ["dog"], "blank": "dog" },
+        { "q": "Peekaboo! Who is it?", "qko": "까꿍! 누구일까?", "flap": "🌾", "t": "A duck! Quack!", "ko": "오리야! 꽥꽥!", "art": ["duck"], "blank": "duck", "scene": "pond" },
+        { "q": "Peekaboo! Who is it?", "qko": "까꿍! 누구일까?", "flap": "🚪", "t": "A pig! Oink!", "ko": "돼지야! 꿀꿀!", "art": ["pig"], "blank": "pig", "scene": "farm" },
+        { "q": "Peekaboo! Who is it?", "qko": "까꿍! 누구일까?", "flap": "⛺", "t": "A cow! Moo!", "ko": "소야! 음매!", "art": ["cow"], "blank": "cow", "scene": "farm" },
+        { "q": "Peekaboo! Who is it?", "qko": "까꿍! 누구일까?", "flap": "🎁", "t": "It is me! Hello!", "ko": "나야, 든든이! 안녕!", "art": ["dun"], "blank": "hello", "big": true }
       ]
     },
     {
-      "id": "i-like", "level": 1, "title": "I Like", "cover": "apple", "color": "#FFE7B8",
+      "id": "count", "level": 1, "title": "One, Two, Three!", "ko": "하나, 둘, 셋!", "cover": "num-three", "color": "#CDEBF5", "scene": "pond",
       "pages": [
-        { "t": "I like apples.", "art": ["apple", "apple", "apple"], "blank": "apples" },
-        { "t": "I like bananas.", "art": ["banana", "banana"], "blank": "bananas" },
-        { "t": "I like grapes.", "art": ["grape"], "blank": "grapes" },
-        { "t": "I like cookies.", "art": ["cookie", "cookie", "cookie"], "blank": "cookies" },
-        { "t": "I like milk.", "art": ["milk"], "blank": "milk" },
-        { "t": "And I like you!", "art": ["dun", "🤗"], "blank": "you" }
+        { "t": "One duck. Quack!", "ko": "오리 한 마리. 꽥!", "art": ["duck"], "blank": "duck", "do": "count" },
+        { "t": "Two frogs. Ribbit!", "ko": "개구리 두 마리. 개굴!", "art": ["frog", "frog"], "blank": "frogs", "do": "count" },
+        { "t": "Three fish. Splash!", "ko": "물고기 세 마리. 첨벙!", "art": ["fish", "fish", "fish"], "blank": "fish", "do": "count" },
+        { "t": "Four birds. Tweet!", "ko": "새 네 마리. 짹짹!", "art": ["bird", "bird", "bird", "bird"], "blank": "birds", "do": "count", "scene": "sky" },
+        { "t": "Five stars. Twinkle!", "ko": "별 다섯 개. 반짝!", "art": ["star", "star", "star", "star", "star"], "blank": "stars", "do": "count", "scene": "night" },
+        { "t": "Can you count? Yes, I can!", "ko": "너도 셀 수 있니? 응, 할 수 있어!", "art": ["dun", "me"], "blank": "yes", "big": true, "scene": "meadow" }
       ]
     },
     {
-      "id": "look", "level": 1, "title": "Look!", "cover": "bus", "color": "#CDEBF5",
+      "id": "yum", "level": 1, "title": "Yum Yum!", "ko": "냠냠! 배고픈 든든이", "cover": "cookie", "color": "#FFE7B8", "scene": "kitchen",
       "pages": [
-        { "t": "Look! A bus.", "art": ["bus"], "blank": "bus" },
-        { "t": "Look! A car.", "art": ["car"], "blank": "car" },
-        { "t": "Look! A train.", "art": ["train"], "blank": "train" },
-        { "t": "Look! A bird.", "art": ["bird"], "blank": "bird" },
-        { "t": "Look! A star.", "art": ["star"], "blank": "star" },
-        { "t": "Look! A big ball!", "art": ["ball"], "blank": "ball", "big": true }
+        { "t": "I am hungry!", "ko": "배고파!", "art": ["dun"], "blank": "hungry" },
+        { "t": "An apple, please. Yum!", "ko": "사과 주세요. 냠냠!", "art": ["dun", "apple"], "blank": "apple", "do": "feed" },
+        { "t": "A banana, please. Yum!", "ko": "바나나 주세요. 냠냠!", "art": ["dun", "banana"], "blank": "banana", "do": "feed" },
+        { "t": "Cookies, please. Yum, yum!", "ko": "과자 주세요. 냠냠!", "art": ["dun", "cookie", "cookie"], "blank": "cookies", "do": "feed" },
+        { "t": "Milk, please. Gulp, gulp!", "ko": "우유 주세요. 꿀꺽꿀꺽!", "art": ["dun", "milk"], "blank": "milk", "do": "feed" },
+        { "t": "A sock? No, no! Yuck!", "ko": "양말? 안 돼, 안 돼! 웩!", "art": ["dun", "sock"], "blank": "sock", "do": "feed", "no": true },
+        { "t": "I am full. Thank you!", "ko": "배불러. 고마워!", "art": ["dun", "❤️"], "blank": "you", "big": true }
       ]
     },
     {
-      "id": "colors", "level": 1, "title": "I See Colors", "cover": "color-red", "color": "#E3F3D8",
+      "id": "color-magic", "level": 1, "title": "Color Magic", "ko": "눌러서 색칠 마법", "cover": "🌈", "color": "#E3F3D8", "scene": "park",
       "pages": [
-        { "t": "I see a red apple.", "art": ["apple"], "blank": "red" },
-        { "t": "I see a yellow banana.", "art": ["banana"], "blank": "yellow" },
-        { "t": "I see a green frog.", "art": ["frog"], "blank": "green" },
-        { "t": "I see a blue car.", "art": ["🚙"], "blank": "blue" },
-        { "t": "I see an orange fish.", "art": ["🐠"], "blank": "orange" },
-        { "t": "I see a pink cow!", "art": ["cow", "color-pink"], "blank": "pink" }
+        { "t": "The apple is red.", "ko": "사과는 빨간색.", "art": ["apple"], "blank": "red", "do": "magic", "gray": true },
+        { "t": "The banana is yellow.", "ko": "바나나는 노란색.", "art": ["banana"], "blank": "yellow", "do": "magic", "gray": true },
+        { "t": "The frog is green.", "ko": "개구리는 초록색.", "art": ["frog"], "blank": "green", "do": "magic", "gray": true },
+        { "t": "The car is blue.", "ko": "자동차는 파란색.", "art": ["🚙"], "blank": "blue", "do": "magic", "gray": true, "scene": "road" },
+        { "t": "The fish is orange.", "ko": "물고기는 주황색.", "art": ["🐠"], "blank": "orange", "do": "magic", "gray": true, "scene": "sea" },
+        { "t": "Look! A rainbow!", "ko": "봐! 무지개야!", "art": ["☁️"], "into": ["🌈"], "blank": "rainbow", "do": "magic", "big": true, "scene": "sky" }
       ]
     },
     {
-      "id": "my-room", "level": 2, "title": "My Room", "cover": "bed", "color": "#EBE3FB",
+      "id": "where-dog", "level": 2, "title": "Where Is My Dog?", "ko": "우리 강아지 어디 있지?", "cover": "🐾", "color": "#EBE3FB", "scene": "room",
       "pages": [
-        { "t": "This is my bed.", "art": ["bed"], "blank": "bed" },
-        { "t": "This is my ball.", "art": ["ball"], "blank": "ball" },
-        { "t": "This is my book.", "art": ["book"], "blank": "book" },
-        { "t": "This is my toy.", "art": ["toy"], "blank": "toy" },
-        { "t": "This is my hat.", "art": ["hat"], "blank": "hat" },
-        { "t": "Oh! This is my dog!", "art": ["bed", "dog"], "blank": "dog" }
+        { "t": "Where is my dog?", "ko": "우리 강아지 어디 있지?", "art": ["🐾", "🐾"], "blank": "dog" },
+        { "q": "Is it in the box?", "qko": "상자 안에 있을까?", "flap": "📦", "t": "No! It is a ball.", "ko": "아니! 공이야.", "art": ["ball"], "blank": "ball" },
+        { "q": "Is it under the bed?", "qko": "침대 밑에 있을까?", "flap": "🛏️", "t": "No! It is a shoe.", "ko": "아니! 신발이야.", "art": ["shoe"], "blank": "shoe" },
+        { "q": "Is it behind the door?", "qko": "문 뒤에 있을까?", "flap": "🚪", "t": "No! It is a cat.", "ko": "아니! 고양이야.", "art": ["cat"], "blank": "cat" },
+        { "q": "Is it in the hat?", "qko": "모자 안에 있을까?", "flap": "👒", "t": "No! It is a frog!", "ko": "아니! 개구리야!", "art": ["frog"], "blank": "frog" },
+        { "q": "Is it under the tree?", "qko": "나무 밑에 있을까?", "flap": "🌳", "t": "Yes! I see my dog!", "ko": "찾았다! 우리 강아지!", "art": ["dog"], "blank": "dog", "big": true, "scene": "meadow" },
+        { "t": "I love you, my dog!", "ko": "사랑해, 우리 강아지!", "art": ["me", "dog", "❤️"], "blank": "love", "scene": "meadow" }
       ]
     },
     {
-      "id": "my-face", "level": 2, "title": "This Is Me", "cover": "dun", "color": "#FFE1CC",
+      "id": "i-can", "level": 2, "title": "I Can Jump!", "ko": "동물처럼 따라 해요", "cover": "frog", "color": "#D8F0E0", "scene": "meadow",
       "pages": [
-        { "t": "This is my eye.", "art": ["eye"], "blank": "eye" },
-        { "t": "This is my nose.", "art": ["nose"], "blank": "nose" },
-        { "t": "This is my mouth.", "art": ["mouth"], "blank": "mouth" },
-        { "t": "This is my ear.", "art": ["ear"], "blank": "ear" },
-        { "t": "This is my hand.", "art": ["hand"], "blank": "hand" },
-        { "t": "And this is my foot!", "art": ["foot", "dun"], "blank": "foot" }
+        { "t": "I can jump like a frog!", "ko": "개구리처럼 폴짝 뛸 수 있어!", "art": ["frog"], "blank": "frog", "do": "act", "act": "jump", "doKo": "폴짝폴짝 뛰어 볼까?", "scene": "pond" },
+        { "t": "I can fly like a bird!", "ko": "새처럼 훨훨 날 수 있어!", "art": ["bird"], "blank": "bird", "do": "act", "act": "fly", "doKo": "팔을 펴고 훨훨 날아 볼까?", "scene": "sky" },
+        { "t": "I can swim like a fish!", "ko": "물고기처럼 헤엄칠 수 있어!", "art": ["fish"], "blank": "fish", "do": "act", "act": "swim", "doKo": "팔을 저어서 헤엄쳐 볼까?", "scene": "sea" },
+        { "t": "I can stomp like an elephant!", "ko": "코끼리처럼 쿵쿵 걸을 수 있어!", "art": ["elephant"], "blank": "elephant", "do": "act", "act": "stomp", "doKo": "쿵쿵 발을 굴러 볼까?" },
+        { "t": "I can roar like a lion!", "ko": "사자처럼 어흥 할 수 있어!", "art": ["lion"], "blank": "lion", "do": "act", "act": "roar", "doKo": "크게 어흥! 해 볼까?" },
+        { "t": "I can sleep like a bear. Shh!", "ko": "곰처럼 쿨쿨 잘 수 있어. 쉿!", "art": ["bear"], "blank": "bear", "do": "act", "act": "sleep", "doKo": "눈을 감고 쿨쿨 자 볼까?", "scene": "night" },
+        { "t": "And I can hug you!", "ko": "그리고 너를 꼭 안아 줄 수 있어!", "art": ["me", "dun"], "blank": "hug", "do": "act", "act": "hug", "doKo": "엄마 아빠를 꼭 안아 줘!", "big": true, "scene": "room" }
       ]
     },
     {
-      "id": "what-color", "level": 2, "title": "The Frog Is Green", "cover": "frog", "color": "#D8F1E6",
+      "id": "go-out", "level": 2, "title": "Let's Go Out!", "ko": "든든이 옷 입혀 주기", "cover": "hat", "color": "#FFE3CC", "scene": "room",
       "pages": [
-        { "t": "The apple is red.", "art": ["apple"], "blank": "red" },
-        { "t": "The banana is yellow.", "art": ["banana"], "blank": "yellow" },
-        { "t": "The frog is green.", "art": ["frog"], "blank": "green" },
-        { "t": "The milk is white.", "art": ["milk"], "blank": "white" },
-        { "t": "The sky is blue.", "art": ["sun", "color-blue"], "blank": "blue" },
-        { "t": "Oh! The dog is pink!", "art": ["dog", "color-pink"], "blank": "pink" }
+        { "t": "Let's go out!", "ko": "밖에 나가자!", "art": ["dun", "🚪"], "blank": "out" },
+        { "t": "My hat, please.", "ko": "모자 주세요.", "art": ["dun", "hat"], "blank": "hat", "do": "give" },
+        { "t": "My socks, please.", "ko": "양말 주세요.", "art": ["dun", "sock", "sock"], "blank": "socks", "do": "give" },
+        { "t": "My shoes, please.", "ko": "신발 주세요.", "art": ["dun", "shoe", "shoe"], "blank": "shoes", "do": "give" },
+        { "t": "Oh no! It is raining!", "ko": "어머! 비가 와요!", "art": ["🌧️", "dun"], "blank": "raining", "scene": "rain" },
+        { "t": "My umbrella, please!", "ko": "우산 주세요!", "art": ["dun", "☂️"], "blank": "umbrella", "do": "give", "scene": "rain" },
+        { "t": "Now let's go! Splash, splash!", "ko": "이제 가자! 첨벙첨벙!", "art": ["dun", "☔"], "blank": "splash", "big": true, "scene": "rain" }
       ]
     },
     {
-      "id": "my-pets", "level": 2, "title": "My Pets", "cover": "fish", "color": "#D6EAFB",
+      "id": "good-night", "level": 2, "title": "Good Night!", "ko": "모두 잘 자", "cover": "moon", "color": "#D6DDF5", "scene": "night",
       "pages": [
-        { "t": "This is my fish.", "art": ["fish"], "blank": "fish" },
-        { "t": "The fish is little.", "art": ["fish"], "blank": "little" },
-        { "t": "This is my bird.", "art": ["bird"], "blank": "bird" },
-        { "t": "The bird is yellow.", "art": ["🐤"], "blank": "yellow" },
-        { "t": "This is my frog.", "art": ["frog"], "blank": "frog" },
-        { "t": "The frog is big!", "art": ["frog"], "blank": "big", "big": true }
+        { "t": "Look! The moon is up.", "ko": "봐! 달님이 떴어.", "art": ["moon"], "blank": "moon" },
+        { "t": "Good night, cat.", "ko": "잘 자, 고양이야.", "art": ["cat"], "blank": "cat", "do": "sleep" },
+        { "t": "Good night, dog.", "ko": "잘 자, 강아지야.", "art": ["dog"], "blank": "dog", "do": "sleep" },
+        { "t": "Good night, duck.", "ko": "잘 자, 오리야.", "art": ["duck"], "blank": "duck", "do": "sleep" },
+        { "t": "Good night, little bear.", "ko": "잘 자, 아기 곰아.", "art": ["bear"], "blank": "bear", "do": "sleep" },
+        { "t": "Good night, stars.", "ko": "잘 자, 별님들.", "art": ["star", "star", "star"], "blank": "stars", "do": "sleep" },
+        { "t": "Good night, me. Zzz…", "ko": "잘 자, 나. 쿨쿨…", "art": ["me"], "blank": "night", "do": "sleep", "big": true }
       ]
     },
     {
-      "id": "where-duck", "level": 3, "title": "Where Is the Duck?", "cover": "duck", "color": "#FFF2B3",
+      "id": "seed", "level": 3, "title": "Little Seed", "ko": "작은 씨앗이 자라요", "cover": "🌱", "color": "#E6F4D6", "scene": "garden",
       "pages": [
-        { "t": "Where is the duck?", "art": ["dun", "❓"], "blank": "duck" },
-        { "t": "Is it in the box? No!", "art": ["box"], "blank": "box" },
-        { "t": "Is it on the bed? No!", "art": ["bed"], "blank": "bed" },
-        { "t": "Is it under the chair? No!", "art": ["chair"], "blank": "chair" },
-        { "t": "Is it in the cup? No!", "art": ["cup"], "blank": "cup" },
-        { "t": "Look! It is on my head!", "art": ["dun", "duck"], "blank": "head" }
+        { "t": "I have a little seed.", "ko": "나는 작은 씨앗이 있어.", "art": ["🌰"], "blank": "seed" },
+        { "t": "Sun, please! Shine, shine.", "ko": "햇님, 비춰 주세요! 반짝반짝.", "art": ["☀️", "🌰"], "into": ["☀️", "🌱"], "blank": "sun", "do": "magic" },
+        { "t": "Water, please! Drip, drop.", "ko": "물 주세요! 똑똑.", "art": ["💧", "🌱"], "into": ["💧", "🌿"], "blank": "water", "do": "magic" },
+        { "t": "It is growing. Wait, wait!", "ko": "쑥쑥 자라요. 기다려, 기다려!", "art": ["🌿"], "blank": "growing" },
+        { "t": "Pop! A flower!", "ko": "펑! 꽃이 피었어!", "art": ["🌿"], "into": ["flower"], "blank": "flower", "do": "magic", "big": true },
+        { "t": "Hello, bee! Buzz, buzz!", "ko": "안녕, 꿀벌아! 윙윙!", "art": ["flower", "🐝"], "blank": "bee" },
+        { "t": "Thank you, sun and water!", "ko": "고마워, 햇님이랑 물!", "art": ["☀️", "💧", "flower"], "blank": "water" }
       ]
     },
     {
-      "id": "go-go", "level": 3, "title": "Go, Go, Go!", "cover": "car", "color": "#FFDCCB",
+      "id": "beep-go", "level": 3, "title": "Beep Beep, Go!", "ko": "부릉부릉 출발!", "cover": "bus", "color": "#CDEBF5", "scene": "road",
       "pages": [
-        { "t": "The bus can go. Go, bus!", "art": ["bus"], "blank": "bus" },
-        { "t": "The car can go. Go, car!", "art": ["car"], "blank": "car" },
-        { "t": "The train can go. Go, train!", "art": ["train"], "blank": "train" },
-        { "t": "The horse can go. Go, horse!", "art": ["horse"], "blank": "horse" },
-        { "t": "Can the cow go? No!", "art": ["cow", "💤"], "blank": "cow" },
-        { "t": "We can go! Go, go, go!", "art": ["dun", "bus"], "blank": "we" }
+        { "t": "The bus can go. Beep, beep!", "ko": "버스가 가요. 빵빵!", "art": ["bus"], "blank": "bus", "do": "zoom" },
+        { "t": "The car can go. Vroom!", "ko": "자동차가 가요. 부릉!", "art": ["car"], "blank": "car", "do": "zoom" },
+        { "t": "The train can go. Choo choo!", "ko": "기차가 가요. 칙칙폭폭!", "art": ["train"], "blank": "train", "do": "zoom" },
+        { "t": "The boat can go. Splash!", "ko": "배가 가요. 첨벙!", "art": ["⛵"], "blank": "boat", "do": "zoom", "scene": "sea" },
+        { "t": "The plane can fly. Whoosh!", "ko": "비행기가 날아요. 슝!", "art": ["✈️"], "blank": "plane", "do": "zoom", "scene": "sky" },
+        { "t": "Can the cow go? No! Moo!", "ko": "소도 갈까? 아니! 음매!", "art": ["cow"], "blank": "cow", "do": "zoom", "no": true, "scene": "farm" },
+        { "t": "We can go together!", "ko": "우리 같이 가자!", "art": ["me", "dun", "🚲"], "blank": "together", "big": true }
       ]
     },
     {
-      "id": "good-night", "level": 3, "title": "Good Night", "cover": "moon", "color": "#DCDDF7",
+      "id": "weather", "level": 3, "title": "Hello, Weather!", "ko": "오늘 날씨는?", "cover": "⛅", "color": "#DCEFFA", "scene": "sky",
       "pages": [
-        { "t": "I see the moon. Hello, moon!", "art": ["moon"], "blank": "moon" },
-        { "t": "I see a star. Hello, star!", "art": ["star"], "blank": "star" },
-        { "t": "I see a tree. Hello, tree!", "art": ["tree"], "blank": "tree" },
-        { "t": "I see a bird. Hello, bird!", "art": ["bird"], "blank": "bird" },
-        { "t": "I see my bed. Yes!", "art": ["bed"], "blank": "bed" },
-        { "t": "Good night, moon. Good night!", "art": ["moon", "dun"], "blank": "moon" }
+        { "t": "It is sunny. Hello, sun!", "ko": "해가 쨍쨍. 안녕, 햇님!", "art": ["sun"], "blank": "sun" },
+        { "t": "It is cloudy. Hello, cloud!", "ko": "구름이 꼈어. 안녕, 구름아!", "art": ["☀️"], "into": ["⛅"], "blank": "cloudy", "do": "magic" },
+        { "t": "It is rainy. Drip, drop!", "ko": "비가 와요. 똑똑!", "art": ["☁️"], "into": ["🌧️"], "blank": "rainy", "do": "magic", "scene": "rain" },
+        { "t": "It is windy. Whoosh!", "ko": "바람이 불어요. 쌩!", "art": ["tree"], "into": ["tree", "🍃", "🍃"], "blank": "windy", "do": "magic", "scene": "meadow" },
+        { "t": "It is snowy. Brr, cold!", "ko": "눈이 와요. 으, 추워!", "art": ["☁️"], "into": ["❄️", "⛄"], "blank": "snowy", "do": "magic", "scene": "snow" },
+        { "t": "Look! A rainbow!", "ko": "봐! 무지개야!", "art": ["⛅"], "into": ["🌈"], "blank": "rainbow", "do": "magic", "big": true },
+        { "t": "How is the sky today?", "ko": "오늘 하늘은 어때? 창밖을 봐!", "art": ["dun"], "blank": "sky" }
       ]
     },
     {
-      "id": "big-box", "level": 3, "title": "What Is in the Box?", "cover": "box", "color": "#F3E6D3",
+      "id": "birthday", "level": 3, "title": "Happy Birthday!", "ko": "든든이 생일 잔치", "cover": "🎂", "color": "#FBE0EC", "scene": "party",
       "pages": [
-        { "t": "A big box! What is in it?", "art": ["box"], "blank": "box", "big": true },
-        { "t": "Is it a cat? No!", "art": ["box", "cat"], "blank": "cat" },
-        { "t": "Is it a dog? No!", "art": ["box", "dog"], "blank": "dog" },
-        { "t": "Is it a pig? No!", "art": ["box", "pig"], "blank": "pig" },
-        { "t": "Is it a ball? No!", "art": ["box", "ball"], "blank": "ball" },
-        { "t": "Look! It is a giraffe!", "art": ["box", "giraffe"], "blank": "giraffe", "big": true }
+        { "t": "It is my birthday!", "ko": "오늘은 내 생일!", "art": ["dun", "🎂"], "blank": "birthday" },
+        { "q": "What is in the gift?", "qko": "선물 안에 뭐가 있을까?", "flap": "🎁", "t": "A ball! Thank you, cat!", "ko": "공이야! 고마워, 고양아!", "art": ["ball", "cat"], "blank": "ball" },
+        { "q": "What is in the gift?", "qko": "선물 안에 뭐가 있을까?", "flap": "🎁", "t": "A book! Thank you, dog!", "ko": "책이야! 고마워, 강아지야!", "art": ["book", "dog"], "blank": "book" },
+        { "q": "What is in the gift?", "qko": "선물 안에 뭐가 있을까?", "flap": "🎁", "t": "A toy! Thank you, duck!", "ko": "장난감이야! 고마워, 오리야!", "art": ["toy", "duck"], "blank": "toy" },
+        { "q": "What is in the gift?", "qko": "선물 안에 뭐가 있을까?", "flap": "🎁", "t": "A hat! Thank you, pig!", "ko": "모자야! 고마워, 돼지야!", "art": ["hat", "pig"], "blank": "hat" },
+        { "t": "Make a wish. Blow!", "ko": "소원을 빌고, 후~ 불어!", "art": ["🎂"], "into": ["🍰", "✨"], "blank": "wish", "do": "magic" },
+        { "t": "Happy birthday to me! Yay!", "ko": "생일 축하해, 나! 야호!", "art": ["dun", "🎉"], "blank": "birthday", "big": true }
       ]
     }
   ]

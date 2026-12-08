@@ -9,7 +9,9 @@ export const PH_LINES: Record<string, string> = {
   ...Object.fromEntries(TRAIN_ORDER.map((l) => { const t = trainLetter(l); return ['etp_' + l, `${l.toUpperCase()}… ${t.words[0]?.en ?? ''}`] })),
   ...Object.fromEntries(PLUS.map((g) => ['etp_' + g.id, `${g.id}… ${g.hint}`])),
 }
-export const BOOK_LINES: Record<string, string> = Object.fromEntries(BOOK_LIST.flatMap((b) => b.pages.map((p, i) => ['etb_' + b.id + '_' + i, p.t])))
+export const BOOK_LINES: Record<string, string> = Object.fromEntries(BOOK_LIST.flatMap((b) => b.pages.flatMap((p, i) => [
+  ...(p.q ? [['etb_' + b.id + '_' + i + '_q', p.q]] : []), ['etb_' + b.id + '_' + i, p.t],
+] as [string, string][])))
 export const TALK_LINES: Record<string, string> = Object.fromEntries(TOPICS.flatMap((t) => t.turns.flatMap((x, i) => [
   ['ett_' + t.id + '_' + i + '_q', x.q], ['ett_' + t.id + '_' + i + '_r', x.r],
 ]).filter(([, s]) => !s.includes('{name}'))))

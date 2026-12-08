@@ -33,8 +33,16 @@ export function wordByEn(en: string): Word | undefined {
 }
 
 /* ---------- 과정 C: 그림책 ---------- */
-export type Page = { t: string; art: string[]; blank: string; big?: boolean }
-export type Book = { id: string; level: number; title: string; cover: string; color: string; pages: Page[] }
+/** 18차 「살아 있는 그림책」: 쪽마다 배경(scene)·우리말(ko)·만지기 놀이(do) — data/books.json 맨 위 설명 참고 */
+export type BookDo = 'count' | 'feed' | 'give' | 'act' | 'magic' | 'sleep' | 'zoom'
+export type Page = {
+  t: string; art: string[]; blank: string; big?: boolean
+  ko?: string; scene?: string
+  /** 넘기기 전 질문 + 덮개(flap): 덮개를 열면 t 가 나옴 */
+  q?: string; qko?: string; flap?: string
+  do?: BookDo; act?: string; doKo?: string; into?: string[]; gray?: boolean; no?: boolean
+}
+export type Book = { id: string; level: number; title: string; ko?: string; cover: string; color: string; scene?: string; pages: Page[] }
 export const BOOK_LIST = BOOKS.books as Book[]
 export const BOOK_EXTRA = BOOKS.extra
 export const bookById = (id: string) => BOOK_LIST.find((b) => b.id === id)
@@ -57,15 +65,23 @@ export function splitBlank(p: Page): { before: string; blank: string; after: str
   if (i < 0) return { before: p.t, blank: '', after: '' }
   return { before: toks.slice(0, i).map((x) => x.w).join(' '), blank: toks[i].w, after: toks.slice(i + 1).map((x) => x.w).join(' ') }
 }
-/** 빈칸 낱말의 그림 (낱말이면 그 그림, 아니면 그 쪽 그림) */
-export function blankPic(p: Page) {
+/** 빈칸 낱말의 그림 이름표 (낱말이면 그 낱말, 아니면 그 쪽 마지막 그림 — 든든이·아바타일 수도 있음) */
+export function blankTok(p: Page) {
   const w = wordByEn(p.blank)
-  return w && w.category !== 'sight' ? w.pic : picOf(p.art[p.art.length - 1])
+  if (w && w.category !== 'sight') return w.id
+  const art = p.into ?? p.art
+  return art[art.length - 1]
 }
+export const blankPic = (p: Page) => picOf(blankTok(p))
+/** 책 한 권에서 읽는 모든 문장 (질문 → 본문) */
+export const bookTexts = (b: Book) => b.pages.flatMap((p) => (p.q ? [p.q, p.t] : [p.t]))
 /** 책 끝 「책 속 단어 찾기」 3문제: 책에 나온 그림 있는 낱말 중에서 */
 export function bookQuiz(b: Book, rng: () => number = Math.random): { answer: Word; options: Word[] }[] {
   const inBook: Word[] = []
-  for (const p of b.pages) { const w = wordByEn(p.blank); if (w && w.category !== 'sight' && !inBook.some((x) => x.id === w.id)) inBook.push(w) }
+  const add = (w?: Word) => { if (w && w.category !== 'sight' && !inBook.some((x) => x.id === w.id)) inBook.push(w) }
+  for (const p of b.pages) add(wordByEn(p.blank))
+  /* 빈칸 말고 그림에 나온 낱말도 (날씨 책처럼 빈칸이 대부분 그림 없는 낱말일 때) */
+  for (const p of b.pages) for (const a of [...p.art, ...(p.into ?? [])]) if (hasWord(a)) add(word(a))
   const pool = inBook.length >= 3 ? inBook : [...inBook, ...WORD_LIST.filter((w) => w.category === 'animal')]
   return shuffleR(inBook, rng).slice(0, 3).map((answer) => {
     const others = shuffleR(pool.filter((w) => w.id !== answer.id && w.pic !== answer.pic), rng).slice(0, 2)

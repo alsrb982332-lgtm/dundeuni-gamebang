@@ -50,6 +50,58 @@
 .twist { animation: twist .9s ease-out both }
 @keyframes twist { 0% { transform: scale(.4) rotate(-12deg); opacity: 0 } 60% { transform: scale(1.12) rotate(4deg); opacity: 1 } }
 .peek { width: 200px; height: 200px; border-radius: 36px; background: #F3EEFF; box-shadow: var(--sh-2); font-size: 100px }
+/* 18차 살아 있는 그림책 — 무대(배경) · 덮개 · 만지기 놀이 */
+.stage { position: relative; flex: 1; min-height: 200px; width: 100%; border-radius: 26px; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 3%; flex-wrap: wrap; padding: 3% 4% 5% }
+.sc_meadow { background: linear-gradient(#D6F0FF 0 62%, #B4E09A 62%) }
+.sc_farm { background: linear-gradient(#FFF2CF 0 60%, #DCC583 60%) }
+.sc_pond { background: linear-gradient(#DDF3FF 0 50%, #A9DDF2 50%) }
+.sc_kitchen { background: linear-gradient(#FFF4E2 0 64%, #EBCFA8 64%) }
+.sc_park { background: linear-gradient(#E3F6FF 0 60%, #C6E9B2 60%) }
+.sc_room { background: linear-gradient(#F4EDFF 0 66%, #DECDB6 66%) }
+.sc_night { background: linear-gradient(#3A4274, #5A5E96); color: #fff }
+.sc_sky { background: linear-gradient(#A9DCFF, #EAF7FF) }
+.sc_garden { background: linear-gradient(#E6F7FF 0 60%, #C9A27A 60% 70%, #A9D68D 70%) }
+.sc_road { background: linear-gradient(#E0F3FF 0 56%, #B4DFA2 56% 62%, #A3A8BA 62% 84%, #B4DFA2 84%) }
+.sc_sea { background: linear-gradient(#DDF3FF 0 44%, #86C8EC 44%) }
+.sc_rain { background: linear-gradient(#CBD5E4 0 64%, #A9C2AC 64%) }
+.sc_snow { background: linear-gradient(#E3EBF6 0 62%, #FFFFFF 62%) }
+.sc_party { background: linear-gradient(#FFF0F6 0 66%, #F5CFDE 66%) }
+.artItem { position: relative; display: grid; place-items: center; background: none; animation: pop .4s ease-out both }
+.stageDun { width: clamp(130px, 26vw, 240px); height: auto; aspect-ratio: 5/4 }
+.flap { position: relative; display: grid; place-items: center; font-size: clamp(150px, 30vw, 270px); line-height: 1; background: none; animation: wiggle 1.6s ease-in-out infinite }
+@keyframes wiggle { 0%, 70%, 100% { transform: rotate(0) } 76% { transform: rotate(-6deg) } 84% { transform: rotate(6deg) } 92% { transform: rotate(-3deg) } }
+.flapGone { position: absolute; top: 50%; left: 50%; font-size: clamp(150px, 30vw, 270px); line-height: 1; pointer-events: none; animation: flapGone .7s ease-in forwards }
+@keyframes flapGone { from { transform: translate(-50%, -50%) } to { transform: translate(40%, -160%) rotate(28deg) scale(.6); opacity: 0 } }
+.gray { filter: grayscale(1) brightness(1.12) opacity(.85) }
+.tapMe { animation: tapMe 1.3s ease-in-out infinite }
+@keyframes tapMe { 50% { transform: scale(1.07) } }
+.eaten { animation: eaten .6s ease-in forwards }
+@keyframes eaten { to { transform: translateX(-90%) scale(.15); opacity: 0 } }
+.slept { filter: brightness(.82) saturate(.7); transform: rotate(-8deg); transition: filter .5s, transform .5s }
+.zzz { position: absolute; top: -8%; right: -6%; font-size: 44px; animation: zzz 2s ease-in-out infinite }
+@keyframes zzz { 50% { transform: translate(6px, -10px) } }
+.zoom { animation: zoom 1.5s ease-in-out both }
+@keyframes zoom { 45% { transform: translateX(120vw) } 46% { transform: translateX(-120vw); opacity: 0 } 47% { opacity: 1 } 100% { transform: none } }
+.nope { animation: nope .6s ease-in-out }
+@keyframes nope { 20% { transform: translateX(-14px) rotate(-6deg) } 40% { transform: translateX(14px) rotate(6deg) } 60% { transform: translateX(-8px) } 80% { transform: translateX(8px) } }
+.countBadge { position: absolute; top: -6%; right: -4%; min-width: 52px; height: 52px; border-radius: 26px; background: #FFE27A; color: #2E3350; font-family: 'Jua', system-ui, sans-serif; font-size: 34px; display: grid; place-items: center; box-shadow: var(--sh-1); animation: pop .3s ease-out }
+.act_jump { animation: aJump 1s ease-in-out infinite }
+@keyframes aJump { 40% { transform: translateY(-28%) } 60% { transform: translateY(-28%) } }
+.act_fly { animation: aFly 1.6s ease-in-out infinite }
+@keyframes aFly { 25% { transform: translate(-10%, -14%) rotate(-8deg) } 75% { transform: translate(10%, -6%) rotate(8deg) } }
+.act_swim { animation: aSwim 2s ease-in-out infinite }
+@keyframes aSwim { 25% { transform: translate(-14%, 4%) rotate(-6deg) } 75% { transform: translate(14%, -4%) rotate(6deg) } }
+.act_stomp { animation: aStomp .9s ease-in-out infinite }
+@keyframes aStomp { 30% { transform: translateY(-8%) rotate(-4deg) } 50% { transform: translateY(0) } 80% { transform: translateY(-8%) rotate(4deg) } }
+.act_roar { animation: aRoar 1.4s ease-in-out infinite }
+@keyframes aRoar { 40%, 60% { transform: scale(1.16) } }
+.act_sleep { animation: aSleep 3s ease-in-out infinite }
+@keyframes aSleep { 50% { transform: rotate(-6deg) translateY(4%) } }
+.act_hug { animation: aHug 1.6s ease-in-out infinite }
+@keyframes aHug { 50% { transform: scale(1.1) } }
+.koLine { margin: -6px 0 0; padding: 4px 14px; border-radius: 16px; background: none; font-family: 'Jua', system-ui, sans-serif; font-size: clamp(19px, 2.4vh, 24px); color: #6B6F8C }
+.didBtn { min-height: 100px; padding: 8px 34px; border-radius: 50px; background: #FFE27A; color: #2E3350; box-shadow: var(--sh-2); font-family: 'Jua', system-ui, sans-serif; font-size: 34px; animation: tapMe 1.3s ease-in-out infinite }
+.coverKo { font-family: 'Jua', system-ui, sans-serif; font-size: clamp(13px, 1.7vh, 16px); color: #6B6F8C; text-align: center; line-height: 1.15 }
 .blankCard { position: relative; width: 170px; height: 170px; border-radius: 34px; background: #FFF4C9; box-shadow: var(--sh-2), inset 0 0 0 5px #F2B84B; display: grid; place-items: center; animation: glow 1.6s ease-in-out infinite alternate }
 @keyframes glow { to { box-shadow: var(--sh-2), inset 0 0 0 5px #F2B84B, 0 0 0 10px rgba(242, 184, 75, .25) } }
 .blankPic { width: 120px; height: 120px; font-size: 100px }
@@ -195,3 +247,9 @@
 .modeBtn small { font-size: 18px; color: #6B6F8C }
 .modeBtn:global(.pressing) { transform: scale(.96) }
 @media (prefers-reduced-motion: reduce) { .sylOn { transform: none } }
+/* 18차 그림책 무대: 그림 수에 따라 크게 */
+.n1 .artPic, .n1 .flap { width: clamp(200px, 44vw, 360px); height: clamp(200px, 44vw, 360px); font-size: clamp(180px, 40vw, 320px) }
+.n1 .stageDun { width: clamp(230px, 50vw, 400px); height: auto }
+.n2 .artPic { width: clamp(160px, 34vw, 280px); height: clamp(160px, 34vw, 280px); font-size: clamp(140px, 30vw, 250px) }
+.n2 .stageDun { width: clamp(180px, 38vw, 300px); height: auto }
+.n3 .artPic { width: clamp(110px, 22vw, 190px); height: clamp(110px, 22vw, 190px); font-size: clamp(96px, 19vw, 170px) }

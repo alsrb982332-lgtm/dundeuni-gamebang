@@ -17,12 +17,24 @@ describe('과정 C 그림책', () => {
     for (const b of BOOK_LIST) { expect(b.pages.length).toBeGreaterThanOrEqual(6); expect(b.pages.length).toBeLessThanOrEqual(8) }
     expect(new Set(BOOK_LIST.map((b) => b.id)).size).toBe(12)
   })
-  it('한 문장 6단어 이내, 낱말은 words.json + 사이트 워드 + extra 안에서만', () => {
-    for (const b of BOOK_LIST) for (const p of b.pages) {
-      for (const s of sentences(p.t)) expect(tokens(s).length, `${b.id}: ${s}`).toBeLessThanOrEqual(6)
-      for (const t of tokens(p.t)) expect(bookWordOk(t.key), `${b.id}: ${t.key}`).toBe(true)
+  it('한 문장 6단어 이내, 낱말은 words.json + 사이트 워드 + extra 안에서만 (질문 q 도)', () => {
+    for (const b of BOOK_LIST) for (const p of b.pages) for (const line of [p.t, p.q ?? '']) {
+      if (!line) continue
+      for (const s of sentences(line)) expect(tokens(s).length, `${b.id}: ${s}`).toBeLessThanOrEqual(6)
+      for (const t of tokens(line)) expect(bookWordOk(t.key), `${b.id}: ${t.key}`).toBe(true)
     }
-    expect(BOOK_EXTRA.length).toBeLessThanOrEqual(12)
+    expect(BOOK_EXTRA.length).toBeLessThanOrEqual(100)
+  })
+  it('살아 있는 그림책: 쪽마다 우리말, 덮개 쪽엔 질문, 놀이에 필요한 칸', () => {
+    for (const b of BOOK_LIST) for (const p of b.pages) {
+      expect(p.ko, `${b.id}: ${p.t}`).toBeTruthy()
+      if (p.flap) { expect(p.q).toBeTruthy(); expect(p.qko).toBeTruthy() }
+      if (p.q) expect(p.flap).toBeTruthy()
+      if (p.do === 'act') { expect(p.act).toBeTruthy(); expect(p.doKo).toBeTruthy() }
+      if (p.do === 'feed' || p.do === 'give') { expect(p.art[0]).toBe('dun'); expect(p.art.length).toBeGreaterThan(1) }
+      if (p.do === 'magic') expect(!!p.into || !!p.gray).toBe(true)
+      for (const a of p.into ?? []) expect(picOf(a)).toBeTruthy()
+    }
   })
   it('빈칸 낱말이 문장에 있고, 그림 이름표가 모두 그릴 수 있는 것', () => {
     for (const b of BOOK_LIST) for (const p of b.pages) {
@@ -39,7 +51,7 @@ describe('과정 C 그림책', () => {
   })
   it('책장: 처음엔 레벨 1만, 레벨 1 책 2권을 읽으면 레벨 2', () => {
     expect(shelf({}).map((r) => r.open)).toEqual([true, false, false])
-    expect(shelf({ 'i-see': 1, 'i-like': 2 }).map((r) => r.open)).toEqual([true, true, false])
+    expect(shelf({ peekaboo: 1, yum: 2 }).map((r) => r.open)).toEqual([true, true, false])
   })
   it('wordByEn: 복수·색깔·사이트 워드', () => {
     expect(wordByEn('apples')?.id).toBe('apple')

@@ -162,6 +162,20 @@ async function extraLines(load) {
     const tone = V.toneOf(h?.pitch ?? 1.05)
     for (const prank of [true, false]) for (const hello of [true, false]) for (const t of M.introParts(M.monsterInfo(key, { prank }), hello)) out.push([V.fill(t), 'ko-KR', tone])
   }
+  /* 18차 (2026-12-08): 살아 있는 그림책 — 책 제목·우리말·질문 우리말·따라 하기 안내·빈칸 낱말·「Find the ○○!」 (영어 문장 t·q 는 lines.ts BOOK_LINES 로 등록됨) */
+  const CB = await load('/src/games/english-town/course.ts')
+  for (const b of CB.BOOK_LIST) {
+    out.push([b.title, 'en-US'])
+    if (b.ko) out.push([b.ko, 'ko-KR'])
+    for (const p of b.pages) {
+      for (const t of [p.ko, p.qko, p.doKo]) if (t) out.push([t, 'ko-KR'])
+      const bl = CB.splitBlank(p).blank.replace(/[^a-z' -]/gi, '')
+      if (bl) out.push([bl, 'en-US'])
+      const before = CB.splitBlank(p).before /* 같이 읽자: 빈칸 앞은 앱이 읽음 */
+      if (before && before !== p.t) out.push([before, 'en-US'])
+    }
+  }
+  for (const w of L.WORD_LIST) out.push([`Find the ${w.en}!`, 'en-US'])
   return out
 }
 let V
