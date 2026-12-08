@@ -61,10 +61,12 @@ export default function ParentEnglish() {
       </p>
 
       <h3>확장 과정</h3>
+      <div className="name-row">👶 4세 맞춤 (쉽게)<Seg value={es.age4 === false ? 0 : 1} options={[[1, '켜기'], [0, '끄기']]} onChange={(v) => set({ age4: v === 1 })} /></div>
+      <p className="note">켜면 풍선 팡·심부름은 2단계까지, 소리 합치기는 1단계만 나와요 (잘해도 더 어려워지지 않음).</p>
       <div className="name-row">파닉스 2단계 (sh·ch·th·ck)<Seg value={es.plusOpen ? 1 : 0} options={[[0, '🔒 잠금'], [1, '열기']]} onChange={(v) => set({ plusOpen: v === 1 })} /></div>
       <div className="name-row">소리 합치기 단계<Seg value={es.blendFix} options={[[0, '자동'], [1, '1 합치기'], [2, '2 가족'], [3, '3 바꾸기'], [4, '4 고르기']]} onChange={(v) => set({ blendFix: v })} /></div>
       <div className="name-row">그림책 레벨<Seg value={es.books} options={[['auto', '차례로 열기'], ['all', '모두 열기']]} onChange={(v) => set({ books: v })} /></div>
-      <p className="note">파닉스 2단계는 만 5세 이후용이라 처음엔 잠겨 있어요. 그림책 레벨 2·3은 앞 레벨 책을 2권 읽으면 열려요. 🎤 노래방은 {SONG_ROOM ? '켜져 있어요.' : '준비 중이라 아직 지도에 나오지 않아요.'}</p>
+      <p className="note">파닉스 2단계는 만 5세 이후용이라 처음엔 잠겨 있어요. 그림책 레벨 2·3은 앞 레벨 책을 2권 읽으면 열려요. 🎤 노래방은 {SONG_ROOM ? '켜져 있어요.' : '지금은 닫아 두었어요 (아직 어려워서).'}</p>
       {(['hyeong', 'dong'] as KidId[]).map((k) => (
         <div className="name-row" key={'en' + k}>
           {nameOf(app, k)} 영어 이름

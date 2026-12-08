@@ -4,7 +4,7 @@ import { celebrate } from '../../../../shared/fx'
 import { sfx } from '../../../../shared/sfx'
 import { sleep } from '../../../../shared/storage'
 import { nameOf, useSettings } from '../../../../shared/settings'
-import { say } from '../../../../shared/useVoice'
+import { premadeURL, say, textKey } from '../../../../shared/useVoice'
 import { useAlive } from '../../../../shared/useAlive'
 import { nextTopic, withName, type Answer } from '../../course'
 import { englishSettings, finishPlay, kid, noteTalk, type KidId } from '../../progress'
@@ -42,11 +42,14 @@ export default function Talk({ who, onDone }: PlayProps) {
   /** 이름이 들어간 영어 문장: 영어 표기가 있으면 그대로, 없으면 이름만 한국어로 */
   const sayName = async (text: string, key?: string) => {
     if (!text.includes('{name}')) return sayEn(text, { key })
-    if (en) return sayEn(withName(text, en))
+    /* 16차: 이름 앞·뒤는 고급 목소리 조각으로 (「My name is」 …). 이름은 고급 목소리 파일이 있을 때만 (기본 이름 「형」「동생」 등)
+       — 실제 이름은 기계 목소리 대신 잠깐 쉼 (아이가 자기 이름을 말할 차례) */
     const [a, b] = text.split('{name}')
     if (a.trim()) await sayEn(a.trim().replace(/,$/, ''))
     if (!alive()) return
-    await say('__ko__', { text: ko, lang: 'ko-KR' })
+    if (en && premadeURL(textKey(en, 'en-US'))) await sayEn(en)
+    else if (premadeURL(textKey(ko, 'ko-KR'))) await say('__ko__', { text: ko, lang: 'ko-KR' })
+    else await sleep(900)
     if (!alive()) return
     if (b.replace(/[.!?,\s]/g, '')) await sayEn(b.trim())
   }

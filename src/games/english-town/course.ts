@@ -12,7 +12,7 @@ import { hasWord, shuffleR, SIGHT_LIST, starOf, word, WORD_LIST, type Stats, typ
 
 /** 🎤 노래방(과정 A): 16차(2026-12-08) 켬 — 영어 동요(오르골 가락 + 고급 목소리로 한 줄씩) + 챈트.
     노래하는 목소리 AI 를 붙이면 engine.ts 의 setSongVoice / public/audio/en/songs 파일이 먼저 */
-export const SONG_ROOM = true
+export const SONG_ROOM = false /* 16차 뒤 부모 요청: 아이에게 아직 어려워서 다시 닫음 (동요 11곡은 만들어 둠) */
 
 export type CourseId = 'library' | 'sight' | 'blend' | 'talk' | 'song' | 'plus'
 export const COURSES: CourseId[] = ['library', 'sight', 'blend', 'talk', 'song', 'plus']

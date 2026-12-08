@@ -5,7 +5,7 @@ import { sfx } from '../../../../shared/sfx'
 import { sleep } from '../../../../shared/storage'
 import { useAlive } from '../../../../shared/useAlive'
 import { blendNext, blendRound, isDigraph, plusRound, type BlendQ } from '../../course'
-import { englishSettings, finishPlay, kid, recordWord, setKidLevel, type KidId } from '../../progress'
+import { AGE4, englishSettings, finishPlay, kid, recordWord, setKidLevel, type KidId } from '../../progress'
 import { hasWord, type Word } from '../../logic'
 import { hushEnglish, sayBlock, sayEn, sayKo } from '../../voice'
 import { Speaker, WordPic } from '../../ui'
@@ -22,9 +22,10 @@ const TOTAL = 5
 export default function Blend({ who, onDone, plus }: PlayProps & { plus?: boolean }) {
   const alive = useAlive()
   const k: KidId = who === 'both' ? 'hyeong' : who
-  const fix = englishSettings.get().blendFix
+  const es = englishSettings.get()
+  const fix = es.blendFix
   const me = kid(k)
-  const stage = plus ? 1 : fix || me.blendStage
+  const stage = plus ? 1 : Math.min(es.age4 === false ? 4 : AGE4.blend, fix || me.blendStage) /* 16차: 4세 맞춤은 1단계 */
   const qs = useRef<BlendQ[]>(plus ? plusRound(me.plusAt) : blendRound(stage, me.blendVowels)).current
   const [i, setI] = useState(0)
   const q = qs[i]

@@ -48,6 +48,15 @@ async function extraLines(load) {
     for (const t of [`I got ${en}!`, `Wow! ${cap(en)}!`, `${cap(en)}! Into the bucket!`, `Bye-bye, ${F.fishLabelEn(fish)}!`]) out.push([t, 'en-US'])
     out.push([`안녕, ${f.name}!`, 'ko-KR'])
   }
+  /* 16차: 전화 놀이 — 대답 카드·대답별 반응·이름 앞뒤 조각 (예전엔 빠져서 기계 목소리로 나왔음) */
+  const TK = JSON.parse(fs.readFileSync('src/games/english-town/data/talks.json', 'utf8'))
+  for (const tp of TK.topics) for (const tu of tp.turns) for (const x of [tu.q, tu.r, ...tu.a.map((a) => a.t), ...tu.a.map((a) => a.r).filter(Boolean)]) {
+    if (!x.includes('{name}')) { out.push([x, 'en-US']); continue }
+    const [a, b] = x.split('{name}')
+    if (a.trim()) out.push([a.trim().replace(/,$/, ''), 'en-US'])
+    if (b.replace(/[.!?,\s]/g, '')) out.push([b.trim(), 'en-US'])
+  }
+  out.push(['Hmm… look again!', 'en-US'], ['형', 'ko-KR'], ['동생', 'ko-KR'])
   /* 16차: 울음소리 흉내말 · 누구 소리일까 · 영어 동요 · 상상 놀이 입구 */
   for (const t of (await load('/src/shared/voiceFx.ts')).voiceFxLines()) out.push([t, 'ko-KR'])
   const CR = await load('/src/shared/critters.ts')

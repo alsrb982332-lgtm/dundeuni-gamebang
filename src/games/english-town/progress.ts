@@ -77,15 +77,23 @@ export type EnglishSettings = {
   giftMemo: string // 「편지 N통이면 실제 선물」 같은 부모 메모 (앱은 보여 주기만)
   blendFix: number // 0 = 자동, 1~4 소리 합치기 단계 고정
   books: 'auto' | 'all' // 그림책 레벨: 자동으로 열림 / 처음부터 모두
+  /** 16차: 4세 맞춤 — 풍선 팡·심부름 2단계까지, 소리 합치기 1단계만 (AGE4) */
+  age4?: boolean
 }
+/** 4세 맞춤일 때 놀이별 가장 높은 단계 */
+export const AGE4 = { balloon: 2, errand: 2, blend: 1 }
+/** 4세 맞춤 요일표: 그림책·전화·소리 합치기(1단계) — 글자 읽기(자주 보는 단어)는 뺌 */
+export const WEEK4: DayPlan = { '1': 'library', '2': 'talk', '3': 'blend', '4': 'library', '5': 'talk' }
 export const englishSettings = createStore<EnglishSettings>('english:settings', {
   version: 1, koMeaning: true, off: [], balloonFix: 0, errandFix: 0, who: 'hyeong',
-  plusOpen: true, week: DEFAULT_WEEK, enName: { hyeong: '', dong: '' }, giftMemo: '', blendFix: 0, books: 'all',
+  plusOpen: false, week: WEEK4, enName: { hyeong: '', dong: '' }, giftMemo: '', blendFix: 0, books: 'auto', age4: true,
 })
-/* 16차 (2026-12-08, 부모 요청 「앱 다 열어놔」): 파닉스 2단계·그림책 모든 레벨을 처음부터 열어 둠 — 이미 쓰던 기기도 한 번 열어 줌 (부모 설정에서 다시 잠글 수 있음) */
-if (typeof localStorage !== 'undefined' && !localStorage.getItem('dundeuni:openAll1')) {
-  englishSettings.patch({ plusOpen: true, books: 'all' })
-  localStorage.setItem('dundeuni:openAll1', '1')
+/* 16차 (2026-12-08, 부모 요청): 지금은 4세 난이도 — 파닉스 2단계 잠금, 그림책은 레벨 1부터, 4세 맞춤 켬.
+   이미 쓰던 기기도 한 번 맞춰 줌 (요일표는 부모가 바꾸지 않은 기본표일 때만 4세 표로) */
+if (typeof localStorage !== 'undefined' && !localStorage.getItem('dundeuni:age4a')) {
+  const cur = englishSettings.get()
+  englishSettings.patch({ plusOpen: false, books: 'auto', age4: true, ...(JSON.stringify(cur.week) === JSON.stringify(DEFAULT_WEEK) ? { week: WEEK4 } : {}) })
+  localStorage.setItem('dundeuni:age4a', '1')
 }
 
 /** 아이 기록 (빠진 칸은 기본값으로 — 가져오기·옛 기록이 덜 채워져 있어도 안전하게) */

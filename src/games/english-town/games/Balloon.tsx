@@ -5,7 +5,7 @@ import { sfx } from '../../../shared/sfx'
 import { sleep } from '../../../shared/storage'
 import { useAlive } from '../../../shared/useAlive'
 import { balloonQ, nextLevel, pickWords, up, type BalloonOpt, type BalloonQ, type Word } from '../logic'
-import { englishSettings, finishPlay, kid, recordWord, setKidLevel, type KidId } from '../progress'
+import { AGE4, englishSettings, finishPlay, kid, recordWord, setKidLevel, type KidId } from '../progress'
 import { hushEnglish, sayEn, sayEnTwice, sayKo, sayMeaning, sayWord } from '../voice'
 import { BalloonArt, Speaker, WordPic } from '../ui'
 import { Bubble, poolFor, statsOf, TurnBanner, turnOf } from '../play'
@@ -21,7 +21,8 @@ const TOTAL = 8
 export default function Balloon({ who, onDone }: PlayProps) {
   const alive = useAlive()
   const set = englishSettings.get()
-  const lv = (k: KidId) => set.balloonFix || kid(k).balloonLevel
+  const cap = set.age4 === false ? 3 : AGE4.balloon /* 16차: 4세 맞춤 */
+  const lv = (k: KidId) => Math.min(cap, set.balloonFix || kid(k).balloonLevel)
   /* 아이마다 미리 단어 8개 (별 적은 단어가 절반) */
   const targets = useRef<Record<KidId, Word[]>>({
     hyeong: pickWords(poolFor(false), statsOf('hyeong'), TOTAL),
@@ -77,7 +78,7 @@ export default function Balloon({ who, onDone }: PlayProps) {
       await sleep(400)
       if (!alive()) return
       if (i + 1 >= TOTAL) {
-        if (!set.balloonFix && who !== 'both') setKidLevel(who, { balloonLevel: nextLevel(lv(who), first.current[who], TOTAL, 3) })
+        if (!set.balloonFix && who !== 'both') setKidLevel(who, { balloonLevel: nextLevel(lv(who), first.current[who], TOTAL, cap) })
         finishPlay(who, 'balloon')
         onDone(met.current)
         return

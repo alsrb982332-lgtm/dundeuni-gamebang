@@ -4,7 +4,7 @@ import { sfx } from '../../../shared/sfx'
 import { sleep } from '../../../shared/storage'
 import { useAlive } from '../../../shared/useAlive'
 import { errand, nextLevel, SCENES, thanks, thatIs, up, word, zoneOf, type Errand as Q, type ErrandItem, type Prep } from '../logic'
-import { englishSettings, finishPlay, kid, recordWord, setKidLevel, type KidId } from '../progress'
+import { AGE4, englishSettings, finishPlay, kid, recordWord, setKidLevel, type KidId } from '../progress'
 import { hushEnglish, sayEn, sayEnTwice, sayKo } from '../voice'
 import { BalloonArt, Drag, Place, Speaker, WordPic } from '../ui'
 import { Bubble, TurnBanner, turnOf } from '../play'
@@ -26,7 +26,8 @@ export default function Errand({ who, onDone }: PlayProps) {
   const alive = useAlive()
   const set = englishSettings.get()
   const scene = useRef(SCENES[Math.floor(Math.random() * SCENES.length)]).current
-  const lv = (k: KidId) => set.errandFix || kid(k).errandLevel
+  const cap = set.age4 === false ? 4 : AGE4.errand /* 16차: 4세 맞춤 */
+  const lv = (k: KidId) => Math.min(cap, set.errandFix || kid(k).errandLevel)
   const make = (i: number) => { const k = turnOf(who, i); return errand(lv(k), scene, Math.random, k === 'dong') }
   const [i, setI] = useState(0)
   const [q, setQ] = useState<Q>(() => make(0))
@@ -82,7 +83,7 @@ export default function Errand({ who, onDone }: PlayProps) {
     await sleep(700)
     if (!alive()) return
     if (i + 1 >= TOTAL) {
-      if (!set.errandFix && who !== 'both' && !baby) setKidLevel(k, { errandLevel: nextLevel(lv(k), first.current, TOTAL, 4) })
+      if (!set.errandFix && who !== 'both' && !baby) setKidLevel(k, { errandLevel: nextLevel(lv(k), first.current, TOTAL, cap) })
       finishPlay(who, 'errand')
       onDone(met.current)
       return
