@@ -6,6 +6,7 @@
 <!-- 4차 (2026-11-30): 누가 할까요 고르기 없앰(시작 버튼 하나) / 성공하면 게임방 공통 축하 -->
 <!-- 3차 (2026-11-30): 첫 화면에 「괴물 그림판」 입구 버튼 — 이 게임 안에 들어가는 새 게임 (src/games/monster-maker/) -->
 <!-- 9차 (2026-12-03): 부모 녹음 — 말하기 전에 게임방(window.parent.ddSpeak)에 물어 녹음이 있으면 부모 목소리로, 없으면 원래대로 기계 목소리 -->
+<!-- 17차 (2026-12-08): 고급 목소리로 말할 때 이 게임이 기계 목소리로 읽던 앞 문장을 먼저 끔 (ddSpk — 두 목소리가 겹치던 문제) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -503,7 +504,7 @@ function makeUtt(text){
   u.rate=.85;u.pitch=1.15;u.volume=1;ddTune(u);return u;
 }
 /* 누른 순간 바로 말하고, 시작이 안 되면 한 번 더 시도 (안드로이드 크롬 대비) */
-const ddSpk=(parts,g)=>{try{return window.parent!==window&&window.parent.ddSpeak?window.parent.ddSpeak(parts,g):null;}catch(e){return null;}};
+const ddSpk=(parts,g)=>{try{speechSynthesis.cancel();}catch(e){} /* 17차: 앞서 이 게임이 기계 목소리로 읽던 말을 먼저 끔 (고급 목소리와 겹치지 않게) */try{return window.parent!==window&&window.parent.ddSpeak?window.parent.ddSpeak(parts,g):null;}catch(e){return null;}};
 function speak(text){
   if(muted||!text) return;
   if(ddSpk([[text,'ko-KR']],'blocks')) return;

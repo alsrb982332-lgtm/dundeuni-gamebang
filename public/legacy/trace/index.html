@@ -11,6 +11,7 @@
 <!-- 앱개선 B (2026-12-06): 숫자를 다 쓰면 「숫자 친구 카드」(읽기 세 가지 + 그 수만큼의 물건 + 같이 세기, 데이터 numbers.json),
      영어 낱말은 게임방 영어 목소리로 (ddTune 이 영어도 한국어 목소리로 읽던 문제) -->
 <!-- 9차 (2026-12-03): 부모 녹음 — 말하기 전에 게임방(window.parent.ddSpeak)에 물어 녹음이 있으면 부모 목소리로, 없으면 원래대로 기계 목소리 -->
+<!-- 17차 (2026-12-08): 고급 목소리로 말할 때 이 게임이 기계 목소리로 읽던 앞 문장을 먼저 끔 (ddSpk — 두 목소리가 겹치던 문제) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1045,7 +1046,7 @@ function makeUtt(text,lang){
   u.rate=.85;u.pitch=1.15;u.volume=1;ddTune(u);return u;
 }
 /* 누른 순간 바로 말하고, 시작이 안 되면 한 번 더 시도 */
-const ddSpk=(parts,g)=>{try{return window.parent!==window&&window.parent.ddSpeak?window.parent.ddSpeak(parts,g):null;}catch(e){return null;}};
+const ddSpk=(parts,g)=>{try{speechSynthesis.cancel();}catch(e){} /* 17차: 앞서 이 게임이 기계 목소리로 읽던 말을 먼저 끔 (고급 목소리와 겹치지 않게) */try{return window.parent!==window&&window.parent.ddSpeak?window.parent.ddSpeak(parts,g):null;}catch(e){return null;}};
 function speak(parts,caption){
   if(caption) toast('🔈 '+caption);
   if(muted) return;

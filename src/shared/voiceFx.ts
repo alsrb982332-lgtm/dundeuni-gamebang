@@ -1,4 +1,4 @@
-import { premadeURL, textKey } from './useVoice'
+import { isSpeaking, premadeURL, textKey, trackFx } from './useVoice'
 import { settingsStore } from './settings'
 
 /* 16차 (2026-12-08, 부모 요청 「효과음도 음성 AI 로 할 수 있는 건」): 목소리 효과음
@@ -31,8 +31,10 @@ export async function voiceFx(kind: VoiceFx, volume = 0.6) {
   try {
     let src = blobs.get(url)
     if (!src) { const r = await fetch(url); if (!r.ok) throw 0; src = URL.createObjectURL(await r.blob()); blobs.set(url, src) }
+    if (isSpeaking()) return /* 17차: 안내 말과 겹치지 않게 — 말하는 중이면 건너뜀 */
     const a = new Audio(src)
+    trackFx(a)
     a.volume = volume
     await new Promise<void>((res) => { a.onended = () => res(); a.onerror = () => res(); setTimeout(res, 3000); a.play().catch(() => res()) })
-  } catch { /* 없으면 조용히 */ } finally { busy = false }
+  } catch { /* 없으면 조용히 */ } finally { busy = false; trackFx(null) }
 }

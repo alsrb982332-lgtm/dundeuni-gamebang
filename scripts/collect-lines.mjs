@@ -48,6 +48,83 @@ async function extraLines(load) {
     for (const t of [`I got ${en}!`, `Wow! ${cap(en)}!`, `${cap(en)}! Into the bucket!`, `Bye-bye, ${F.fishLabelEn(fish)}!`]) out.push([t, 'en-US'])
     out.push([`안녕, ${f.name}!`, 'ko-KR'])
   }
+  /* 17차 (2026-12-08): 데이터에서 그때그때 만드는 문장 — 예전엔 빠져서 기기 목소리로 나왔음 (상상도화지·낚시·습관·마음 날씨·퍼즐·숫자 카드) */
+  const KO = (t) => { if (t) out.push([t, 'ko-KR']) }
+  const J = V.josa
+  const SD = await load('/src/games/sangsang-dohwaji/logic.ts')
+  const NM = await load('/src/shared/numerals.ts')
+  const nm = (n) => SD.fillName(n, { 형: '형', 동생: '동생' })
+  for (const d of SD.STICKERS) {
+    const name = nm(d.name)
+    /* 붙일 때 한마디 (Decorate 와 같게) */
+    if (d.siren) KO(`${name} 출동!`)
+    else if (d.drawer === 'animal' || d.person) KO(`${J(name, '이')} 왔어!`)
+    else if (d.drawer === 'vehicle') KO(`${name} 출발!`)
+    if (d.tap) KO(nm(d.tap))
+    if (d.hidden) continue
+    /* 찾기·세기 */
+    KO(d.hint); KO(`${J(name, '은')} 어디 있지? 찾아서 콕!`); KO(`${J(name, '은')} 어디 있을까?`); KO(`이건 ${J(name, '이야')}.`)
+    if (d.counter) { KO(`${J(name, '이')} 몇 ${d.counter}일까? 같이 세어 보자!`); for (let n = 2; n <= 10; n++) KO(`${NM.countWord(n, d.counter)}!`) }
+    /* 사는 곳 (동물만, 덥거나 추울 때만 말함) */
+    if (d.drawer === 'animal') for (const w of SD.allWorlds()) { const h = SD.habitat(d, w); if (h && h !== 'happy') KO(SD.habitatLine(d, w, h)) }
+    /* 이야기 한 줄 (storyOf 와 같게 — 붙이는 곳에 맞는 한 가지만) */
+    if (d.flat || d.drawer === 'monster') continue
+    for (let n = 1; n <= 10; n++) {
+      const subj = SD.nounCount(name, n, d.counter, '이')
+      if (d.drawer === 'animal' || d.person) KO(d.place === 'sky' ? `하늘에는 ${subj} 훨훨 날아요.` : d.place === 'water' ? `물에는 ${subj} 둥실둥실 놀아요.` : `${subj} 살아요.`)
+      else if (d.drawer === 'vehicle') KO(d.place === 'sky' ? `하늘에는 ${subj} 둥실 떠 있어요.` : d.place === 'water' ? `물 위에는 ${subj} 떠 있어요.` : `${subj} 부릉부릉 달려요.`)
+      else KO(`${subj} 있어요.`)
+    }
+  }
+  KO('정말 멋진 나라야!'); KO('이건 괴물이야.'); KO('그리고 괴물이 놀러 왔어요!'); KO('괴물이 왔어!')
+  for (const w of SD.allWorlds()) {
+    const where = SD.worldPhrase(w) + (w.sky === 'night' ? '의 밤' : w.sky === 'sunset' ? '의 노을' : '')
+    KO(`여기는 ${J(where, '이에요')}.`); KO(`${J(where, '은')} 아직 조용해요. 다음엔 친구들을 데려와 볼까?`)
+  }
+  for (const s of SD.WORLDS.seasons) { KO(s.name + '!'); for (const l of SD.WORLDS.lands) KO(`${s.name}! ${l.name}!`) }
+  for (const x of [...SD.WORLDS.lands, ...SD.WORLDS.skies]) KO(x.name + '!')
+  for (const sp of SD.WORLDS.specials) KO(sp.line)
+  for (const p of SD.PROJECTS) { KO(p.name + '!'); KO(p.done); KO(p.after); for (const a of p.asks) KO(a.line) }
+  /* 괴물 이름 (상상도화지 「내 괴물」) */
+  {
+    const M2 = await load('/src/games/monster-maker/logic.ts')
+    const P2 = M2.PARTS
+    const names = new Set(Object.values(M2.NAMES).map((x) => x.name))
+    for (const h of P2.head) for (const b of P2.body) for (const l of P2.leg) names.add(M2.autoName({ head: h.id, body: b.id, leg: l.id, arm: P2.arm[0].id, wing: P2.wing[0].id, horn: P2.horn[0].id }))
+    for (const n of names) { KO(`${J(n, '이')} 왔어!`); KO(`그리고 ${J(n, '이')} 놀러 왔어요!`); KO(`이건 ${J(n, '이야')}.`) }
+  }
+  /* 낚시 */
+  for (const c of F.DATA.colors) {
+    KO(`이건 ${c.name} 물고기야~ ${c.name} 수조로 쏙!`); KO(c.noun + ',')
+    for (let n = 1; n <= 10; n++) { KO(`${c.name} 물고기 ${NM.countWord(n, '마리')},`); KO(`${c.name} 물고기 ${NM.countWord(n, '마리')}.`) }
+  }
+  KO('모두 몇 마리일까?')
+  for (let n = 0; n <= 30; n++) { KO(`모두 ${NM.countWord(n, '마리')}!`); KO(`오늘 물고기 ${NM.countWord(n, '마리')}를 만났어!`) }
+  KO('바다도 깨끗하게 해 줬어!'); KO('바다 집으로 보내 줬어!')
+  for (const b of ['꼬마 어부', '바다 지킴이']) KO(`${b} 배지를 받았어!`)
+  for (const f of F.FISH) { KO(`${J(f.name, '이')}야!`); KO(f.fact) }
+  for (const b of F.DATA.bins) KO(`이건 ${J(b.name, '이')}야~ 이쪽 통!`)
+  for (let n = 1; n <= 10; n++) KO(NM.countAloud(n) + ',')
+  /* 반짝반짝 습관 놀이 */
+  {
+    const H = await load('/src/games/banjjak-habits/data/habits.ts')
+    const all = V.allLines()
+    for (const h of H.HABITS) {
+      KO(h.done); KO(h.name + '!')
+      for (const s of Object.values(h.steps ?? {})) { KO(s.say + ' ' + (all.tap_prompt ?? '')); KO(s.label); if (s.repeat) { KO(s.repeat); KO(V.fill(all.repeat ?? '같이 말해 볼까? {말}!', { 말: s.repeat })) } }
+    }
+  }
+  /* 마음 날씨 */
+  for (const s of JSON.parse(fs.readFileSync('src/games/maeum-nalssi/data/situations.json', 'utf8'))) { KO(s.story); KO(s.ask); KO(s.badReply); for (const a of s.actions ?? []) KO(a.reply) }
+  /* 쏙쏙 퍼즐 */
+  for (const p of (await load('/src/games/puzzle/pictures.tsx')).PICTURES) { KO(`${p.name} 그림이야. 앗, 조각조각 흩어진대! 다시 맞춰 줄까?`); KO(`${J(p.name, '을')} 완성했어!`); KO(p.sound); KO(p.fact) }
+  KO('와~ 다 맞췄다!')
+  /* 숫자 친구 카드 (따라 쓰기 복사본 · 낚시) */
+  for (const d of JSON.parse(fs.readFileSync('public/legacy/trace/numbers.json', 'utf8')).numbers) {
+    KO(d.read.sino); KO(d.read.native); if (d.read.en) out.push([d.read.en, 'en-US'])
+    for (const s of d.sets) { KO(NM.countPhrase(s.name, d.digit, s.counter) + '!'); KO(s.fact) }
+  }
+  KO(NM.countPhrase('물고기', 1, '마리') + '!'); for (let n = 2; n <= 10; n++) KO(NM.countPhrase('물고기', n, '마리') + '!')
   /* 16차: 전화 놀이 — 대답 카드·대답별 반응·이름 앞뒤 조각 (예전엔 빠져서 기계 목소리로 나왔음) */
   const TK = JSON.parse(fs.readFileSync('src/games/english-town/data/talks.json', 'utf8'))
   for (const tp of TK.topics) for (const tu of tp.turns) for (const x of [tu.q, tu.r, ...tu.a.map((a) => a.t), ...tu.a.map((a) => a.r).filter(Boolean)]) {

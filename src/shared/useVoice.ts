@@ -178,8 +178,15 @@ function clean(t: string) {
 let clip: HTMLAudioElement | null = null
 let finishCurrent: (() => void) | null = null
 
+/* 17차: 목소리 효과음(voiceFx — 「와아~!」)도 말이 시작되면 멈춤 (겹치지 않게) */
+let fxClip: HTMLAudioElement | null = null
+export const trackFx = (a: HTMLAudioElement | null) => { fxClip = a }
+/** 지금 무슨 말을 하는 중인가 (고급 목소리 파일 · 기기 목소리) */
+export const isSpeaking = () => !!(clip && !clip.paused) || !!finishCurrent || (hasTTS && (() => { try { return speechSynthesis.speaking } catch { return false } })())
+
 export function stopVoice() {
   seq++
+  if (fxClip) { try { fxClip.pause() } catch { /* 무시 */ } fxClip = null }
   try { if (hasTTS) speechSynthesis.cancel() } catch { /* 무시 */ }
   if (clip) {
     try { clip.pause() } catch { /* 무시 */ }
@@ -234,22 +241,32 @@ function speakTTS(text: string, tone?: { pitch?: number; rate?: number }, lang =
   })
 }
 
+/* 17차 (2026-12-08): 목소리 겹침 고침
+   예전: 새 말이 시작되며 앞 파일을 멈추면(pause) 앞 파일의 play() 가 「중단됨」 오류로 끝나고 → 그 오류를 「파일 고장」으로 보고
+         앞 문장을 기기 목소리로 다시 읽음 → 새 고급 목소리와 옛 기계 목소리가 겹침 (빨리 누르는 상상도화지에서 특히)
+   지금: 이미 다른 말로 넘어갔으면(seq 가 바뀜) 아무것도 다시 읽지 않음. 멈춤(AbortError)도 고장으로 보지 않음 */
 function playURL(url: string, fallbackText: string, tone?: { pitch?: number; rate?: number }, lang = 'ko-KR', speed = 1): Promise<void> {
+  const my = seq
   return new Promise((res) => {
     let done = false
     const fin = () => { if (!done) { done = true; if (finishCurrent === fin) finishCurrent = null; res() } }
     finishCurrent = fin
+    const fallback = (e?: unknown) => {
+      if (done || my !== seq || (e instanceof DOMException && e.name === 'AbortError')) return fin()
+      clip = null; finishCurrent = null
+      void speakTTS(fallbackText, tone, lang).then(fin)
+    }
     try {
       const a = new Audio(url)
       a.volume = volume
       if (speed !== 1) a.playbackRate = speed
       clip = a
       a.onended = fin
-      a.onerror = () => { clip = null; finishCurrent = null; speakTTS(fallbackText, tone, lang).then(fin) }
+      a.onerror = () => fallback()
       setTimeout(fin, 20000)
-      a.play().catch(() => { clip = null; finishCurrent = null; speakTTS(fallbackText, tone, lang).then(fin) })
+      a.play().catch(fallback)
     } catch {
-      speakTTS(fallbackText, tone, lang).then(fin)
+      fallback()
     }
   })
 }

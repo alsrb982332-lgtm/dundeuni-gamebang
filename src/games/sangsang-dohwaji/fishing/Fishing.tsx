@@ -214,7 +214,12 @@ function Total({ caught, onDone }: { caught: Fish[]; onDone: () => void }) {
   const [done, setDone] = useState(false)
   const run = async () => {
     setLit(0); setDone(false)
-    await say('fs_total_q', { text: `${colorById(a).name} 물고기 ${countWord(na, '마리')}, ${colorById(b).name} 물고기 ${countWord(nb, '마리')}. 모두 몇 마리일까? 같이 세어 보자!` })
+    /* 17차: 세 마디로 (고급 목소리 파일) */
+    await say('fs_total_q', { text: `${colorById(a).name} 물고기 ${countWord(na, '마리')},` })
+    if (!alive()) return
+    await say('fs_total_q', { text: `${colorById(b).name} 물고기 ${countWord(nb, '마리')}.` })
+    if (!alive()) return
+    await say('fs_total_q', { text: '모두 몇 마리일까?' })
     for (let i = 0; i < list.length; i++) {
       if (!alive()) return
       setLit(i + 1); sfx.pop()
@@ -291,9 +296,11 @@ function Aquarium({ kid, onBack }: { kid: KidKey; onBack: () => void }) {
 
 /* ---------- 오늘은 여기까지 ---------- */
 function Done({ n, trash, badges, onAgain, onAquarium, onExit }: { n: number; trash: number; badges: string[]; onAgain: () => void; onAquarium: () => void; onExit: () => void }) {
+  const alive = useAlive()
   useEffect(() => {
     void (async () => {
-      await say('fs_done', { text: `오늘 물고기 ${countWord(n, '마리')}를 만나고${trash ? ' 바다도 깨끗하게 해 줬어!' : ' 바다 집으로 보내 줬어!'}` })
+      await say('fs_done', { text: `오늘 물고기 ${countWord(n, '마리')}를 만났어!` })
+      if (alive()) await say('fs_done2', { text: trash ? '바다도 깨끗하게 해 줬어!' : '바다 집으로 보내 줬어!' })
       for (const b of badges) await say('fs_badge', { text: `${b} 배지를 받았어!` })
     })()
     return () => stopVoice()

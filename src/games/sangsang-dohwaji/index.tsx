@@ -223,7 +223,8 @@ function FrameScreen({ scene, ctx, names, mode, quizOn, countOn, countMax, onGal
     } else {
       sfx.pop(); setHl([u])
       const nm = p.m ? names['monster:' + p.m.id] ?? '괴물' : names[p.id] ?? STICKER_NAME(p.id)
-      void say('dh_hint', { text: `이건 ${josa(nm, '이야')}. ${q.hint ?? `${josa(q.name, '은')} 어디 있을까?`}` })
+      /* 17차: 두 마디로 (고급 목소리 파일) */
+      void say('dh_hint', { text: `이건 ${josa(nm, '이야')}.` }).then(() => { if (alive()) void say('dh_hint2', { text: q.hint ?? `${josa(q.name, '은')} 어디 있을까?` }) })
       setTimeout(() => alive() && setHl([]), 1200)
     }
   }

@@ -7,6 +7,7 @@
 <!-- 4차 (2026-11-30): 화석 발굴 뼈 조각을 네모 칸 대신 몸 구조(머리·목 / 가슴 / 다리 / 꼬리)대로 나눔 (anatomyCells) / 성공하면 게임방 공통 축하 / 공룡 도와주기 「누가 도와줄까」 없앰 -->
 <!-- 16차 (2026-12-08): 공룡 도감 자세히 보기에 「🦖 울음소리」 (그림을 눌러도) — 게임방 window.parent.ddCry(몸 모양), 진짜 소리는 아무도 모른다고 알려 줌 -->
 <!-- 9차 (2026-12-03): 부모 녹음 — 말하기 전에 게임방(window.parent.ddSpeak)에 물어 녹음이 있으면 부모 목소리로, 없으면 원래대로 기계 목소리 -->
+<!-- 17차 (2026-12-08): 고급 목소리로 말할 때 이 게임이 기계 목소리로 읽던 앞 문장을 먼저 끔 (ddSpk — 두 목소리가 겹치던 문제) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1952,7 +1953,7 @@ function makeUtt(text){
 let clip=null;
 function stopVoice(){try{speechSynthesis.cancel();}catch(e){}try{window.parent!==window&&window.parent.ddHush&&window.parent.ddHush();}catch(e){}if(clip){try{clip.pause();}catch(e){}clip=null;}}
 /* 말이 끝나면 풀리는 약속(Promise)을 돌려줌 → 다음 문제는 말이 끝난 뒤에 */
-const ddSpk=(parts,g)=>{try{return window.parent!==window&&window.parent.ddSpeak?window.parent.ddSpeak(parts,g):null;}catch(e){return null;}};
+const ddSpk=(parts,g)=>{try{speechSynthesis.cancel();}catch(e){} /* 17차: 앞서 이 게임이 기계 목소리로 읽던 말을 먼저 끔 (고급 목소리와 겹치지 않게) */try{return window.parent!==window&&window.parent.ddSpeak?window.parent.ddSpeak(parts,g):null;}catch(e){return null;}};
 function say(text,caption){
   if(caption) toast('🔈 '+caption);
   if(SET.muted||!text) return Promise.resolve();

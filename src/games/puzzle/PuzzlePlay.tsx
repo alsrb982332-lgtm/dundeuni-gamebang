@@ -172,7 +172,9 @@ export function PuzzlePlay({ src, rules, both, hintAt, onDone, buttons }: {
       const fx = THEME_FX[src.effect]
       if (fx) setTimeout(() => alive() && celebrate(fx, { origin: svg.current, big: true }), 1300)
       void (async () => {
-        await say('pz_done', { text: `와~ 다 맞췄다! {이름가} ${josa(src.name, '을')} 완성했어!` })
+        /* 17차: 이름 없이 두 마디로 (고급 목소리 파일 — 실제 이름은 미리 만들 수 없음) */
+        await say('pz_done', { text: '와~ 다 맞췄다!' })
+        if (alive()) await say('pz_done2', { text: `${josa(src.name, '을')} 완성했어!` })
         if (!alive()) return
         if (src.sound) await say('pz_sound', { text: src.sound })
         if (alive() && src.fact) await say('pz_fact', { text: src.fact })

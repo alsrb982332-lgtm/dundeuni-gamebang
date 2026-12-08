@@ -217,10 +217,12 @@ export function storyOf(sc: Scene, names: Record<string, string> = {}): string[]
   if (!groups.length) return [`${josa(where, '은')} 아직 조용해요. 다음엔 친구들을 데려와 볼까?`]
   const monsters = groups.filter((g) => g.def.drawer === 'monster')
   const rest = groups.filter((g) => g.def.drawer !== 'monster').slice(0, 3)
-  rest.forEach((g, i) => {
+  /* 17차: 「○○에」 를 따로 한 문장으로 (장소 × 친구 × 수를 한 문장에 넣으면 고급 목소리 파일을 미리 만들 수 없음) */
+  out.push(`여기는 ${josa(where, '이에요')}.`)
+  rest.forEach((g) => {
     const d = g.def
     const subj = nounCount(g.name, g.n, d.counter, '이')
-    const lead = i === 0 ? `${where}에 ` : ''
+    const lead = ''
     if (d.drawer === 'animal' || d.person) {
       if (d.place === 'sky') out.push(`${lead}하늘에는 ${subj} 훨훨 날아요.`)
       else if (d.place === 'water') out.push(`${lead}물에는 ${subj} 둥실둥실 놀아요.`)
