@@ -1,13 +1,29 @@
-import { recordingURL } from './recordings'
+import { recordingURL, voiceRecording } from './recordings'
 import { noteHeard } from './heard'
 
 /* 게임방 공통 목소리 안내
-   1순위: 부모 설정에서 녹음한 목소리 (이 기기 IndexedDB)
+   0순위 (2026-12-08): 구글 고급 목소리로 미리 만든 파일 (public/audio/tts — PC 에서 npm run voices, 문장 이름표 textKey 로 찾음)
+     파일은 처음 들을 때 내려받아 태블릿에 저장 (서비스 워커 캐시 dd-tts) → 그다음엔 비행기 모드에서도. 없거나 못 받으면 아래 순서
+   1순위: 부모 설정에서 녹음한 목소리 (이 기기 IndexedDB) — 지금은 꺼 둠 (recordings.ts 의 PARENT_RECORDINGS_ON)
    2순위: 브라우저 읽어주기(TTS) — 한국어(ko-KR), 속도 0.85, 조금 높은 톤
    문장은 이름표(key)로 부르고, {이름} {형} {동생} 자리표시자를 지원 (조사 자동: {형이} → 「형이」/「민수가」)
    출처: legacy/maeum-nalssi/src/hooks/useVoice.ts 를 옮겨 와 녹음 방식을 IndexedDB 로 바꿈 (2026-11-22) */
 
 const LINES: Record<string, string> = {}
+
+/* ---------- 미리 만든 고급 목소리 (public/audio/tts/manifest.json) ---------- */
+let premade: Record<string, string> = {}
+const TTS_DIR = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL ? import.meta.env.BASE_URL : '/') + 'audio/tts/'
+export async function loadPremade() {
+  try {
+    const r = await fetch(TTS_DIR + 'manifest.json')
+    if (r.ok) premade = ((await r.json()) as { files?: Record<string, string> }).files ?? {}
+  } catch { /* 오프라인 첫 실행: 기기 목소리 */ }
+}
+/** 이 문장(이름표 textKey)의 고급 목소리 파일 주소 */
+export const premadeURL = (tk: string) => (premade[tk] ? TTS_DIR + premade[tk] : undefined)
+/** 부모 설정 「고급 목소리 모두 내려받기」용 */
+export const premadeFiles = () => Object.values(premade).map((f) => TTS_DIR + f)
 let volume = 1
 let vars: Record<string, string> = {}
 
@@ -211,7 +227,7 @@ function speakTTS(text: string, tone?: { pitch?: number; rate?: number }, lang =
   })
 }
 
-function playURL(url: string, fallbackText: string, tone?: { pitch?: number; rate?: number }, lang = 'ko-KR'): Promise<void> {
+function playURL(url: string, fallbackText: string, tone?: { pitch?: number; rate?: number }, lang = 'ko-KR', speed = 1): Promise<void> {
   return new Promise((res) => {
     let done = false
     const fin = () => { if (!done) { done = true; if (finishCurrent === fin) finishCurrent = null; res() } }
@@ -219,6 +235,7 @@ function playURL(url: string, fallbackText: string, tone?: { pitch?: number; rat
     try {
       const a = new Audio(url)
       a.volume = volume
+      if (speed !== 1) a.playbackRate = speed
       clip = a
       a.onended = fin
       a.onerror = () => { clip = null; finishCurrent = null; speakTTS(fallbackText, tone, lang).then(fin) }
@@ -227,6 +244,30 @@ function playURL(url: string, fallbackText: string, tone?: { pitch?: number; rat
     } catch {
       speakTTS(fallbackText, tone, lang).then(fin)
     }
+  })
+}
+
+/* 고급 목소리 파일: fetch 로 받아(서비스 워커 캐시에서 통째로) 메모리 주소로 틀기 — 오디오 태그가 직접 받으면 부분 요청이라 캐시가 안 됨 */
+const blobs = new Map<string, string>()
+async function blobURL(u: string) {
+  const had = blobs.get(u)
+  if (had) return had
+  const r = await fetch(u)
+  if (!r.ok) throw new Error(String(r.status))
+  const b = URL.createObjectURL(await r.blob())
+  blobs.set(u, b)
+  if (blobs.size > 80) { const [k, v] = blobs.entries().next().value as [string, string]; URL.revokeObjectURL(v); blobs.delete(k) }
+  return b
+}
+function playPremade(u: string, text: string, tone: { pitch?: number; rate?: number } | undefined, lang: string, speed = 1): Promise<void> {
+  const my = seq
+  return new Promise((res) => {
+    let done = false
+    const fin = () => { if (!done) { done = true; if (finishCurrent === fin) finishCurrent = null; res() } }
+    finishCurrent = fin
+    blobURL(u)
+      .then((b) => { if (done || my !== seq) return fin(); finishCurrent = null; void playURL(b, text, tone, lang, speed).then(fin) })
+      .catch(() => { if (done || my !== seq) return fin(); finishCurrent = null; void speakTTS(text, tone, lang).then(fin) })
   })
 }
 
@@ -241,16 +282,20 @@ export function say(key: string, opts?: { text?: string; vars?: Record<string, s
   /* 9차: 이름표로 녹음한 것 → 문장으로 녹음한 것 → 기계 목소리 (그때 「들은 문장」에 적어 둠) */
   const custom = opts?.text !== undefined && opts.text !== LINES[key]
   const tk = textKey(text, lang)
-  const url = (!custom && recordingURL(key)) || recordingURL(tk)
-  if (!url && (custom || !(key in LINES))) noteHeard(tk, clean(text), lang, gameNow())
-  return url ? playURL(url, text, tone, lang) : speakTTS(text, tone, lang)
+  const url = (!custom && voiceRecording(key)) || voiceRecording(tk)
+  if (url) return playURL(url, text, tone, lang)
+  /* 고급 목소리: 괴물처럼 높낮이를 따로 정한 말은 기기 목소리로 (캐릭터 목소리). 빠르기는 재생 빠르기로 (느리게 = 0.72배 등) */
+  const pre = opts?.pitch === undefined ? premadeURL(tk) : undefined
+  if (pre) return playPremade(pre, text, tone, lang, Math.max(0.6, Math.min(1.3, (opts?.rate ?? 0.85) / 0.85)))
+  if (custom || !(key in LINES)) noteHeard(tk, clean(text), lang, gameNow())
+  return speakTTS(text, tone, lang)
 }
 
 /* 1단계 복사본 게임(공룡나라·따라 쓰기·블록)의 말: 문장마다 녹음이 있으면 부모 목소리로 (게임방이 대신 읽음), 하나도 없으면 null → 게임이 원래대로 기계 목소리
    읽은 문장은 「들은 문장」에 적어 둠 */
 let seq = 0
 export function speakParts(parts: [string, string][], game = ''): Promise<void> | null {
-  const items = parts.filter(([t]) => t && t.trim()).map(([t, l]) => { const lang = l || 'ko-KR'; const k = textKey(t, lang); return { t, lang, k, url: recordingURL(k) } })
+  const items = parts.filter(([t]) => t && t.trim()).map(([t, l]) => { const lang = l || 'ko-KR'; const k = textKey(t, lang); return { t, lang, k, url: voiceRecording(k) ?? premadeURL(k) } })
   for (const i of items) if (!i.url) noteHeard(i.k, clean(i.t), i.lang, game || gameNow())
   stopVoice() /* 앞서 게임방이 틀던 녹음은 멈춤 (게임이 기계 목소리로 이어 말할 때도) */
   if (volume <= 0 || !items.some((i) => i.url)) return null
@@ -258,7 +303,7 @@ export function speakParts(parts: [string, string][], game = ''): Promise<void> 
   return (async () => {
     for (const i of items) {
       if (my !== seq) return
-      await (i.url ? playURL(i.url, i.t, undefined, i.lang) : speakTTS(i.t, undefined, i.lang))
+      await (i.url ? (i.url.startsWith(TTS_DIR) ? playPremade(i.url, i.t, undefined, i.lang) : playURL(i.url, i.t, undefined, i.lang)) : speakTTS(i.t, undefined, i.lang))
     }
   })()
 }

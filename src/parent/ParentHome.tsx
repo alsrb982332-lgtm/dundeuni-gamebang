@@ -21,6 +21,7 @@ import { Recorder } from './Recorder'
 import { rescueStore } from './rescueSettings'
 import { PinGuide } from './PinGuide'
 import { UsagePanel } from './UsagePanel'
+import { PremadePanel } from './PremadePanel'
 import css from './parent.module.css'
 
 /* 블록 놀이 안 「괴물 그림판」, 따라 쓰기 안 「상상도화지」 설정 (부모 설정을 열 때만 불러옴) */
@@ -93,6 +94,19 @@ function Settings() {
           <Tap className="icon small" aria-label="닫기" onTap={close}>✕</Tap>
         </div>
         <div className={css.body} data-scroll>
+          <Row title="✏️ 쓰기 먼저 (켜기 · 끄기)">
+            <Seg value={s.writeFirst ? 1 : 0} options={[[1, '켜기'], [0, '끄기']]} onChange={(v) => set({ writeFirst: v === 1 })} />
+            <h3>다른 놀이가 열리기까지 쓸 글자</h3>
+            <Seg value={s.writeGoal} options={[[3, '3개'], [5, '5개'], [7, '7개'], [10, '10개']]} onChange={(v) => { set({ writeGoal: v }); if (wr.need > v) writingStore.set({ ...wr, need: v }) }} />
+            <h3>다른 놀이를 이만큼 하면 다시 쓰기</h3>
+            <Seg value={s.writeEveryMin} options={[[10, '10분'], [15, '15분'], [20, '20분'], [30, '30분']]} onChange={(v) => set({ writeEveryMin: v })} />
+            <p className="note">
+              하루 처음에는 따라 쓰기(한글·알파벳·숫자)를 {s.writeGoal}개 써야 다른 놀이가 열려요. 다른 놀이를 {s.writeEveryMin}분 하면 다시 「쓰기 시간」 화면이 나오고 따라 쓰기로 가요.
+              오늘 쓴 글자 {wr.today}개 · {wr.need > 0 ? `지금 ${wr.need}개 남음` : `열림 (다른 놀이 ${Math.floor(wr.otherSec / 60)}분 함)`}.
+            </p>
+            {wr.need > 0 && <Tap className="toolbtn" onTap={() => writingStore.set({ ...wr, need: 0, otherSec: 0 })}>지금 바로 열어 주기</Tap>}
+          </Row>
+
           <Row title="📊 어떤 놀이를 많이 했을까?">
             <UsagePanel />
           </Row>
@@ -139,19 +153,6 @@ function Settings() {
             )}
           </Row>
 
-          <Row title="쓰기 먼저">
-            <Seg value={s.writeFirst ? 1 : 0} options={[[1, '켜기'], [0, '끄기']]} onChange={(v) => set({ writeFirst: v === 1 })} />
-            <h3>다른 놀이가 열리기까지 쓸 글자</h3>
-            <Seg value={s.writeGoal} options={[[3, '3개'], [5, '5개'], [7, '7개'], [10, '10개']]} onChange={(v) => { set({ writeGoal: v }); if (wr.need > v) writingStore.set({ ...wr, need: v }) }} />
-            <h3>다른 놀이를 이만큼 하면 다시 쓰기</h3>
-            <Seg value={s.writeEveryMin} options={[[10, '10분'], [15, '15분'], [20, '20분'], [30, '30분']]} onChange={(v) => set({ writeEveryMin: v })} />
-            <p className="note">
-              하루 처음에는 따라 쓰기(한글·알파벳·숫자)를 {s.writeGoal}개 써야 다른 놀이가 열려요. 다른 놀이를 {s.writeEveryMin}분 하면 다시 「쓰기 시간」 화면이 나오고 따라 쓰기로 가요.
-              오늘 쓴 글자 {wr.today}개 · {wr.need > 0 ? `지금 ${wr.need}개 남음` : `열림 (다른 놀이 ${Math.floor(wr.otherSec / 60)}분 함)`}.
-            </p>
-            {wr.need > 0 && <Tap className="toolbtn" onTap={() => writingStore.set({ ...wr, need: 0, otherSec: 0 })}>지금 바로 열어 주기</Tap>}
-          </Row>
-
           <Row title="축하 효과">
             <Seg value={s.fxLevel ?? 'auto'} options={[['auto', '자동'], ['high', '많이'], ['mid', '보통'], ['low', '조금']]}
               onChange={(v) => { set({ fxLevel: v }); setTimeout(() => celebrate({ big: true, sound: false }), 60) }} />
@@ -175,7 +176,9 @@ function Settings() {
                 : '한국어 읽어주기 목소리를 찾지 못했어요. 기기 설정 → 일반 → 텍스트 음성 변환(TTS)에서 한국어를 내려받아 주세요.')
             }}>🔈 소리 점검하기</Tap>
             {soundNote && <p className="note">{soundNote}</p>}
-            <h3>읽어주기 목소리</h3>
+            <h3>🎙️ 고급 목소리</h3>
+            <PremadePanel />
+            <h3>태블릿 목소리 (고급 목소리가 없는 문장)</h3>
             <div className="toggles">
               {[{ name: '', label: '자동 (가장 자연스러운 목소리)' }, ...koVoices().map((v) => ({ name: v.name, label: v.name.replace(/Microsoft |Google |\(.*?\)/g, '').trim() || v.name }))].map((v) => (
                 <Tap key={v.name || 'auto'} className="toggle" aria-pressed={(s.voiceName || '') === v.name}
@@ -185,7 +188,7 @@ function Settings() {
               ))}
             </div>
             <div className="name-row">빠르기<Seg value={s.voiceRate || 0.92} options={[[0.8, '천천히'], [0.92, '보통'], [1.02, '조금 빠르게']]} onChange={(v) => { set({ voiceRate: v }); setTimeout(() => void sayText('이 빠르기로 읽어 줄게.'), 50) }} /></div>
-            <p className="note">목소리는 태블릿에 깔린 한국어 목소리 중에서 골라요. 「Google 한국어」나 「Samsung」 목소리가 가장 자연스러워요. 목록이 적으면 태블릿 설정 → 일반 → 텍스트 음성 변환(TTS)에서 한국어 음성 데이터를 내려받아 주세요. 엄마·아빠가 직접 녹음한 문장은 녹음한 목소리가 먼저 나와요.</p>
+            <p className="note">목소리는 태블릿에 깔린 한국어 목소리 중에서 골라요. 「Google 한국어」나 「Samsung」 목소리가 가장 자연스러워요. 목록이 적으면 태블릿 설정 → 일반 → 텍스트 음성 변환(TTS)에서 한국어 음성 데이터를 내려받아 주세요. (엄마·아빠 녹음은 지금 게임에서 쓰지 않아요 — 녹음 화면에 그대로 남아 있어요.)</p>
             <p className="note">아직 1단계(그대로 넣기)인 게임은 게임마다 따로 소리 설정이 있을 수 있어요.</p>
           </Row>
 

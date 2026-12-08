@@ -1,5 +1,5 @@
 import { registerLines, say, stopVoice } from '../../shared/useVoice'
-import { recordingURL } from '../../shared/recordings'
+import { voiceRecording as recordingURL } from '../../shared/recordings'
 import { sleep } from '../../shared/storage'
 import { englishSettings } from './progress'
 import { trainLetter, up, type Word } from './logic'

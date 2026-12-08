@@ -10,7 +10,8 @@
     "test": "vitest run",
     "legacy": "node scripts/build-legacy.mjs",
     "check-privacy": "sh scripts/check-privacy.sh",
-    "check:effects": "node scripts/check-effects.mjs"
+    "check:effects": "node scripts/check-effects.mjs",
+    "voices": "node scripts/make-voices.mjs"
   },
   "dependencies": {
     "@fontsource/jua": "5.3.0",

@@ -30,6 +30,9 @@ done > "$pats"
 fail=0
 while IFS= read -r f; do
   case "$f" in
+    # 15차(2026-12-08, 부모 확인): npm run voices 가 구글 음성으로 만든 안내 문장 파일만 허용 (이름 = 16자리 해시). 사람 목소리·사진은 그대로 막음
+    public/audio/tts/[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].mp3)
+      continue ;;
     *.jpg|*.JPG|*.jpeg|*.JPEG|*.heic|*.HEIC|*.mp3|*.m4a|*.wav|*.ogg|*.webm|*.aac|*.mp4|*.mov)
       echo "❌ 사진·녹음 파일: $f"; fail=1; continue ;;
   esac

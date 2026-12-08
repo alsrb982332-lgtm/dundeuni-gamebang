@@ -63,3 +63,9 @@ export async function saveRecording(key: string, blob: Blob | null) {
 export const recordingURL = (key: string) => urls.get(key)
 export const recordedKeys = () => [...urls.keys()]
 export const subscribeRecordings = (f: () => void) => { subs.add(f); return () => { subs.delete(f) } }
+
+/* 2026-12-08: 게임 소리는 모두 구글 고급 목소리(public/audio/tts, npm run voices)로 — 부모 녹음은 쓰지 않음 (지우지는 않음, 녹음 화면 미리 듣기는 그대로)
+   다시 쓰려면 true */
+export const PARENT_RECORDINGS_ON = false
+/** 게임에서 틀 녹음 (꺼져 있으면 없음) */
+export const voiceRecording = (key: string) => (PARENT_RECORDINGS_ON ? urls.get(key) : undefined)

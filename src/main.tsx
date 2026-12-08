@@ -3,13 +3,14 @@ import './shared/styles/base.css'
 import './shared/fx' /* 공통 축하 연출 (1단계 복사본도 window.ddCelebrate 로 씀) */
 import { startFpsMeter } from './shared/effects/fps'
 import { profileStore } from './shared/useProfile'
+import { settingsStore } from './shared/settings'
 
 /* 4차: 「누가 놀까(형·동생·둘이 같이)」 고르기를 없앰 → 예전에 골라 둔 값도 지움 (게임은 모두 기본 모드) */
 if (profileStore.get().who) profileStore.patch({ who: null })
 import App from './App'
 import { installNoZoom } from './kids-mode/noZoom'
 import { installAutoFullscreen } from './kids-mode/device'
-import { registerLines } from './shared/useVoice'
+import { loadPremade, registerLines } from './shared/useVoice'
 import { loadRecordings } from './shared/recordings'
 import { stickerStore } from './shared/useStickers'
 import { rescueStore } from './parent/rescueSettings'
@@ -29,6 +30,9 @@ registerLines(MAEUM_LINES, '마음 날씨')
 registerLines(HYEONGA_LINES, '형아랑 같이')
 registerLines(BANJJAK_LINES, '반짝반짝 습관 놀이')
 void loadRecordings()
+void loadPremade() /* 구글 고급 목소리 파일 목록 */
+/* 2026-12-08: 「쓰기 먼저」는 우선 꺼 둠 (이미 켜져 있던 태블릿도 한 번만 끔 — 부모 설정 맨 위에서 다시 켤 수 있음) */
+if (!localStorage.getItem('dundeuni:writeFirstOff1')) { settingsStore.patch({ writeFirst: false }); localStorage.setItem('dundeuni:writeFirstOff1', '1') }
 
 /* 게임 화면(공룡나라 등) 안에서 바뀐 기록을 게임방에도 바로 반영 (같은 주소의 다른 창에서만 storage 이벤트가 옴) */
 window.addEventListener('storage', (e) => {

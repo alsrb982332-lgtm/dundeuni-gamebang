@@ -24,3 +24,6 @@ Thumbs.db
 .work/
 # 추가 의뢰서: 아이 실명 포함
 /추가 개발 앱/
+
+# Google Cloud 음성 API 키 (이 PC에만, 절대 커밋 금지)
+.google-tts-key.txt

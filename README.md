@@ -237,3 +237,13 @@ src/kids-mode/  뒤로 가기 막기 · 실수 조작 막기 · 화면 꺼짐 �
 src/games/      registry.ts(게임 목록) · maeum-nalssi(2단계로 옮긴 마음 날씨)
 public/legacy/  1단계 게임 복사본 (scripts/build-legacy.mjs 로 만듦)
 ```
+
+## 고급 목소리 (구글 클라우드 음성, 2026-12-08)
+
+게임 안내 말은 구글 고급 목소리로 미리 만든 음성 파일(`public/audio/tts/`)로 나와요. 한국어 Despina · 영어 Sulafat.
+
+- 문장을 새로 넣거나 바꾼 뒤에는 이 PC에서 `npm run voices` 를 한 번 돌려 주세요 (새 문장만 만들어요).
+- 키는 저장소 맨 위 `.google-tts-key.txt` 에만 둬요. 저장소에는 올라가지 않아요.
+- 파일이 없는 문장(그때그때 바뀌는 말)은 태블릿 목소리로 나와요.
+- 태블릿은 처음 들을 때 파일을 받아 저장해요. 부모 설정 → 소리 크기 → 「⬇️ 모두 내려받기」를 와이파이에서 한 번 누르면 비행기 모드에서도 다 나와요.
+- 엄마·아빠 녹음은 지금 게임에서 쓰지 않아요 (`src/shared/recordings.ts` 의 `PARENT_RECORDINGS_ON`).

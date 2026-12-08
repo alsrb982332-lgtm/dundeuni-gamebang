@@ -45,7 +45,7 @@ export const DEFAULT_SETTINGS: Settings = {
   enVoiceRate: 0.9,
   numCardEn: true,
   fxLevel: 'auto',
-  writeFirst: true,
+  writeFirst: false, /* 2026-12-08: 우선 꺼 둠 (부모 설정 맨 위에서 켜기) */
   writeGoal: 5,
   writeEveryMin: 10,
 }
