@@ -141,7 +141,7 @@ function Lab({ mode, level, who, todayCount, onMake, onDex, onCopy, onBro, onBye
       <Tap className="big-btn" onTap={onMake}>🧪 괴물 만들기</Tap>
       <div className="start-row">
         <Tap className="big-btn soft" onTap={onDex}>📖 도감</Tap>
-        {mode === 'hyeong' && who !== 'both' && level >= 2 && <Tap className="big-btn soft" onTap={onCopy}>🔍 따라 만들기</Tap>}
+        {mode === 'hyeong' && who !== 'both' && <Tap className="big-btn soft" onTap={onCopy}>🔍 따라 만들기</Tap>}
         {who === 'both' && <Tap className="big-btn soft" onTap={onBro}>👦👶 형아 괴물 맞히기</Tap>}
         {todayCount > 0 && <Tap className="big-btn soft" onTap={onBye}>🌙 그만</Tap>}
       </div>

@@ -211,7 +211,7 @@ describe('상상도화지', () => {
     expect(r.drawers).toEqual(['vehicle', 'people', 'animal', 'nature'])
     for (const d of r.drawers) expect(D.drawerList(d, 'dong')).toHaveLength(6)
     expect(D.rules('hyeong', 3).pickSky).toBe(true)
-    expect(D.rules('hyeong', 1).projects).toEqual(['zoo', 'park', 'farm'])
+    expect(D.rules('hyeong', 1).projects.length).toBeGreaterThan(3) /* 16차: 처음부터 모든 만들기 */
   })
 
   it('갤러리는 아이별, 30장까지 (꽉 차면 저장하지 않음 — 몰래 지우지 않음)', () => {

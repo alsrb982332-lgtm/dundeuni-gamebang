@@ -4,8 +4,7 @@ import { playSfx, sfx } from '../../shared/sfx'
 import { celebrate } from '../../shared/fx'
 import { sleep } from '../../shared/storage'
 import { useAlive } from '../../shared/useAlive'
-import { hasBatchim } from '../../shared/useVoice'
-import { monsterInfo, parseId, partOf, type Full, type Slot } from './logic'
+import { introParts, monsterInfo, parseId, partOf, type Full, type Slot } from './logic'
 import { Monster, type Fx, type Phase } from './MonsterArt'
 import css from './monster.module.css'
 
@@ -46,8 +45,7 @@ export function Born({ id, color, intro, guess, prank, twin, buttons }: {
       playSfx(head?.sfx)
       await sleep(500); if (!alive()) return
       if (guess) { await say('mon_guess'); await sleep(3000); if (!alive()) return }
-      await speak(`안녕! 나는 ${info.name}${hasBatchim(info.name) ? '이야' : '야'}! ${info.line}`)
-      if (!alive()) return
+      for (const t of introParts(info, true)) { await speak(t); if (!alive()) return }
       setTimeout(() => alive() && setFx({}), 200)
       setPhase('idle')
       if (intro) await say(intro)

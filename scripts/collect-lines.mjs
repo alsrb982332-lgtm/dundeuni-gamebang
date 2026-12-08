@@ -13,7 +13,7 @@ const BASE_LINES = [['/src/app/voice.json', '게임방'], ['/src/games/maeum-nal
 const MODULES = [
   '/src/games/alpha-monster/index.tsx', '/src/games/banjjak-habits/index.tsx', '/src/games/hyeonga-rang/index.tsx', '/src/games/maeum-nalssi/index.tsx',
   '/src/games/monster-maker/index.tsx', '/src/games/puzzle/index.tsx', '/src/games/sangsang-dohwaji/index.tsx', '/src/games/sangsang-dohwaji/fishing/Fishing.tsx',
-  '/src/games/sangsang-dohwaji/fishing/Pond.tsx', '/src/games/english-town/voice.ts',
+  '/src/games/sangsang-dohwaji/fishing/Pond.tsx', '/src/games/english-town/voice.ts', '/src/games/sound-quiz/index.tsx',
 ]
 /* 문장 안이 그때그때 바뀌지만 경우가 정해진 말 (낱말·세기·낚시 부탁) */
 async function extraLines(load) {
@@ -48,6 +48,34 @@ async function extraLines(load) {
     for (const t of [`I got ${en}!`, `Wow! ${cap(en)}!`, `${cap(en)}! Into the bucket!`, `Bye-bye, ${F.fishLabelEn(fish)}!`]) out.push([t, 'en-US'])
     out.push([`안녕, ${f.name}!`, 'ko-KR'])
   }
+  /* 16차: 울음소리 흉내말 · 누구 소리일까 · 영어 동요 · 상상 놀이 입구 */
+  for (const t of (await load('/src/shared/voiceFx.ts')).voiceFxLines()) out.push([t, 'ko-KR'])
+  const CR = await load('/src/shared/critters.ts')
+  for (const l of CR.critterLines()) out.push([l.text, l.lang, l.tone])
+  for (const l of (await load('/src/games/sound-quiz/logic.ts')).quizLines()) out.push([l.text, l.lang])
+  for (const l of (await load('/src/games/english-town/courses/song-room/rhymes.ts')).rhymeLines()) out.push([l.text, l.lang])
+  for (const g of (await load('/src/games/hyeonga-rang/screens/Select.tsx')).GUESTS) out.push([g.line, 'ko-KR'])
+  /* 16차: 괴물 캐릭터 목소리 — 머리마다 높낮이(toneOf) 따로. 자기소개는 「나는 ○○야!」 + 대사 두 마디 (introParts) */
+  const M = await load('/src/games/monster-maker/logic.ts')
+  const P = M.PARTS
+  const all = V.allLines()
+  for (const h of P.head) {
+    const tone = V.toneOf(h.pitch ?? 1.05)
+    const T = (t) => { if (t) out.push([V.fill(t), 'ko-KR', tone]) }
+    T(h.sound)
+    for (const b of P.body) T(b.tickle ?? '히히히, 간지러워!')
+    T(all.mon_yum); T(all.mon_thanks)
+    for (const b of P.body) for (const l of P.leg) {
+      const name = M.autoName({ head: h.id, body: b.id, leg: l.id, arm: P.arm[0].id, wing: P.wing[0].id, horn: P.horn[0].id })
+      for (const hello of [true, false]) T(M.introParts({ name, line: '' }, hello)[0])
+    }
+    for (const w of P.wing) for (const a of P.arm) T(([w.sound, a.sound].filter(Boolean).join(' ') + ' 만나서 반가워!').trim())
+  }
+  for (const key of Object.keys(M.NAMES)) {
+    const h = P.head.find((x) => x.id === key.split('-')[0])
+    const tone = V.toneOf(h?.pitch ?? 1.05)
+    for (const prank of [true, false]) for (const hello of [true, false]) for (const t of M.introParts(M.monsterInfo(key, { prank }), hello)) out.push([V.fill(t), 'ko-KR', tone])
+  }
   return out
 }
 let V
@@ -56,7 +84,7 @@ export async function collectLines() {
   const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true, include: [] } })
   try {
     const out = new Map()
-    const add = (text, lang) => { if (!text || /\{[^}]*\}/.test(text)) return; const k = lang + '|' + text; if (!out.has(k)) out.set(k, { text, lang }) }
+    const add = (text, lang, tone) => { if (!text || /\{[^}]*\}/.test(text)) return; const k = lang + '|' + (tone ?? '') + '|' + text; if (!out.has(k)) out.set(k, tone ? { text, lang, tone } : { text, lang }) }
     V = await server.ssrLoadModule('/src/shared/useVoice.ts')
     for (const [f, g] of BASE_LINES) V.registerLines((await server.ssrLoadModule(f)).default, g)
     for (const m of MODULES) await server.ssrLoadModule(m)
@@ -64,7 +92,7 @@ export async function collectLines() {
     const lines = V.allLines()
     for (const [k, t] of Object.entries(lines)) add(V.fill(t), V.langOf(k))
     const extra = await extraLines((f) => server.ssrLoadModule(f))
-    for (const [t, l] of extra) add(t, l)
+    for (const [t, l, tone] of extra) add(t, l, tone)
     /* 1단계 복사본: 문자열 안의 한국어 문장 (따옴표·백틱 안, 변수 끼워 넣기 없는 것) */
     for (const f of ['public/legacy/dino/index.html', 'public/legacy/trace/index.html', 'public/legacy/blocks/index.html', 'public/legacy/dino/rescue.json']) {
       const s = fs.readFileSync(f, 'utf8')
@@ -75,7 +103,7 @@ export async function collectLines() {
         add(t.trim(), 'ko-KR')
       }
     }
-    return { items: [...out.values()], textKey: V.textKey }
+    return { items: [...out.values()], textKey: V.textKey, toneKey: V.toneKey }
   } finally { await server.close() }
 }
 

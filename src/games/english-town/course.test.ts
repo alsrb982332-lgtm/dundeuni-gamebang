@@ -122,7 +122,7 @@ describe('과정 E 전화 놀이', () => {
 })
 
 describe('과정 A 노래방 (꺼 둠)', () => {
-  it('지금은 꺼져 있음 (음성 AI 연결 뒤 켬)', () => expect(SONG_ROOM).toBe(false))
+  it('16차: 영어 동요와 함께 켜짐', () => expect(SONG_ROOM).toBe(true))
   it('32곡 = 알파벳 26 + 주제 6, 줄 시작 시각이 늘어남, 낱말 id 가 있음', () => {
     expect(SONG_LIST.filter((s) => s.kind === 'abc')).toHaveLength(26)
     expect(SONG_LIST.filter((s) => s.kind === 'theme')).toHaveLength(6)

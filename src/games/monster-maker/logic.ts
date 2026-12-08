@@ -90,6 +90,12 @@ export function monsterInfo(id: string, opts: { parts?: Parts; names?: NameBook;
   return { id: key, name, line: (say + ' 만나서 반가워!').trim(), auto: true }
 }
 
+/** 괴물 자기소개를 두 마디로 — 「(안녕!) 나는 ○○야!」 + 대사
+    16차: 마디마다 캐릭터 고급 목소리 파일을 미리 만들 수 있게 (이름 80가지 · 대사 몇십 가지 — 한 문장으로 붙이면 5,120가지) */
+export function introParts(info: { name: string; line: string }, hello: boolean) {
+  return [`${hello ? '안녕! ' : ''}나는 ${info.name}${hasBatchim(info.name) ? '이야' : '야'}!`, info.line]
+}
+
 /* ---------- 난이도 ---------- */
 export type Mode = 'dong' | 'hyeong'
 
@@ -98,7 +104,9 @@ export function optionsFor(slot: Slot, mode: Mode, level: number, off: string[] 
   let list = parts[slot].filter((p) => !off.includes(slot + ':' + p.id))
   if (!list.length) list = parts[slot].slice(0, 1) /* 다 꺼도 하나는 남김 */
   if (mode === 'dong') return list.filter((p) => !p.level).slice(0, 2)
-  return list.filter((p) => (p.level ?? 0) <= level)
+  /* 16차 (부모 요청 「앱 다 열어놔」): 형 모드는 레벨과 상관없이 모든 부품 (level 은 기록용으로만 남김) */
+  void level
+  return list
 }
 
 /** 비어 있는 부위를 자동으로 채워 줄지 (동생 모드, 형 레벨 1~2) */

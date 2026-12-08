@@ -22,6 +22,8 @@ export type Settings = {
   enVoiceName: string // 영어 목소리 (알파벳 몬스터, 빈 칸 = 자동으로 원어민 여자 목소리)
   enVoiceRate: number // 영어 빠르기
   numCardEn: boolean // 숫자 친구 카드에서 영어로도 읽기 (따라 쓰기 복사본이 localStorage 에서 직접 읽음)
+  /** 16차: 큰 축하 때 「와아~!」 환호 목소리 (src/shared/voiceFx.ts) */
+  cheerVoice?: boolean
   fxLevel: 'auto' | 'high' | 'mid' | 'low' // 축하 효과 양 (자동/많이/보통/조금) — src/shared/effects
   writeFirst: boolean // 쓰기 먼저 (src/shared/writing.ts)
   writeGoal: number // 다른 놀이가 열리기까지 쓸 글자 수
@@ -45,6 +47,7 @@ export const DEFAULT_SETTINGS: Settings = {
   enVoiceRate: 0.9,
   numCardEn: true,
   fxLevel: 'auto',
+  cheerVoice: true,
   writeFirst: false, /* 2026-12-08: 우선 꺼 둠 (부모 설정 맨 위에서 켜기) */
   writeGoal: 5,
   writeEveryMin: 10,

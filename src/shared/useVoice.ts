@@ -41,6 +41,13 @@ export const allLines = () => ({ ...LINES })
 export const langOf = (key: string) => LANGS[key] ?? 'ko-KR'
 /** 문장으로 찾는 녹음 이름표 (이름표 없이 나오는 문장·1단계 게임 문장) */
 export const textKey = (text: string, lang = 'ko-KR') => 't:' + lang.slice(0, 2).toLowerCase() + ':' + clean(text)
+/* 16차: 캐릭터 목소리 (괴물·공룡) — 높낮이(pitch)를 정한 말은 높낮이를 3가지로 나눠 따로 만든 고급 목소리 파일로
+   low = 굵고 낮게 (공룡·사자), mid = 장난스럽게 (도깨비), high = 높고 가늘게 (외눈박이) — scripts/make-voices.mjs 의 TONE_VOICES */
+export type Tone = 'low' | 'mid' | 'high'
+export const toneOf = (pitch: number): Tone => (pitch < 0.9 ? 'low' : pitch > 1.3 ? 'high' : 'mid')
+export const toneKey = (text: string, lang: string, tone: Tone) => 't:' + lang.slice(0, 2).toLowerCase() + '~' + tone + ':' + clean(text)
+/** 캐릭터 목소리의 높낮이 대표값 (게임에서 pitch 로 넘김) */
+export const TONE_PITCH: Record<Tone, number> = { low: 0.7, mid: 1.05, high: 1.6 }
 const gameNow = () => (typeof location !== 'undefined' ? location.hash.match(/\/play\/([^/?]+)/)?.[1] ?? '' : '')
 /** 부모 녹음 화면용: [묶음 이름, [이름표, 문장][]][] */
 export const voiceGroups = () => [...GROUPS.entries()].map(([g, keys]) => [g, keys.map((k) => [k, LINES[k]] as [string, string])] as const)
@@ -284,9 +291,15 @@ export function say(key: string, opts?: { text?: string; vars?: Record<string, s
   const tk = textKey(text, lang)
   const url = (!custom && voiceRecording(key)) || voiceRecording(tk)
   if (url) return playURL(url, text, tone, lang)
-  /* 고급 목소리: 괴물처럼 높낮이를 따로 정한 말은 기기 목소리로 (캐릭터 목소리). 빠르기는 재생 빠르기로 (느리게 = 0.72배 등) */
-  const pre = opts?.pitch === undefined ? premadeURL(tk) : undefined
-  if (pre) return playPremade(pre, text, tone, lang, Math.max(0.6, Math.min(1.3, (opts?.rate ?? 0.85) / 0.85)))
+  /* 고급 목소리. 빠르기는 재생 빠르기로 (느리게 = 0.72배 등)
+     괴물·공룡처럼 높낮이를 정한 말은 캐릭터 목소리 파일 (빠르기는 파일에 들어 있음) → 없으면 기기 목소리로 높낮이를 바꿔 읽음 */
+  if (opts?.pitch !== undefined) {
+    const ch = premadeURL(toneKey(text, lang, toneOf(opts.pitch)))
+    if (ch) return playPremade(ch, text, tone, lang, 1)
+  } else {
+    const pre = premadeURL(tk)
+    if (pre) return playPremade(pre, text, tone, lang, Math.max(0.6, Math.min(1.3, (opts?.rate ?? 0.85) / 0.85)))
+  }
   if (custom || !(key in LINES)) noteHeard(tk, clean(text), lang, gameNow())
   return speakTTS(text, tone, lang)
 }

@@ -1,0 +1,87 @@
+/* 👂 누구 소리일까? — 세로 태블릿 기준, 파스텔 · 큰 버튼 */
+.root { position: absolute; inset: 0; background: linear-gradient(#FFF6E4, #E8F6E0); color: var(--ink); overflow: hidden; font-family: 'Jua', system-ui, sans-serif }
+.page { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 16px; padding: 84px 20px 28px }
+.title { margin: 0; font-size: clamp(34px, 6vw, 52px); font-weight: 400 }
+
+/* 고르기 */
+.menu { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; width: min(92vw, 720px) }
+.menuBtn {
+  border: 0; border-radius: 32px; background: #fff; box-shadow: var(--sh-2, 0 6px 18px rgba(31, 42, 68, .12));
+  border-bottom: 8px solid var(--kc); min-height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  font: inherit; color: inherit; padding: 16px;
+}
+.menuBtn b { font-weight: 400; font-size: clamp(24px, 4vw, 32px) }
+.menuBtn small { font-size: 20px; color: var(--muted) }
+.menuPic { font-size: clamp(64px, 11vw, 96px); line-height: 1 }
+:global(.pressing).menuBtn, :global(.pressing).opt, :global(.pressing).cell { transform: scale(.96) }
+
+/* 다시 듣기 */
+.ear {
+  border: 0; border-radius: 999px; background: #FFE9A8; box-shadow: var(--sh-1, 0 3px 10px rgba(31, 42, 68, .12));
+  min-height: 110px; min-width: 300px; padding: 10px 36px; display: flex; align-items: center; gap: 14px; font: inherit; font-size: 30px; color: inherit;
+}
+.ear:disabled { opacity: .55 }
+.earIc { font-size: 60px; display: inline-block; animation: earIn .9s ease-out }
+@keyframes earIn { 0% { transform: scale(.8) rotate(-12deg) } 50% { transform: scale(1.15) rotate(8deg) } 100% { transform: none } }
+
+/* 보기 */
+.options { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; width: min(94vw, 760px) }
+.opt {
+  border: 0; border-radius: 30px; background: #fff; box-shadow: var(--sh-2, 0 6px 18px rgba(31, 42, 68, .12));
+  width: clamp(180px, 28vw, 230px); min-height: clamp(200px, 30vw, 260px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  font: inherit; color: inherit; transition: transform .15s, opacity .3s;
+}
+.opt:disabled { opacity: 1 }
+.emoji { font-size: clamp(84px, 14vw, 120px); line-height: 1.1 }
+.monPic { width: clamp(110px, 17vw, 150px); height: clamp(110px, 17vw, 150px); display: block }
+.monPic svg { width: 100%; height: 100%; display: block }
+.name { font-size: clamp(22px, 3.6vw, 28px) }
+.dim { opacity: .45 }
+.hit { animation: hop .7s ease-in-out 2; outline: 6px solid #7FD08A }
+.lit { animation: hop .5s ease-in-out; outline: 6px solid #FFC94A }
+.hint { animation: glow 1.6s ease-in-out infinite }
+@keyframes hop { 0%, 100% { transform: none } 40% { transform: translateY(-16px) scale(1.05) } }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 201, 74, 0) } 50% { box-shadow: 0 0 0 12px rgba(255, 201, 74, .55) } }
+
+.dots { display: flex; gap: 12px }
+.dots i { width: 22px; height: 22px; border-radius: 50%; background: #E2E8D8; display: block }
+.dots i.dotOn { background: #7FD08A }
+.dots i.dotNow { background: #FFC94A }
+
+/* 기억 놀이 순서 칸 */
+.seqRow { display: flex; gap: 16px }
+.seqDot { width: 96px; height: 96px; border-radius: 24px; background: #fff; border: 4px dashed #C9D6BE; display: grid; place-items: center; font-size: 36px; color: var(--muted) }
+.seqOn { border-style: solid; border-color: #7FD08A }
+.seqDot .emoji { font-size: 58px }
+.seqDot .monPic { width: 70px; height: 70px }
+
+/* 합창단 */
+.choirTop { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center }
+.lang, .sing, .back, .bigBtn {
+  border: 0; border-radius: 28px; min-height: 96px; padding: 10px 30px; font: inherit; font-size: 28px; color: inherit;
+  background: #fff; box-shadow: var(--sh-1, 0 3px 10px rgba(31, 42, 68, .12));
+}
+.sing { background: #FFD7E6 }
+.sing:disabled { opacity: .55 }
+.band { min-height: 104px; display: flex; gap: 10px; align-items: center; justify-content: center; background: rgba(255, 255, 255, .6); border-radius: 26px; padding: 8px 18px; width: min(92vw, 700px) }
+.bandOne { width: 88px; height: 88px; display: grid; place-items: center; border-radius: 22px; background: #fff }
+.bandOne .emoji { font-size: 60px }
+.bandHint { color: var(--muted); font-size: 22px }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; width: min(94vw, 760px) }
+.cell {
+  border: 0; border-radius: 24px; background: #fff; box-shadow: var(--sh-1, 0 3px 10px rgba(31, 42, 68, .12));
+  min-height: 132px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: inherit; color: inherit;
+}
+.cell .emoji { font-size: clamp(52px, 8vw, 70px) }
+.cell .name { font-size: 20px }
+
+/* 다 했어 */
+.doneSub { margin: 0; font-size: 24px; color: var(--muted) }
+.met { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; width: min(94vw, 760px) }
+.metOne { border: 0; border-radius: 24px; background: #fff; min-width: 130px; min-height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; font: inherit; color: inherit; box-shadow: var(--sh-1, 0 3px 10px rgba(31, 42, 68, .12)) }
+.metOne .emoji { font-size: 64px }
+.metOne .monPic { width: 90px; height: 90px }
+.doneBtns { display: flex; gap: 20px }
+.bigBtn { min-width: 220px; min-height: 110px; background: #E1F3D6 }
+
+@media (prefers-reduced-motion: reduce) { .hit, .lit, .hint, .earIc { animation: none } }

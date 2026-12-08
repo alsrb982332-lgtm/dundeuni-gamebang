@@ -80,8 +80,13 @@ export type EnglishSettings = {
 }
 export const englishSettings = createStore<EnglishSettings>('english:settings', {
   version: 1, koMeaning: true, off: [], balloonFix: 0, errandFix: 0, who: 'hyeong',
-  plusOpen: false, week: DEFAULT_WEEK, enName: { hyeong: '', dong: '' }, giftMemo: '', blendFix: 0, books: 'auto',
+  plusOpen: true, week: DEFAULT_WEEK, enName: { hyeong: '', dong: '' }, giftMemo: '', blendFix: 0, books: 'all',
 })
+/* 16차 (2026-12-08, 부모 요청 「앱 다 열어놔」): 파닉스 2단계·그림책 모든 레벨을 처음부터 열어 둠 — 이미 쓰던 기기도 한 번 열어 줌 (부모 설정에서 다시 잠글 수 있음) */
+if (typeof localStorage !== 'undefined' && !localStorage.getItem('dundeuni:openAll1')) {
+  englishSettings.patch({ plusOpen: true, books: 'all' })
+  localStorage.setItem('dundeuni:openAll1', '1')
+}
 
 /** 아이 기록 (빠진 칸은 기본값으로 — 가져오기·옛 기록이 덜 채워져 있어도 안전하게) */
 export const kid = (k: KidId): Kid => ({ ...freshKid(), ...englishStore.get().kids[k] })

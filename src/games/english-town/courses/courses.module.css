@@ -163,3 +163,35 @@
 .ringPic { font-size: clamp(110px, 16vh, 170px); width: 180px; height: 170px }
 .ringTopic { font-size: clamp(20px, 2.5vh, 24px); color: #8A86A0 }
 @keyframes ringPop { 50% { transform: translateY(-6px) } }
+
+/* ---------- 16차: 영어 동요 (RhymePlayer) ---------- */
+.rhymeShelf { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; width: min(100%, 760px) }
+.rhymeBtn { min-height: 120px; border-radius: 28px; background: #fff; color: #2E3350; box-shadow: var(--sh-2); display: flex; align-items: center; gap: 12px; padding: 10px 18px; text-align: left; font-family: 'Jua', system-ui, sans-serif; position: relative }
+.rhymeBtn > span:first-child { font-size: 56px; line-height: 1 }
+.rhymeBtn b { display: block; font-weight: normal; font-size: clamp(20px, 2.6vh, 26px) }
+.rhymeBtn small { display: block; font-size: 18px; color: #6B6F8C }
+.rhymeBtn em { position: absolute; top: 8px; right: 12px; font-style: normal }
+.rhymeBtn:global(.pressing) { transform: scale(.97) }
+.shelfTitle { margin: 6px 0 0; font-family: 'Jua', system-ui, sans-serif; font-weight: normal; font-size: 28px; color: #FFE27A }
+.rhymePage { justify-content: flex-start }
+.rhymeHead { display: flex; align-items: center; gap: 16px; width: min(100%, 760px) }
+.rhymePic { font-size: 84px; line-height: 1; transition: transform .2s }
+.rhymeKo { margin: 2px 0 0; font-size: 22px; opacity: .85 }
+.learnBox { width: min(100%, 760px); background: rgba(255, 255, 255, .12); border-radius: 24px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px }
+.learnLine { margin: 0; font-size: clamp(19px, 2.4vh, 23px) }
+.vocabRow { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px }
+.vocab { min-height: 96px; border-radius: 22px; background: #FFF7D6; color: #2E3350; box-shadow: var(--sh-1); display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'Jua', system-ui, sans-serif }
+.vocab > span { font-size: 40px; line-height: 1.1 }
+.vocab b { font-weight: normal; font-size: 24px }
+.vocab small { font-size: 16px; color: #6B6F8C }
+.rhymeLyrics { width: min(100%, 760px); flex: 1; min-height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 4px }
+.rhymeLyrics p { margin: 0; padding: 8px 16px; border-radius: 18px; font-family: 'Jua', system-ui, sans-serif; font-size: clamp(24px, 3.4vh, 34px); color: rgba(255, 255, 255, .55); transition: background .25s, color .25s }
+.rhymeLyrics p.lyricOn { color: #2E3350; background: #FFE27A }
+.rhymeLyrics p.lyricPast { color: rgba(255, 255, 255, .8) }
+.rw { display: inline-block; margin-right: .3em }
+.sylOn { color: #D94F8A; display: inline-block; transform: translateY(-4px) scale(1.12); transition: transform .12s }
+.sylPast { color: #7A4FB8 }
+.modeBtn { min-height: 110px; min-width: 240px; padding: 8px 26px; border-radius: 30px; background: #FFE27A; color: #2E3350; box-shadow: var(--sh-2); font-family: 'Jua', system-ui, sans-serif; font-size: 30px; display: flex; flex-direction: column; align-items: center; justify-content: center }
+.modeBtn small { font-size: 18px; color: #6B6F8C }
+.modeBtn:global(.pressing) { transform: scale(.96) }
+@media (prefers-reduced-motion: reduce) { .sylOn { transform: none } }

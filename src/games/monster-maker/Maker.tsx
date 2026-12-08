@@ -41,7 +41,7 @@ export function Maker({ mode, level, settings, copy, onMerge }: {
     return base
   }, [mode, level, settings.off, copy])
 
-  const paints = mode === 'hyeong' && level >= 2 && !copy
+  const paints = mode === 'hyeong' && !copy /* 16차: 처음부터 색칠 (앱 다 열어 둠) */
   const dragOn = mode === 'hyeong' && settings.drag && !copy?.two
   const ready = canMerge(pick, mode, level) && !spinning
 

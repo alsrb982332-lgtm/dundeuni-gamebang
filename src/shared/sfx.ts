@@ -162,3 +162,111 @@ export function playMelody(notes: (number | 0)[], beat = 0.32, v = 0.07) {
 /* 1단계 복사본(iframe) 게임의 삑·띵 소리도 게임방의 AudioContext 하나로 */
 declare global { interface Window { ddTone?: (f: number, d?: number, type?: OscillatorType, v?: number, when?: number) => boolean } }
 if (typeof window !== 'undefined') window.ddTone = (f, d, type, v, when) => { tone(f, d, type, v, when); return true }
+
+/* ---------- 16차 (2026-12-08): 동물·공룡 울음소리 (파일 없이 만들어 냄) ----------
+   목소리처럼 들리게: 톱니파·세모파 → 입 모양 필터(formant) → 떨림(vibrato). 너무 크지 않게 (최대 0.13)
+   글자로 읽는 울음소리(「음매~」)는 src/shared/critters.ts 가 고급 목소리로 같이 들려줌 */
+type Pt = [number, number] /* [초, 높이 Hz] */
+function voiced(pts: Pt[], o: { type?: OscillatorType; v?: number; when?: number; formant?: number; q?: number; vib?: number; vibHz?: number; filter?: BiquadFilterType } = {}) {
+  const c = ctx()
+  if (!c || volume <= 0 || !pts.length) return
+  const t = c.currentTime + (o.when ?? 0)
+  const d = pts[pts.length - 1][0]
+  if (!voiceFree(c, t, t + d)) return
+  const osc = c.createOscillator()
+  osc.type = o.type ?? 'sawtooth'
+  osc.frequency.setValueAtTime(pts[0][1], t)
+  for (const [s, f] of pts.slice(1)) osc.frequency.linearRampToValueAtTime(f, t + s)
+  if (o.vib) {
+    const l = c.createOscillator(); const lg = c.createGain()
+    l.frequency.value = o.vibHz ?? 6; lg.gain.value = o.vib
+    l.connect(lg).connect(osc.frequency); l.start(t); l.stop(t + d + 0.05)
+  }
+  const f = c.createBiquadFilter()
+  f.type = o.filter ?? 'bandpass'; f.frequency.value = o.formant ?? 900; f.Q.value = o.q ?? 1.2
+  const g = c.createGain()
+  const v = o.v ?? 0.12
+  g.gain.setValueAtTime(0.0001, t)
+  g.gain.exponentialRampToValueAtTime(v, t + Math.min(0.06, d / 4))
+  g.gain.setValueAtTime(v, t + d * 0.7)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + d)
+  osc.connect(f).connect(g).connect(master!)
+  osc.start(t); osc.stop(t + d + 0.05)
+}
+/** 으르렁 (공룡·사자): 낮은 톱니파 + 거친 바람 소리 */
+function roar(big: number, when = 0) {
+  const d = 0.9 + big * 0.5
+  voiced([[0, 120 - big * 20], [d * 0.3, 150 - big * 25], [d, 70 - big * 15]], { v: 0.13, formant: 420 - big * 80, q: 0.8, vib: 9, vibHz: 22, when, filter: 'lowpass' })
+  noise(d, 0.09, when, 380 - big * 60, 0.6, 'lowpass')
+}
+
+export const cries = {
+  cow() { voiced([[0, 150], [0.25, 165], [1.1, 118]], { formant: 520, q: 1.4, vib: 3 }) },
+  dog() { [0, 0.3].forEach((w) => { voiced([[0, 420], [0.06, 470], [0.14, 260]], { formant: 900, q: 1, when: w, v: 0.12 }); noise(0.1, 0.05, w, 900, 1) }) },
+  cat() { voiced([[0, 520], [0.25, 820], [0.75, 560]], { type: 'triangle', formant: 1400, q: 1.6, vib: 6, when: 0, v: 0.11 }) },
+  pig() { [0, 0.26].forEach((w) => { voiced([[0, 170], [0.16, 140]], { type: 'square', formant: 650, q: 2, when: w, v: 0.08 }); noise(0.15, 0.05, w, 500, 1.5) }) },
+  duck() { [0, 0.22].forEach((w) => voiced([[0, 560], [0.13, 400]], { formant: 1300, q: 3, when: w, v: 0.07 })) },
+  chicken() { voiced([[0, 620], [0.18, 880], [0.32, 800], [0.6, 1020], [1.0, 720]], { formant: 1500, q: 1.5, vib: 10, vibHz: 9, v: 0.09 }) },
+  sheep() { voiced([[0, 330], [0.9, 300]], { formant: 950, q: 1.6, vib: 28, vibHz: 7, v: 0.1 }) },
+  horse() { voiced([[0, 980], [0.3, 1100], [1.0, 480]], { formant: 1300, q: 1.2, vib: 45, vibHz: 13, v: 0.08 }) },
+  frog() { [0, 0.32].forEach((w) => [0, 0.06, 0.12].forEach((x) => voiced([[0, 130], [0.05, 110]], { type: 'square', formant: 500, q: 3, when: w + x, v: 0.08 }))) },
+  bird() { [0, 0.16, 0.32].forEach((w) => tone(2600, 0.09, 'sine', 0.06, w, 3500)) },
+  mouse() { [0, 0.18].forEach((w) => tone(3100, 0.07, 'sine', 0.05, w, 3900)) },
+  owl() { [0, 0.5].forEach((w) => voiced([[0, 400], [0.12, 420], [0.38, 340]], { type: 'sine', formant: 600, q: 0.7, when: w, v: 0.13, filter: 'lowpass' })) },
+  bee() { voiced([[0, 220], [1.0, 240]], { formant: 1100, q: 0.9, vib: 18, vibHz: 30, v: 0.06 }) },
+  monkey() { [0, 0.14, 0.28].forEach((w) => voiced([[0, 520], [0.1, 900]], { type: 'triangle', formant: 1200, when: w, v: 0.09 })); voiced([[0, 900], [0.3, 600]], { type: 'triangle', formant: 1000, when: 0.48, v: 0.09 }) },
+  elephant() { voiced([[0, 440], [0.2, 620], [0.9, 500]], { formant: 1200, q: 1.3, vib: 14, vibHz: 8, v: 0.1 }) },
+  lion() { roar(0.4) },
+  /* 공룡 (진짜 소리는 아무도 몰라요 — 상상한 소리) */
+  trex() { roar(1); tone(55, 0.5, 'sine', 0.1, 0.1, 45) },
+  longneck() { voiced([[0, 70], [0.5, 82], [1.6, 62]], { type: 'sine', formant: 300, q: 0.7, vib: 3, vibHz: 4, v: 0.13, filter: 'lowpass' }); voiced([[0, 140], [1.6, 124]], { formant: 400, v: 0.04, filter: 'lowpass' }) },
+  herbi() { voiced([[0, 170], [0.3, 190], [0.9, 130]], { formant: 480, q: 1.2, vib: 5, v: 0.11 }) },
+  raptor() { [0, 0.15, 0.3].forEach((w) => voiced([[0, 950], [0.1, 1350]], { formant: 1800, q: 1.5, when: w, v: 0.07 })) },
+  ptero() { voiced([[0, 1500], [0.15, 1700], [0.7, 820]], { formant: 2200, q: 1, vib: 40, vibHz: 16, v: 0.07 }); noise(0.6, 0.04, 0, 2600, 1) },
+  sea() { for (let i = 0; i < 5; i++) tone(300 + Math.random() * 300, 0.1, 'sine', 0.05, i * 0.1, 700); voiced([[0, 95], [1.2, 75]], { type: 'sine', formant: 280, v: 0.1, filter: 'lowpass', when: 0.3 }) },
+}
+export type CryName = keyof typeof cries
+
+/* ---------- 축하 소리 여러 가지 (오리지널 짧은 가락 — 매번 같은 소리만 나지 않게) ---------- */
+const JINGLES: [number | 0, number][][] = [
+  [[523, 0.13], [659, 0.13], [784, 0.13], [0, 0.06], [659, 0.13], [784, 0.13], [1046, 0.4]],
+  [[784, 0.1], [880, 0.1], [988, 0.1], [1175, 0.1], [1568, 0.42]],
+  [[659, 0.16], [523, 0.16], [784, 0.16], [1046, 0.16], [988, 0.12], [1046, 0.4]],
+  [[392, 0.12], [523, 0.12], [659, 0.12], [523, 0.12], [659, 0.12], [784, 0.45]],
+  [[1046, 0.1], [784, 0.1], [880, 0.1], [988, 0.1], [1046, 0.1], [1318, 0.45]],
+]
+let lastJ = -1
+/** 축하 가락 하나 (지난번과 다른 것) — 마림바 느낌 */
+export function jingle(big = true) {
+  let i = Math.floor(Math.random() * JINGLES.length)
+  if (i === lastJ) i = (i + 1) % JINGLES.length
+  lastJ = i
+  let at = 0
+  for (const [f, d] of JINGLES[i]) { if (f) { tone(f, d * 1.6, 'triangle', 0.09, at); if (big) tone(f * 2, d, 'sine', 0.025, at) } at += d }
+  if (big) [1568, 1976, 2349].forEach((f, k) => tone(f, 0.18, 'sine', 0.035, at + k * 0.07))
+  return at
+}
+
+/* ---------- 오르골 가락 (영어 동요 — src/games/english-town/courses/song-room/rhymes.ts) ----------
+   음표를 차례로 울림 (멈출 수 있게 하나씩). onNote(i) = 지금 음표 (가사 소리마디에 불 켜기) */
+export function playTune(notes: { f: number; beats: number }[], bpm: number, onNote?: (i: number) => void): { done: Promise<void>; stop: () => void } {
+  const beat = 60000 / bpm
+  let stopped = false
+  let timer = 0
+  let finish: () => void = () => {}
+  const done = new Promise<void>((resolve) => { finish = resolve })
+  const step = (i: number) => {
+    if (stopped) return
+    if (i >= notes.length) { finish(); return }
+    const n = notes[i]
+    const d = (n.beats * beat) / 1000
+    if (n.f) {
+      tone(n.f, Math.max(0.18, d * 0.95), 'triangle', 0.1)
+      tone(n.f * 2, Math.min(0.35, d * 0.6), 'sine', 0.025) /* 반짝이는 오르골 느낌 */
+    }
+    onNote?.(i)
+    timer = window.setTimeout(() => step(i + 1), n.beats * beat)
+  }
+  step(0)
+  return { done, stop: () => { stopped = true; clearTimeout(timer); finish() } }
+}

@@ -162,6 +162,12 @@ function Settings() {
             </p>
           </Row>
 
+          <Row title="🎉 축하 목소리">
+            <Seg value={s.cheerVoice === false ? 0 : 1} options={[[1, '켜기'], [0, '끄기']]}
+              onChange={(v) => { set({ cheerVoice: v === 1 }); if (v === 1) setTimeout(() => celebrate({ big: true }), 60) }} />
+            <p className="note">다 했을 때 「와아~!」「야호!」 같은 짧은 환호를 고급 목소리로 들려줘요 (안내 목소리보다 작게).</p>
+          </Row>
+
           <Row title="쉬는 시간 알림">
             <Seg value={s.restReminder ? 1 : 0} options={[[1, '켜기'], [0, '끄기']]} onChange={(v) => set({ restReminder: v === 1 })} />
             <p className="note">쉬지 않고 10분 놀면 「눈을 감고 쉬어 볼까?」 30초 쉬기 화면이 나와요.</p>

@@ -3,6 +3,7 @@ import { Dundeuni } from '../shared/Dundeuni'
 import { guardFrame, hushFrame } from '../kids-mode/frameGuard'
 import { GAMES, type LegacyGame } from './registry'
 import css from '../shared/shell.module.css'
+import '../shared/critters' /* 16차: window.ddCry — 공룡나라 복사본의 공룡 울음소리 */
 
 /* 1단계 게임: public/legacy/<id>/index.html 을 게임 화면 안에 그대로 띄움
    (같은 주소라 오프라인 저장·기록이 게임방과 함께 동작) */

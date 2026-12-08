@@ -1,5 +1,6 @@
-import { playMelody, sfx } from './sfx'
+import { jingle, playMelody, sfx } from './sfx'
 import { burst, type FxType } from './effects'
+import { voiceFx } from './voiceFx'
 
 /* 축하 연출 (게임방 공통)
    2026-11-30: 색종이 대포 + 불꽃놀이 + 박수 + 팡파르
@@ -20,6 +21,7 @@ export function celebrate(a: Legacy | FxType = {}, o: Opts = {}) {
   const big = opt.big ?? (typeof a !== 'string')
   if (opt.sound === 'clap') claps(big)
   else if (opt.sound) cheer(big)
+  if (opt.sound && big) void voiceFx('cheer') /* 16차: 「와아~!」 환호 목소리 (부모 설정에서 끌 수 있음) */
   burst(type, { origin: opt.origin, big })
 }
 
@@ -30,9 +32,8 @@ function claps(big: boolean) {
 }
 export function cheer(big = true) {
   claps(big)
-  window.setTimeout(() => {
-    playMelody(big ? [523, 659, 784, 0, 659, 784, 1046, 1046] : [659, 784, 1046], big ? 0.14 : 0.13, 0.09)
-  }, 250)
+  /* 16차: 축하 가락 5가지 중 하나 (지난번과 다르게) */
+  window.setTimeout(() => { if (big) jingle(true); else playMelody([659, 784, 1046], 0.13, 0.09) }, 250)
 }
 
 /** 예전 이름 (게임 안 여러 곳에서 씀) — 이제 공통 축하 연출 */

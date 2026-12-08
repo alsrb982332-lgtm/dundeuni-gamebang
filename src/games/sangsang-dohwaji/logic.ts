@@ -281,21 +281,22 @@ export function levelOf(projectsDone: number, override = 0) {
   return Math.min(5, 1 + Math.floor(projectsDone / 1.5))
 }
 export type Mode = 'dong' | 'hyeong'
+/* 16차 (2026-12-08, 부모 요청 「앱 다 열어놔」): 형 모드는 레벨과 상관없이 모든 기능 (하늘·크기·날씨·굵기·세기 문제·모든 만들기). 레벨은 세는 수(countMax)에만 */
 export const rules = (mode: Mode, level: number) => ({
   pickSeason: mode === 'hyeong',
-  pickSky: mode === 'hyeong' && level >= 3,
+  pickSky: mode === 'hyeong',
   drag: mode === 'hyeong',
-  resize: mode === 'hyeong' && level >= 3,
-  weather: mode === 'hyeong' && level >= 2,
+  resize: mode === 'hyeong',
+  weather: mode === 'hyeong',
   habitat: mode === 'hyeong',
   quiz: mode === 'hyeong',
-  quizCount: mode === 'hyeong' && level >= 3,
+  quizCount: mode === 'hyeong',
   countMax: level >= 5 ? 10 : 5,
   allColors: mode === 'hyeong',
-  widths: mode === 'hyeong' && level >= 3,
+  widths: mode === 'hyeong',
   drawers: mode === 'dong' ? STICKER_DATA.drawers.filter((d) => d.dong).map((d) => d.id) : STICKER_DATA.drawers.map((d) => d.id),
   perDrawer: mode === 'dong' ? 6 : 99,
-  projects: mode === 'dong' ? ['zoo'] : level >= 3 ? PROJECTS.map((p) => p.id) : ['zoo', 'park', 'farm'],
+  projects: mode === 'dong' ? ['zoo'] : PROJECTS.map((p) => p.id),
 })
 
 /** 「둘이 같이」 나 이름 자리(형·동생) 채우기 */

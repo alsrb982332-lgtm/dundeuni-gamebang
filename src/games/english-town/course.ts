@@ -10,9 +10,9 @@ import ITEMS from './data/town-items.json'
 import SONGS from './data/songs.json'
 import { hasWord, shuffleR, SIGHT_LIST, starOf, word, WORD_LIST, type Stats, type Word } from './logic'
 
-/** 🎤 노래방(과정 A): 개발만 해 두고 꺼 둠 — 음성 AI 를 붙인 뒤 true 로 바꾸면 지도·오늘의 학습·부모 설정에 나타남.
-    (개발 서버에서는 지도 맨 아래에 「🔧 노래방 시험」으로만 보임) */
-export const SONG_ROOM = false
+/** 🎤 노래방(과정 A): 16차(2026-12-08) 켬 — 영어 동요(오르골 가락 + 고급 목소리로 한 줄씩) + 챈트.
+    노래하는 목소리 AI 를 붙이면 engine.ts 의 setSongVoice / public/audio/en/songs 파일이 먼저 */
+export const SONG_ROOM = true
 
 export type CourseId = 'library' | 'sight' | 'blend' | 'talk' | 'song' | 'plus'
 export const COURSES: CourseId[] = ['library', 'sight', 'blend', 'talk', 'song', 'plus']

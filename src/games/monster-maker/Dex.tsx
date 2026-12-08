@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Tap } from '../../shared/Tap'
 import { say } from '../../shared/useVoice'
-import { hasBatchim } from '../../shared/useVoice'
 import { sfx } from '../../shared/sfx'
-import { dexPages, FOODS, likesFood, monsterInfo, parseId, partOf } from './logic'
+import { dexPages, FOODS, introParts, likesFood, monsterInfo, parseId, partOf } from './logic'
+let playN = 0
 import { Monster, PartIcon, type Fx } from './MonsterArt'
 import { recordFeed, type DexEntry, type KidKey } from './progress'
 import css from './monster.module.css'
@@ -53,8 +53,9 @@ function DexCard({ id, color, kid, prank, onClose }: { id: string; color?: strin
   const [fx, setFx] = useState<Fx>({})
   const [n, setN] = useState(0)
   const play = () => {
+    const my = ++playN
     setFx({ head: true, body: true, leg: true, arm: true, wing: true, horn: true }); setN(Date.now())
-    void say('monster.' + id, { text: `나는 ${info.name}${hasBatchim(info.name) ? '이야' : '야'}! ${info.line}`, pitch: head?.pitch, rate: head?.rate })
+    void (async () => { for (const t of introParts(info, false)) { if (my !== playN) return; await say('monster.' + id, { text: t, pitch: head?.pitch, rate: head?.rate }) } })()
     setTimeout(() => setFx({}), 3200)
   }
   useEffect(() => { play() }, []) // eslint-disable-line react-hooks/exhaustive-deps

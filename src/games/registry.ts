@@ -43,6 +43,8 @@ export const GAMES: Game[] = [
   { id: 'sangsang-dohwaji', name: '상상도화지', color: '#5DBB6B', kind: 'module', component: lazy(() => import('./sangsang-dohwaji')), host: 'hyeonga-rang' },
   { id: 'puzzle', name: '쏙쏙 퍼즐', color: '#DE7BA8', kind: 'module', component: lazy(() => import('./puzzle')), host: 'hyeonga-rang' },
   { id: 'alpha-monster', name: '알파벳 몬스터', color: '#8CC56F', kind: 'module', component: lazy(() => import('./alpha-monster')), host: 'hyeonga-rang' },
+  /* 16차: 소리로 노는 놀이 (동물·공룡·괴물 울음소리 맞히기 · 기억 · 합창단) */
+  { id: 'sound-quiz', name: '누구 소리일까?', color: '#E58F3E', kind: 'module', component: lazy(() => import('./sound-quiz')), host: 'hyeonga-rang' },
 ]
 
 /** 메인 화면에 카드로 나오는 게임 */
