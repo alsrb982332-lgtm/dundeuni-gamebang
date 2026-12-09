@@ -1,4 +1,5 @@
-import { createStore } from '../../shared/storage'
+import { createStore, k as storeKey } from '../../shared/storage'
+import { ROOM } from '../../shared/room'
 import { addSticker } from '../../shared/useStickers'
 import { noteUse } from '../../parent/usage'
 import { todayKey } from '../../shared/storage'
@@ -90,11 +91,14 @@ export const englishSettings = createStore<EnglishSettings>('english:settings', 
 })
 /* 16차 (2026-12-08, 부모 요청): 지금은 4세 난이도 — 파닉스 2단계 잠금, 그림책은 레벨 1부터, 4세 맞춤 켬.
    이미 쓰던 기기도 한 번 맞춰 줌 (요일표는 부모가 바꾸지 않은 기본표일 때만 4세 표로) */
-if (typeof localStorage !== 'undefined' && !localStorage.getItem('dundeuni:age4a')) {
+if (typeof localStorage !== 'undefined' && !localStorage.getItem(storeKey('age4a'))) {
   const cur = englishSettings.get()
   englishSettings.patch({ plusOpen: false, books: 'auto', age4: true, ...(JSON.stringify(cur.week) === JSON.stringify(DEFAULT_WEEK) ? { week: WEEK4 } : {}) })
-  localStorage.setItem('dundeuni:age4a', '1')
+  localStorage.setItem(storeKey('age4a'), '1')
 }
+
+/* 18차: 형제별 방 — 노는 사람은 방이 정함 (동생 방 = 아기 모드, 형 방 = 형). 지도의 「노는 사람」 버튼은 방이 있으면 숨김 */
+if (ROOM && englishSettings.get().who !== ROOM) englishSettings.patch({ who: ROOM })
 
 /** 아이 기록 (빠진 칸은 기본값으로 — 가져오기·옛 기록이 덜 채워져 있어도 안전하게) */
 export const kid = (k: KidId): Kid => ({ ...freshKid(), ...englishStore.get().kids[k] })

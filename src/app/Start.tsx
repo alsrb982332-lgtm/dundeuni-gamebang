@@ -4,14 +4,17 @@ import { unlockAudio, sfx } from '../shared/sfx'
 import { requestAppFullscreen } from '../kids-mode/device'
 import { useGo } from '../kids-mode/BackGuard'
 import { FirstRunPrompt } from '../parent/FirstRunPrompt'
+import { roomTitle, useSettings } from '../shared/settings'
+import { ROOM } from '../shared/room'
 import css from './app.module.css'
 
 const DECO = ['⭐', '🦕', '☀️', '🧱', '✏️', '🌈', '🐻', '🐰', '✨', '🎈']
-const TITLE = '든든이 게임방'
+
 
 /* 시작 화면: 든든이 + 「놀러 가기」 */
 export function Start() {
   const go = useGo()
+  const TITLE = roomTitle(useSettings(), ROOM) /* 18차: 방 이름 */
   return (
     <main className={css.start}>
       <div className={css.deco} aria-hidden="true">

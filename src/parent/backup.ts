@@ -3,7 +3,7 @@
    (부모 녹음은 소리 파일이라 포함하지 않음 — 새 기기에서 다시 녹음) */
 
 /** 게임방(dundeuni:)과 각 게임이 쓰는 저장 이름 */
-export const BACKUP_PREFIXES = ['dundeuni:', 'dino.', 'trace.', 'blocks.', 'maeum.', 'hyeonga.', 'banjjak.']
+export const BACKUP_PREFIXES = ['dundeuni:', 'dino.', 'trace.', 'blocks.', 'maeum.', 'hyeonga.', 'banjjak.', 'hyeong.', 'dong.'] /* 18차: 방별 복사본 기록 (hyeong.dino.* …) */
 export const BACKUP_APP = 'dundeuni-gamebang'
 export const BACKUP_VERSION = 1
 

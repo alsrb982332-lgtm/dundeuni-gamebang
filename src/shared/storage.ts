@@ -1,27 +1,29 @@
 import { useSyncExternalStore } from 'react'
+import { scopeKey } from './room'
 
 /* 게임방 공통 저장 (localStorage)
    - 키 접두어는 모두 `dundeuni:` (예: dundeuni:settings)
    - 저장하는 값에는 version 을 넣고, 구조가 바뀌면 migrate 로 옛 기록을 새 구조로 옮김 (기록이 지워지지 않게)
-   - 사생활 보호 모드 등에서 저장이 안 돼도 앱이 멈추지 않음 */
+   - 사생활 보호 모드 등에서 저장이 안 돼도 앱이 멈추지 않음
+   - 18차: 형제별 방 — 키는 scopeKey 로 방 키가 됨 (dundeuni:hyeong:stickers · hyeong.trace.* — src/shared/room.ts) */
 
 export const PREFIX = 'dundeuni:'
-export const k = (name: string) => PREFIX + name
+export const k = (name: string) => scopeKey(PREFIX + name)
 
 export const raw = {
   get<T>(key: string, fallback: T): T {
     try {
-      const v = localStorage.getItem(key)
+      const v = localStorage.getItem(scopeKey(key))
       return v == null ? fallback : (JSON.parse(v) as T)
     } catch {
       return fallback
     }
   },
   set(key: string, value: unknown) {
-    try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* 저장 실패 무시 */ }
+    try { localStorage.setItem(scopeKey(key), JSON.stringify(value)) } catch { /* 저장 실패 무시 */ }
   },
   del(key: string) {
-    try { localStorage.removeItem(key) } catch { /* 무시 */ }
+    try { localStorage.removeItem(scopeKey(key)) } catch { /* 무시 */ }
   },
 }
 

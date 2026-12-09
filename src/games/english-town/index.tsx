@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type CSSProperties } from 'react'
+import { ROOM } from '../../shared/room'
 import type { GameProps } from '../registry'
 import { Tap } from '../../shared/Tap'
 import { Dundeuni } from '../../shared/Dundeuni'
@@ -153,6 +154,7 @@ function WhoChip() {
   const next: Record<Who, Who> = { hyeong: 'dong', dong: 'both', both: 'hyeong' }
   const av = (k: KidId) => { const a = app.avatars[k]; return <Friend kind={a.kind} color={PALETTE[a.color]} mood="happy" className={css.whoPic} /> }
   const label = who === 'both' ? `${nameOf(app, 'hyeong')}·${nameOf(app, 'dong')}` : nameOf(app, who)
+  if (ROOM) return null /* 18차: 형제별 방 — 노는 사람은 방이 정함 */
   return (
     <Tap className={css.who} aria-label={`노는 사람: ${label}`} onTap={() => {
       const n = next[who]

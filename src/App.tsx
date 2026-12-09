@@ -17,6 +17,8 @@ import { profileStore, whoName } from './shared/useProfile'
 import { nameOf } from './shared/settings'
 import { setVoicePrefs, setVoiceVars, setVoiceVolume } from './shared/useVoice'
 import { setSfxVolume } from './shared/sfx'
+import { ROOM } from './shared/room'
+import { RoomPicker } from './app/RoomPicker'
 
 /* 화면 이동 (해시 주소: GitHub Pages 에서 새로고침해도 깨지지 않음)
    /            시작 화면
@@ -48,6 +50,16 @@ function VoiceSync() {
 const DevPages = import.meta.env.DEV ? lazy(() => import('./dev/DevPages')) : null
 
 export default function App() {
+  /* 18차: 예전 주소(방이 없는 입구) = 방 고르기만 */
+  if (!ROOM) return (
+    <HashRouter>
+      <UpdateWatcher />
+      <Routes>
+        {DevPages && <Route path="/dev/:page" element={<Suspense fallback={null}><DevPages /></Suspense>} />}
+        <Route path="*" element={<RoomPicker />} />
+      </Routes>
+    </HashRouter>
+  )
   return (
     <HashRouter>
       <BackGuard />

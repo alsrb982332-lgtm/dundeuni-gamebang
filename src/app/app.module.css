@@ -100,3 +100,16 @@
 .grid.gridWide { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(var(--rows, 3), 1fr) }
 .wide { grid-column: 1 / -1 }
 .wide > span:first-child svg { width: auto; max-width: 100% }
+
+/* 18차: 방 고르기 (예전 주소) */
+.picker { position: absolute; inset: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 22px; padding: calc(28px + env(safe-area-inset-top, 0px)) 20px 40px; background: #FFFDF8 }
+.pickerTitle { margin: 0; font-weight: normal; font-size: clamp(34px, 6vw, 52px) }
+.pickerRooms { width: min(100%, 760px); display: grid; grid-template-columns: 1fr 1fr; gap: 20px }
+.pickerRoom { min-height: 300px; border-radius: 36px; box-shadow: var(--sh-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 18px; font-size: clamp(24px, 4vw, 34px) }
+.pickerRoom small { font-size: 17px; color: #6B6F8C }
+.pickerRoom:global(.pressing) { transform: scale(.97) }
+.pickerPic { width: min(34vw, 200px); height: auto }
+.pickerHelp { width: min(100%, 760px); background: #fff; border-radius: 24px; box-shadow: var(--sh-1); padding: 16px 22px; font-family: system-ui, sans-serif; color: #3B3651; line-height: 1.6 }
+.pickerHelp h2 { margin: 0 0 6px; font-size: 20px }
+.pickerHelp ol { margin: 0; padding-left: 22px }
+.pickerHelp p { margin: 8px 0 0; color: #6B6F8C }

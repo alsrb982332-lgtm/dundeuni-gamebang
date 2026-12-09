@@ -4,7 +4,8 @@ import { Card } from '../shared/BigButton'
 import { GameArt, StarSticker } from '../shared/art/Art'
 import { Dundeuni } from '../shared/Dundeuni'
 import { Tap } from '../shared/Tap'
-import { useSettings } from '../shared/settings'
+import { roomTitle, useSettings } from '../shared/settings'
+import { ROOM } from '../shared/room'
 import { stickerStore, readLegacyStars } from '../shared/useStickers'
 import { say } from '../shared/useVoice'
 import { sfx } from '../shared/sfx'
@@ -61,7 +62,7 @@ export function Main() {
       <header className={css.mainTop}>
         <div className={css.brand}>
           <Dundeuni face="joy" className={css.brandPic} />
-          <div><h1 className={css.brandName}>든든이 게임방</h1><p className={css.brandSub}>오늘은 뭐 하고 놀까?</p></div>
+          <div><h1 className={css.brandName}>{roomTitle(s, ROOM)}</h1><p className={css.brandSub}>오늘은 뭐 하고 놀까?</p></div>
         </div>
         <div className={css.topRight}>
           <Tap className={css.stickerBtn} aria-label="우리 스티커판" onTap={() => go('/stickers')}>
