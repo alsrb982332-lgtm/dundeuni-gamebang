@@ -1,4 +1,5 @@
 import { cx } from '../cx'
+import { guestsOf } from '../../registry'
 import { useEffect, type CSSProperties } from 'react'
 import { Tap } from '../../../shared/Tap'
 import { StarSticker } from '../../../shared/art/Art'
@@ -35,7 +36,9 @@ type Props = {
 export function Select({ s, played, stars, guestsOff, onPick, onGuest, onEnd, onSettings }: Props) {
   const alive = useAlive()
   const list = GAMES.filter((g) => !s.off.includes(g.id))
-  const guests = onGuest ? GUESTS.filter((g) => !guestsOff.includes(g.id)) : []
+  /* 18차: 이 방에서 상상 놀이 안에 들어가는 게임만 (registry 의 hostOf) */
+  const mine = new Set(guestsOf('hyeonga-rang').map((g) => g.id))
+  const guests = onGuest ? GUESTS.filter((g) => mine.has(g.id) && !guestsOff.includes(g.id)) : []
   useEffect(() => { say(played ? 'more' : 'pick_game') }, [played])
   const pickGame = async (g: GameId) => {
     sfx.pop()

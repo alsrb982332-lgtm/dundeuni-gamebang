@@ -75,3 +75,13 @@ describe('처음 한 번 옮기기 (migrateRooms)', () => {
     expect(s.getItem('dundeuni:hyeong:stickers')).toBe('{"version":1,"list":[1]}')
   })
 })
+
+describe('18차-B: 부르는 말', () => {
+  it('받침 있으면 「아」, 없으면 「야」', async () => {
+    const { callName } = await import('./settings')
+    expect(callName('형')).toBe('형아')
+    expect(callName('동생')).toBe('동생아')
+    expect(callName('바다')).toBe('바다야')
+    expect(callName('Sam')).toBe('Sam')
+  })
+})

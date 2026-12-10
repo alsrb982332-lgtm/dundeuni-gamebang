@@ -4,18 +4,22 @@ import * as D from './sangsang-dohwaji/logic'
 import { kidRec, monsterStore, recordCopyOk, recordMonster } from './monster-maker/progress'
 import { galleryOf, savePicture, GALLERY_MAX } from './sangsang-dohwaji/progress'
 import STICKERS_JSON from './sangsang-dohwaji/data/stickers.json'
-import { GAMES, MAIN_GAMES } from './registry'
+import { GAMES, guestsOf, inRoom, mainGames } from './registry'
 
 /* 3차: 괴물 그림판 · 상상도화지 규칙 시험 (2026-11-30) */
 const seq = (...v: number[]) => { let i = 0; return () => v[i++ % v.length] }
 beforeEach(() => localStorage.clear())
 
 describe('게임 목록', () => {
-  it('5차·12차: 메인 카드 2×2(공룡나라·따라 쓰기·블록·영어 마을) + 맨 아래 넓은 상상 놀이, 상상 놀이 안에 마음 날씨·습관·상상도화지·퍼즐·괴물 그림판', () => {
-    expect(MAIN_GAMES.map((g) => g.id)).toEqual(['dino', 'trace', 'blocks', 'english-town', 'hyeonga-rang'])
-    expect(MAIN_GAMES.filter((g) => g.wide).map((g) => g.id)).toEqual(['hyeonga-rang'])
+  it('18차-B: 방마다 메인 카드 — 형 방 = 공룡나라·따라 쓰기·블록·영어 마을·상상 놀이·마음·습관 / 동생 방 = 쉬운 놀이 6개', () => {
+    expect(mainGames('hyeong').map((g) => g.id)).toEqual(['dino', 'trace', 'blocks', 'english-town', 'hyeonga-rang', 'heart-hub'])
+    expect(mainGames('dong').map((g) => g.id)).toEqual(['dino', 'sound-quiz', 'sangsang-dohwaji', 'monster-maker', 'puzzle', 'heart-hub'])
     expect(GAMES.find((g) => g.id === 'hyeonga-rang')?.name).toBe('상상 놀이')
-    for (const id of ['maeum-nalssi', 'banjjak-habits', 'sangsang-dohwaji', 'puzzle', 'monster-maker']) expect(GAMES.find((g) => g.id === id)?.host).toBe('hyeonga-rang')
+    for (const id of ['sangsang-dohwaji', 'puzzle', 'monster-maker', 'sound-quiz']) expect(guestsOf('hyeonga-rang', 'hyeong').map((g) => g.id)).toContain(id)
+    expect(guestsOf('heart-hub', 'dong').map((g) => g.id).sort()).toEqual(['banjjak-habits', 'maeum-nalssi'])
+    expect(guestsOf('english-town', 'hyeong').map((g) => g.id)).toEqual(['alpha-monster'])
+    expect(guestsOf('english-town', 'dong')).toEqual([])
+    for (const id of ['trace', 'blocks', 'english-town', 'hyeonga-rang', 'alpha-monster']) expect(inRoom(GAMES.find((g) => g.id === id)!, 'dong')).toBe(false)
   })
 })
 

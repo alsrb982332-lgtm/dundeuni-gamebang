@@ -113,3 +113,14 @@
 .pickerHelp h2 { margin: 0 0 6px; font-size: 20px }
 .pickerHelp ol { margin: 0; padding-left: 22px }
 .pickerHelp p { margin: 8px 0 0; color: #6B6F8C }
+
+/* 18차-B: 첫 화면 인사 (내 얼굴 친구 + 말풍선) */
+.greet { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; padding: 0; position: relative; z-index: 1 }
+.greetBubble {
+  background: #fff; border-radius: 28px; padding: 14px 26px; font-size: clamp(26px, 4.2vh, 40px); line-height: 1.25; color: #4a3b2c; text-align: center;
+  box-shadow: var(--sh-2, 0 4px 14px rgba(0,0,0,.12)); position: relative; animation: greetPop .5s cubic-bezier(.3,1.5,.5,1) both;
+}
+.greetBubble::after { content: ''; position: absolute; left: 50%; bottom: -14px; margin-left: -12px; border: 12px solid transparent; border-top-color: #fff; border-bottom: 0 }
+.greetBuddy { width: min(46vw, 26vh, 240px); height: auto; aspect-ratio: 140/170; animation: heroFloat 3.2s ease-in-out infinite }
+@keyframes greetPop { from { transform: scale(.6); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .greetBubble, .greetBuddy { animation: none } }

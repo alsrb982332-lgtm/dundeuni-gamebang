@@ -23,6 +23,8 @@ export function celebrate(a: Legacy | FxType = {}, o: Opts = {}) {
   else if (opt.sound) cheer(big)
   if (opt.sound && big) void voiceFx('cheer') /* 16차: 「와아~!」 환호 목소리 (부모 설정에서 끌 수 있음) */
   burst(type, { origin: opt.origin, big })
+  /* 18차-B: 내 얼굴 친구가 칭찬해 주기 (src/shared/Companion.tsx) */
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('dd:praise', { detail: { big } }))
 }
 
 /** 박수 + 팡파르 (오리지널 멜로디) */

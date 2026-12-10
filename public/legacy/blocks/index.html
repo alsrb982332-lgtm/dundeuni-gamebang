@@ -198,6 +198,8 @@ h1,h2,h3,p{margin:0;font-weight:normal}
 /* ---------- 블록 친구 (마스코트) ---------- */
 .buddy{position:absolute;left:-26px;bottom:-26px;width:90px;height:90px;transform-origin:50% 100%;cursor:pointer;z-index:2}
 .buddy svg{width:100%;height:100%;display:block}
+.buddy .ddface{width:100%;height:100%;display:block;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.18);background:#fff}
+
 .buddy.jump{animation:jump .7s cubic-bezier(.3,1.6,.5,1)}
 .buddy.lean{animation:lean .6s ease}
 .buddy.giggle{animation:giggle .5s ease}
@@ -622,6 +624,9 @@ addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(fitArgs&
 
 /* ---------- 블록 친구 말풍선 ---------- */
 let bubbleT=null;
+/* 18차-B: 내 얼굴 친구 — 부모 설정에서 넣은 얼굴 사진이 있으면 친구 그림 대신 (사진은 기기 IndexedDB, 게임방이 window.parent.ddFace 로 줌) */
+function ddFaceHTML(kidId,fallback){try{const r=(window.parent.ddRoom&&window.parent.ddRoom())||kidId;const u=window.parent.ddFace&&window.parent.ddFace(r);if(u)return '<img class="ddface" alt="" src="'+u+'">';}catch(e){}return fallback;}
+function ddSetBuddy(kidId,fallback){const b=document.getElementById('buddy');if(!b)return;b.innerHTML=ddFaceHTML(kidId,fallback);setTimeout(()=>{const h=ddFaceHTML(kidId,'');if(h&&!b.querySelector('.ddface'))b.innerHTML=h;},900);}
 function buddy(msg,kind){
   const b=$('#buddy'),bb=$('#bubble');
   b.classList.remove('jump','lean','giggle');void b.offsetWidth;b.classList.add(kind||'jump');
@@ -1078,7 +1083,7 @@ function loadKid(k){
   mode=MODES[kget('mode','stack')]?kget('mode','stack'):'stack';
   document.documentElement.style.setProperty('--kc','var(--'+k.color+')');
   $('#kidBtn').innerHTML=photo(k,'kmini')+'<span>'+k.name+'</span>';
-  $('#buddy').innerHTML=mascot(k.color);
+  ddSetBuddy(k.id,mascot(k.color));
   $('#starCount').textContent=stars;
   $('#start').hidden=true;$('#top').hidden=false;
   showPick();

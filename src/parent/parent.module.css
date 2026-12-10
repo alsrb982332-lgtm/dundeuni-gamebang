@@ -44,3 +44,7 @@
 .usage td:not(:first-child), .usage th:not(:first-child) { text-align: right; white-space: nowrap }
 .usageSub td { font-size: 14px; color: var(--muted); padding-top: 4px; padding-bottom: 4px }
 .usageQuiet td:first-child::after { content: ' · 요즘 안 함'; font-size: 13px; color: #B5562F }
+/* 18차-B: 내 얼굴 친구 자르기 */
+.faceCrop { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 0 }
+.faceFrame { position: relative; overflow: hidden; border-radius: 50%; background: #eee; touch-action: none; cursor: grab; box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--sky-d, #6EA6DA) }
+.faceFrame img { position: absolute; max-width: none; pointer-events: none; user-select: none }

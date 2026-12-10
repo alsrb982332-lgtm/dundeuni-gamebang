@@ -1,4 +1,7 @@
 import { lazy, Suspense, useEffect, useState, type CSSProperties } from 'react'
+import { guestsOf } from '../registry'
+import { GameArt } from '../../shared/art/Art'
+import { say } from '../../shared/useVoice'
 import { ROOM } from '../../shared/room'
 import type { GameProps } from '../registry'
 import { Tap } from '../../shared/Tap'
@@ -63,7 +66,7 @@ const songShown = SONG_ROOM || import.meta.env.DEV
 
 type Screen = { s: 'map' } | { s: 'play'; p: PlayId; n: number } | { s: 'done'; p: PlayId; met: Word[] }
 
-export default function EnglishTown(_: GameProps) {
+export default function EnglishTown({ openGuest }: GameProps) {
   const app = useSettings()
   const [screen, setScreen] = useState<Screen>({ s: 'map' })
   const go = (n: Screen) => { hushEnglish(); setScreen(n) }
@@ -93,11 +96,11 @@ export default function EnglishTown(_: GameProps) {
     )
   }
   if (screen.s === 'done') return <div className={css.root}><Done met={screen.met} onAgain={() => start(screen.p)} onMap={() => go({ s: 'map' })} /></div>
-  return <div className={css.root}><TownMap onPick={start} /></div>
+  return <div className={css.root}><TownMap onPick={start} onGuest={openGuest} /></div>
 }
 
 /* ---------- 마을 지도 ---------- */
-function TownMap({ onPick }: { onPick: (p: PlayId) => void }) {
+function TownMap({ onPick, onGuest }: { onPick: (p: PlayId) => void; onGuest?: (id: string) => void }) {
   const alive = useAlive()
   const set = englishSettings.use()
   const k: KidId = set.who === 'both' ? 'hyeong' : set.who
@@ -139,6 +142,19 @@ function TownMap({ onPick }: { onPick: (p: PlayId) => void }) {
             {locked(h.id) && <span className={css.houseLock}>🔒</span>}
           </Tap>
         ))}
+        {/* 18차: 알파벳 몬스터 집 (상상 놀이에서 이사 — 형 방) */}
+        {!baby && onGuest && guestsOf('english-town').some((g) => g.id === 'alpha-monster') && (
+          <Tap className={css.house + (busy ? ' ' + css.picked : '')} aria-label="알파벳 몬스터" style={{ '--roof': '#8CC56F', '--wall': '#F1FAE8' } as CSSProperties}
+            onTap={() => { if (busy || deco) return; unlockAudio(); sfx.pop(); void say('game_alpha-monster').then(() => { if (alive()) onGuest('alpha-monster') }) }}>
+            <svg viewBox="0 0 120 110" className={css.houseSvg} aria-hidden="true">
+              <rect x="16" y="46" width="88" height="60" rx="8" fill="var(--wall)" stroke="#3B3651" strokeWidth="4" />
+              <path d="M6 52 L60 8 L114 52 Z" fill="var(--roof)" stroke="#3B3651" strokeWidth="4" strokeLinejoin="round" />
+              <rect x="48" y="72" width="24" height="34" rx="11" fill="var(--roof)" stroke="#3B3651" strokeWidth="3.5" />
+            </svg>
+            <GameArt id="monster-maker" className={css.houseIcon} />
+            <span className={css.houseName}>알파벳 몬스터</span>
+          </Tap>
+        )}
         {!baby && <MailboxBtn kid={k} onOpen={() => setMail(true)} />}
         {!baby && <TownLayer kid={k} decorate={deco} onDone={() => setDeco(false)} />}
       </div>

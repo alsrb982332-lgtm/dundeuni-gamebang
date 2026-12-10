@@ -29,6 +29,10 @@ export type Settings = {
   writeFirst: boolean // 쓰기 먼저 (src/shared/writing.ts)
   writeGoal: number // 다른 놀이가 열리기까지 쓸 글자 수
   writeEveryMin: number // 다른 놀이를 이만큼(분) 하면 다시 쓰기
+  /** 18차-B: 놀이 중 내 얼굴 친구가 칭찬해 주기 (src/shared/Companion.tsx) */
+  buddyOn?: boolean
+  /** 18차-B: 성까지 쓴 이름 — 따라 쓰기 「내 이름 쓰기」 (이 기기에만, 복사본이 localStorage 에서 직접 읽음) */
+  fullNames?: Record<Role, string>
 }
 
 export const DEFAULT_NAMES: Record<Role, string> = { hyeong: '형', dong: '동생' }
@@ -52,6 +56,8 @@ export const DEFAULT_SETTINGS: Settings = {
   writeFirst: false, /* 2026-12-08: 우선 꺼 둠 (부모 설정 맨 위에서 켜기) */
   writeGoal: 5,
   writeEveryMin: 10,
+  buddyOn: true,
+  fullNames: { hyeong: '', dong: '' },
 }
 
 /* 18차: 형제별 방 — 설정을 둘로 나눠 저장 (화면 코드는 지금처럼 settingsStore 하나만 봄)
@@ -87,6 +93,13 @@ export const settingsStore = {
 export const useSettings = settingsStore.use
 
 export const nameOf = (s: Settings, r: Role) => s.names[r]?.trim() || DEFAULT_NAMES[r]
+
+/** 부르는 말: 받침 있으면 「아」, 없으면 「야」 (예: 형 → 형아, 바다 → 바다야) */
+export const callName = (n: string) => {
+  const c = n.charCodeAt(n.length - 1)
+  if (c < 0xac00 || c > 0xd7a3) return n
+  return n + ((c - 0xac00) % 28 ? '아' : '야')
+}
 
 /** 18차: 방 이름 — 「(아이 이름) 게임방」, 이름이 비어 있으면 「형아 게임방」·「아기 게임방」 (실명은 기기에만) */
 export const roomTitle = (s: Settings, room: Role | null) => {

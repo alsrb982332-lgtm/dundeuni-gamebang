@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { isBabyRoom } from '../../shared/room'
 import type { GameProps } from '../registry'
 import { Tap } from '../../shared/Tap'
 import { registerLines, say, stopVoice } from '../../shared/useVoice'
@@ -59,7 +60,7 @@ function Menu({ onPick }: { onPick: (m: Mode) => void }) {
     <div className={css.page}>
       <h1 className={css.title}>👂 누구 소리일까?</h1>
       <div className={css.menu}>
-        {MENU.map((m) => (
+        {MENU.filter((m) => !isBabyRoom() || m.mode === 'animal' || m.mode === 'choir').map((m) => ( /* 18차: 동생 방 = 동물 소리 · 합창단만 */
           <Tap key={m.mode} className={css.menuBtn} style={{ ['--kc' as string]: m.kc }} aria-label={NAMES[m.mode]}
             onTap={() => { sfx.pop(); void say('sq_' + m.mode).then(() => alive() && onPick(m.mode)) }}>
             <span className={css.menuPic} aria-hidden="true">{m.pic}</span>
@@ -75,7 +76,7 @@ function Menu({ onPick }: { onPick: (m: Mode) => void }) {
 /* ---------- 동물 소리 맞히기 · 공룡·괴물 소리 ---------- */
 function Quiz({ mode, onDone }: { mode: 'animal' | 'dino'; onDone: (met: Critter[]) => void }) {
   const alive = useAlive()
-  const qs = useRef(makeQuiz(mode)).current
+  const qs = useRef(makeQuiz(mode, Math.random, undefined, isBabyRoom() ? 2 : 3)).current /* 18차: 동생 방은 보기 2개 */
   const [n, setN] = useState(0)
   const [busy, setBusy] = useState(true)
   const [dim, setDim] = useState<string[]>([])

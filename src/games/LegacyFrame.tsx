@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Dundeuni } from '../shared/Dundeuni'
 import { guardFrame, hushFrame } from '../kids-mode/frameGuard'
-import { GAMES, type LegacyGame } from './registry'
+import { GAMES, hostOf, inRoom, type LegacyGame } from './registry'
 import css from '../shared/shell.module.css'
 import '../shared/critters' /* 16차: window.ddCry — 공룡나라 복사본의 공룡 울음소리 */
 
@@ -22,7 +22,7 @@ export function LegacyFrame({ game, onOpen }: { game: LegacyGame; onOpen?: (id: 
       if (e.origin !== location.origin || e.source !== ref.current?.contentWindow) return
       const d = e.data as { type?: string; id?: string } | null
       if (d?.type !== 'dundeuni:open' || !d.id) return
-      if (GAMES.some((g) => g.id === d.id && g.host === game.id)) { hushFrame(ref.current); onOpen?.(d.id) }
+      if (GAMES.some((g) => g.id === d.id && inRoom(g) && hostOf(g) === game.id)) { hushFrame(ref.current); onOpen?.(d.id) }
     }
     window.addEventListener('message', on)
     return () => window.removeEventListener('message', on)

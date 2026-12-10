@@ -1,0 +1,6 @@
+/* 18차: 묶음 카드 화면 (HubScreen) */
+.hub { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: calc(24px + env(safe-area-inset-top, 0px)) 18px 24px; background: linear-gradient(#FFF8E6, #FFFDF8) }
+.title { margin: 0 0 0 90px; align-self: stretch; font-weight: normal; font-size: clamp(30px, 5vw, 44px); text-align: center }
+.grid { flex: 0 1 auto; margin: auto 0; height: min(76vh, calc(var(--rows, 3) * 34vh)); width: min(100%, 820px); display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--rows, 3), minmax(0, 1fr)); gap: 18px }
+.baby .grid { gap: 26px }
+.baby .title { font-size: clamp(26px, 4vw, 36px) }

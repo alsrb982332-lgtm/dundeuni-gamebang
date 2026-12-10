@@ -27,5 +27,9 @@
   "write_main_left": "{count}만 더 쓰면 다른 놀이를 할 수 있어! 따라 쓰기를 눌러 봐.",
   "write_locked": "먼저 따라 쓰기를 해야 해! {count} 더 쓰면 열려.",
   "write_first": "놀기 전에 쓰기 먼저! {count} 쓰면 다른 놀이를 할 수 있어.",
-  "write_again": "많이 놀았다! 이제 다시 쓰기 시간이야. {count} 써 보자!"
+  "write_again": "많이 놀았다! 이제 다시 쓰기 시간이야. {count} 써 보자!",
+  "game_heart-hub": "마음·습관 놀이",
+  "game_sound-quiz": "누구 소리일까?",
+  "hub_heart": "마음 날씨랑 습관 놀이, 뭐 할까?",
+  "hello_room": "반가워! 우리 같이 놀이하자!"
 }

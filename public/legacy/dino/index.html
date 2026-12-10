@@ -8,6 +8,7 @@
 <!-- 16차 (2026-12-08): 공룡 도감 자세히 보기에 「🦖 울음소리」 (그림을 눌러도) — 게임방 window.parent.ddCry(몸 모양), 진짜 소리는 아무도 모른다고 알려 줌 -->
 <!-- 9차 (2026-12-03): 부모 녹음 — 말하기 전에 게임방(window.parent.ddSpeak)에 물어 녹음이 있으면 부모 목소리로, 없으면 원래대로 기계 목소리 -->
 <!-- 17차 (2026-12-08): 고급 목소리로 말할 때 이 게임이 기계 목소리로 읽던 앞 문장을 먼저 끔 (ddSpk — 두 목소리가 겹치던 문제) -->
+<!-- 18차 (2026-12-11): 동생 방에서는 쉬운 놀이 4가지 + 나의 박물관만 (DD_BABY) -->
 <!-- 18차 (2026-12-10): 형제별 방 — 저장 키를 방 키로 (head 맨 앞 스크립트) -->
 <html lang="ko">
 <head>
@@ -2920,23 +2921,26 @@ function winRound(id,o){roundDone(id);addStar(o.stars||1);celebrate(o);}
 /* ---------- 지도(허브) ---------- */
 
 /* ---------- 지도(허브) ---------- */
+/* 게임방 18차 (2026-12-11): 동생 방(아기 공룡나라)은 쉬운 놀이만 — 먹이 나누기·크기 순서·발자국·공룡 도와주기·나의 박물관 */
+const DD_BABY=(()=>{try{return !!(window.parent&&window.parent.ddRoom&&window.parent.ddRoom()==='dong');}catch(e){return false;}})();
+const BABY_PLAYS=['food','size','foot','rescue'];
 RENDER.hub=()=>{
   /* 게임방 5차: 3가지 탭(탐험대·화석발굴·길찾기) 없이, 들어오면 모든 놀이를 바로 고름 */
   const s=screenEl();
   const ask=h('<button class="ask" id="hubAsk">🔈 어떤 놀이를 할까?</button>');
-  ask.addEventListener('click',()=>say('어떤 놀이를 할까? 먹이 나누기, 크기 순서, 발자국, 탐정, 공룡 도와주기, 모래 파기, 알 무늬, 모양 화석, 길찾기가 있어!'));
+  ask.addEventListener('click',()=>say(DD_BABY?'어떤 놀이를 할까? 먹이 나누기, 크기 순서, 발자국, 공룡 도와주기가 있어!':'어떤 놀이를 할까? 먹이 나누기, 크기 순서, 발자국, 탐정, 공룡 도와주기, 모래 파기, 알 무늬, 모양 화석, 길찾기가 있어!'));
   s.appendChild(ask);
   const t=h('<div class="tiles all-tiles"></div>');
   const pics={food:'🌿🍖',size:art('d033','color',null,'style="height:42%;width:auto"')+art('d026','color',null,'style="height:100%;width:auto"'),foot:'🐾',spot:art('explorer'),rescue:'<span class="rs-tile">'+art((DINOS.find(d=>d.name==='트리케라톱스')||DINOS[0]).id,'color',null,'style="height:78%;width:auto"')+'<b>💗</b></span>',
     dig:'<span class="combo">'+art('d050','bone')+'<b class="brushi">🖌️</b></span>',egg:eggSVG({c:'#4CC27A',m:'dots'},'style="height:90%;width:auto"')+eggSVG({c:'#F26B5B',m:'dots'},'style="height:90%;width:auto"'),shape:fossilSVG('circle','d020')};
-  Object.entries(GAMES).forEach(([k,g])=>{
+  Object.entries(GAMES).filter(([k])=>!DD_BABY||BABY_PLAYS.includes(k)).forEach(([k,g])=>{
     const b=h('<button class="tile"><span class="ti">'+pics[k]+'</span><span class="tn">'+g.name+'</span><span class="tl">'+lvl(k)+'단계 · ⭐ '+gs(k).wins+'</span>'+(gs(k).wins>=3?'<span class="tb">🏅</span>':'')+'</button>');
     b.style.setProperty('--kc',ZONES[g.z].kc);
     b.addEventListener('click',()=>go('game',k));
     t.appendChild(b);
   });
   const pth=h('<button class="tile"><span class="ti">'+ZONES.path.pic()+'</span><span class="tn">공룡길찾기</span><span class="tl">🏠 '+Object.keys(S.path.clear).length+'/25 길</span></button>');
-  pth.style.setProperty('--kc',ZONES.path.kc);pth.addEventListener('click',()=>{go('stages');say('공룡길찾기!');});t.appendChild(pth);
+  pth.style.setProperty('--kc',ZONES.path.kc);pth.addEventListener('click',()=>{go('stages');say('공룡길찾기!');});if(!DD_BABY)t.appendChild(pth);
   const m=h('<button class="tile"><span class="ti">🏛️</span><span class="tn">나의 박물관</span><span class="tl">깨운 공룡 '+Object.keys(S.woke).length+'마리</span></button>');
   m.addEventListener('click',()=>openDex('woke'));t.appendChild(m);
   s.appendChild(t);

@@ -1,4 +1,5 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
+import { ROOM, type RoomId } from '../shared/room'
 
 /* 게임 목록 — 여기에 한 줄만 추가하면 메인 화면에 게임이 나옵니다.
 
@@ -22,32 +23,57 @@ type Base = {
   color: string
   together?: boolean
   host?: string
-  /** 메인 화면에서 한 줄을 다 차지하는 카드 (12차: 상상 놀이) */
+  /** 메인 화면에서 한 줄을 다 차지하는 카드 (12차: 상상 놀이) — 18차 방에서는 쓰지 않음 (2열 카드) */
   wide?: boolean
+  /** 18차: 이 게임이 나오는 방 (없으면 두 방 모두) */
+  rooms?: RoomId[]
+  /** 18차: 방마다 들어가는 곳이 다를 때 (null = 그 방에서는 메인 카드) */
+  roomHost?: Partial<Record<RoomId, string | null>>
 }
 export type LegacyGame = Base & { kind: 'legacy'; src: string }
 export type ModuleGame = Base & { kind: 'module'; component: LazyExoticComponent<ComponentType<GameProps>> }
 export type Game = LegacyGame | ModuleGame
 
+/* 18차 (2026-12-11, 부모 요청 「아이마다 할 만한 게임만」 — 11번 의뢰서 B-2·B-3)
+   형 방 메인: 공룡나라 · 따라 쓰기 · 블록 · 영어 마을(+ 알파벳 몬스터 집) · 상상 놀이(상상도화지·괴물 그림판·퍼즐·누구 소리일까? + 같이 놀이) · 마음·습관 놀이
+   동생 방 메인: 아기 공룡나라 · 동물 소리 놀이 · 상상도화지 · 괴물 그림판 · 쏙쏙 퍼즐 · 마음·습관 놀이 (모두 동생 모드) */
 export const GAMES: Game[] = [
   { id: 'dino', name: '든든 공룡나라', color: '#5DBB6B', kind: 'legacy', src: 'legacy/dino/index.html' },
-  { id: 'trace', name: '따라 쓰기 놀이', color: '#5C9FDA', kind: 'legacy', src: 'legacy/trace/index.html' },
-  { id: 'blocks', name: '든든 블록 놀이', color: '#E58F3E', kind: 'legacy', src: 'legacy/blocks/index.html' },
-  { id: 'maeum-nalssi', name: '마음 날씨', color: '#E9B92A', kind: 'module', component: lazy(() => import('./maeum-nalssi')), host: 'hyeonga-rang' },
-  /* 12차: 메인 2×2 + 맨 아래 한 줄 — 영어 마을이 상상 놀이 자리로, 상상 놀이는 맨 아래 넓은 카드 */
-  { id: 'english-town', name: '든든 영어 마을', color: '#4FB6C9', kind: 'module', component: lazy(() => import('./english-town')) },
-  { id: 'hyeonga-rang', name: '상상 놀이', color: '#DE7BA8', kind: 'module', component: lazy(() => import('./hyeonga-rang')), art: 'sangsang-nori', wide: true },
-  { id: 'banjjak-habits', name: '반짝반짝 습관 놀이', color: '#9D7FDA', kind: 'module', component: lazy(() => import('./banjjak-habits')), host: 'hyeonga-rang' },
-  /* 다른 게임 안에 들어가는 게임 (메인 카드 없음) */
-  { id: 'monster-maker', name: '괴물 그림판', color: '#9D7FDA', kind: 'module', component: lazy(() => import('./monster-maker')), host: 'hyeonga-rang' },
-  { id: 'sangsang-dohwaji', name: '상상도화지', color: '#5DBB6B', kind: 'module', component: lazy(() => import('./sangsang-dohwaji')), host: 'hyeonga-rang' },
-  { id: 'puzzle', name: '쏙쏙 퍼즐', color: '#DE7BA8', kind: 'module', component: lazy(() => import('./puzzle')), host: 'hyeonga-rang' },
-  { id: 'alpha-monster', name: '알파벳 몬스터', color: '#8CC56F', kind: 'module', component: lazy(() => import('./alpha-monster')), host: 'hyeonga-rang' },
-  /* 16차: 소리로 노는 놀이 (동물·공룡·괴물 울음소리 맞히기 · 기억 · 합창단) */
-  { id: 'sound-quiz', name: '누구 소리일까?', color: '#E58F3E', kind: 'module', component: lazy(() => import('./sound-quiz')), host: 'hyeonga-rang' },
+  { id: 'trace', name: '따라 쓰기 놀이', color: '#5C9FDA', kind: 'legacy', src: 'legacy/trace/index.html', rooms: ['hyeong'] },
+  { id: 'blocks', name: '든든 블록 놀이', color: '#E58F3E', kind: 'legacy', src: 'legacy/blocks/index.html', rooms: ['hyeong'] },
+  { id: 'english-town', name: '든든 영어 마을', color: '#4FB6C9', kind: 'module', component: lazy(() => import('./english-town')), rooms: ['hyeong'] },
+  { id: 'hyeonga-rang', name: '상상 놀이', color: '#DE7BA8', kind: 'module', component: lazy(() => import('./hyeonga-rang')), art: 'sangsang-nori', wide: true, rooms: ['hyeong'] },
+  /* 18차: 마음·습관 놀이 묶음 (src/games/heart-hub — 공통 묶음 화면 HubScreen) */
+  { id: 'heart-hub', name: '마음·습관 놀이', color: '#E9B92A', kind: 'module', component: lazy(() => import('./heart-hub')) },
+  /* 다른 게임 안에 들어가는 게임 (메인 카드 없음 — 방마다 다르면 roomHost) */
+  { id: 'maeum-nalssi', name: '마음 날씨', color: '#E9B92A', kind: 'module', component: lazy(() => import('./maeum-nalssi')), host: 'heart-hub' },
+  { id: 'banjjak-habits', name: '반짝반짝 습관 놀이', color: '#9D7FDA', kind: 'module', component: lazy(() => import('./banjjak-habits')), host: 'heart-hub' },
+  { id: 'sound-quiz', name: '누구 소리일까?', color: '#E58F3E', kind: 'module', component: lazy(() => import('./sound-quiz')), host: 'hyeonga-rang', roomHost: { dong: null } },
+  { id: 'sangsang-dohwaji', name: '상상도화지', color: '#5DBB6B', kind: 'module', component: lazy(() => import('./sangsang-dohwaji')), host: 'hyeonga-rang', roomHost: { dong: null } },
+  { id: 'monster-maker', name: '괴물 그림판', color: '#9D7FDA', kind: 'module', component: lazy(() => import('./monster-maker')), host: 'hyeonga-rang', roomHost: { dong: null } },
+  { id: 'puzzle', name: '쏙쏙 퍼즐', color: '#DE7BA8', kind: 'module', component: lazy(() => import('./puzzle')), host: 'hyeonga-rang', roomHost: { dong: null } },
+  /* 18차: 알파벳 몬스터는 형 방 영어 마을 지도 안으로 (11번 의뢰서 B-2) */
+  { id: 'alpha-monster', name: '알파벳 몬스터', color: '#8CC56F', kind: 'module', component: lazy(() => import('./alpha-monster')), host: 'english-town', rooms: ['hyeong'] },
 ]
 
-/** 메인 화면에 카드로 나오는 게임 */
-export const MAIN_GAMES = GAMES.filter((g) => !g.host)
+/** 18차: 이 방에 있는 게임인가 (방 고르기·시험에서는 모두) */
+export const inRoom = (g: Game, room: RoomId | null = ROOM) => !room || !g.rooms || g.rooms.includes(room)
+/** 18차: 이 방에서 이 게임이 들어가는 곳 (없으면 메인 카드) */
+export const hostOf = (g: Game, room: RoomId | null = ROOM): string | undefined =>
+  room && g.roomHost && room in g.roomHost ? g.roomHost[room] ?? undefined : g.host
+/** 18차: 방마다 메인 카드 순서 */
+const ORDER: Record<RoomId, string[]> = {
+  hyeong: ['dino', 'trace', 'blocks', 'english-town', 'hyeonga-rang', 'heart-hub'],
+  dong: ['dino', 'sound-quiz', 'sangsang-dohwaji', 'monster-maker', 'puzzle', 'heart-hub'],
+}
+export const mainGames = (room: RoomId | null = ROOM) => {
+  const list = GAMES.filter((g) => inRoom(g, room) && !hostOf(g, room))
+  if (!room) return list
+  return [...list].sort((a, b) => ORDER[room].indexOf(a.id) - ORDER[room].indexOf(b.id))
+}
+/** 메인 화면에 카드로 나오는 게임 (지금 방) */
+export const MAIN_GAMES = mainGames()
+/** 이 게임 안에 들어가는 게임 (지금 방) */
+export const guestsOf = (hostId: string, room: RoomId | null = ROOM) => GAMES.filter((g) => inRoom(g, room) && hostOf(g, room) === hostId)
 
 export const gameById = (id: string | undefined) => GAMES.find((g) => g.id === id)

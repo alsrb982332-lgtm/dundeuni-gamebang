@@ -1,6 +1,8 @@
 <!doctype html>
 <!-- 든든이 게임방 1단계 복사본 · 원본: legacy/든든 따라쓰기.html · 만든 날: 2026-11-22 · scripts/build-legacy.mjs 로 처음 만듦
      바꾼 것: 글꼴 로컬 / 사진→아바타 / 이름→게임방 설정(기본 형·동생) -->
+<!-- 18차-B (2026-12-11): 「✏️ 내 이름 쓰기」 — 부모 설정의 성까지 쓴 이름(기기 localStorage dundeuni:settings fullNames)을 한 글자씩, 그다음 이름 전체를 따라 씀.
+     연한 글씨 위를 덮어 쓰면 칠한 만큼 세어서 넘어감(획 데이터 없이 어떤 글자든). 이름은 소리로 읽지 않음. 친구 그림은 내 얼굴 친구(ddFace) -->
 <!-- 2차 개선 (2026-11-22, 게임방에서 이 복사본을 직접 고침 — build-legacy 로 덮어쓰지 않음): 위 메뉴 한 줄, 쓰는 칸 크게, 다 쓰면 위 메뉴도 흐리게, 큰 글자 뒤 작은 칸 3개 더 쓰기, 글자마다 낱말 4~5개 팝업, 숫자 딸기는 쓰는 칸 오른쪽 -->
 <!-- 8차 (2026-12-03): 쓰기 먼저 — 글자를 다 쓰면 게임방(window.parent.ddWrote)에 알리고 「다른 놀이까지 N개 남았어」를 말해 줌 -->
 <!-- 5차 (2026-12-01): 상상도화지 입구는 상상 놀이로 옮김 -->
@@ -201,6 +203,8 @@ body{background-image:radial-gradient(var(--dot) 2.5px,transparent 3px);backgrou
 #board{box-shadow:0 0 0 7px var(--kc),0 13px 0 7px var(--toy)}
 .buddy{position:absolute;left:-34px;bottom:-22px;width:92px;height:92px;transform-origin:50% 100%;cursor:pointer}
 .buddy svg{width:100%;height:100%;display:block}
+.buddy .ddface{width:100%;height:100%;display:block;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.18);background:#fff}
+
 .buddy.jump{animation:jump .7s cubic-bezier(.3,1.6,.5,1)}
 .buddy.lean{animation:lean .6s ease}
 .buddy.giggle{animation:giggle .5s ease}
@@ -552,6 +556,28 @@ body.won .top,body.won .chips,body.won .ranges{opacity:.35;filter:grayscale(.35)
 .go-start:active{transform:translateY(5px);box-shadow:0 3px 0 rgba(0,0,0,.16)}
 .go-start .gs-stat{font-size:22px;background:rgba(255,255,255,.25);border-radius:999px;padding:4px 14px}
 .write-left{background:#FFF3C4!important;box-shadow:inset 0 0 0 3px #F2C94C!important}
+
+/* 18차-B: 내 이름 쓰기 */
+.nm{position:fixed;inset:0;z-index:60;background:var(--bg,#FFF8EE);display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px 14px 18px}
+.nm[hidden]{display:none}
+.nm-top{width:100%;display:flex;align-items:center;gap:12px;justify-content:center;position:relative;min-height:84px}
+.nm-x{position:absolute;right:4px;top:4px;width:72px;height:72px;border-radius:50%;background:#fff;font-size:30px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.nm-steps{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.nm-steps span{min-width:72px;height:72px;padding:0 14px;border-radius:20px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:40px;color:#b9ad9b;border:4px solid transparent}
+.nm-steps span.cur{border-color:var(--kc,var(--blue));color:#4a3b2c}
+.nm-steps span.done{background:var(--green);color:#fff}
+.nm-board{position:relative;flex:1;width:min(100%,92vh);max-height:72vh;background:#fff;border-radius:28px;box-shadow:0 6px 18px rgba(0,0,0,.08);touch-action:none}
+.nm-board canvas{position:absolute;inset:0;width:100%;height:100%}
+.nm-face{position:absolute;left:-10px;bottom:-14px;width:104px;height:104px;pointer-events:none}
+.nm-face svg,.nm-face img{width:100%;height:100%;display:block}
+.nm-face img{border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.nm-bubble{position:absolute;left:96px;bottom:44px;background:#fff;border-radius:20px;padding:10px 18px;font-size:26px;box-shadow:0 4px 12px rgba(0,0,0,.14);opacity:0;transform:scale(.7);transition:.25s;pointer-events:none}
+.nm-bubble.show{opacity:1;transform:none}
+.nm-bar{display:flex;gap:18px;justify-content:center}
+.nm-bar button{min-height:96px;padding:0 30px;border-radius:999px;background:#fff;font-size:30px;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.nm-bar .nm-done{background:var(--green);color:#fff}
+.nm-bar .nm-done:disabled{opacity:.35}
+.go-name{display:flex;align-items:center;gap:10px;min-height:104px;padding:12px 36px;border-radius:999px;background:#fff;color:#4a3b2c;font-size:34px;box-shadow:0 8px 0 rgba(0,0,0,.12);border:4px solid var(--orange)}
 </style>
 </head>
 <body>
@@ -700,6 +726,12 @@ body.won .top,body.won .chips,body.won .ranges{opacity:.35;filter:grayscale(.35)
   </div>
   <p>누가 할까요?</p>
   <div class="kids" id="kids"></div>
+</div>
+
+<div class="nm" id="nameArea" hidden>
+  <div class="nm-top"><div class="nm-steps" id="nmSteps"></div><button class="nm-x" id="nmClose" aria-label="그만하기">✕</button></div>
+  <div class="nm-board" id="nmBoard"><canvas id="nmGuide" aria-hidden="true"></canvas><canvas id="nmInk" aria-label="이름 쓰는 칸"></canvas><div class="nm-face" id="nmFace" aria-hidden="true"></div><div class="nm-bubble" id="nmBubble"></div></div>
+  <div class="nm-bar"><button id="nmErase">🧽 지우기</button><button id="nmDone" class="nm-done" disabled>✅ 다 썼어!</button></div>
 </div>
 
 <script>
@@ -1727,6 +1759,9 @@ $('#demoBtn').addEventListener('click',()=>{
 
 /* ---------- 로봇 친구 ---------- */
 let bubbleT=null;
+/* 18차-B: 내 얼굴 친구 — 부모 설정에서 넣은 얼굴 사진이 있으면 친구 그림 대신 (사진은 기기 IndexedDB, 게임방이 window.parent.ddFace 로 줌) */
+function ddFaceHTML(kidId,fallback){try{const r=(window.parent.ddRoom&&window.parent.ddRoom())||kidId;const u=window.parent.ddFace&&window.parent.ddFace(r);if(u)return '<img class="ddface" alt="" src="'+u+'">';}catch(e){}return fallback;}
+function ddSetBuddy(kidId,fallback){const b=document.getElementById('buddy');if(!b)return;b.innerHTML=ddFaceHTML(kidId,fallback);setTimeout(()=>{const h=ddFaceHTML(kidId,'');if(h&&!b.querySelector('.ddface'))b.innerHTML=h;},900);}
 function buddy(msg,kind){
   const b=$('#buddy'),bb=$('#bubble');
   b.classList.remove('jump','lean','giggle');void b.offsetWidth;b.classList.add(kind||'jump');
@@ -1936,7 +1971,7 @@ function loadKid(k){
   idx=Math.min(pos.idx||0,SETS[mode].length-1);
   $('#starCount').textContent=stars;
   $('#kidBtn').innerHTML=photo(kid,'kmini')+'<span>'+kid.name+'</span>';
-  $('#buddy').innerHTML=mascot(kid.color,92);
+  ddSetBuddy(kid.id,mascot(kid.color,92));
   document.documentElement.style.setProperty('--kc','var(--'+kid.color+')');
   $('#start').hidden=true;$('#lock').hidden=true;
   advOp=kget('advop','add');
@@ -1959,7 +1994,144 @@ function renderKids(){
   b.className='go-start';b.innerHTML='▶ 시작<span class="gs-stat">⭐ '+st+'</span>';
   b.addEventListener('click',()=>{loadKid(k);setTimeout(()=>speak([['안녕! 같이 써 보자','ko-KR']]),50);});
   box.appendChild(b);
+  /* 18차-B: 성까지 쓴 이름이 있으면 「내 이름 쓰기」 */
+  const fn=ddFullName();
+  if(fn){const nb=document.createElement('button');nb.className='go-name';nb.innerHTML='✏️ 내 이름 쓰기';nb.setAttribute('aria-label','내 이름 쓰기');nb.addEventListener('click',()=>{loadKid(k);nmOpen();});box.appendChild(nb);}
 }
+
+/* ---------- 18차-B: 내 이름 쓰기 ----------
+   부모 설정 「성까지 쓴 이름」(기기 공통 dundeuni:settings 의 fullNames[방]) → 한 글자씩 따라 쓰고 마지막에 이름 전체.
+   연한 글씨(가이드)를 저해상도 칸으로 나눠, 그 칸을 펜이 얼마나 덮었는지(덮은 비율)로 「다 썼어」를 정함 — 획 데이터가 없어도 어떤 글자든 됨.
+   틀려도 벌 없음: 언제든 「다 썼어!」(반쯤 쓰면 켜짐), 지우기, 그만. 이름은 소리로 읽지 않음(글자로만). */
+function ddFullName(){
+  try{
+    const st=JSON.parse(localStorage.getItem('dundeuni:settings')||'{}');
+    const r=(window.parent!==window&&window.parent.ddRoom&&window.parent.ddRoom())||'hyeong';
+    const n=String((st&&st.fullNames&&st.fullNames[r])||'').trim();
+    if(/^[가-힣]{1,6}$/.test(n)) return n;
+  }catch(e){}
+  return '';
+}
+const NM={items:[],i:0,mask:null,maskN:0,fs:0,drawing:false,last:null,pid:null,cov:0,prec:1,lock:false,bt:null};
+const nmG=$('#nmGuide'),nmI=$('#nmInk'),nmGx=nmG.getContext('2d'),nmIx=nmI.getContext('2d');
+const NM_GRID=4; /* 가이드 덮음 검사 칸 크기(px, 화면 기준) */
+function nmSay(t){const b=$('#nmBubble');b.textContent=t;b.classList.add('show');clearTimeout(NM.bt);NM.bt=setTimeout(()=>b.classList.remove('show'),1800);}
+function nmFont(px){return px+'px "Jua","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';}
+function nmSetup(){
+  const box=$('#nmBoard').getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+  const w=Math.max(10,box.width),h=Math.max(10,box.height);
+  [nmG,nmI].forEach(c=>{c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.getContext('2d').setTransform(dpr,0,0,dpr,0,0);});
+  const t=NM.items[NM.i],n=[...t].length;
+  NM.fs=Math.floor(Math.min(n===1?w*.78:w*.92/n,h*(n===1?.8:.62)));
+  NM.w=w;NM.h=h;
+  /* 가이드: 연한 글씨 + 점선 테두리 */
+  nmGx.clearRect(0,0,w,h);
+  nmGx.font=nmFont(NM.fs);nmGx.textAlign='center';nmGx.textBaseline='middle';
+  nmGx.strokeStyle='#E8E1D4';nmGx.lineWidth=1;
+  nmGx.setLineDash([10,10]);nmGx.beginPath();nmGx.moveTo(0,h/2);nmGx.lineTo(w,h/2);nmGx.stroke();
+  for(let k=1;k<n;k++){nmGx.beginPath();nmGx.moveTo(w/2+(k-n/2)*NM.fs,h*.12);nmGx.lineTo(w/2+(k-n/2)*NM.fs,h*.88);nmGx.stroke();}
+  nmGx.setLineDash([]);
+  nmGx.fillStyle='#EFE9DF';nmGx.fillText(t,w/2,h/2+NM.fs*.04);
+  nmGx.setLineDash([6,7]);nmGx.lineWidth=2.5;nmGx.strokeStyle='#C9BCA6';nmGx.strokeText(t,w/2,h/2+NM.fs*.04);nmGx.setLineDash([]);
+  /* 덮음 검사용 칸: 글씨가 있는 칸 목록 */
+  const gw=Math.ceil(w/NM_GRID),gh=Math.ceil(h/NM_GRID),m=document.createElement('canvas');m.width=gw;m.height=gh;
+  const mx=m.getContext('2d');mx.font=nmFont(NM.fs/NM_GRID);mx.textAlign='center';mx.textBaseline='middle';mx.fillStyle='#000';mx.fillText(t,gw/2,gh/2+NM.fs*.04/NM_GRID);
+  const d=mx.getImageData(0,0,gw,gh).data,list=[];
+  for(let y=0;y<gh;y++)for(let x=0;x<gw;x++)if(d[(y*gw+x)*4+3]>140)list.push(y*gw+x);
+  /* 정확도용: 글씨를 펜 반쯤만큼 넓힌 칸 (글씨 가장자리로 조금 삐져나간 건 괜찮게) */
+  const rr=Math.max(1,Math.round(Math.max(10,NM.fs*.12)*.5/NM_GRID)),near=new Uint8Array(gw*gh);
+  for(const k of list){const x0=k%gw,y0=(k/gw)|0;for(let dy=-rr;dy<=rr;dy++)for(let dx=-rr;dx<=rr;dx++){const x=x0+dx,y=y0+dy;if(x>=0&&y>=0&&x<gw&&y<gh)near[y*gw+x]=1;}}
+  NM.near=near;
+  NM.mask=list;NM.gw=gw;NM.gh=gh;NM.cov=0;NM.prec=1;
+  nmIx.clearRect(0,0,w,h);
+  $('#nmDone').disabled=true;
+}
+function nmCoverage(){
+  if(!NM.mask||!NM.mask.length) return 0;
+  const c=document.createElement('canvas');c.width=NM.gw;c.height=NM.gh;
+  const x=c.getContext('2d');x.drawImage(nmI,0,0,NM.gw,NM.gh);
+  const d=x.getImageData(0,0,NM.gw,NM.gh).data;let hit=0,inkN=0;
+  for(const k of NM.mask) if(d[k*4+3]>40) hit++;
+  let onN=0;
+  for(let k=0;k<d.length/4;k++) if(d[k*4+3]>40){inkN++;if(NM.near[k])onN++;}
+  NM.prec=inkN?onN/inkN:1; /* 칠한 것 중 글씨 위에 있는 비율 */
+  return hit/NM.mask.length;
+}
+function nmSteps(){
+  $('#nmSteps').innerHTML=NM.items.map((t,i)=>'<span class="'+(i<NM.i?'done':i===NM.i?'cur':'')+'">'+t+'</span>').join('');
+}
+function nmShow(){
+  NM.lock=false;nmSteps();
+  requestAnimationFrame(()=>nmSetup());
+}
+function nmOpen(){
+  $('#nmDone').textContent='✅ 다 썼어!';
+  const n=ddFullName();if(!n) return;
+  const syl=[...n];
+  NM.items=syl.length>1?[...syl,n]:[n];NM.i=0;
+  $('#nmFace').innerHTML=ddFaceHTML(kid.id,mascot(kid.color,92));
+  setTimeout(()=>{$('#nmFace').innerHTML=ddFaceHTML(kid.id,mascot(kid.color,92));},900);
+  $('#nameArea').hidden=false;
+  const go=()=>{nmShow();setTimeout(()=>speak([['내 이름을 써 볼까? 한 글자씩 따라 써 보자!','ko-KR']]),200);};
+  try{document.fonts&&document.fonts.load(nmFont(80)).then(go,go);}catch(e){go();}
+}
+function nmFinish(){
+  if(NM.lock) return;NM.lock=true;
+  stars++;usage.got=(usage.got||0)+1;kset('usage',usage);kset('stars',stars);$('#starCount').textContent=stars;
+  fanfare();nmSay(pickOne(['최고야!','멋지다!','잘 썼어!','짝짝짝!']));
+  const last=NM.i>=NM.items.length-1;
+  ddIdle(()=>{writeMsg=reportWrote();renderWriteLeft();});
+  setTimeout(()=>{
+    if($('#nameArea').hidden) return;
+    NM.i++;
+    if(last){
+      NM.i=NM.items.length;nmSteps();
+      speak([['와, 내 이름을 다 썼어! 정말 멋지다!','ko-KR']]);
+      NM.lock=false;$('#nmDone').disabled=false;$('#nmDone').textContent='🔁 한 번 더'; /* 다음 판은 자동으로 시작하지 않음 */
+      return;
+    }
+    nmShow();
+    speak([[NM.i===NM.items.length-1?'이제 이름을 한 번에 써 보자!':'잘했어! 다음 글자도 써 보자!','ko-KR']]);
+  },1500);
+}
+function nmPos(e){const r=nmI.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
+function nmLine(a,b){
+  nmIx.strokeStyle=ink(1);
+  nmIx.lineCap='round';nmIx.lineJoin='round';nmIx.lineWidth=Math.max(10,NM.fs*.12);
+  nmIx.beginPath();nmIx.moveTo(a[0],a[1]);nmIx.lineTo(b[0],b[1]);nmIx.stroke();
+}
+let nmCheckT=0;
+function nmCheck(final){
+  const now=performance.now();if(!final&&now-nmCheckT<250) return;nmCheckT=now;
+  NM.cov=nmCoverage();
+  const ok=NM.prec>=.55;
+  $('#nmDone').disabled=NM.cov<.45||!ok;
+  if(final&&!ok&&NM.cov>.3) nmSay('연한 글씨 위에 써 보자!');
+  else if(final&&NM.cov>=.72) nmFinish();
+}
+nmI.addEventListener('pointerdown',e=>{
+  if(NM.lock||NM.i>=NM.items.length) return;
+  if(e.pointerType==='touch'&&performance.now()-lastPen<15000) return;
+  if(e.pointerType==='pen') lastPen=performance.now();
+  if(NM.drawing&&NM.pid!==e.pointerId) return;
+  e.preventDefault();try{nmI.setPointerCapture(e.pointerId);}catch(_){}
+  NM.drawing=true;NM.pid=e.pointerId;NM.last=nmPos(e);nmLine(NM.last,NM.last);
+});
+nmI.addEventListener('pointermove',e=>{
+  if(!NM.drawing||e.pointerId!==NM.pid) return;
+  const p=nmPos(e);nmLine(NM.last,p);NM.last=p;nmCheck(false);
+});
+['pointerup','pointercancel'].forEach(ev=>nmI.addEventListener(ev,e=>{
+  if(!NM.drawing||e.pointerId!==NM.pid) return;
+  NM.drawing=false;NM.pid=null;nmCheck(true);
+}));
+$('#nmErase').addEventListener('click',()=>{if(NM.lock||NM.i>=NM.items.length)return;nmIx.clearRect(0,0,NM.w,NM.h);NM.cov=0;$('#nmDone').disabled=true;});
+$('#nmDone').addEventListener('click',()=>{
+  if(NM.i>=NM.items.length){NM.i=0;$('#nmDone').textContent='✅ 다 썼어!';nmShow();speak([['내 이름을 써 볼까? 한 글자씩 따라 써 보자!','ko-KR']]);return;}
+  if(NM.cov>=.45&&NM.prec>=.55)nmFinish();
+});
+$('#nmClose').addEventListener('click',()=>{$('#nameArea').hidden=true;NM.drawing=false;try{speechSynthesis.cancel();}catch(e){}});
+window.addEventListener('resize',()=>{if(!$('#nameArea').hidden&&!NM.lock&&NM.i<NM.items.length)nmSetup();});
 $('#kidBtn').addEventListener('click',showStart);
 /* ---------- 오늘 그만 ---------- */
 $('#byeBtn').addEventListener('click',()=>{

@@ -275,6 +275,33 @@ const g = (x: number, y: number, s: number, inner: string) => `<g transform="tra
 
 /** 메인 화면 게임 카드 그림 (viewBox 0 0 200 160) */
 export const GAME_ART: Record<string, () => string> = {
+  /* 18차: 동생 방 메인 카드 그림 (이모지 대신 SVG — 11번 의뢰서 C장) */
+  'sangsang-dohwaji': () =>
+    `<rect x="24" y="22" width="120" height="96" rx="10" fill="#fff" ${st(3)}/><rect x="32" y="30" width="104" height="54" fill="#CDEBFF"/>` +
+    `<circle cx="114" cy="48" r="11" fill="#FFD84D" ${st(2.5)}/><path d="M32 84 L58 60 L76 74 L92 62 L136 84 V110 H32Z" fill="#A9DC93"/>` +
+    `<path d="M48 98 q10 -12 20 0 q10 12 20 0" fill="none" stroke="#FF8AB8" stroke-width="6" stroke-linecap="round"/>` +
+    `<g transform="rotate(-30 160 100)"><rect x="150" y="54" width="20" height="70" rx="6" fill="#7CC9D8" ${st(3)}/><path d="M150 124 L160 144 L170 124 Z" fill="#7CC9D8" ${st(3)}/><rect x="150" y="72" width="20" height="10" fill="#fff" opacity=".7"/></g>`,
+  'monster-maker': () =>
+    `<ellipse cx="100" cy="98" rx="52" ry="48" fill="#C9B6F2" ${st(3.5)}/>` +
+    `<path d="M66 60 L56 28 L80 52 M134 60 L144 28 L120 52" fill="#FFD166" ${st(3)} stroke-linejoin="round"/>` +
+    `<circle cx="100" cy="88" r="18" fill="#fff" ${st(3)}/><circle cx="103" cy="90" r="8" fill="${OUT}"/><circle cx="106" cy="86" r="3" fill="#fff"/>` +
+    `<path d="M80 118 Q100 134 120 118" fill="#fff" ${st(3)}/><path d="M92 121 v6 M108 121 v6" ${st(2.5)}/>` +
+    `<path d="M48 104 q-20 -6 -24 -24 M152 104 q20 -6 24 -24" fill="none" ${st(3.5)} stroke-linecap="round"/>` +
+    `<path d="M168 34 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z" fill="#FFD34D"/>`,
+  puzzle: () => {
+    const pc = (x: number, y: number, f: string, r: number) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-30 -30 H-8 Q-10 -44 0 -44 Q10 -44 8 -30 H30 V-8 Q44 -10 44 0 Q44 10 30 8 V30 H-30Z" fill="${f}" ${st(3)}/></g>`
+    return pc(66, 92, '#F7B4C4', -6) + pc(138, 74, '#8EC5F5', 8) + pc(124, 128, '#FFE27A', -4) +
+      `<path d="M28 34 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z" fill="#FFD34D"/>`
+  },
+  'sound-quiz': () =>
+    `<path d="M70 40 Q30 40 30 84 Q30 110 50 118 Q60 122 60 136 Q60 150 76 150 Q94 150 96 128 Q98 112 108 100 Q120 84 112 62 Q104 40 70 40Z" fill="#FFD9C7" ${st(3.5)}/>` +
+    `<path d="M56 84 Q56 62 74 62 Q90 62 90 80 Q90 92 80 96" fill="none" ${st(3.5)} stroke-linecap="round"/>` +
+    `<path d="M128 50 q12 10 0 22 M144 40 q22 20 0 42" fill="none" stroke="#7CC9D8" stroke-width="6" stroke-linecap="round"/>` +
+    g(120, 86, 0.5, friendSVG('chick', 'joy')) +
+    `<path d="M164 30 v24 a7 6 0 1 1 -4 -5 v-15 l16 -4 v18 a7 6 0 1 1 -4 -5 v-10Z" fill="#FF9AA8" ${st(2)}/>`,
+  'heart-hub': () =>
+    g(100, 0, 0.8, weatherSVG('sun')) + g(14, 34, 0.95, CUSTOM_ICONS.toothbrush) + g(70, 52, 0.62, friendSVG('chick', 'happy')) +
+    `<path d="M150 112 c-10 -16 -30 -4 -18 12 l18 18 18 -18 c12 -16 -8 -28 -18 -12Z" fill="#FF8AB8" ${st(3)}/>`,
   /* 5차: 상상 놀이 (무지개 + 도화지 + 퍼즐 조각 + 괴물 친구) */
   'sangsang-nori': () =>
     `<path d="M28 112 A72 72 0 0 1 172 112" fill="none" stroke="#FFB7B2" stroke-width="12"/>` +

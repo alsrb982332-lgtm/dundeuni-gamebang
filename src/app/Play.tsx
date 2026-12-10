@@ -1,6 +1,6 @@
 import { Suspense, useEffect } from 'react'
 import { useParams } from 'react-router'
-import { gameById } from '../games/registry'
+import { gameById, hostOf, inRoom } from '../games/registry'
 import { LegacyFrame } from '../games/LegacyFrame'
 import { GameShell } from '../shared/GameShell'
 import { Dundeuni } from '../shared/Dundeuni'
@@ -9,6 +9,7 @@ import { useGo } from '../kids-mode/BackGuard'
 import { isOver, playTimeStore } from '../parent/playtime'
 import { useWriteLeft, WriteBadge, WriteCall } from '../shared/WriteFirst'
 import { WRITE_GAME } from '../shared/writing'
+import { Companion } from '../shared/Companion'
 import css from './app.module.css'
 
 /* 게임 화면: 공통 틀(GameShell) 안에 게임을 띄움 */
@@ -17,7 +18,7 @@ export function Play() {
   const go = useGo()
   const s = useSettings()
   const game = gameById(id)
-  const blocked = !game || s.gamesOff.includes(game.id) || (!!game.host && s.gamesOff.includes(game.host))
+  const blocked = !game || s.gamesOff.includes(game.id) || !inRoom(game) || (!!hostOf(game) && s.gamesOff.includes(hostOf(game)!))
   const over = isOver(playTimeStore.get(), s.dailyLimitMin)
   const { left } = useWriteLeft()
   const isWrite = game?.id === WRITE_GAME
@@ -29,7 +30,7 @@ export function Play() {
   if (!game || blocked || over) return null
 
   /* 다른 게임 안에 들어간 게임은 집 버튼을 누르면 그 게임으로 돌아감 */
-  const home = () => go(game.host ? '/play/' + game.host : '/main')
+  const home = () => { const h = hostOf(game); go(h ? '/play/' + h : '/main') }
   /* 쓰기 먼저: 쓰기가 남았으면 다른 놀이 대신 「쓰기 시간」 화면 → 따라 쓰기로 (8차) */
   if (left > 0 && !isWrite) return <WriteCall key="call" onGo={() => go('/play/' + WRITE_GAME)} />
   return (
@@ -38,10 +39,11 @@ export function Play() {
         <LegacyFrame key={game.id} game={game} onOpen={(g) => go('/play/' + g)} />
       ) : (
         <Suspense fallback={<div className={css.center}><Dundeuni face="cheer" className={css.emptyPic} /></div>}>
-          <game.component onExit={home} openGuest={(g) => { if (gameById(g)?.host === game.id && !s.gamesOff.includes(g)) go('/play/' + g) }} />
+          <game.component onExit={home} openGuest={(g) => { const gg = gameById(g); if (gg && inRoom(gg) && hostOf(gg) === game.id && !s.gamesOff.includes(g)) go('/play/' + g) }} />
         </Suspense>
       )}
       {isWrite && <WriteBadge onHome={home} />}
+      <Companion />
     </GameShell>
   )
 }

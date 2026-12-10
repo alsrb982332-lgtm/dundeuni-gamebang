@@ -22,6 +22,7 @@ import { rescueStore } from './rescueSettings'
 import { PinGuide } from './PinGuide'
 import { UsagePanel } from './UsagePanel'
 import { PremadePanel } from './PremadePanel'
+import { FaceSettings } from './FaceSettings'
 import css from './parent.module.css'
 
 /* 블록 놀이 안 「괴물 그림판」, 따라 쓰기 안 「상상도화지」 설정 (부모 설정을 열 때만 불러옴) */
@@ -118,7 +119,18 @@ function Settings() {
                   onChange={(e) => set({ names: { ...s.names, [r]: e.target.value } })} /></label>
               ))}
             </div>
+            <h3>성까지 쓴 이름 (따라 쓰기 「내 이름 쓰기」)</h3>
+            <div className="name-row">
+              {(['hyeong', 'dong'] as Role[]).map((r) => (
+                <label key={r}>{ROLE_LABEL[r]} <input className="text-in" value={s.fullNames?.[r] ?? ''} placeholder="예: 김든든" maxLength={6}
+                  onChange={(e) => set({ fullNames: { hyeong: '', dong: '', ...s.fullNames, [r]: e.target.value.replace(/[^가-힣]/g, '') } })} /></label>
+              ))}
+            </div>
             <p className="note">부르는 이름 그대로 써 주세요. 이름은 <b>이 태블릿에만</b> 저장되고 인터넷에 올라가지 않아요. 비워 두면 「형」「동생」으로 불러요. 목소리 안내와 모든 게임에 같은 이름이 쓰여요.</p>
+          </Row>
+
+          <Row title="😊 내 얼굴 친구">
+            <FaceSettings />
           </Row>
 
           <Row title="아바타 (동물 · 색)">

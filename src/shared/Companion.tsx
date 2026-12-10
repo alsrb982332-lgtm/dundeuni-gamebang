@@ -1,0 +1,47 @@
+import { useEffect, useRef, useState } from 'react'
+import { FaceBuddy } from './FaceBuddy'
+import { callName, nameOf, settingsStore, useSettings } from './settings'
+import { roomKid } from './room'
+import css from './faceBuddy.module.css'
+
+/* 18차-B (부모 요청 「예전 카봇 친구처럼 칭찬해 주기」): 놀이 중 칭찬 친구
+   - 축하(celebrate → 'dd:praise' 이벤트)가 나오면 오른쪽 아래에서 내 얼굴 친구가 쏙 올라와 말풍선으로 칭찬
+   - 큰 축하는 늘, 작은 축하는 20초에 한 번만 (자극 줄이기). 2.6초 뒤 내려감
+   - 말은 글자 말풍선만 (환호 목소리는 voiceFx 가 따로) — 아이 이름은 소리로 읽지 않음
+   - 부모 설정 「놀이 중 칭찬 친구」로 끌 수 있음 (settings.buddyOn) */
+export const PRAISE = ['최고야!', '잘했어!', '멋지다!', '대단해!', '우와, 해냈다!', '같이 하니까 신나!', '짝짝짝!']
+
+export function Companion() {
+  const s = useSettings()
+  const [say, setSay] = useState('')
+  const [on, setOn] = useState(false)
+  const last = useRef({ at: 0, i: -1 })
+  const kid = roomKid()
+  const name = callName(nameOf(s, kid))
+
+  useEffect(() => {
+    let t = 0
+    const handle = (e: Event) => {
+      if (settingsStore.get().buddyOn === false) return
+      const big = !!(e as CustomEvent<{ big?: boolean }>).detail?.big
+      const now = Date.now()
+      if (!big && now - last.current.at < 20000) return
+      let i = Math.floor(Math.random() * PRAISE.length)
+      if (i === last.current.i) i = (i + 1) % PRAISE.length
+      last.current = { at: now, i }
+      setSay((i % 3 === 0 ? `${name}, ` : '') + PRAISE[i]); setOn(true)
+      clearTimeout(t)
+      t = window.setTimeout(() => setOn(false), 2600)
+    }
+    window.addEventListener('dd:praise', handle)
+    return () => { window.removeEventListener('dd:praise', handle); clearTimeout(t) }
+  }, [name])
+
+  if (s.buddyOn === false) return null
+  return (
+    <div className={[css.comp, on ? css.on : ''].join(' ')} aria-live="polite">
+      {say && <div className={css.bubble}>{say}</div>}
+      {say && <FaceBuddy key={say} kid={kid} mood={on ? 'cheer' : 'happy'} className={css.compBody} />}
+    </div>
+  )
+}

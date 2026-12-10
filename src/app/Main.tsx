@@ -3,6 +3,7 @@ import { GAMES, MAIN_GAMES } from '../games/registry'
 import { Card } from '../shared/BigButton'
 import { GameArt, StarSticker } from '../shared/art/Art'
 import { Dundeuni } from '../shared/Dundeuni'
+import { FaceBuddy } from '../shared/FaceBuddy'
 import { Tap } from '../shared/Tap'
 import { roomTitle, useSettings } from '../shared/settings'
 import { ROOM } from '../shared/room'
@@ -34,7 +35,7 @@ export function Main() {
   const list = MAIN_GAMES.filter((g) => !s.gamesOff.includes(g.id))
   /* 넓은 카드는 나머지 카드가 짝수일 때만 (홀수면 빈칸이 생겨서 보통 카드로) */
   const narrow = list.filter((g) => !g.wide).length
-  const wideOk = narrow % 2 === 0
+  const wideOk = !ROOM && narrow % 2 === 0 /* 18차: 방에서는 2열 카드만 (넓은 카드 없음) */
   const five = wideOk && list.some((g) => g.wide)
   const total = book.list.length + GAMES.reduce((a, g) => a + (g.kind === 'legacy' ? readLegacyStars(g.id) : 0), 0)
 
@@ -61,7 +62,7 @@ export function Main() {
     <div className={css.mainWrap}>
       <header className={css.mainTop}>
         <div className={css.brand}>
-          <Dundeuni face="joy" className={css.brandPic} />
+          {ROOM ? <FaceBuddy kid={ROOM} className={css.brandPic} /> : <Dundeuni face="joy" className={css.brandPic} />}
           <div><h1 className={css.brandName}>{roomTitle(s, ROOM)}</h1><p className={css.brandSub}>오늘은 뭐 하고 놀까?</p></div>
         </div>
         <div className={css.topRight}>
