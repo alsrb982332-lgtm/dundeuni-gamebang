@@ -37,6 +37,13 @@ export function Main() {
   const narrow = list.filter((g) => !g.wide).length
   const wideOk = !ROOM && narrow % 2 === 0 /* 18차: 방에서는 2열 카드만 (넓은 카드 없음) */
   const five = wideOk && list.some((g) => g.wide)
+  /* 18차-C: 방에서는 2×2 한 쪽에 4개씩, 쪽 넘기기 (2×2×2) */
+  const PER = 4
+  const pages = ROOM ? Math.max(1, Math.ceil(list.length / PER)) : 1
+  const [page, setPageRaw] = useState(() => Math.min(+(sessionStorage.getItem('dd:mainPage') || 0) || 0, 9))
+  const pg = Math.min(page, pages - 1)
+  const setPage = (n: number) => { sfx.pop(); setPageRaw(n); try { sessionStorage.setItem('dd:mainPage', String(n)) } catch { /* 없음 */ } }
+  const shown = ROOM ? list.slice(pg * PER, pg * PER + PER) : list
   const total = book.list.length + GAMES.reduce((a, g) => a + (g.kind === 'legacy' ? readLegacyStars(g.id) : 0), 0)
 
   useEffect(() => {
@@ -73,8 +80,8 @@ export function Main() {
         </div>
       </header>
       {left > 0 && !over && <WriteBanner left={left} goal={goal} onTap={() => open(WRITE_GAME)} />}
-      <main className={css.grid + (five ? ' ' + css.gridWide : list.length <= 4 ? ' ' + css.grid4 : '')} style={five ? ({ '--rows': narrow / 2 + 1 } as CSSProperties) : undefined}>
-        {list.map((g) => (
+      <main className={css.grid + (five ? ' ' + css.gridWide : shown.length <= 4 ? ' ' + css.grid4 : '')} style={five ? ({ '--rows': narrow / 2 + 1 } as CSSProperties) : undefined}>
+        {shown.map((g) => (
           <Card
             key={g.id}
             art={<GameArt id={g.art || g.id} />}
@@ -89,6 +96,17 @@ export function Main() {
         ))}
         {!list.length && <div className={css.empty}><Dundeuni face="surprise" className={css.emptyPic} /><p className="sub">보이는 게임이 없어요. 어른 설정에서 게임을 켜 주세요.</p></div>}
       </main>
+      {pages > 1 && (
+        <nav className={css.pager} aria-label="쪽 넘기기">
+          <Tap className={css.pageBtn} aria-label="앞쪽" disabled={pg === 0} onTap={() => setPage(pg - 1)}>◀</Tap>
+          {Array.from({ length: pages }, (_, i) => (
+            <Tap key={i} className={css.pageDot} aria-label={i + 1 + '쪽'} aria-current={i === pg} onTap={() => setPage(i)}>
+              {list.slice(i * PER, i * PER + PER).map((g) => <GameArt key={g.id} id={g.art || g.id} />)}
+            </Tap>
+          ))}
+          <Tap className={css.pageBtn} aria-label="다음 쪽" disabled={pg >= pages - 1} onTap={() => setPage(pg + 1)}>▶</Tap>
+        </nav>
+      )}
       {gate && <ParentGate onClose={() => setGate(false)} onPass={() => { setGate(false); unlockParent(); go('/parent') }} />}
     </div>
   )

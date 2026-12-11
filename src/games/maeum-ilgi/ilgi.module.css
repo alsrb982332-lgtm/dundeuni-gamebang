@@ -1,0 +1,98 @@
+/* 마음일기 — 밤 화면은 남색·달빛, 파란빛 줄인 따뜻한 색 */
+.root { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#FFF6E6, #FFFDF8); color: #4a3b2c }
+.nightBg { background: linear-gradient(#2B3566 0%, #3E4A7E 60%, #5A5F8E 100%); color: #FFF4D6 }
+.title { margin: 0; font-weight: normal; font-size: clamp(30px, 5vw, 44px) }
+.note { margin: 0; font-size: 26px; opacity: .85 }
+.bigBtn { min-height: 112px; padding: 0 40px; border-radius: 999px; background: #8CC56F; color: #fff; font-size: 34px; box-shadow: 0 8px 0 rgba(0,0,0,.14) }
+.midBtn { min-height: 96px; padding: 0 32px; border-radius: 999px; background: #fff; color: #4a3b2c; font-size: 28px; box-shadow: 0 6px 0 rgba(0,0,0,.12) }
+.round { width: 96px; height: 96px; border-radius: 50%; background: #fff; font-size: 32px; box-shadow: var(--sh-1, 0 2px 8px rgba(0,0,0,.1)) }
+
+.home { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 90px 20px 30px }
+.homeDino { width: min(62vw, 40vh, 380px); height: auto }
+
+/* 마음이 */
+.maeumi { overflow: visible }
+.body { transform-origin: 116px 220px; animation: breathe 3s ease-in-out infinite }
+@keyframes breathe { 50% { transform: scale(1.02, .985) } }
+.tail { transform-origin: 152px 176px; animation: wag 1.4s ease-in-out infinite }
+@keyframes wag { 50% { transform: rotate(var(--wag, 10deg)) } }
+.head { transform-origin: 112px 140px; transition: transform .4s }
+.armL, .armR { transform-box: fill-box }
+.armL { transform-origin: 100% 100% }
+.armR { transform-origin: 0% 100% }
+.eyes { animation: blink 4.5s infinite; transform-origin: 112px 90px }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1) } 97% { transform: scaleY(.1) } }
+.mouthTalk { animation: mouth .28s ease-in-out infinite alternate; transform-origin: 112px 116px }
+@keyframes mouth { from { transform: scaleY(.35) } }
+.p_listen .head { transform: rotate(-10deg) translateX(-6px) }
+.p_listen .body { transform: rotate(-3deg) }
+.p_clap .armL { animation: clapL .35s ease-in-out infinite alternate }
+.p_clap .armR { animation: clapR .35s ease-in-out infinite alternate }
+@keyframes clapL { to { transform: rotate(30deg) } }
+@keyframes clapR { to { transform: rotate(-30deg) } }
+.p_wow .head { transform: translateY(-6px) }
+.p_sleep .body { animation-duration: 4.5s }
+.p_sleep .head { transform: rotate(8deg) translateY(6px) }
+.p_hide { animation: peekIn .7s ease both }
+@keyframes peekIn { from { transform: translateX(40%) translateY(10%); opacity: 0 } }
+.zzz { animation: floatZ 2.4s ease-in-out infinite }
+@keyframes floatZ { 50% { transform: translate(6px, -10px) } }
+
+/* 대화 */
+.talk { position: absolute; inset: 0 }
+.stars i { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #FFF1B8; animation: twinkle 3s ease-in-out infinite }
+@keyframes twinkle { 50% { opacity: .3 } }
+.mirror { position: absolute; right: 5%; top: 9%; width: min(46vw, 34vh, 340px); aspect-ratio: 1; border-radius: 50%; padding: 0; overflow: hidden; background: #DDE6FF; border: 10px solid #FFE27A; box-shadow: 0 0 0 6px #E0AE24, 0 10px 30px rgba(0,0,0,.3); transition: transform .4s, box-shadow .4s }
+.mirrorShine { transform: scale(1.06); box-shadow: 0 0 0 6px #E0AE24, 0 0 40px 10px rgba(255, 230, 140, .8) }
+.mirrorRec { box-shadow: 0 0 0 6px #E0AE24, 0 0 26px 6px rgba(190, 240, 170, .7) }
+.mirrorVid { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block }
+.mirrorEmpty { font-size: 90px }
+.starDrop { position: absolute; left: 50%; top: -20%; font-size: 70px; animation: drop 1.6s ease-out forwards }
+@keyframes drop { to { top: 34% } }
+.dinoBox { position: absolute; left: 3%; bottom: 20%; width: min(58vw, 44vh, 460px); background: none; border: 0; padding: 0 }
+.dino { width: 100%; height: auto }
+.peek { animation: peek 2s ease-in-out }
+@keyframes peek { 30% { transform: translateX(-70%) } 60% { transform: translateX(-70%) } }
+.listenDots { position: absolute; left: 10%; bottom: 17%; display: flex; gap: 14px }
+.listenDots i { width: 22px; height: 22px; border-radius: 50%; background: #BFF0A8; animation: dots 1.2s ease-in-out infinite }
+.listenDots i:nth-child(2) { animation-delay: .2s }
+.listenDots i:nth-child(3) { animation-delay: .4s }
+@keyframes dots { 50% { opacity: .25; transform: scale(.7) } }
+.bubble { position: absolute; left: 4%; right: 4%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); padding: 18px 26px; border-radius: 28px; background: #FFFDF5; color: #3d2f22; font-size: clamp(26px, 4.2vw, 38px); line-height: 1.35; box-shadow: 0 8px 24px rgba(0,0,0,.25) }
+.moods { position: absolute; left: 4%; right: 4%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px }
+.moods6 { grid-template-columns: repeat(3, 1fr) }
+.mood { min-height: 140px; border-radius: 26px; background: #FFFDF5; color: #3d2f22; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; box-shadow: 0 6px 0 rgba(0,0,0,.2) }
+.mood span { font-size: 64px; line-height: 1 }
+.mood b { font-weight: normal; font-size: 26px }
+.sticker { position: absolute; left: 50%; top: 40%; font-size: 140px; transform: translate(-50%, -50%); animation: stick .9s cubic-bezier(.3,1.5,.5,1) both }
+@keyframes stick { from { transform: translate(-50%, -50%) scale(0) rotate(-40deg) } }
+
+/* 잠 */
+.sleep { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 80px 20px 30px; animation: dim 3s ease both }
+@keyframes dim { from { filter: brightness(1.3) } }
+.moon { position: absolute; right: 10%; top: 9%; font-size: 90px }
+.sleepDino { width: min(60vw, 40vh, 380px); height: auto }
+.sleepText { margin: 0; font-size: 32px }
+
+/* 달력 */
+.cal { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 90px 16px 24px; overflow-y: auto }
+.calHead { display: flex; align-items: center; gap: 22px }
+.calHead h2 { margin: 0; font-weight: normal; font-size: 36px }
+.sum { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; font-size: 26px; min-height: 36px }
+.week, .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; width: min(100%, 860px) }
+.week b { text-align: center; font-weight: normal; font-size: 22px; opacity: .7 }
+.cell { position: relative; aspect-ratio: 1; border-radius: 16px; background: #fff; padding: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; opacity: .55 }
+.cellOn { opacity: 1; box-shadow: var(--sh-1, 0 2px 8px rgba(0,0,0,.1)) }
+.cellToday { outline: 4px solid #F2A65A }
+.cell small { position: absolute; left: 6px; top: 2px; font-size: 18px; z-index: 1 }
+.thumb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .75 }
+.cellMood { position: relative; font-size: clamp(26px, 5vw, 44px) }
+.cellStar { position: absolute; right: 4px; bottom: 2px; font-size: 20px }
+.dayView { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 90px 16px 24px; overflow-y: auto }
+.player { position: relative; width: min(92vw, 560px); aspect-ratio: 4/3; border-radius: 28px; background: #2B3566; overflow: hidden; display: flex; align-items: center; justify-content: center }
+.playVid { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1) }
+.audioOnly { opacity: 0 }
+.dayDino { width: 60%; height: auto }
+.qCap { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 10px 16px; border-radius: 18px; background: rgba(255,253,245,.92); color: #3d2f22; font-size: 24px }
+.qList { margin: 0; padding: 0; list-style: none; font-size: 24px; display: flex; flex-direction: column; gap: 6px }
+@media (prefers-reduced-motion: reduce) { .body, .tail, .eyes, .mouthTalk, .stars i, .listenDots i, .zzz, .sleep { animation: none } }

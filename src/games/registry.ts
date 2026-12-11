@@ -45,6 +45,9 @@ export const GAMES: Game[] = [
   { id: 'hyeonga-rang', name: '상상 놀이', color: '#DE7BA8', kind: 'module', component: lazy(() => import('./hyeonga-rang')), art: 'sangsang-nori', wide: true, rooms: ['hyeong'] },
   /* 18차: 마음·습관 놀이 묶음 (src/games/heart-hub — 공통 묶음 화면 HubScreen) */
   { id: 'heart-hub', name: '마음·습관 놀이', color: '#E9B92A', kind: 'module', component: lazy(() => import('./heart-hub')) },
+  /* 18차-C: 부모 의뢰서 두 개 — 내가 주인공 동화책 · 마음일기 (두 방 모두, 동생 방은 3살 맞춤) */
+  { id: 'storybook', name: '내가 주인공 동화책', color: '#F2A65A', kind: 'module', component: lazy(() => import('./storybook')) },
+  { id: 'maeum-ilgi', name: '마음일기', color: '#7CC47F', kind: 'module', component: lazy(() => import('./maeum-ilgi')) },
   /* 다른 게임 안에 들어가는 게임 (메인 카드 없음 — 방마다 다르면 roomHost) */
   { id: 'maeum-nalssi', name: '마음 날씨', color: '#E9B92A', kind: 'module', component: lazy(() => import('./maeum-nalssi')), host: 'heart-hub' },
   { id: 'banjjak-habits', name: '반짝반짝 습관 놀이', color: '#9D7FDA', kind: 'module', component: lazy(() => import('./banjjak-habits')), host: 'heart-hub' },
@@ -63,8 +66,8 @@ export const hostOf = (g: Game, room: RoomId | null = ROOM): string | undefined 
   room && g.roomHost && room in g.roomHost ? g.roomHost[room] ?? undefined : g.host
 /** 18차: 방마다 메인 카드 순서 */
 const ORDER: Record<RoomId, string[]> = {
-  hyeong: ['dino', 'trace', 'blocks', 'english-town', 'hyeonga-rang', 'heart-hub'],
-  dong: ['dino', 'sound-quiz', 'sangsang-dohwaji', 'monster-maker', 'puzzle', 'heart-hub'],
+  hyeong: ['dino', 'trace', 'blocks', 'english-town', 'hyeonga-rang', 'heart-hub', 'storybook', 'maeum-ilgi'],
+  dong: ['dino', 'sound-quiz', 'sangsang-dohwaji', 'puzzle', 'monster-maker', 'heart-hub', 'storybook', 'maeum-ilgi'],
 }
 export const mainGames = (room: RoomId | null = ROOM) => {
   const list = GAMES.filter((g) => inRoom(g, room) && !hostOf(g, room))

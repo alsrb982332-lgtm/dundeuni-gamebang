@@ -302,6 +302,24 @@ export const GAME_ART: Record<string, () => string> = {
   'heart-hub': () =>
     g(100, 0, 0.8, weatherSVG('sun')) + g(14, 34, 0.95, CUSTOM_ICONS.toothbrush) + g(70, 52, 0.62, friendSVG('chick', 'happy')) +
     `<path d="M150 112 c-10 -16 -30 -4 -18 12 l18 18 18 -18 c12 -16 -8 -28 -18 -12Z" fill="#FF8AB8" ${st(3)}/>`,
+  /* 18차-C: 내가 주인공 동화책 (펼친 책 + 별 + 모자 쓴 아이 얼굴) */
+  storybook: () =>
+    `<path d="M100 54 Q70 38 28 44 V134 Q70 128 100 144 Q130 128 172 134 V44 Q130 38 100 54Z" fill="#FFF6E0" ${st(3.5)}/>` +
+    `<path d="M100 54 V144" ${st(3)}/><path d="M40 64 Q66 60 88 70 M40 80 Q66 76 88 86 M40 96 Q66 92 88 102" fill="none" stroke="#E2CFA8" stroke-width="5" stroke-linecap="round"/>` +
+    `<circle cx="138" cy="92" r="24" fill="#FFE2C8" ${st(3)}/><circle cx="130" cy="90" r="3.5" fill="${OUT}"/><circle cx="146" cy="90" r="3.5" fill="${OUT}"/><path d="M130 100 q8 8 16 0" fill="none" ${st(2.5)} stroke-linecap="round"/>` +
+    `<path d="M112 84 Q114 58 138 56 Q162 58 164 84 Z" fill="#E5574B" ${st(3)}/><path d="M106 84 Q138 76 170 84" fill="none" stroke="#B53A31" stroke-width="6" stroke-linecap="round"/>` +
+    `<path d="M60 20 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4Z M166 24 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3Z" fill="#FFD34D"/>`,
+  /* 18차-C: 마음일기 (아기 공룡 마음이 + 잠옷 모자 + 달) */
+  'maeum-ilgi': () =>
+    `<rect x="0" y="0" width="200" height="160" rx="18" fill="#3E4A7E"/><circle cx="164" cy="34" r="16" fill="#FFF1B8"/><circle cx="170" cy="30" r="13" fill="#3E4A7E"/>` +
+    `<path d="M30 30 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z M60 18 l2 4 4 2 -4 2 -2 4 -2 -4 -4 -2 4 -2Z" fill="#FFE27A"/>` +
+    `<path d="M120 128 Q150 126 168 104 Q156 122 128 118Z" fill="#9EDB8F" ${st(3)}/>` +
+    `<ellipse cx="100" cy="114" rx="38" ry="30" fill="#9EDB8F" ${st(3.5)}/><ellipse cx="100" cy="122" rx="22" ry="16" fill="#E9F8D9"/>` +
+    `<circle cx="96" cy="72" r="32" fill="#9EDB8F" ${st(3.5)}/><path d="M76 92 Q96 104 116 92" fill="#9EDB8F"/>` +
+    `<path d="M86 70 q5 -5 10 0 M100 70 q5 -5 10 0" fill="none" ${st(3)} stroke-linecap="round"/><path d="M90 84 q8 6 16 0" fill="none" ${st(3)} stroke-linecap="round"/>` +
+    `<circle cx="80" cy="80" r="5" fill="#FF9AB0" opacity=".6"/><circle cx="114" cy="80" r="5" fill="#FF9AB0" opacity=".6"/>` +
+    `<path d="M66 54 Q80 20 128 34 Q118 46 112 50 Q94 40 66 54Z" fill="#B9AEF0" ${st(3)}/><circle cx="132" cy="32" r="7" fill="#fff" ${st(2.5)}/>` +
+    `<path d="M120 60 l8 -6 2 10 Z M126 76 l9 -4 0 10 Z" fill="#FFD166" ${st(2)}/>`,
   /* 5차: 상상 놀이 (무지개 + 도화지 + 퍼즐 조각 + 괴물 친구) */
   'sangsang-nori': () =>
     `<path d="M28 112 A72 72 0 0 1 172 112" fill="none" stroke="#FFB7B2" stroke-width="12"/>` +

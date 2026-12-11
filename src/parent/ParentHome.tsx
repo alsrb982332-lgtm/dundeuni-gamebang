@@ -28,6 +28,7 @@ import css from './parent.module.css'
 /* 블록 놀이 안 「괴물 그림판」, 따라 쓰기 안 「상상도화지」 설정 (부모 설정을 열 때만 불러옴) */
 const NewGamesSettings = lazy(() => import('./NewGamesSettings'))
 const ParentEnglish = lazy(() => import('../games/english-town/ParentEnglish'))
+const ParentStoryIlgi = lazy(() => import('./ParentStoryIlgi'))
 
 /* 부모 설정 (어른 확인을 통과해야 들어옴)
    /parent       설정
@@ -128,6 +129,8 @@ function Settings() {
             </div>
             <p className="note">부르는 이름 그대로 써 주세요. 이름은 <b>이 태블릿에만</b> 저장되고 인터넷에 올라가지 않아요. 비워 두면 「형」「동생」으로 불러요. 목소리 안내와 모든 게임에 같은 이름이 쓰여요.</p>
           </Row>
+
+          <Suspense fallback={null}><ParentStoryIlgi /></Suspense>
 
           <Row title="😊 내 얼굴 친구">
             <FaceSettings />

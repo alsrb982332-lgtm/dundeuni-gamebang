@@ -11,6 +11,7 @@ import { isParentOpen } from './parent/access'
 import { BackGuard } from './kids-mode/BackGuard'
 import { PlayClock } from './kids-mode/PlayClock'
 import { WritingClock } from './kids-mode/WritingClock'
+import { BedtimeWatch } from './kids-mode/BedtimeWatch'
 import { UpdateWatcher } from './kids-mode/UpdateWatcher'
 import { useSettings } from './shared/settings'
 import { profileStore, whoName } from './shared/useProfile'
@@ -65,6 +66,7 @@ export default function App() {
       <BackGuard />
       <PlayClock />
       <WritingClock />
+      {ROOM && <BedtimeWatch />}
       <UpdateWatcher />
       <VoiceSync />
       <Routes>

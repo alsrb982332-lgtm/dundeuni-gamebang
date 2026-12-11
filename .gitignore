@@ -27,3 +27,6 @@ Thumbs.db
 
 # Google Cloud 음성 API 키 (이 PC에만, 절대 커밋 금지)
 .google-tts-key.txt
+
+# 이 PC 의 Claude Code 연결 설정 (OpenArt 등) — 저장소에 올리지 않음
+.mcp.json

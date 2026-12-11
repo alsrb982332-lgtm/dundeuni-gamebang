@@ -13,7 +13,7 @@ const BASE_LINES = [['/src/app/voice.json', '게임방'], ['/src/games/maeum-nal
 const MODULES = [
   '/src/games/alpha-monster/index.tsx', '/src/games/banjjak-habits/index.tsx', '/src/games/hyeonga-rang/index.tsx', '/src/games/maeum-nalssi/index.tsx',
   '/src/games/monster-maker/index.tsx', '/src/games/puzzle/index.tsx', '/src/games/sangsang-dohwaji/index.tsx', '/src/games/sangsang-dohwaji/fishing/Fishing.tsx',
-  '/src/games/sangsang-dohwaji/fishing/Pond.tsx', '/src/games/english-town/voice.ts', '/src/games/sound-quiz/index.tsx',
+  '/src/games/sangsang-dohwaji/fishing/Pond.tsx', '/src/games/english-town/voice.ts', '/src/games/sound-quiz/index.tsx', '/src/games/storybook/index.tsx', '/src/games/maeum-ilgi/index.tsx',
 ]
 /* 문장 안이 그때그때 바뀌지만 경우가 정해진 말 (낱말·세기·낚시 부탁) */
 async function extraLines(load) {
@@ -176,6 +176,12 @@ async function extraLines(load) {
     }
   }
   for (const w of L.WORD_LIST) out.push([`Find the ${w.en}!`, 'en-US'])
+  /* 18차-C: 내가 주인공 동화책 · 마음일기 — 이야기·제목·활동·마음이 대사 (이름 자리는 「나/너」로 바꾼 문장) */
+  const SB = await load('/src/games/storybook/logic.ts')
+  for (const t of SB.voiceTexts()) out.push([t, 'ko-KR'])
+  for (const th of SB.THEMES) for (const w of th.words) out.push([w.en[0].toUpperCase() + w.en.slice(1) + '!', 'en-US'])
+  const MI = await load('/src/games/maeum-ilgi/logic.ts')
+  for (const t of MI.voiceTexts()) out.push([t, 'ko-KR'])
   return out
 }
 let V

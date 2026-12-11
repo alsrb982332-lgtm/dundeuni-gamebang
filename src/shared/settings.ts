@@ -98,6 +98,8 @@ export const nameOf = (s: Settings, r: Role) => s.names[r]?.trim() || DEFAULT_NA
 export const callName = (n: string) => {
   const c = n.charCodeAt(n.length - 1)
   if (c < 0xac00 || c > 0xd7a3) return n
+  /* 「하늘이」처럼 받침 있는 이름 + 이 → 「하늘아」 */
+  if (n.length >= 2 && n.endsWith('이')) { const p = n.charCodeAt(n.length - 2) - 0xac00; if (p >= 0 && p <= 11171 && p % 28) return n.slice(0, -1) + '아' }
   return n + ((c - 0xac00) % 28 ? '아' : '야')
 }
 
