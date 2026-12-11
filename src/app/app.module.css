@@ -126,9 +126,6 @@
 @media (prefers-reduced-motion: reduce) { .greetBubble, .greetBuddy { animation: none } }
 
 /* 18차-C: 2×2 쪽 넘기기 — 쪽 표시는 그 쪽 게임 그림 4개 (글자 몰라도 알아보게) */
-.pager { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 0 16px calc(14px + env(safe-area-inset-bottom, 0px)) }
-.pageBtn { width: 96px; height: 96px; border-radius: 50%; background: var(--sheet); box-shadow: var(--sh-2); font-size: 34px; color: #6b5a48 }
-.pageBtn:disabled { opacity: .3 }
-.pageDot { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; width: 112px; height: 96px; padding: 8px; border-radius: 22px; background: var(--sheet); box-shadow: var(--sh-1); opacity: .55; border: 4px solid transparent }
-.pageDot svg { width: 100%; height: 100%; display: block }
-.pageDot[aria-current='true'] { opacity: 1; border-color: #E9B92A; box-shadow: var(--sh-2) }
+/* 18차-C: 방 메인 = 2열 × 여러 줄, 넘기기 없이 한 화면 */
+.grid.gridRoom { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(var(--rows, 4), minmax(0, 1fr)); gap: clamp(10px, 1.8vmin, 18px); padding-top: 6px }
+.gridRoom > * { min-height: 0 }
