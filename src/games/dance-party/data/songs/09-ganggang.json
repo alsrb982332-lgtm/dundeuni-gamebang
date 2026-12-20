@@ -1,0 +1,9 @@
+{ "id": "ganggang", "title": "강강술래", "pic": "🌕", "origin": "한국 전래 민요 (전해 내려오는 가사 「강강술래」, 가락은 단순하게 다듬음)", "bpm": 84, "inst": "bell", "repeat": 2, "together": true, "freeze": [[8, 40]],
+  "lines": [
+    { "n": "E5 G5 A5 A5 E5 G5 A5 A5", "t": "달 떠온다 달 떠온다", "m": "circle" },
+    { "n": "A5 G5 E5:2 D5:4", "t": "강강술래", "m": "clap" },
+    { "n": "E5 E5 G5 A5 C6 A5 G5:2", "t": "둥근 달이 떠 온다", "m": "circle" },
+    { "n": "A5 G5 E5:2 D5:4", "t": "강강술래", "m": "clap" },
+    { "n": "G5 G5 A5 G5 E5 E5 D5 E5", "t": "손을 잡고 빙글빙글", "m": "circle" },
+    { "n": "A5 G5 E5:2 D5:4", "t": "강강술래", "m": [[0, "clap"], [4, "bow"]] }
+  ] }

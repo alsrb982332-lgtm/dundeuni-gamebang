@@ -1,0 +1,7 @@
+{ "id": "butterfly", "title": "팔랑팔랑 나비 춤", "pic": "🦋", "origin": "독일 옛 민요 「Hänschen klein」 멜로디 (작곡가 모름)", "bpm": 112, "inst": "piano", "repeat": 2, "baby": true, "freeze": [[4, 60]],
+  "lines": [
+    { "n": "G5 E5 E5:2 F5 D5 D5:2 C5 D5 E5 F5 G5 G5 G5:2", "t": "나비 춤을 추자 팔을 쭉 펴고 날자", "m": "butterfly" },
+    { "n": "G5 E5 E5:2 F5 D5 D5:2 C5 E5 G5 G5 C5:4", "t": "빙글빙글 돌아요 꽃밭으로", "m": "spin" },
+    { "n": "D5 D5 D5 D5 D5 E5 F5:2 E5 E5 E5 E5 E5 F5 G5:2", "t": "팔랑팔랑 날개를 펄럭펄럭 흔들어", "m": "butterfly" },
+    { "n": "G5 E5 E5:2 F5 D5 D5:2 C5 E5 G5 G5 C5:4", "t": "사뿐사뿐 앉았다 다시 날자", "m": [[0, "sit"], [8, "handsup"]] }
+  ] }

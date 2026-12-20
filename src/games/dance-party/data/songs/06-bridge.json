@@ -1,0 +1,7 @@
+{ "id": "bridge", "title": "튼튼 다리 건너자", "pic": "🌉", "origin": "영국 전래 동요 「London Bridge Is Falling Down」 멜로디 (17세기 무렵, 작곡가 모름)", "bpm": 108, "inst": "bell", "repeat": 3, "together": true, "freeze": [[8, 28]],
+  "lines": [
+    { "n": "G5:1.5 A5:0.5 G5 F5 E5 F5 G5:2", "t": "다리 다리 건너자", "m": "bridge" },
+    { "n": "D5 E5 F5:2 E5 F5 G5:2", "t": "건너자 건너자", "m": "march" },
+    { "n": "G5:1.5 A5:0.5 G5 F5 E5 F5 G5:2", "t": "다리 다리 건너자", "m": "bridge" },
+    { "n": "D5:2 G5:2 E5 C5:3", "t": "손을 잡고", "m": "handsup" }
+  ] }

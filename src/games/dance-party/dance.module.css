@@ -1,0 +1,99 @@
+/* 💃 든든 댄스파티 — 세로 태블릿 기준 (가로도 됨). 움직임은 transform·opacity 만, 박자 길이는 --beat */
+.root { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#2E2A5C, #5A3E86 60%, #8E5FA8); color: #fff; font-family: 'Jua', system-ui, sans-serif }
+.page { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 16px; padding: 84px 18px 24px }
+.title { margin: 0; font-size: clamp(34px, 6vw, 52px); font-weight: 400; text-shadow: 0 3px 0 rgba(0,0,0,.2) }
+
+/* 조명: 미리 그린 빛, 천천히 opacity 만 */
+.lights { position: absolute; inset: 0; pointer-events: none }
+.lights i { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; opacity: .25; animation: light 7s ease-in-out infinite alternate }
+.lights i:nth-child(1) { left: -30vmax; top: -30vmax; background: radial-gradient(closest-side, rgba(255,214,102,.8), transparent) }
+.lights i:nth-child(2) { right: -30vmax; top: -20vmax; background: radial-gradient(closest-side, rgba(124,201,216,.8), transparent); animation-delay: -2.5s; animation-duration: 9s }
+.lights i:nth-child(3) { left: -10vmax; bottom: -40vmax; background: radial-gradient(closest-side, rgba(255,154,168,.8), transparent); animation-delay: -5s; animation-duration: 8s }
+@keyframes light { from { opacity: .12 } to { opacity: .4 } }
+
+/* 고르기 */
+.modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: min(94vw, 820px) }
+.mode { min-height: 120px; border-radius: 26px; background: rgba(255,255,255,.14); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: inherit; border: 4px solid transparent }
+.mode span { font-size: 52px; line-height: 1 }
+.mode b { font-weight: 400; font-size: 21px }
+.mode[aria-pressed="true"] { background: rgba(255,255,255,.3); border-color: #FFE27A }
+.songs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: min(94vw, 820px); overflow-y: auto; padding: 4px }
+.song { min-height: 128px; border-radius: 28px; background: #fff; color: #3A3060; display: flex; align-items: center; gap: 14px; padding: 12px 18px; font: inherit; text-align: left; box-shadow: 0 6px 0 rgba(0,0,0,.18) }
+.songPic { font-size: 62px; line-height: 1 }
+.song b { font-weight: 400; font-size: clamp(22px, 3.4vw, 30px); word-break: keep-all }
+:global(.pressing).song, :global(.pressing).mode, :global(.pressing).bigBtn, :global(.pressing).inst { transform: scale(.96) }
+
+.bigDun { width: min(52vw, 34vh, 340px); height: min(42vw, 28vh, 272px) }
+.bubble { margin: 0; padding: 18px 26px; border-radius: 28px; background: #FFFDF5; color: #3d2f22; font-size: clamp(24px, 4vw, 34px); line-height: 1.4; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,.25) }
+.bigBtn { min-height: 110px; padding: 10px 40px; border-radius: 999px; background: #FFE27A; color: #3A3060; font: inherit; font-size: 34px; box-shadow: 0 7px 0 rgba(0,0,0,.2) }
+.soft { background: #fff }
+.endBtns { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center }
+.bowRow { display: flex; align-items: flex-end; gap: 10px }
+.bowRow > * { animation: bow 1.6s ease-in-out 2 }
+.bowKid { width: min(30vw, 20vh, 200px); height: auto }
+@keyframes bow { 50% { transform: rotate(14deg) translateY(4%) } }
+
+/* 무대 */
+.stage { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 80px 12px 20px; touch-action: manipulation }
+.bar { position: absolute; left: 90px; right: 24px; top: 30px; height: 12px; border-radius: 6px; background: rgba(255,255,255,.2); overflow: hidden }
+.bar > div { width: 100%; height: 100%; background: #FFE27A; transform-origin: left; transform: scaleX(0) }
+.card { margin-top: 2vh; min-width: 200px; min-height: 150px; padding: 10px 26px; border-radius: 34px; background: #FFFDF5; color: #3A3060; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 8px 0 rgba(0,0,0,.2); animation: cardIn .35s cubic-bezier(.3,1.5,.5,1) }
+.card span { font-size: clamp(80px, 13vh, 130px); line-height: 1.05 }
+.card b { font-weight: 400; font-size: 28px }
+.cardFrozen { background: #DFF3FF }
+@keyframes cardIn { from { transform: scale(.7) } }
+.floor { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 2vw; padding-bottom: 6vh; position: relative }
+.floor::after { content: ''; position: absolute; left: 4%; right: 4%; bottom: 3vh; height: 6vh; border-radius: 50%; background: rgba(255,255,255,.14) }
+.dancer { position: relative; z-index: 1; width: calc(min(86vw, 760px) / var(--n)); max-width: 300px; display: flex; justify-content: center; transform-origin: 50% 90% }
+.dun { width: 100%; aspect-ratio: 200 / 160; height: auto }
+.kid { width: 82%; height: auto }
+.lyric { margin: 0 0 12px; padding: 10px 22px; border-radius: 20px; background: rgba(0,0,0,.25); font-size: clamp(24px, 4vw, 34px) }
+
+/* 동작 (모두 transform 만 · 박자에 맞춤) */
+.m_wave { animation: dWave calc(var(--beat) * 2) ease-in-out infinite }
+@keyframes dWave { 25% { transform: rotate(-9deg) } 75% { transform: rotate(9deg) } }
+.m_clap, .m_pat { animation: dClap var(--beat) ease-in-out infinite }
+@keyframes dClap { 50% { transform: scale(1.08, .92) } }
+.m_spin, .m_circle { animation: dSpin calc(var(--beat) * 2) ease-in-out infinite }
+.m_circle { animation-duration: calc(var(--beat) * 4) }
+@keyframes dSpin { to { transform: rotateY(360deg) } }
+.m_jump, .m_puppy, .m_duck { animation: dJump var(--beat) ease-in-out infinite }
+@keyframes dJump { 45% { transform: translateY(-16%) } }
+.m_handsup, .m_star { animation: dUp calc(var(--beat) * 2) ease-in-out infinite }
+@keyframes dUp { 50% { transform: translateY(-6%) scale(1.1) } }
+.m_wiggle, .m_cow { animation: dWiggle calc(var(--beat) / 2) ease-in-out infinite alternate }
+@keyframes dWiggle { from { transform: rotate(-6deg) } to { transform: rotate(6deg) } }
+.m_butterfly { animation: dFly calc(var(--beat) * 4) ease-in-out infinite }
+@keyframes dFly { 25% { transform: translate(-12%, -6%) rotate(-8deg) } 75% { transform: translate(12%, -6%) rotate(8deg) } }
+.m_sit { transform: translateY(14%) scaleY(.82); transition: transform .4s }
+.m_bow { animation: dBow calc(var(--beat) * 2) ease-in-out infinite }
+@keyframes dBow { 50% { transform: rotate(16deg) translateY(5%) } }
+.m_head { animation: dBob var(--beat) ease-in-out infinite }
+.m_shoulders { animation: dBob var(--beat) ease-in-out infinite; translate: 0 4% }
+.m_knees { animation: dBob var(--beat) ease-in-out infinite; translate: 0 10%; scale: 1 .9 }
+.m_toes { animation: dBob var(--beat) ease-in-out infinite; translate: 0 16%; scale: 1 .82 }
+@keyframes dBob { 50% { transform: translateY(-4%) } }
+.m_bridge:nth-child(odd) { animation: dLeanR calc(var(--beat) * 2) ease-in-out infinite }
+.m_bridge:nth-child(even) { animation: dLeanL calc(var(--beat) * 2) ease-in-out infinite }
+@keyframes dLeanR { 50% { transform: rotate(12deg) } }
+@keyframes dLeanL { 50% { transform: rotate(-12deg) } }
+.m_march { animation: dMarch calc(var(--beat) * 2) steps(1) infinite }
+@keyframes dMarch { 0% { transform: rotate(-5deg) translateY(-4%) } 50% { transform: rotate(5deg) translateY(-4%) } }
+.m_row { animation: dRow calc(var(--beat) * 3) ease-in-out infinite }
+@keyframes dRow { 50% { transform: rotate(-12deg) translateX(-6%) } }
+.dancer:nth-child(2) { animation-delay: calc(var(--beat) * -.25) }
+.dancer:nth-child(3) { animation-delay: calc(var(--beat) * -.5) }
+.frozen { animation-play-state: paused !important; transform: rotate(-8deg) }
+.hop { animation: dHop .45s ease-out !important }
+@keyframes dHop { 40% { transform: translateY(-18%) scale(1.06) } }
+
+/* 꼬마 지휘자 */
+.conductor { width: min(96vw, 860px); display: flex; gap: 14px; justify-content: space-between; align-items: center; padding-bottom: 6px }
+.insts, .speeds { display: flex; gap: 10px }
+.inst { width: 104px; height: 104px; border-radius: 28px; background: rgba(255,255,255,.16); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font: inherit; border: 4px solid transparent }
+.inst span { font-size: 54px; line-height: 1 }
+.inst small { font-size: 16px }
+.inst[aria-pressed="true"] { background: rgba(255,255,255,.34); border-color: #FFE27A }
+
+@media (max-width: 640px) { .modes { grid-template-columns: 1fr 1fr } .songs { grid-template-columns: 1fr } .conductor { flex-direction: column } .inst { width: 88px; height: 88px } }
+@media (prefers-reduced-motion: reduce) { .dancer, .lights i, .bowRow > * { animation: none !important } }

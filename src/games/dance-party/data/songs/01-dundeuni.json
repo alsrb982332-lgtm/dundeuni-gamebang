@@ -1,0 +1,7 @@
+{ "id": "dundeuni", "title": "든든이 댄스", "pic": "💛", "origin": "오리지널 (든든이 게임방에서 새로 지음)", "bpm": 116, "inst": "xylo", "repeat": 2, "baby": true, "freeze": [[4, 30]],
+  "lines": [
+    { "n": "C5 E5 G5 E5 C5 E5 G5:2", "t": "든든이랑 춤춰요", "m": "wiggle" },
+    { "n": "D5 F5 A5 F5 D5 F5 A5:2", "t": "손뼉 치고 짝짝짝", "m": "clap" },
+    { "n": "E5 G5 C6 A5 G5 E5 G5:2", "t": "빙글 돌고 콩콩콩", "m": [[0, "spin"], [4, "jump"]] },
+    { "n": "G5 F5 E5 D5 E5 D5 C5:2", "t": "다 함께 든든 댄스", "m": "handsup" }
+  ] }

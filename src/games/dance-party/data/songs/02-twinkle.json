@@ -1,0 +1,9 @@
+{ "id": "twinkle", "title": "반짝반짝 든든 별", "pic": "⭐", "origin": "프랑스 옛 민요 「Ah! vous dirai-je, maman」 (18세기, 작곡가 모름)", "bpm": 104, "inst": "bell", "repeat": 2, "baby": true, "freeze": [[6, 44]],
+  "lines": [
+    { "n": "C5 C5 G5 G5 A5 A5 G5:2", "t": "반짝반짝 든든 별", "m": "wave" },
+    { "n": "F5 F5 E5 E5 D5 D5 C5:2", "t": "손을 흔들어 봐요", "m": "wave" },
+    { "n": "G5 G5 F5 F5 E5 E5 D5:2", "t": "높이 높이 만세다", "m": "handsup" },
+    { "n": "G5 G5 F5 F5 E5 E5 D5:2", "t": "별님 모양 쭉 펴요", "m": "star" },
+    { "n": "C5 C5 G5 G5 A5 A5 G5:2", "t": "반짝반짝 든든 별", "m": "wave" },
+    { "n": "F5 F5 E5 E5 D5 D5 C5:2", "t": "빙글 돌고 인사해", "m": [[0, "spin"], [6, "bow"]] }
+  ] }
