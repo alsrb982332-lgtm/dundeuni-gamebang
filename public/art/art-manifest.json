@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "note": "그림 파일을 public/art/ 에 넣고 그 id 의 img 에 파일 이름을 적으면 앱이 SVG 대신 그 그림을 씀 (WebP·배경 투명·100KB 이하). wired=false 는 아직 화면에 연결 전.",
+  "items": {
+    "dundeuni.happy": {
+      "img": null,
+      "size": "440×500",
+      "wired": true,
+      "where": "든든이가 나오는 모든 화면 (인사·안내·축하·잠)"
+    },
+    "dundeuni.joy": {
+      "img": null,
+      "size": "440×500",
+      "wired": true,
+      "where": "든든이가 나오는 모든 화면 (인사·안내·축하·잠)"
+    },
+    "dundeuni.surprise": {
+      "img": null,
+      "size": "440×500",
+      "wired": true,
+      "where": "든든이가 나오는 모든 화면 (인사·안내·축하·잠)"
+    },
+    "dundeuni.cheer": {
+      "img": null,
+      "size": "440×500",
+      "wired": true,
+      "where": "든든이가 나오는 모든 화면 (인사·안내·축하·잠)"
+    },
+    "dundeuni.think": {
+      "img": null,
+      "size": "440×500",
+      "wired": true,
+      "where": "든든이가 나오는 모든 화면 (인사·안내·축하·잠)"
+    },
+    "dundeuni.sleepy": {
+      "img": null,
+      "size": "440×500",
+      "wired": true,
+      "where": "든든이가 나오는 모든 화면 (인사·안내·축하·잠)"
+    },
+    "dundeuni.shy": {
+      "img": null,
+      "size": "440×500",
+      "wired": true,
+      "where": "든든이가 나오는 모든 화면 (인사·안내·축하·잠)"
+    },
+    "dundeuni.pose.wave": {
+      "img": null,
+      "size": "440×500",
+      "wired": false,
+      "where": "댄스파티 춤 동작 · 축하 (예정)"
+    },
+    "dundeuni.pose.hooray": {
+      "img": null,
+      "size": "440×500",
+      "wired": false,
+      "where": "댄스파티 춤 동작 · 축하 (예정)"
+    },
+    "dundeuni.pose.point": {
+      "img": null,
+      "size": "440×500",
+      "wired": false,
+      "where": "댄스파티 춤 동작 · 축하 (예정)"
+    },
+    "dundeuni.pose.jump": {
+      "img": null,
+      "size": "440×500",
+      "wired": false,
+      "where": "댄스파티 춤 동작 · 축하 (예정)"
+    },
+    "dundeuni.pose.sit": {
+      "img": null,
+      "size": "440×500",
+      "wired": false,
+      "where": "댄스파티 춤 동작 · 축하 (예정)"
+    },
+    "baby-dundeuni.happy": {
+      "img": null,
+      "size": "440×500",
+      "wired": false,
+      "where": "동생 방 아이콘·인사 (예정)"
+    },
+    "dino.tricera": {
+      "img": null,
+      "size": "400×400",
+      "wired": false,
+      "where": "공룡나라 · 공룡 친구 (예정)"
+    },
+    "dino.stego": {
+      "img": null,
+      "size": "400×400",
+      "wired": false,
+      "where": "공룡나라 · 공룡 친구 (예정)"
+    },
+    "dino.ptera": {
+      "img": null,
+      "size": "400×400",
+      "wired": false,
+      "where": "공룡나라 · 공룡 친구 (예정)"
+    },
+    "dino.bronto": {
+      "img": null,
+      "size": "400×400",
+      "wired": false,
+      "where": "공룡나라 · 공룡 친구 (예정)"
+    },
+    "dino.rex": {
+      "img": null,
+      "size": "400×400",
+      "wired": false,
+      "where": "공룡나라 · 공룡 친구 (예정)"
+    },
+    "monster.friend": {
+      "img": null,
+      "size": "400×400",
+      "wired": false,
+      "where": "괴물 그림판 첫 화면 (예정)"
+    },
+    "sea.fish": {
+      "img": null,
+      "size": "320×320",
+      "wired": false,
+      "where": "상상도화지 · 낚시 (예정)"
+    },
+    "sea.octopus": {
+      "img": null,
+      "size": "320×320",
+      "wired": false,
+      "where": "상상도화지 · 낚시 (예정)"
+    },
+    "sea.whale": {
+      "img": null,
+      "size": "320×320",
+      "wired": false,
+      "where": "상상도화지 · 낚시 (예정)"
+    },
+    "family.dad": {
+      "img": null,
+      "size": "360×420",
+      "wired": false,
+      "where": "이름 쓰기 · 얼굴 친구가 없을 때 아바타 (예정)"
+    },
+    "family.mom": {
+      "img": null,
+      "size": "360×420",
+      "wired": false,
+      "where": "이름 쓰기 · 얼굴 친구가 없을 때 아바타 (예정)"
+    },
+    "family.hyeong": {
+      "img": null,
+      "size": "360×420",
+      "wired": false,
+      "where": "이름 쓰기 · 얼굴 친구가 없을 때 아바타 (예정)"
+    },
+    "family.dong": {
+      "img": null,
+      "size": "360×420",
+      "wired": false,
+      "where": "이름 쓰기 · 얼굴 친구가 없을 때 아바타 (예정)"
+    }
+  }
+}

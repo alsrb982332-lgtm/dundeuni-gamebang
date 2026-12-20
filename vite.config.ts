@@ -15,7 +15,7 @@ export default defineConfig(({ command, isPreview }) => ({
   build: {
     target: ['es2019', 'chrome79', 'safari13', 'edge79', 'firefox78'],
     /* 18차: 형제별 방 — 입구 3개 (방 고르기 · 형 방 · 동생 방), 화면 코드는 같이 씀 */
-    rollupOptions: { input: { main: 'index.html', hyeong: 'hyeong/index.html', dong: 'dong/index.html' } },
+    rollupOptions: { input: { main: 'index.html', hyeong: 'hyeong/index.html', dong: 'dong/index.html', art: 'art-preview.html' } },
   },
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
@@ -31,7 +31,7 @@ export default defineConfig(({ command, isPreview }) => ({
       manifest: false,
       workbox: {
         /* 모든 게임의 그림·글꼴·코드를 미리 저장 (precache) */
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,json,txt,mp3,webmanifest}'], // 12차: 영어 마을 녹음 파일(public/audio/en)도
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,json,txt,mp3,webmanifest}'], // 12차: 영어 마을 녹음 파일(public/audio/en)도
         /* 2026-12-08: 고급 목소리 파일(약 3천 개)은 설치 때 다 받지 않고, 처음 들을 때 받아 저장 (부모 설정에서 한꺼번에 받기도) */
         /* 19차: 매직미러 얼굴 인식 엔진·모델(약 17MB)도 설치 때 받지 않고, 매직미러를 처음 열 때 받아 저장 (그 뒤엔 비행기 모드에서도) */
         globIgnores: ['audio/tts/*.mp3', 'mediapipe/**', 'models/**'],

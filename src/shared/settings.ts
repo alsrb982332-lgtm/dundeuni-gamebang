@@ -40,6 +40,8 @@ export type Settings = {
   danceLyrics?: boolean
   mirrorMin?: number
   mirrorMission?: boolean
+  /** 19차 B: 든든이 그림체 (old = 예전 그림) */
+  dunArt?: 'jelly' | 'book' | 'toy' | 'old'
 }
 
 /** 19차: 이름 쓰기 낱말 — 누구 이름인지(아바타·칭찬 말) */
@@ -97,6 +99,7 @@ export const DEFAULT_SETTINGS: Settings = {
   danceLyrics: false,
   mirrorMin: 10,
   mirrorMission: true,
+  dunArt: 'jelly',
 }
 
 /* 18차: 형제별 방 — 설정을 둘로 나눠 저장 (화면 코드는 지금처럼 settingsStore 하나만 봄)

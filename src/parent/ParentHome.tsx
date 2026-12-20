@@ -36,7 +36,7 @@ const NewPlaySettings = lazy(() => import('./NewPlaySettings'))
 /* 19차: 설정을 묶음으로 — 처음엔 묶음 목록만, 누르면 그 묶음만 보임 */
 type GroupId = 'kids' | 'time' | 'sound' | 'games' | 'record'
 const GROUPS: [GroupId, string, string][] = [
-  ['kids', '👨‍👩‍👦 아이 · 가족', '이름 · 이름 쓰기 낱말 · 얼굴 친구 · 아바타'],
+  ['kids', '👨‍👩‍👦 아이 · 가족', '이름 · 이름 쓰기 낱말 · 얼굴 친구 · 아바타 · 든든이 그림체'],
   ['time', '⏰ 시간 · 규칙', '하루 놀이 시간 · 쉬는 시간 · 쓰기 먼저'],
   ['sound', '🔊 소리 · 목소리 · 효과', '소리 크기 · 목소리 · 축하 효과 · 녹음'],
   ['games', '🎮 놀이별 설정', '게임 켜고 끄기 · 공룡나라 · 영어 마을 · 상상 놀이 · 댄스파티 · 매직미러 · 동화책 · 마음일기'],
@@ -156,6 +156,10 @@ function Settings() {
                   </div>
                 )
               })}
+            </Row>
+            <Row title="🎨 든든이 그림체">
+              <Seg value={s.dunArt ?? 'jelly'} options={[['jelly', '말랑 젤리'], ['book', '동화책 수채'], ['toy', '통통 장난감'], ['old', '예전 그림']]} onChange={(v) => set({ dunArt: v })} />
+              <p className="note">세 가지를 한눈에 비교하려면 <a href={import.meta.env.BASE_URL + 'art-preview.html'} target="_blank" rel="noreferrer">그림체 시안 보기</a>. 아이들이 좋아하는 쪽으로 골라 주세요.</p>
             </Row>
             </>)}
             {tab === 'time' && (<>
