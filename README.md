@@ -223,6 +223,8 @@ npm run build           (배포용 파일 만들기)
 - 움직임은 **transform·opacity** 만 (top/left/width/height/box-shadow/filter 애니메이션 금지), 캔버스 해상도는 2배까지
 - 효과음은 공통 `sfx` (AudioContext 하나, 1단계 복사본은 `window.parent.ddTone`)
 - 완료 순간 무거운 일(기록 저장)은 `whenIdle()` 로 미루기
+- **새 게임의 완료 처리는 공통 훅 `useComplete()`** (`src/shared/useComplete.ts`): 이펙트 → 300ms 뒤 목소리 → 한가할 때 저장. 완료 화면 그림·목소리는 `prepare()` 로 미리
+- 저장(`createStore`)은 한가할 때 한꺼번에 씀 (`flushStores()` 로 바로 쓰기). `?perf=1` 이면 긴 작업(50ms 넘는 것)을 콘솔에 표시
 - `npm run check:effects` 가 규칙에 어긋난 코드를 경고 (배포 때도 경고만 표시). 일부러 그렇게 한 줄은 `effects-ok` 주석
 
 ---
