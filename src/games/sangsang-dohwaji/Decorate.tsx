@@ -143,7 +143,7 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, mons
     flash(u)
     playSfx(def.sfx ?? (def.siren ? 'beep' : 'pop'))
     const t = p.m ? null : def.tap
-    if (t) void say('dh_tap', { text: t.replace(/\{(형|동생)\}/g, (_, k: string) => names[k] ?? k) })
+    if (t) void say('dh_tap', { text: t }) /* 19차: {형}{동생} 은 목소리가 「형/동생」으로 채움 (고급 목소리 파일) */
   }
 
   const pickTool = (t: Tool) => {

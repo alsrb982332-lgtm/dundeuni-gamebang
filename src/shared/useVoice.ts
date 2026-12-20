@@ -13,11 +13,17 @@ const LINES: Record<string, string> = {}
 
 /* ---------- 미리 만든 고급 목소리 (public/audio/tts/manifest.json) ---------- */
 let premade: Record<string, string> = {}
+/* 19차 (2026-12-21, 부모: 「기계음이 고급 목소리와 섞여 겹친다」): 고급 목소리 목록을 받았으면 기기(기계) 목소리는 절대 쓰지 않음.
+   미리 만든 파일이 없는 문장은 문장·쉼표 마디로 나눠 있는 마디만 고급 목소리로 (이름처럼 빠진 마디는 건너뜀).
+   기기 목소리는 목록조차 못 받은 경우(첫 실행이 오프라인)에만 */
+let premadeReady = false
+export const isPremadeReady = () => premadeReady
 const TTS_DIR = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL ? import.meta.env.BASE_URL : '/') + 'audio/tts/'
 export async function loadPremade() {
   try {
     const r = await fetch(TTS_DIR + 'manifest.json')
     if (r.ok) premade = ((await r.json()) as { files?: Record<string, string> }).files ?? {}
+    premadeReady = Object.keys(premade).length > 0
   } catch { /* 오프라인 첫 실행: 기기 목소리 */ }
 }
 /** 이 문장(이름표 textKey)의 고급 목소리 파일 주소 */
@@ -76,6 +82,22 @@ export function fill(text: string, extra?: Record<string, string>) {
     }
     return m
   })
+}
+
+/** 목소리 파일을 찾을 때 쓰는 기본 이름 — 파일은 「형」「동생」으로 만들어 둠 (아이 실제 이름은 글자로만 보이고 소리로는 「형/동생」) */
+function defaultVars(): Record<string, string> {
+  const dongRoom = !!vars['이름'] && vars['이름'] === vars['동생'] && vars['동생'] !== vars['형']
+  return { 형: '형', 동생: '동생', 이름: dongRoom ? '동생' : '형' }
+}
+function fillVoice(text: string, extra?: Record<string, string>) {
+  const saved = vars
+  /* 빈칸 값이 아이 실제 이름이면 그것도 「형/동생」으로 (예: 색칠 놀이 {누구}) */
+  const real: Record<string, string> = {}
+  if (saved['형']) real[saved['형']] = '형'
+  if (saved['동생']) real[saved['동생']] = '동생'
+  const ex = extra ? Object.fromEntries(Object.entries(extra).map(([k, v]) => [k, real[v] ?? v])) : undefined
+  vars = { ...saved, ...defaultVars() }
+  try { return fill(text, ex) } finally { vars = saved }
 }
 
 export function line(key: string, extra?: Record<string, string>) {
@@ -245,14 +267,14 @@ function speakTTS(text: string, tone?: { pitch?: number; rate?: number }, lang =
    예전: 새 말이 시작되며 앞 파일을 멈추면(pause) 앞 파일의 play() 가 「중단됨」 오류로 끝나고 → 그 오류를 「파일 고장」으로 보고
          앞 문장을 기기 목소리로 다시 읽음 → 새 고급 목소리와 옛 기계 목소리가 겹침 (빨리 누르는 상상도화지에서 특히)
    지금: 이미 다른 말로 넘어갔으면(seq 가 바뀜) 아무것도 다시 읽지 않음. 멈춤(AbortError)도 고장으로 보지 않음 */
-function playURL(url: string, fallbackText: string, tone?: { pitch?: number; rate?: number }, lang = 'ko-KR', speed = 1): Promise<void> {
+function playURL(url: string, fallbackText: string, tone?: { pitch?: number; rate?: number }, lang = 'ko-KR', speed = 1, robot = !premadeReady): Promise<void> {
   const my = seq
   return new Promise((res) => {
     let done = false
     const fin = () => { if (!done) { done = true; if (finishCurrent === fin) finishCurrent = null; res() } }
     finishCurrent = fin
     const fallback = (e?: unknown) => {
-      if (done || my !== seq || (e instanceof DOMException && e.name === 'AbortError')) return fin()
+      if (done || my !== seq || (e instanceof DOMException && e.name === 'AbortError') || !robot) return fin()
       clip = null; finishCurrent = null
       void speakTTS(fallbackText, tone, lang).then(fin)
     }
@@ -291,7 +313,7 @@ function playPremade(u: string, text: string, tone: { pitch?: number; rate?: num
     finishCurrent = fin
     blobURL(u)
       .then((b) => { if (done || my !== seq) return fin(); finishCurrent = null; void playURL(b, text, tone, lang, speed).then(fin) })
-      .catch(() => { if (done || my !== seq) return fin(); finishCurrent = null; void speakTTS(text, tone, lang).then(fin) })
+      .catch(() => { if (done || my !== seq || premadeReady) return fin(); finishCurrent = null; void speakTTS(text, tone, lang).then(fin) })
   })
 }
 
@@ -308,32 +330,72 @@ export function say(key: string, opts?: { text?: string; vars?: Record<string, s
   const tk = textKey(text, lang)
   const url = (!custom && voiceRecording(key)) || voiceRecording(tk)
   if (url) return playURL(url, text, tone, lang)
-  /* 고급 목소리. 빠르기는 재생 빠르기로 (느리게 = 0.72배 등)
-     괴물·공룡처럼 높낮이를 정한 말은 캐릭터 목소리 파일 (빠르기는 파일에 들어 있음) → 없으면 기기 목소리로 높낮이를 바꿔 읽음 */
-  if (opts?.pitch !== undefined) {
-    const ch = premadeURL(toneKey(text, lang, toneOf(opts.pitch)))
-    if (ch) return playPremade(ch, text, tone, lang, 1)
-  } else {
-    const pre = premadeURL(tk)
-    if (pre) return playPremade(pre, text, tone, lang, Math.max(0.6, Math.min(1.3, (opts?.rate ?? 0.85) / 0.85)))
-  }
+  /* 고급 목소리. 빠르기는 재생 빠르기로 (느리게 = 0.72배 등). 괴물·공룡처럼 높낮이를 정한 말은 캐릭터 목소리 파일 → 없으면 보통 고급 목소리 */
+  const vtext = fillVoice(opts?.text ?? LINES[key] ?? key, opts?.vars)
+  const t = opts?.pitch !== undefined ? toneOf(opts.pitch) : undefined
+  const speed = t ? 1 : Math.max(0.6, Math.min(1.3, (opts?.rate ?? 0.85) / 0.85))
+  const ps = piecesOf(vtext, lang, t)
+  if (ps.some((p) => p.url)) return playPieces(ps, lang, speed)
+  if (premadeReady) { noteHeard(textKey(vtext, lang), clean(vtext), lang, gameNow()); return Promise.resolve() }
   if (custom || !(key in LINES)) noteHeard(tk, clean(text), lang, gameNow())
   return speakTTS(text, tone, lang)
 }
 
-/* 1단계 복사본 게임(공룡나라·따라 쓰기·블록)의 말: 문장마다 녹음이 있으면 부모 목소리로 (게임방이 대신 읽음), 하나도 없으면 null → 게임이 원래대로 기계 목소리
-   읽은 문장은 「들은 문장」에 적어 둠 */
+/* ---------- 문장 → 고급 목소리 마디 ---------- */
+type Piece = { t: string; url?: string }
+const TRAIL = /[\s.!?,~…]+$/
+function findURL(t: string, lang: string, tone?: Tone) {
+  const base = t.trim().replace(TRAIL, '')
+  if (!base) return undefined
+  const cands = [t.trim(), base + '!', base + '.', base, base + '?', base + ',', base + '~']
+  if (tone) for (const c of cands) { const u = premadeURL(toneKey(c, lang, tone)); if (u) return u }
+  for (const c of cands) { const u = premadeURL(textKey(c, lang)); if (u) return u }
+  return undefined
+}
+/** 통째로 → 문장마다 → 쉼표 마디마다 찾아 봄. 못 찾은 마디는 url 없음 (건너뜀) */
+export function piecesOf(text: string, lang = 'ko-KR', tone?: Tone): Piece[] {
+  const whole = findURL(text, lang, tone)
+  if (whole) return [{ t: text, url: whole }]
+  const out: Piece[] = []
+  for (const sn of sentences(text)) {
+    const u = findURL(sn, lang, tone)
+    if (u) { out.push({ t: sn, url: u }); continue }
+    const cl = sn.split(/(?<=,)\s*/).map((x) => x.trim()).filter((x) => /[\p{L}\p{N}]/u.test(x))
+    if (cl.length < 2) { out.push({ t: sn }); continue }
+    for (const c of cl) out.push({ t: c, url: findURL(c, lang, tone) })
+  }
+  return out
+}
+function playPieces(ps: Piece[], lang: string, speed: number): Promise<void> {
+  const my = ++seq
+  return (async () => {
+    for (const p of ps) {
+      if (my !== seq) return
+      if (!p.url) { noteHeard(textKey(p.t, lang), clean(p.t), lang, gameNow()); continue }
+      await playPremade(p.url, p.t, undefined, lang, speed)
+    }
+  })()
+}
+
+/* 1단계 복사본 게임(공룡나라·따라 쓰기·블록)의 말: 게임방이 고급 목소리로 대신 읽음. 못 찾은 마디는 「들은 문장」에 적어 둠 */
 let seq = 0
 export function speakParts(parts: [string, string][], game = ''): Promise<void> | null {
-  const items = parts.filter(([t]) => t && t.trim()).map(([t, l]) => { const lang = l || 'ko-KR'; const k = textKey(t, lang); return { t, lang, k, url: voiceRecording(k) ?? premadeURL(k) } })
-  for (const i of items) if (!i.url) noteHeard(i.k, clean(i.t), i.lang, game || gameNow())
-  stopVoice() /* 앞서 게임방이 틀던 녹음은 멈춤 (게임이 기계 목소리로 이어 말할 때도) */
-  if (volume <= 0 || !items.some((i) => i.url)) return null
+  /* 19차: 1단계 복사본도 늘 게임방이 대신 말함 (복사본이 자기 기계 목소리로 읽으면 게임방 목소리와 겹침) */
+  stopVoice()
+  if (volume <= 0) return Promise.resolve()
+  const items = parts.filter(([t]) => t && t.trim()).map(([t, l]) => ({ t, lang: l || 'ko-KR' }))
+  if (!premadeReady) {
+    const my = ++seq
+    return (async () => { for (const i of items) { if (my !== seq) return; noteHeard(textKey(i.t, i.lang), clean(i.t), i.lang, game || gameNow()); await speakTTS(i.t, undefined, i.lang) } })()
+  }
   const my = ++seq
   return (async () => {
     for (const i of items) {
-      if (my !== seq) return
-      await (i.url ? (i.url.startsWith(TTS_DIR) ? playPremade(i.url, i.t, undefined, i.lang) : playURL(i.url, i.t, undefined, i.lang)) : speakTTS(i.t, undefined, i.lang))
+      for (const p of piecesOf(i.t, i.lang)) {
+        if (my !== seq) return
+        if (!p.url) { noteHeard(textKey(p.t, i.lang), clean(p.t), i.lang, game || gameNow()); continue }
+        await playPremade(p.url, p.t, undefined, i.lang)
+      }
     }
   })()
 }

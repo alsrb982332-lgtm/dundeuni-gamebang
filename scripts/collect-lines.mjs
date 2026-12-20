@@ -183,12 +183,25 @@ async function extraLines(load) {
   for (const th of SB.THEMES) for (const w of th.words) out.push([w.en[0].toUpperCase() + w.en.slice(1) + '!', 'en-US'])
   const MI = await load('/src/games/maeum-ilgi/logic.ts')
   for (const t of MI.voiceTexts()) out.push([t, 'ko-KR'])
+  /* 19차 (2026-12-21): 빈칸({count}·{색}·{누구}·{L}·{때})이 있는 등록 문장 — 놀 때 채우는 값으로 모두 */
+  {
+    const all = V.allLines()
+    const F2 = (k, vars) => { if (all[k]) KO(V.fill(all[k], vars)) }
+    const kc = (n) => (['영', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'][n] ?? String(n)) + ' 개'
+    for (let n = 0; n <= 10; n++) for (const k of ['write_main', 'write_main_left', 'write_locked', 'write_first', 'write_again']) F2(k, { count: kc(n) })
+    for (let n = 0; n <= 40; n++) for (const k of ['done', 'mon_bye', 'mon_bye_none', 'pz_count', 'pz_bye', 'pz_bye_none', 'dh_bye', 'dh_bye_none']) F2(k, { count: String(n) })
+    const PJ = JSON.parse(fs.readFileSync('src/games/hyeonga-rang/data/pictures.json', 'utf8'))
+    for (const who of ['형', '동생', '든든이', '친구']) for (const p of PJ.pictures) for (const rg of p.regions ?? []) { const c = PJ.colors[rg.color] ?? { name: '' }; F2('color_need', { 색: c.name, 누구: who, 칸: rg.name }); F2('color_mine', { 색: c.name, 누구: who, 칸: rg.name }) }
+    const H2 = await load('/src/games/banjjak-habits/data/habits.ts')
+    for (const h of H2.HABITS) F2('first_ask', { 때: h.when })
+    for (const l of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') F2('et_train_intro', { L: l })
+  }
   return out
 }
 let V
 
 export async function collectLines() {
-  const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true, include: [] } })
+  const server = await createServer({ configFile: false, esbuild: { jsx: 'automatic' }, define: { __APP_VERSION__: '"0"', __BUILD_DATE__: '"0"' }, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true, include: [] } })
   try {
     const out = new Map()
     const add = (text, lang, tone) => { if (!text || /\{[^}]*\}/.test(text)) return; const k = lang + '|' + (tone ?? '') + '|' + text; if (!out.has(k)) out.set(k, tone ? { text, lang, tone } : { text, lang }) }
@@ -198,8 +211,14 @@ export async function collectLines() {
     V.setVoiceVars({ 형: '형', 동생: '동생', 이름: '형' })
     const lines = V.allLines()
     for (const [k, t] of Object.entries(lines)) add(V.fill(t), V.langOf(k))
+    /* 19차: 동생 방은 {이름} 자리가 「동생」 (useVoice 의 defaultVars 와 같게) */
+    V.setVoiceVars({ 형: '형', 동생: '동생', 이름: '동생' })
+    for (const [k, t] of Object.entries(lines)) if (t.includes('{이름')) add(V.fill(t), V.langOf(k))
+    V.setVoiceVars({ 형: '형', 동생: '동생', 이름: '형' })
     const extra = await extraLines((f) => server.ssrLoadModule(f))
     for (const [t, l, tone] of extra) add(t, l, tone)
+    /* 19차: 1단계 복사본이 조립하는 문장 (scripts/collect-legacy.mjs 가 게임 데이터로 만들어 둔 것) */
+    if (fs.existsSync('scripts/legacy-lines.json')) for (const it of JSON.parse(fs.readFileSync('scripts/legacy-lines.json', 'utf8'))) add(it.text, it.lang)
     /* 1단계 복사본: 문자열 안의 한국어 문장 (따옴표·백틱 안, 변수 끼워 넣기 없는 것) */
     for (const f of ['public/legacy/dino/index.html', 'public/legacy/trace/index.html', 'public/legacy/blocks/index.html', 'public/legacy/dino/rescue.json']) {
       const s = fs.readFileSync(f, 'utf8')
