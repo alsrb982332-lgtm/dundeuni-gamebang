@@ -33,8 +33,12 @@ export default defineConfig(({ command, isPreview }) => ({
         /* 모든 게임의 그림·글꼴·코드를 미리 저장 (precache) */
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,json,txt,mp3,webmanifest}'], // 12차: 영어 마을 녹음 파일(public/audio/en)도
         /* 2026-12-08: 고급 목소리 파일(약 3천 개)은 설치 때 다 받지 않고, 처음 들을 때 받아 저장 (부모 설정에서 한꺼번에 받기도) */
-        globIgnores: ['audio/tts/*.mp3'],
-        runtimeCaching: [{ urlPattern: /\/audio\/tts\/[0-9a-f]+\.mp3$/, handler: 'CacheFirst', options: { cacheName: 'dd-tts', cacheableResponse: { statuses: [200] } } }],
+        /* 19차: 매직미러 얼굴 인식 엔진·모델(약 17MB)도 설치 때 받지 않고, 매직미러를 처음 열 때 받아 저장 (그 뒤엔 비행기 모드에서도) */
+        globIgnores: ['audio/tts/*.mp3', 'mediapipe/**', 'models/**'],
+        runtimeCaching: [
+          { urlPattern: /\/audio\/tts\/[0-9a-f]+\.mp3$/, handler: 'CacheFirst', options: { cacheName: 'dd-tts', cacheableResponse: { statuses: [200] } } },
+          { urlPattern: /\/(mediapipe|models)\/[^/]+\.(js|wasm|task)$/, handler: 'CacheFirst', options: { cacheName: 'dd-mirror', cacheableResponse: { statuses: [200] } } },
+        ],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         /* 18차: 입구가 3개라 하나로 돌려보내지 않음 — /hyeong/ 은 precache 의 hyeong/index.html 로 */
         navigateFallback: null,

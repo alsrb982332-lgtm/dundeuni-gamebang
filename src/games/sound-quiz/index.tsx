@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { isBabyRoom } from '../../shared/room'
-import type { GameProps } from '../registry'
+import { guestsOf, type GameProps } from '../registry'
+import { useSettings } from '../../shared/settings'
 import { Tap } from '../../shared/Tap'
 import { registerLines, say, stopVoice } from '../../shared/useVoice'
 import { sfx, unlockAudio } from '../../shared/sfx'
@@ -25,13 +26,13 @@ registerLines(VOICE, '누구 소리일까?')
 const NAMES: Record<Mode, string> = { animal: '동물 소리 맞히기', dino: '공룡·괴물 소리', memory: '소리 기억 놀이', choir: '동물 합창단' }
 type Screen = { s: 'menu' } | { s: 'play'; mode: Mode; n: number } | { s: 'done'; mode: Mode; met: Critter[] }
 
-export default function SoundQuiz(_: GameProps) {
+export default function SoundQuiz({ openGuest }: GameProps) {
   const [screen, setScreen] = useState<Screen>({ s: 'menu' })
   const go = (n: Screen) => { stopVoice(); setScreen(n) }
   const done = (mode: Mode) => (met: Critter[]) => go({ s: 'done', mode, met })
   return (
     <div className={css.root}>
-      {screen.s === 'menu' && <Menu onPick={(mode) => { unlockAudio(); noteUse('sound-quiz', mode, NAMES[mode]); go({ s: 'play', mode, n: Date.now() }) }} />}
+      {screen.s === 'menu' && <Menu onGuest={openGuest ? (id) => { stopVoice(); openGuest(id) } : undefined} onPick={(mode) => { unlockAudio(); noteUse('sound-quiz', mode, NAMES[mode]); go({ s: 'play', mode, n: Date.now() }) }} />}
       {screen.s === 'play' && (screen.mode === 'animal' || screen.mode === 'dino') && <Quiz key={screen.n} mode={screen.mode} onDone={done(screen.mode)} />}
       {screen.s === 'play' && screen.mode === 'memory' && <Memory key={screen.n} onDone={done('memory')} />}
       {screen.s === 'play' && screen.mode === 'choir' && <Choir key={screen.n} onBack={() => go({ s: 'menu' })} />}
@@ -53,8 +54,12 @@ const MENU: { mode: Mode; pic: string; sub: string; kc: string }[] = [
   { mode: 'memory', pic: '🧠', sub: '순서대로 눌러요', kc: '#5C9FDA' },
   { mode: 'choir', pic: '🎶', sub: '마음대로 노래', kc: '#DE7BA8' },
 ]
-function Menu({ onPick }: { onPick: (m: Mode) => void }) {
+/* 19차: 이 놀이 안에 들어가는 놀이 (동생 방: 아기 댄스파티 · 아기 매직미러) */
+const DOOR_PIC: Record<string, string> = { 'dance-party': '💃', 'magic-mirror': '🤳' }
+function Menu({ onPick, onGuest }: { onPick: (m: Mode) => void; onGuest?: (id: string) => void }) {
   const alive = useAlive()
+  const app = useSettings()
+  const doors = onGuest ? guestsOf('sound-quiz').filter((g) => !app.gamesOff.includes(g.id)) : []
   useEffect(() => { const t = setTimeout(() => void say('sq_hello'), 300); return () => clearTimeout(t) }, [])
   return (
     <div className={css.page}>
@@ -66,6 +71,13 @@ function Menu({ onPick }: { onPick: (m: Mode) => void }) {
             <span className={css.menuPic} aria-hidden="true">{m.pic}</span>
             <b>{NAMES[m.mode]}</b>
             <small>{m.sub}</small>
+          </Tap>
+        ))}
+        {doors.map((g) => (
+          <Tap key={g.id} className={css.menuBtn} style={{ ['--kc' as string]: g.color }} aria-label={g.name}
+            onTap={() => { sfx.pop(); void say('game_' + g.id, { text: isBabyRoom() ? '아기 ' + g.name : g.name }).then(() => alive() && onGuest?.(g.id)) }}>
+            <span className={css.menuPic} aria-hidden="true">{DOOR_PIC[g.id] ?? '✨'}</span>
+            <b>{isBabyRoom() ? '아기 ' + g.name : g.name}</b>
           </Tap>
         ))}
       </div>

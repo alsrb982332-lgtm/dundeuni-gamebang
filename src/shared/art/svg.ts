@@ -302,6 +302,22 @@ export const GAME_ART: Record<string, () => string> = {
   'heart-hub': () =>
     g(100, 0, 0.8, weatherSVG('sun')) + g(14, 34, 0.95, CUSTOM_ICONS.toothbrush) + g(70, 52, 0.62, friendSVG('chick', 'happy')) +
     `<path d="M150 112 c-10 -16 -30 -4 -18 12 l18 18 18 -18 c12 -16 -8 -28 -18 -12Z" fill="#FF8AB8" ${st(3)}/>`,
+  /* 19차: 든든 댄스파티 (무대 + 음표 + 춤추는 든든이 친구) */
+  'dance-party': () =>
+    `<path d="M14 132 Q100 112 186 132 V150 H14Z" fill="#C79BE8" ${st(3)}/><path d="M30 20 L70 128 M170 20 L130 128" stroke="#FFF1A8" stroke-width="22" stroke-linecap="round" opacity=".55"/>` +
+    g(58, 34, 0.72, friendSVG('chick', 'joy', undefined, true)) +
+    `<path d="M34 46 v26 a8 7 0 1 1 -5 -6 v-24 l20 -5 v22 a8 7 0 1 1 -5 -6 v-12Z" fill="#FF9AA8" ${st(2)}/>` +
+    `<path d="M158 36 v24 a8 7 0 1 1 -5 -6 v-18Z" fill="#7CC9D8" ${st(2)}/>` +
+    `<path d="M150 90 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z M40 98 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2Z" fill="#FFD34D"/>`,
+  /* 19차: 매직미러 (반짝이는 동그란 손거울 + 토끼 귀) */
+  'magic-mirror': () =>
+    `<rect x="92" y="112" width="18" height="40" rx="8" fill="#F2B84B" ${st(3)}/>` +
+    `<circle cx="100" cy="72" r="52" fill="#FFD166" ${st(3.5)}/><circle cx="100" cy="72" r="40" fill="#DDF1FF" ${st(3)}/>` +
+    `<path d="M78 44 Q70 10 84 8 Q96 10 90 42Z M110 42 Q106 8 120 10 Q132 14 118 46Z" fill="#FFF" ${st(3)}/><path d="M82 38 Q78 18 84 16 Q90 18 87 38Z M112 38 Q112 20 118 18 Q122 22 116 40Z" fill="#FFC2D4"/>` +
+    `<circle cx="88" cy="74" r="4.5" fill="${OUT}"/><circle cx="112" cy="74" r="4.5" fill="${OUT}"/><path d="M92 88 q8 8 16 0" fill="none" ${st(3)}/>` +
+    `<circle cx="80" cy="84" r="6" fill="#FF9AB0" opacity=".55"/><circle cx="120" cy="84" r="6" fill="#FF9AB0" opacity=".55"/>` +
+    `<path d="M72 56 q6 -10 16 -12" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>` +
+    `<path d="M160 30 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z M34 40 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2Z" fill="#FFD34D"/>`,
   /* 18차-C: 내가 주인공 동화책 (펼친 책 + 별 + 모자 쓴 아이 얼굴) */
   storybook: () =>
     `<path d="M100 54 Q70 38 28 44 V134 Q70 128 100 144 Q130 128 172 134 V44 Q130 38 100 54Z" fill="#FFF6E0" ${st(3.5)}/>` +

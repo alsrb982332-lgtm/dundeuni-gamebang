@@ -1,0 +1,59 @@
+/* 🤳 매직미러 — 세로 태블릿 기준. 움직임은 transform·opacity 만, 번쩍임 없음 */
+.root { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#DFF4F7, #BFE6EC); color: #2F4A55; font-family: 'Jua', system-ui, sans-serif }
+.page { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 16px; padding: 84px 18px 24px; text-align: center }
+.title { margin: 0; font-size: clamp(32px, 6vw, 48px); font-weight: 400 }
+.bigDun { width: min(52vw, 34vh, 340px); height: min(42vw, 28vh, 272px) }
+.note { margin: 0; padding: 20px 26px; border-radius: 26px; background: #fff; font-size: clamp(20px, 3.2vw, 28px); line-height: 1.5; box-shadow: var(--sh-2, 0 6px 20px rgba(0,0,0,.12)) }
+.note small { font-size: .75em; color: #5F7A85 }
+.bubble { margin: 0; padding: 18px 26px; border-radius: 28px; background: #FFFDF5; color: #3d2f22; font-size: clamp(24px, 4vw, 34px); line-height: 1.4; box-shadow: var(--sh-2, 0 6px 20px rgba(0,0,0,.12)) }
+.bigBtn { min-height: 110px; padding: 10px 40px; border-radius: 999px; background: #FFE27A; color: #3A3060; font: inherit; font-size: clamp(26px, 4.4vw, 34px); box-shadow: 0 7px 0 rgba(0,0,0,.15) }
+.soft { background: #fff }
+:global(.pressing).bigBtn, :global(.pressing).fxBtn, :global(.pressing).groupBtn, :global(.pressing).side, :global(.pressing).shutter, :global(.pressing).thumb { transform: scale(.95) }
+
+/* 거울 */
+.mirror { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 78px 12px 12px; gap: 10px }
+.view { position: relative; flex: 1; min-height: 0; border-radius: 34px; overflow: hidden; background: #2F4A55; border: 10px solid #fff; box-shadow: 0 10px 0 rgba(0,0,0,.12); touch-action: none }
+.video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none }
+.cv { position: absolute; inset: 0; width: 100%; height: 100% }
+.camOn { position: absolute; right: 12px; top: 10px; font-size: 26px; padding: 4px 8px; border-radius: 14px; background: rgba(255,255,255,.75) }
+.wipe { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(223,244,247,.88); font-size: 28px }
+.wipeDun { width: 200px; height: 160px; animation: wipe 1.6s ease-in-out infinite alternate }
+@keyframes wipe { from { transform: rotate(-8deg) } to { transform: rotate(8deg) } }
+.count { position: absolute; left: 50%; top: 50%; font-size: 180px; color: #fff; text-shadow: 0 6px 0 rgba(0,0,0,.25); transform: translate(-50%, -50%); animation: pop .5s cubic-bezier(.3,1.6,.5,1) }
+@keyframes pop { from { transform: translate(-50%, -50%) scale(.4); opacity: 0 } to { transform: translate(-50%, -50%) scale(1); opacity: 1 } }
+.mission { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); padding: 10px 22px; border-radius: 24px; background: #FFFDF5; font-size: clamp(22px, 3.6vw, 30px); white-space: nowrap; box-shadow: 0 6px 0 rgba(0,0,0,.12); animation: slide .4s ease-out }
+.mission span { margin-right: 8px }
+@keyframes slide { from { opacity: 0; transform: translate(-50%, -20px) } to { opacity: 1; transform: translateX(-50%) } }
+
+/* 찍은 사진 (폴라로이드처럼 툭) */
+.shot { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(47,74,85,.55); padding: 16px }
+.polaroid { position: relative; background: #fff; padding: 12px 12px 44px; border-radius: 8px; box-shadow: 0 12px 30px rgba(0,0,0,.3); transform: rotate(-3deg); animation: drop .6s cubic-bezier(.3,1.4,.5,1); max-width: 80%; max-height: 62% }
+.polaroid img { display: block; max-width: 100%; max-height: 50vh; border-radius: 4px }
+@keyframes drop { from { transform: translateY(-40px) rotate(-12deg); opacity: 0 } to { transform: rotate(-3deg); opacity: 1 } }
+.frameDeco { position: absolute; inset: 0; display: flex; justify-content: space-around; align-items: flex-start; font-size: 30px; pointer-events: none }
+.frames { display: flex; gap: 10px }
+.shotBtns { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center }
+
+/* 아래 막대 */
+.bar { display: flex; flex-direction: column; gap: 8px }
+.groups { display: flex; gap: 8px; justify-content: center }
+.groupBtn { min-width: 96px; min-height: 72px; border-radius: 22px; background: rgba(255,255,255,.6); font-size: 40px; border: 4px solid transparent }
+.groupBtn[aria-pressed="true"] { background: #fff; border-color: #4FB6C9 }
+.fxRow { display: flex; gap: 10px; overflow-x: auto; padding: 4px; scrollbar-width: none; justify-content: safe center }
+.fxBtn { flex: none; width: 96px; height: 96px; border-radius: 50%; background: #fff; font-size: 52px; border: 5px solid transparent; box-shadow: 0 4px 0 rgba(0,0,0,.1) }
+.fxBtn[aria-pressed="true"] { border-color: #FFB84D; transform: scale(1.06) }
+.actions { display: flex; align-items: center; justify-content: space-around }
+.side { width: 100px; height: 100px; border-radius: 50%; background: #fff; font-size: 48px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 0 rgba(0,0,0,.1) }
+.shutter { width: 128px; height: 128px; border-radius: 50%; background: #FF9AA8; font-size: 64px; border: 8px solid #fff; box-shadow: 0 6px 0 rgba(0,0,0,.15) }
+
+/* 종이 거울 */
+.paper { position: relative; flex: 1; min-height: 0; border-radius: 34px; background: #FFFDF5; border: 10px solid #fff; overflow: hidden; touch-action: none; display: flex; align-items: center; justify-content: center }
+.paperDun { width: min(70%, 420px); height: auto }
+.sticker { position: absolute; font-size: clamp(70px, 14vw, 120px); transform: translate(-50%, -50%); cursor: grab; user-select: none; touch-action: none }
+
+/* 사진첩 */
+.album { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: min(94vw, 760px); overflow-y: auto; max-height: 58vh; padding: 4px }
+.thumb { aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; background: #fff; padding: 6px }
+.thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px }
+.big { display: flex; flex-direction: column; align-items: center; gap: 14px }
+.big img { max-width: 90vw; max-height: 55vh; border-radius: 12px; border: 10px solid #fff; box-shadow: 0 10px 24px rgba(0,0,0,.2) }

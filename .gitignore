@@ -30,3 +30,6 @@ Thumbs.db
 
 # 이 PC 의 Claude Code 연결 설정 (OpenArt 등) — 저장소에 올리지 않음
 .mcp.json
+
+# 19차: 매직미러 얼굴 인식 엔진 (scripts/copy-mediapipe.mjs 가 node_modules 에서 복사)
+/public/mediapipe/

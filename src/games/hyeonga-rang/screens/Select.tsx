@@ -25,6 +25,8 @@ export const GUESTS: { id: string; name: string; pic: string; kc: string; line: 
   { id: 'monster-maker', name: '괴물 그림판', pic: '👾', kc: '#8E6CE0', line: '괴물 그림판' },
   { id: 'alpha-monster', name: '알파벳 몬스터', pic: '🍽️', kc: '#8CC56F', line: '알파벳 몬스터' },
   { id: 'sound-quiz', name: '누구 소리일까?', pic: '👂', kc: '#E58F3E', line: '누구 소리일까?' },
+  { id: 'dance-party', name: '든든 댄스파티', pic: '💃', kc: '#9D7FDA', line: '든든 댄스파티' },
+  { id: 'magic-mirror', name: '매직미러', pic: '🤳', kc: '#4FB6C9', line: '매직미러' },
 ]
 
 type Props = {
