@@ -1,3 +1,4 @@
+/* effects-ok-file: 동작 판 — 완료 연출은 After.tsx 가 공통 confetti */
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPE } from 'react'
 import { Dundun, Glyph } from '../../../shared/art/Art'
 import { Sparkle } from '../../../shared/Sparkle'

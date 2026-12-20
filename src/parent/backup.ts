@@ -2,6 +2,8 @@
    태블릿을 바꿔도 스티커·설정이 이어지도록, 이 기기 localStorage 의 게임방·게임 기록을 파일 하나로 저장
    (부모 녹음은 소리 파일이라 포함하지 않음 — 새 기기에서 다시 녹음) */
 
+import { flushStores } from '../shared/storage'
+
 /** 게임방(dundeuni:)과 각 게임이 쓰는 저장 이름 */
 export const BACKUP_PREFIXES = ['dundeuni:', 'dino.', 'trace.', 'blocks.', 'maeum.', 'hyeonga.', 'banjjak.', 'hyeong.', 'dong.'] /* 18차: 방별 복사본 기록 (hyeong.dino.* …) */
 export const BACKUP_APP = 'dundeuni-gamebang'
@@ -44,6 +46,7 @@ export function backupFileName(now = new Date()) {
 }
 
 export function downloadBackup() {
+  flushStores() /* 19차: 한가할 때 쓰려고 미뤄 둔 기록까지 */
   const b = makeBackup()
   const blob = new Blob([JSON.stringify(b, null, 1)], { type: 'application/json' })
   const a = document.createElement('a')

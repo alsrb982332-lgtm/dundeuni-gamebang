@@ -32,9 +32,22 @@ export async function voiceFx(kind: VoiceFx, volume = 0.6) {
     let src = blobs.get(url)
     if (!src) { const r = await fetch(url); if (!r.ok) throw 0; src = URL.createObjectURL(await r.blob()); blobs.set(url, src) }
     if (isSpeaking()) return /* 17차: 안내 말과 겹치지 않게 — 말하는 중이면 건너뜀 */
-    const a = new Audio(src)
+    const a = new Audio(src) /* effects-ok: 환호 목소리 파일 재생 (파일은 미리 내려받아 둠 — warmVoiceFx) */
     trackFx(a)
     a.volume = volume
     await new Promise<void>((res) => { a.onended = () => res(); a.onerror = () => res(); setTimeout(res, 3000); a.play().catch(() => res()) })
   } catch { /* 없으면 조용히 */ } finally { busy = false; trackFx(null) }
+}
+
+/* 19차 A-3 원인 #7: 환호 목소리 파일을 완료 순간에 처음 내려받지 않게 — 앱이 켜지고 한가할 때 미리 받아 둠 */
+async function warmVoiceFx(tries = 0) {
+  const urls = voiceFxLines().map((t) => premadeURL(textKey(t, 'ko-KR'))).filter((u): u is string => !!u)
+  if (!urls.length) { if (tries < 5) setTimeout(() => void warmVoiceFx(tries + 1), 5000); return }
+  for (const url of urls) {
+    if (blobs.has(url)) continue
+    try { const r = await fetch(url); if (r.ok) blobs.set(url, URL.createObjectURL(await r.blob())) } catch { /* 오프라인 첫 실행이면 다음에 */ }
+  }
+}
+if (typeof window !== 'undefined' && import.meta.env?.MODE !== 'test') {
+  setTimeout(() => { if ('requestIdleCallback' in window) window.requestIdleCallback(() => void warmVoiceFx(), { timeout: 4000 }); else void warmVoiceFx() }, 3000)
 }

@@ -1,3 +1,4 @@
+/* effects-ok-file: 화면 넘기기만 — 완료 연출은 After.tsx */
 import { cx } from '../cx'
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPE } from 'react'
 import { stepsFor, type Habit, type Step, type StepDo } from '../data/habits'

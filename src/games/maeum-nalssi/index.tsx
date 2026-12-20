@@ -1,3 +1,4 @@
+/* effects-ok-file: 화면 넘기기만 — 완료 연출은 screens/Game·Finish */
 import { useEffect, useState } from 'react'
 import type { GameProps } from '../registry'
 import { ParentGate } from '../../parent/ParentGate'

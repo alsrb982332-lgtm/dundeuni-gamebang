@@ -30,6 +30,12 @@ function ctx(): AudioContext | null {
   }
 }
 
+/** 19차: 공통 소리 장치와 출력 (댄스파티 악보 연주용 — AudioContext 는 하나만) */
+export function audioOut(): { c: AudioContext; out: GainNode } | null {
+  const c = ctx()
+  return c && master ? { c, out: master } : null
+}
+
 export function setSfxVolume(v: number) {
   volume = v
   if (master) master.gain.value = v

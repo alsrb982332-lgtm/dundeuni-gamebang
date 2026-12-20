@@ -1,3 +1,4 @@
+/* effects-ok-file: 세계 고르기 화면 (완료 연출 없음) */
 import { useEffect, useState } from 'react'
 import { Tap } from '../../shared/Tap'
 import { say } from '../../shared/useVoice'

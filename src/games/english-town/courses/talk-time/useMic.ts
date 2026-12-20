@@ -64,7 +64,7 @@ export function useMic(enabled: boolean, maxMs = 3500, rate = 1) {
   const play = (blob: Blob) => new Promise<void>((res) => {
     const url = URL.createObjectURL(blob)
     urls.current.push(url)
-    const a = new Audio(url)
+    const a = new Audio(url) /* effects-ok: 아이 목소리 다시 듣기 파일 재생 */
     audio.current = a
     if (rate !== 1) {
       a.playbackRate = rate

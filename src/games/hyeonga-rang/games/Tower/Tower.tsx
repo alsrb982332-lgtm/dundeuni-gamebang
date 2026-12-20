@@ -1,3 +1,4 @@
+/* effects-ok-file: 완료 연출은 screens/Celebrate.tsx (공통 confetti) */
 import { cx } from '../../cx'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { SplitScreen, type PlayCtx } from '../../components/SplitScreen'

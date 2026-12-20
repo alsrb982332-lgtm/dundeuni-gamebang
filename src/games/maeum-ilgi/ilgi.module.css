@@ -47,8 +47,8 @@
 .mirrorRec { box-shadow: 0 0 0 6px #E0AE24, 0 0 26px 6px rgba(190, 240, 170, .7) }
 .mirrorVid { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block }
 .mirrorEmpty { font-size: 90px }
-.starDrop { position: absolute; left: 50%; top: -20%; font-size: 70px; animation: drop 1.6s ease-out forwards }
-@keyframes drop { to { top: 34% } }
+.starDrop { position: absolute; left: 50%; top: 34%; font-size: 70px; animation: drop 1.6s ease-out both }
+@keyframes drop { from { transform: translateY(-54vh) } } /* 19차: top 대신 transform */
 .dinoBox { position: absolute; left: 3%; bottom: 20%; width: min(58vw, 44vh, 460px); background: none; border: 0; padding: 0 }
 .dino { width: 100%; height: auto }
 .peek { animation: peek 2s ease-in-out }
@@ -69,7 +69,7 @@
 
 /* 잠 */
 .sleep { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 80px 20px 30px; animation: dim 3s ease both }
-@keyframes dim { from { filter: brightness(1.3) } }
+@keyframes dim { from { opacity: .4 } } /* 19차: filter 대신 opacity */
 .moon { position: absolute; right: 10%; top: 9%; font-size: 90px }
 .sleepDino { width: min(60vw, 40vh, 380px); height: auto }
 .sleepText { margin: 0; font-size: 32px }

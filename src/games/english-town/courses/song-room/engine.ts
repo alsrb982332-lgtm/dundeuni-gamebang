@@ -63,7 +63,7 @@ export function playSong(song: Song, cb: { onLine: (i: number) => void; onBeat?:
   let file: HTMLAudioElement | null = null
   const done = new Promise<void>((resolve) => {
     if (hasSongFile(song.id)) {
-      file = new Audio(songFileURL(song.id))
+      file = new Audio(songFileURL(song.id)) /* effects-ok: 녹음·노래 파일 재생 (효과음 아님) */
       const tick = window.setInterval(() => {
         if (!file) return
         const ms = file.currentTime * 1000

@@ -45,6 +45,29 @@ export function loadVersioned<T extends Versioned>(
   return { ...clone(defaults), ...body, version: defaults.version }
 }
 
+/* 19차 A (렉 재점검 원인 #8): 저장은 「한가할 때」 — 화면 값은 바로 바뀌고, JSON 만들기·localStorage 쓰기는 requestIdleCallback 으로 미룸
+   (완료 순간 기록 저장이 이펙트·목소리와 같은 프레임에 몰리지 않게). 앱이 뒤로 가거나 닫히면 바로 씀 (기록이 사라지지 않게). 시험에서는 바로 씀 */
+const pending = new Map<string, unknown>()
+let flushSet = false
+export function flushStores() {
+  flushSet = false
+  for (const [key, v] of pending) raw.set(key, v)
+  pending.clear()
+}
+const SYNC = import.meta.env?.MODE === 'test'
+function writeLater(key: string, v: unknown) {
+  if (SYNC || typeof window === 'undefined') { raw.set(key, v); return }
+  pending.set(key, v)
+  if (flushSet) return
+  flushSet = true
+  if ('requestIdleCallback' in window) window.requestIdleCallback(flushStores, { timeout: 1000 })
+  else setTimeout(flushStores, 200)
+}
+if (typeof window !== 'undefined') {
+  addEventListener('pagehide', flushStores)
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flushStores() })
+}
+
 /** 작은 저장소: 값 + 구독 + React 훅 (여러 화면이 같은 값을 함께 봄) */
 export function createStore<T extends Versioned>(
   name: string,
@@ -60,12 +83,12 @@ export function createStore<T extends Versioned>(
     get: () => value,
     set(next: T | ((v: T) => T)) {
       value = typeof next === 'function' ? (next as (v: T) => T)(value) : next
-      raw.set(key, value)
+      writeLater(key, value)
       emit()
     },
     patch(p: Partial<T>) { store.set((v) => ({ ...v, ...p })) },
     /** 다른 곳(가져오기 등)에서 localStorage 가 바뀌었을 때 다시 읽기 */
-    reload() { value = loadVersioned(key, defaults, migrate); emit() },
+    reload() { pending.delete(key); value = loadVersioned(key, defaults, migrate); emit() },
     subscribe(f: () => void) { subs.add(f); return () => { subs.delete(f) } },
     use: (): T => useSyncExternalStore(store.subscribe, store.get, store.get),
   }

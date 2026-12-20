@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './shared/styles/base.css'
 import './shared/fx' /* 공통 축하 연출 (1단계 복사본도 window.ddCelebrate 로 씀) */
 import { startFpsMeter } from './shared/effects/fps'
+import { startPerfLog } from './shared/effects/perf'
 import { profileStore } from './shared/useProfile'
 import { settingsStore } from './shared/settings'
 import { ROOM } from './shared/room'
@@ -46,3 +47,4 @@ window.addEventListener('storage', (e) => {
 /* 안내 음성·스티커 주기 같은 흐름이 두 번 실행되지 않도록 StrictMode 는 쓰지 않음 */
 createRoot(document.getElementById('root')!).render(<App />)
 startFpsMeter() /* ?fps=1 일 때만 화면 구석에 fps 표시 (점검용) */
+startPerfLog() /* 19차: ?perf=1 일 때만 50ms 넘는 긴 작업 기록 (점검용) */

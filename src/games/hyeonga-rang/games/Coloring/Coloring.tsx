@@ -1,3 +1,4 @@
+/* effects-ok-file: 완료 연출은 screens/Celebrate.tsx (공통 confetti) */
 import { cx } from '../../cx'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPE, type ReactNode } from 'react'
 import DATA from '../../data/pictures.json'

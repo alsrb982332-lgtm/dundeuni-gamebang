@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Dundeuni } from '../shared/Dundeuni'
+import { flushStores } from '../shared/storage'
 import { guardFrame, hushFrame } from '../kids-mode/frameGuard'
 import { GAMES, hostOf, inRoom, type LegacyGame } from './registry'
 import css from '../shared/shell.module.css'
@@ -8,6 +9,7 @@ import '../shared/critters' /* 16차: window.ddCry — 공룡나라 복사본의
 /* 1단계 게임: public/legacy/<id>/index.html 을 게임 화면 안에 그대로 띄움
    (같은 주소라 오프라인 저장·기록이 게임방과 함께 동작) */
 export function LegacyFrame({ game, onOpen }: { game: LegacyGame; onOpen?: (id: string) => void }) {
+  flushStores() /* 19차: 복사본은 localStorage 를 직접 읽으니 미뤄 둔 저장부터 */
   const ref = useRef<HTMLIFrameElement>(null)
   const [ready, setReady] = useState(false)
 

@@ -35,7 +35,7 @@ function playFile(path: string, rate = 1): Promise<boolean> {
   stopVoice()
   return new Promise((res) => {
     try {
-      const a = new Audio(import.meta.env.BASE_URL + path)
+      const a = new Audio(import.meta.env.BASE_URL + path) /* effects-ok: 영어 녹음 파일 재생 */
       clip = a
       a.playbackRate = rate
       let done = false
