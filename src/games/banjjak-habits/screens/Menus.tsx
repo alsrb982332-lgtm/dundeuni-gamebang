@@ -1,7 +1,8 @@
 import { cx } from '../cx'
-import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { Tap } from '../../../shared/Tap'
 import { Sparkle } from '../../../shared/Sparkle'
+import { AmbientSky } from '../../../shared/AmbientSky'
 import { Dundun } from '../../../shared/art/Art'
 import { Avatar } from '../../../shared/Avatar'
 import { HabitSticker, StepIcon } from '../components/Habit'
@@ -13,16 +14,12 @@ import { isOn, type Settings } from '../progress'
 import type { Mode } from './Play'
 
 const TITLE = '반짝반짝 습관 놀이'
-const DECO = ['✨', '🪥', '🧼', '👕', '🍚', '🌙', '🧸', '⭐']
 
 export function Start({ totals, onStart, onBoard, onSettings }: { totals: { play: number; real: number }; onStart: () => void; onBoard: () => void; onSettings: () => void }) {
-  const deco = useMemo(() => Array.from({ length: 14 }, (_, k) => ({ e: DECO[k % DECO.length], l: Math.random() * 92, t: Math.random() * 90, fs: 24 + Math.random() * 26, d: 3 + Math.random() * 3, dl: Math.random() * 5, r: Math.random() * 40 - 20 })), [])
   let i = 0
   return (
-    <div className={cx('start')}>
-      <div className={cx('deco')} aria-hidden="true">
-        {deco.map((d, k) => <span key={k} style={{ left: d.l + '%', top: d.t + '%', '--fs': d.fs + 'px', '--dur': d.d + 's', '--dl': -d.dl + 's', '--rot': d.r + 'deg' } as CSSProperties}>{d.e}</span>)}
-      </div>
+    <div className={cx('start habit-iso')}>
+      <AmbientSky className={cx('deco')} tint="#FFC0DA" />
       <Tap className={cx('icon small start-set')} aria-label="어른 설정" onTap={onSettings}>⚙️</Tap>
       <div className={cx('maker')}>💛 든든이 교육 게임</div>
       <h1 className={cx('title')} aria-label={TITLE}>

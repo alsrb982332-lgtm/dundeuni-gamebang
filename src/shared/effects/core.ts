@@ -36,7 +36,7 @@ export function judgeRun(state: { slowMs: number; q: Quality }, avgFrameMs: numb
   return { slowMs: Math.max(0, state.slowMs - runMs / 2), q: state.q, changed: false }
 }
 
-export type Sprite = 'rect' | 'star' | 'heart' | 'ring' | 'twinkle' | 'drop' | 'dot' | 'petal' | 'leaf'
+export type Sprite = 'rect' | 'star' | 'heart' | 'ring' | 'twinkle' | 'drop' | 'dot' | 'petal' | 'leaf' | 'streamer' | 'coin' | 'orb' | 'flake'
 export type P = {
   x: number; y: number; vx: number; vy: number // 픽셀, 픽셀/초
   g: number // 중력 (픽셀/초²)
@@ -72,16 +72,16 @@ export function makeParticles(type: FxType, n: number, origin: { x: number; y: n
           const left = i % 2 === 0
           const ang = ((left ? -64 : -116) + R(rnd, -16, 16)) * (Math.PI / 180)
           const sp = R(rnd, 0.85, 1.25) * H * 1.15
-          out.push(base({ x: left ? -10 : W + 10, y: H + 10, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, g: H * 1.5, drag: 0.35, vr: R(rnd, -6, 6), flip: rnd() * 6, vf: R(rnd, 6, 12), s: unit * R(rnd, 1.1, 1.6), sprite: 'rect' }, rnd))
+          out.push(base({ x: left ? -10 : W + 10, y: H + 10, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, g: H * 1.5, drag: 0.35, vr: R(rnd, -6, 6), flip: rnd() * 6, vf: R(rnd, 6, 12), s: unit * R(rnd, 1.1, 1.6), sprite: (['rect', 'streamer', 'coin', 'rect'] as Sprite[])[i % 4] }, rnd))
         } else {
           const sp = R(rnd, 260, 520) * unit
-          out.push(base({ x: ox, y: oy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 260 * unit, g: 900 * unit, drag: 0.3, vr: R(rnd, -6, 6), flip: rnd() * 6, vf: R(rnd, 6, 12), s: unit * R(rnd, 0.9, 1.3), sprite: 'rect' }, rnd))
+          out.push(base({ x: ox, y: oy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 260 * unit, g: 900 * unit, drag: 0.3, vr: R(rnd, -6, 6), flip: rnd() * 6, vf: R(rnd, 6, 12), s: unit * R(rnd, 0.9, 1.3), sprite: (['rect', 'streamer', 'coin', 'rect'] as Sprite[])[i % 4] }, rnd))
         }
         break
       }
       case 'stars': {
         const sp = R(rnd, 180, 380) * unit
-        out.push(base({ x: ox, y: oy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, drag: 0.15, vr: R(rnd, -2, 2), s: unit * R(rnd, 0.9, 1.5), s1: 0.4, sprite: 'star', color: [1, 2, 2, 6][i % 4] }, rnd))
+        out.push(base({ x: ox, y: oy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, drag: 0.15, vr: R(rnd, -2, 2), s: unit * R(rnd, 0.9, 1.5), s1: 0.4, sprite: i % 3 === 2 ? 'twinkle' : 'star', color: [1, 2, 2, 6][i % 4] }, rnd))
         break
       }
       case 'hearts':
@@ -92,7 +92,7 @@ export function makeParticles(type: FxType, n: number, origin: { x: number; y: n
         break
       case 'sparkle': {
         const d = R(rnd, 20, 130) * unit
-        out.push(base({ x: ox + Math.cos(a) * d, y: oy + Math.sin(a) * d, vr: R(rnd, -1, 1), s: unit * R(rnd, 1, 1.6), sprite: 'twinkle', color: [2, 1, 6][i % 3], life: R(rnd, 0.6, 1.0) }, rnd))
+        out.push(base({ x: ox + Math.cos(a) * d, y: oy + Math.sin(a) * d, vr: R(rnd, -1, 1), s: unit * R(rnd, 1.3, 2.1) * (i % 4 === 0 ? 1.3 : 1), sprite: i % 4 === 0 ? 'orb' : 'twinkle', color: [2, 1, 6][i % 3], life: R(rnd, 0.6, 1.0) }, rnd))
         break
       }
       case 'splash': {
@@ -104,7 +104,7 @@ export function makeParticles(type: FxType, n: number, origin: { x: number; y: n
       case 'snow':
       case 'petals':
       case 'leaves': {
-        const sprite: Sprite = type === 'snow' ? 'dot' : type === 'petals' ? 'petal' : 'leaf'
+        const sprite: Sprite = type === 'snow' ? 'flake' : type === 'petals' ? 'petal' : 'leaf'
         out.push(base({ x: R(rnd, 0, W), y: R(rnd, -40, H * 0.25), vx: R(rnd, -30, 30) * unit, vy: R(rnd, 120, 220) * unit, wob: 40 * unit, vr: R(rnd, -2, 2), flip: rnd() * 6, vf: type === 'snow' ? 0 : R(rnd, 3, 6), s: unit * R(rnd, 0.8, 1.3), sprite, color: type === 'leaves' ? [1, 2][i % 2] : type === 'petals' ? 6 : 0 }, rnd))
         break
       }
@@ -126,10 +126,10 @@ export function stepParticle(p: P, dt: number): boolean {
   p.flip += p.vf * dt
   return true
 }
-export const alphaOf = (p: P) => Math.max(0, Math.min(1, (p.life - p.age) / 0.35, p.sprite === 'twinkle' ? Math.sin((p.age / p.life) * Math.PI) * 1.4 : 1))
+export const alphaOf = (p: P) => Math.max(0, Math.min(1, (p.life - p.age) / 0.35, p.sprite === 'twinkle' || p.sprite === 'orb' ? Math.sin((p.age / p.life) * Math.PI) * 1.4 : 1))
 /** 크기: s 에서 s×s1 로 바뀜. 반짝이는 커졌다 작아짐 */
 export function scaleOf(p: P) {
   const t = Math.min(1, p.age / p.life)
   const k = p.s * (1 + (p.s1 - 1) * t)
-  return p.sprite === 'twinkle' ? k * (0.3 + 0.7 * Math.sin(t * Math.PI)) : k
+  return p.sprite === 'twinkle' || p.sprite === 'orb' ? k * (0.3 + 0.7 * Math.sin(t * Math.PI)) : k
 }

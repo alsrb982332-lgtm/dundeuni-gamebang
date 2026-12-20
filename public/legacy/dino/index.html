@@ -199,7 +199,11 @@ svg{overflow:visible}
 .piece.drag{z-index:9;filter:drop-shadow(0 12px 6px rgba(0,0,0,.3));cursor:grabbing}
 .piece.set{z-index:2;filter:drop-shadow(0 0 6px #FFE680)}
 .piece.anim{transition:transform .45s cubic-bezier(.3,1.4,.5,1),filter .2s}
-.glint{position:absolute;z-index:5;font-size:26px;pointer-events:none;animation:twinkle 1.4s ease-in-out infinite;opacity:.8}
+.glim{transform-box:fill-box;transform-origin:50% 50%;animation:ddTw 2.4s ease-in-out infinite}
+.glint{position:absolute;z-index:5;width:34px;height:34px;margin:-4px 0 0 -4px;pointer-events:none;animation:ddTw 1.4s ease-in-out infinite}
+@keyframes ddTw{0%,100%{transform:scale(.45) rotate(0);opacity:.35}22%{transform:scale(1.1) rotate(30deg);opacity:1}45%{transform:scale(.8) rotate(45deg);opacity:.85}70%{transform:scale(.45) rotate(90deg);opacity:.35}}
+.ddspark{display:block;width:100%;height:100%;overflow:visible}
+
 .ref-pic{position:absolute;right:10px;top:10px;width:min(26vw,170px);background:var(--sheet);border-radius:20px;box-shadow:0 5px 0 var(--toy),inset 0 0 0 3px var(--kc);padding:6px;z-index:1}
 .ref-pic svg{width:100%;height:auto;display:block}
 .dig-bar{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
@@ -3004,6 +3008,7 @@ function whaleSVG(sleepy){
 const NET_SVG='<svg viewBox="0 0 200 160" preserveAspectRatio="none"><g stroke="#B88A55" stroke-width="4" fill="none" stroke-linecap="round">'+
   [30,60,90,120].map(y=>'<path d="M10 '+y+' Q100 '+(y+14)+' 190 '+y+'"/>').join('')+[40,80,120,160].map(x=>'<path d="M'+x+' 20 Q'+(x-12)+' 80 '+x+' 150"/>').join('')+'</g></svg>';
 /* 세상 그림: .al 은 살아났을 때만, .dd 는 기운 없을 때만, .tp 는 살아난 뒤 톡 누르면 움직임 */
+const DD_SPARK='<svg class="ddspark" viewBox="-30 -30 60 60" aria-hidden="true"><defs><radialGradient id="ddspG"><stop offset="0" stop-color="#FFF6C8" stop-opacity=".9"/><stop offset="1" stop-color="#FFE27A" stop-opacity="0"/></radialGradient><radialGradient id="ddspF" cx=".5" cy=".5" r=".55"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#FFF1A8"/><stop offset="1" stop-color="#FFC93C"/></radialGradient></defs><circle r="26" fill="url(#ddspG)"/><path d="M0 -28 Q2.6 -2.6 28 0 Q2.6 2.6 0 28 Q-2.6 2.6 -28 0 Q-2.6 -2.6 0 -28Z" fill="url(#ddspF)"/><path d="M0 -12 Q1.2 -1.2 12 0 Q1.2 1.2 0 12 Q-1.2 1.2 -12 0 Q-1.2 -1.2 0 -12Z" fill="url(#ddspF)" transform="rotate(45)" opacity=".8"/><circle r="4" fill="#fff"/></svg>'; /* 19차 B: ✨ 글자 대신 빛나는 반짝 그림 */
 function worldSVG(w,uid){
   const sky=(a,b)=>'<defs><linearGradient id="g'+uid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient></defs><rect width="400" height="300" fill="url(#g'+uid+')"/>';
   const flower=(x,y,c)=>'<g class="al tp"><path d="M'+x+' '+(y+4)+' v24" stroke="#5AA75A" stroke-width="4"/>'+[0,72,144,216,288].map(a=>'<circle cx="'+(x+Math.cos(a*Math.PI/180)*8)+'" cy="'+(y+Math.sin(a*Math.PI/180)*8)+'" r="6" fill="'+c+'"/>').join('')+'<circle cx="'+x+'" cy="'+y+'" r="5" fill="#FFD84D"/></g>';
@@ -3030,7 +3035,7 @@ function worldSVG(w,uid){
     '<g class="dd" fill="#B7B7BF"><circle cx="186" cy="66" r="18"/><circle cx="210" cy="50" r="22"/><circle cx="240" cy="38" r="18"/><circle cx="270" cy="46" r="14"/></g>'+
     '<path d="M0 230 Q200 210 400 232 V300 H0 Z" fill="#D9B48A"/>'+
     '<ellipse cx="300" cy="258" rx="60" ry="16" fill="#8ED3F0" class="tp"/><path class="al steam" d="M282 246 q-8 -14 0 -26 q8 -12 0 -24 M302 244 q-8 -14 0 -26 q8 -12 0 -24 M322 246 q-8 -14 0 -26" stroke="#FFFFFF" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/>'+
-    em(90,262,'✨','',22)+em(140,276,'💎','',20)+'</svg>';
+    '<g class="al tp"><path d="M80 270 L86 248 L96 244 L102 266 Z" fill="#B9A2FF"/><path d="M86 248 L96 244 L92 268 Z" fill="#E1D6FF"/><path d="M100 272 L106 256 L114 258 L112 274 Z" fill="#8FD3F5"/><path d="M106 256 L114 258 L109 272Z" fill="#D6F1FF"/><path d="M94 236 q1 5 6 6 q-5 1 -6 6 q-1 -5 -6 -6 q5 -1 6 -6Z" fill="#FFFBEA" class="glim"/></g>'+em(140,276,'💎','',20)+'</svg>';
   return '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">'+sky('#BDE3FF','#EEF8FF')+
     '<g class="al">'+['#FF9A8C','#FFC36B','#FFE27A','#9EDB8E','#8EC5F5','#BBA2EE'].map((c,i)=>'<path d="M'+(60+i*10)+' 230 A'+(140-i*10)+' '+(140-i*10)+' 0 0 1 '+(340-i*10)+' 230" fill="none" stroke="'+c+'" stroke-width="10"/>').join('')+'</g>'+
     '<g class="dd" fill="#9AA3B5"><circle cx="90" cy="80" r="34"/><circle cx="130" cy="70" r="40"/><circle cx="170" cy="86" r="30"/><circle cx="260" cy="66" r="36"/><circle cx="300" cy="80" r="30"/></g>'+
@@ -3926,7 +3931,7 @@ async function setupDig(d,L,pc){
   cv.addEventListener('pointermove',e=>{if(e.pointerId!==digging)return;scratch(...toP(e));const t=performance.now();if(t-lastCheck>140){lastCheck=t;check();}});
   const up=e=>{if(e.pointerId!==digging)return;digging=null;lastPt=null;brush.hidden=true;check();};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-  if(L<=2){const tk=()=>{if(phase!=='dig')return;const p=P.find(q=>!q.found);if(p){const sp=h('<span class="glint">✨</span>');sp.style.left=(p.rect[0]+p.rect[2]/2-13)+'px';sp.style.top=(p.rect[1]+p.rect[3]/2-15)+'px';W.appendChild(sp);setTimeout(()=>sp.remove(),1400);}later(tk,4200);};later(tk,3500);}
+  if(L<=2){const tk=()=>{if(phase!=='dig')return;const p=P.find(q=>!q.found);if(p){const sp=h('<span class="glint">'+DD_SPARK+'</span>');sp.style.left=(p.rect[0]+p.rect[2]/2-13)+'px';sp.style.top=(p.rect[1]+p.rect[3]/2-15)+'px';W.appendChild(sp);setTimeout(()=>sp.remove(),1400);}later(tk,4200);};later(tk,3500);}
   $('#dgAsk').onclick=()=>say(phase==='dig'?'모래를 붓으로 살살 털어서 뼈를 찾아 봐!':L<=2?'뼈 조각을 누르면 제자리로 날아가. 끌어서 맞춰도 돼!':L>=4?'뼈 조각을 끌어서 그림자에 맞춰 봐. 누르면 빙글 돌아가!':'뼈 조각을 끌어서 그림자에 맞춰 봐!');
   later(()=>say(digRound===0?'모래를 붓으로 살살 털어서 뼈를 찾아 봐! 옆에 있는 힌트도 봐.':'다음 화석을 찾아 보자!'),300);
 

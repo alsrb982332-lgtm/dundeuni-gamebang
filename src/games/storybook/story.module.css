@@ -46,7 +46,7 @@
 .progress i { display: block; height: 100%; border-radius: 7px; background: #F2A65A; transition: width .4s }
 .scene { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 70px 0 0 }
 .night { color: #FFF6D6 }
-.deco span { position: absolute; font-size: 64px; opacity: .85; left: calc(8% + var(--k) * 32%); top: calc(12% + var(--k) * 6%); animation: floaty 4s ease-in-out infinite; animation-delay: calc(var(--k) * -1.2s) }
+.scene > :not(svg) { position: relative; z-index: 1 }
 @keyframes floaty { 50% { transform: translateY(-10px) } }
 .stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; gap: 4%; padding: 0 4% 8px }
 .heroBox { height: min(46vh, 520px); background: none; padding: 0; border: 0 }
@@ -92,4 +92,4 @@
 .numCard b { font-weight: normal; font-size: 70px; line-height: 1 }
 .numDots { font-size: 14px; color: #F2A65A; letter-spacing: 2px; max-width: 110px; word-break: break-all; text-align: center }
 .endNote { margin: 0; font-size: 34px }
-@media (prefers-reduced-motion: reduce) { .deco span, .prop, .ready, .hop { animation: none } }
+@media (prefers-reduced-motion: reduce) { .prop, .ready, .hop { animation: none } }

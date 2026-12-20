@@ -10,6 +10,7 @@ import { roomKid } from '../../shared/room'
 import { critter, cry } from '../../shared/critters'
 import { noteUse } from '../../parent/usage'
 import { THEMES, theme } from './data'
+import { Scenery, type SceneId } from './Scenery'
 import {
   adjust, buildStory, chooseTitle, completeChoice, englishAct, nameAct, nativeNum, numAnswerSay, numberAct, numSay, partsOf, render, screenOptions,
   STEP_ASK, STEPS, voiceText, type ActKind, type Choice, type Parts, type Scene,
@@ -252,7 +253,7 @@ function StoryScene({ sc, p, name, onNext, onPrev }: { sc: Extract<Scene, { kind
   const night = sc.show.night
   return (
     <div className={css.scene + (night ? ' ' + css.night : '')} style={{ background: night ? 'linear-gradient(#2E3A6B, #46508A)' : `linear-gradient(${p.place.bg[0]}, ${p.place.bg[1]})` }}>
-      <div className={css.deco} aria-hidden="true">{(sc.show.home ? ['🏠', '🌳', '🌷'] : night ? ['🌙', '⭐', '✨'] : p.place.deco).map((d, k) => <span key={k} style={{ ['--k' as string]: k }}>{d}</span>)}</div>
+      <Scenery place={(sc.show.home ? 'home' : night ? 'night' : p.place.id) as SceneId} />
       <div className={css.stage}>
         <Tap className={css.heroBox} aria-label="주인공" onTap={() => { sfx.pop(); setBump((b) => b + 1) }}>
           <Hero outfit={p.outfit} mood={night ? 'sleep' : 'happy'} className={css.hero + (bump % 2 ? ' ' + css.hop : '')} />

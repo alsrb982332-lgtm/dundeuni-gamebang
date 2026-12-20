@@ -12,3 +12,13 @@
 .glitter { animation: glitter 2.4s ease-in-out infinite; opacity: 0 }
 @keyframes glitter { 0% { transform: translateY(-6px); opacity: 0 } 30% { opacity: 1 } 100% { transform: translateY(16px); opacity: 0 } }
 @media (prefers-reduced-motion: reduce) { .star, .halo, .glitter { animation: none; opacity: 1; transform: none } }
+
+/* 19차 B: 숨 쉬는 빛·도는 빛살·렌즈 플레어·도는 빛 가루 (transform·opacity 만) */
+.bloom { transform-box: fill-box; transform-origin: 50% 50%; animation: bloom 3.2s ease-in-out infinite }
+@keyframes bloom { 0%, 100% { transform: scale(.82); opacity: .55 } 50% { transform: scale(1.05); opacity: .9 } }
+.rays { animation: spin 14s linear infinite; opacity: .8 }
+.flare { transform-box: fill-box; transform-origin: 50% 50%; animation: flare 1.6s ease-in-out infinite }
+@keyframes flare { 0%, 60%, 100% { opacity: 0; transform: scale(.5) } 16% { opacity: .45; transform: scale(1) } }
+.orbit { animation: spin 6s linear infinite }
+@keyframes spin { to { transform: rotate(360deg) } }
+@media (prefers-reduced-motion: reduce) { .bloom, .rays, .flare, .orbit { animation: none } .flare { opacity: 0 } }

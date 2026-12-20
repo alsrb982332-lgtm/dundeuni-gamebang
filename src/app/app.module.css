@@ -3,7 +3,6 @@
 /* 시작 화면 */
 .start { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(10px, 2.4vh, 22px); padding: 24px; overflow: hidden }
 .deco { position: absolute; inset: 0; overflow: hidden; pointer-events: none }
-.deco span { position: absolute; font-size: var(--fs); opacity: .28; animation: float var(--dur) ease-in-out infinite; animation-delay: var(--dl) }
 .title { position: relative; margin: 0; font-weight: normal; font-size: clamp(46px, 9vw, 88px); line-height: 1.1; display: flex; flex-wrap: wrap; justify-content: center; text-shadow: var(--sh-2) }
 .title span { display: inline-block; animation: drop .7s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--i) * 70ms) }
 .title .sp { width: .35em }
@@ -83,7 +82,9 @@
 .stickerBtn:global(.pressing) { transform: scale(.96) }
 .grid { gap: clamp(16px, 2.4vmin, 26px); padding: 14px clamp(18px, 3.4vw, 40px) calc(24px + env(safe-area-inset-bottom, 0px)) }
 
-.deco { display: none }
+/* 19차 B: 이모지 대신 그린 배경(AmbientSky) — 내용 뒤에 깔림 */
+.deco { z-index: -1 }
+.start { isolation: isolate }
 /* 시작 화면 */
 .start { background: radial-gradient(120% 80% at 50% 0%, #E6F0FF 0%, rgba(230, 240, 255, 0) 60%), radial-gradient(90% 60% at 50% 100%, #FFEFD9 0%, rgba(255, 239, 217, 0) 70%) }
 .title { text-shadow: none; letter-spacing: -.02em; font-size: clamp(46px, 9vw, 80px) }

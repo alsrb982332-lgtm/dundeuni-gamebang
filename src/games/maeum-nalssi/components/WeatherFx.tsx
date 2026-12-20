@@ -8,6 +8,22 @@ import fx from './weatherFx.module.css'
    무지개: 무지개가 그려짐 · 구름: 구름이 천천히 지나감 */
 const rnd = (i: number, k: number) => ((Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1 + 1) % 1
 
+/* 19차 B: ✦ 글자 대신 빛나는 4갈래 반짝 그림 */
+function Glint() {
+  return (
+    <svg viewBox="-30 -30 60 60" style={{ display: 'block', width: '100%', overflow: 'visible' }} data-raw="">
+      <defs>
+        <radialGradient id="wfxG"><stop offset="0" stopColor="#FFF6C8" stopOpacity=".9" /><stop offset="1" stopColor="#FFE27A" stopOpacity="0" /></radialGradient>
+        <radialGradient id="wfxF" cx=".5" cy=".5" r=".55"><stop offset="0" stopColor="#fff" /><stop offset=".45" stopColor="#FFF1A8" /><stop offset="1" stopColor="#FFC93C" /></radialGradient>
+      </defs>
+      <circle r="26" fill="url(#wfxG)" />
+      <path d="M0 -28 Q2.6 -2.6 28 0 Q2.6 2.6 0 28 Q-2.6 2.6 -28 0 Q-2.6 -2.6 0 -28Z" fill="url(#wfxF)" />
+      <path d="M0 -12 Q1.2 -1.2 12 0 Q1.2 1.2 0 12 Q-1.2 1.2 -12 0 Q-1.2 -1.2 0 -12Z" fill="url(#wfxF)" transform="rotate(45)" opacity=".8" />
+      <circle r="4" fill="#fff" />
+    </svg>
+  )
+}
+
 export function WeatherFx({ w }: { w: Weather }) {
   return (
     <div className={fx.fx + ' ' + fx[w]} aria-hidden="true">
@@ -16,7 +32,7 @@ export function WeatherFx({ w }: { w: Weather }) {
           <div className={fx.warm} />
           <svg className={fx.sunBig} viewBox="0 0 100 100" dangerouslySetInnerHTML={{ __html: weatherSVG('sun') }} />
           {Array.from({ length: 10 }, (_, i) => (
-            <span key={i} className={fx.sparkle} style={{ left: `${10 + rnd(i, 1) * 80}%`, top: `${15 + rnd(i, 2) * 60}%`, animationDelay: `${0.3 + rnd(i, 3) * 1.2}s` } as CSSProperties}>✦</span>
+            <span key={i} className={fx.sparkle} style={{ left: `${10 + rnd(i, 1) * 80}%`, top: `${15 + rnd(i, 2) * 60}%`, animationDelay: `${0.3 + rnd(i, 3) * 1.2}s`, width: `clamp(${22 + (i % 3) * 8}px, ${3 + (i % 3)}vw, ${40 + (i % 3) * 12}px)` } as CSSProperties}><Glint /></span>
           ))}
         </>
       )}

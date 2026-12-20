@@ -269,3 +269,7 @@
 @keyframes backIn { from { transform: translate(-50%, -50%) scale(1.1) } }
 .item.placed { left: 72%; top: 46%; transform: translate(-50%, -50%) scale(.7); background: transparent; box-shadow: none; transition: all .35s }
 .pad.fin .pad-target { animation: jump .6s ease }
+
+/* 19차 B: 시작 화면 그린 배경(AmbientSky) — 내용 뒤에 */
+.habit-iso { isolation: isolate }
+.deco { z-index: -1 }
