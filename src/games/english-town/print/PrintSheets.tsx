@@ -34,7 +34,7 @@ export default function PrintSheets({ onClose }: { onClose: () => void }) {
   const toggle = (kd2: Kind) => setKinds(kinds.includes(kd2) ? kinds.filter((x) => x !== kd2) : [...kinds, kd2])
 
   return (
-    <div className={css.root}>
+    <div className={css.root} data-raw="">
       <div className={css.bar}>
         <b>🖨️ 활동지 인쇄</b>
         <div className="seg">{(['hyeong', 'dong'] as KidId[]).map((x) => <Tap key={x} aria-pressed={x === k} onTap={() => { setK(x); setPick(null) }}>{nameOf(app, x)}</Tap>)}</div>

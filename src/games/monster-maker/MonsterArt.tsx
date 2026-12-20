@@ -2,6 +2,7 @@ import { useId, type CSSProperties, type PointerEvent as RPE, type ReactNode } f
 import { PARTS, partOf, SLOTS, type Part, type Parts, type Pick, type Slot } from './logic'
 import css from './monster.module.css'
 import { artStyle } from '../../shared/art/svg'
+import { Cheek as SoftCheek } from '../../shared/art/parts'
 
 /* 괴물 그림 (오리지널 SVG) — 연결점(소켓) 방식으로 한 마리처럼 합치기
    좌표: 괴물 한 마리 = 가로 300 기준. 몸통 data 의 sockets(neck·hip·back)에 머리·다리·날개의 기준점(anchor)을 맞춤
@@ -36,7 +37,7 @@ function Head({ id, fill, uid }: { id: string; fill: string; uid: string }) {
     <g className={css.eyes}><ellipse cx={x} cy={y} rx={r} ry={r * 1.18} fill="#2A2740" /><circle cx={x - r * 0.32} cy={y - r * 0.4} r={r * 0.4} fill="#fff" /><circle cx={x + r * 0.36} cy={y + r * 0.38} r={r * 0.18} fill="#fff" /></g>
   )
   const cheeks = (y: number, dx: number) => (
-    <><ellipse cx={-dx} cy={y} rx="9" ry="6" fill="#FF8AB8" opacity=".5" /><ellipse cx={dx} cy={y} rx="9" ry="6" fill="#FF8AB8" opacity=".5" /></>
+    <><SoftCheek cx={-dx} cy={y} rx={11} /><SoftCheek cx={dx} cy={y} rx={11} /></>
   )
   switch (id) {
     case 'dk': return ( /* 도깨비: 삐죽 머리카락 · 굵은 눈썹 · 웃는 입에 작은 송곳니 */

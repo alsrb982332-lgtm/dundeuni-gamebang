@@ -1,5 +1,6 @@
 import { forwardRef } from 'react'
 import css from './alpha.module.css'
+import { Cheek, Eye, Gloss } from '../../shared/art/parts'
 
 /* 알파벳 몬스터 「냠냠이」 (오리지널 SVG) — 둥근 연두 몸 + 보라 뿔, 큰 입 (끌어다 놓는 목표가 잘 보이게)
    mood: idle 숨쉬기 · hungry 배 문지르기 · open 입 크게 · expect 눈 커지고 침 · chew 냠냠 + 하트 · yuck 퉤 · full 배부름 춤 · clap 박수 · tilt 갸웃
@@ -32,15 +33,13 @@ export const Muncher = forwardRef<SVGRectElement, { mood: Mood; className?: stri
           ) : (
             [110, 190].map((x) => (
               <g key={x} className={css.eye}>
-                <circle cx={x} cy="112" r="27" fill="#fff" stroke={O} strokeWidth="4" />
-                <circle cx={x + 3} cy="116" r={mood === 'expect' ? 15 : 12} fill={O} />
-                <circle cx={x + 8} cy="110" r="4.5" fill="#fff" />
+                <Eye cx={x} cy={114} r={mood === 'expect' ? 23 : 19} />
               </g>
             ))
           )}
         </g>
-        <ellipse cx="72" cy="160" rx="14" ry="9" fill="#FF9EB5" opacity=".55" />
-        <ellipse cx="228" cy="160" rx="14" ry="9" fill="#FF9EB5" opacity=".55" />
+        <Cheek cx={70} cy={162} rx={20} /><Cheek cx={230} cy={162} rx={20} />
+        <Gloss x={86} y={92} w={30} h={12} />
         {/* 입 */}
         {open ? (
           <g>

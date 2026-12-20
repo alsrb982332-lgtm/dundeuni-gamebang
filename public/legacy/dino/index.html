@@ -9,6 +9,7 @@
 <!-- 9차 (2026-12-03): 부모 녹음 — 말하기 전에 게임방(window.parent.ddSpeak)에 물어 녹음이 있으면 부모 목소리로, 없으면 원래대로 기계 목소리 -->
 <!-- 17차 (2026-12-08): 고급 목소리로 말할 때 이 게임이 기계 목소리로 읽던 앞 문장을 먼저 끔 (ddSpk — 두 목소리가 겹치던 문제) -->
 <!-- 18차 (2026-12-11): 동생 방에서는 쉬운 놀이 4가지 + 나의 박물관만 (DD_BABY) -->
+<!-- 19차 B (2026-12-21): 공룡 눈을 새 그림체 눈(ddEye)으로 · SVG 는 게임방 공통 그림체 변환(restyle)이 테두리·음영을 맞춤 -->
 <!-- 18차 (2026-12-10): 형제별 방 — 저장 키를 방 키로 (head 맨 앞 스크립트) -->
 <html lang="ko">
 <head>
@@ -2054,6 +2055,8 @@ function palette(pal,mode,c){
 }
 /* 게임방 2차: 공룡 도와주기용 — SLEEPY 가 켜져 있으면 눈을 감은 모양(︶)으로 그림 */
 let SLEEPY=false;
+/* 19차 B: 새 그림체 눈 (까만 큰 눈 + 하이라이트 2개 + 속눈썹 선) */
+const ddEye=(x,y,r,o,lc)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+(r*1.05)+'" ry="'+(r*1.25)+'" fill="#2A2740"/><ellipse cx="'+x+'" cy="'+(y+r*.38)+'" rx="'+(r*.62)+'" ry="'+(r*.5)+'" fill="#4B4470" opacity=".75"/><circle cx="'+(x-r*.34)+'" cy="'+(y-r*.45)+'" r="'+(r*.42)+'" fill="#fff"/><circle cx="'+(x+r*.38)+'" cy="'+(y+r*.42)+'" r="'+(r*.2)+'" fill="#fff"/><path d="M'+(x-r*1.15)+' '+(y-r*.8)+' Q'+x+' '+(y-r*1.75)+' '+(x+r*1.15)+' '+(y-r*.8)+'" fill="none" stroke="#2A2740" stroke-width="'+Math.max(1.8,r*.3)+'" stroke-linecap="round"/>'+(o&&o.angry?'<path d="M'+(x-r-2)+' '+(y-r-6)+' L'+(x+r+2)+' '+(y-r+1)+'" fill="none" stroke="'+lc+'" stroke-width="3.5" stroke-linecap="round"/>':'');
 const closedEye=(x,y,r,c)=>'<path d="M'+(x-r)+' '+(y-1)+' Q'+x+' '+(y+r*.95)+' '+(x+r)+' '+(y-1)+'" fill="none" stroke="'+(c||'#3B3651')+'" stroke-width="'+Math.max(2.6,r*.45)+'" stroke-linecap="round"/>';
 const DRAW={};
 (function(){
@@ -2068,7 +2071,7 @@ const DRAW={};
   const line=(d,c,w)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+(w||3)+'" stroke-linecap="round"/>';
   const limb=(d,c,w)=>line(d,p.o,w+6)+line(d,c,w);
   const eye=(x,y,r,o)=>SLEEPY&&!p.bone&&!p.shadow?closedEye(x,y,r,p.o):eye0(x,y,r,o);
-  const eye0=(x,y,r,o)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+p.w+'" '+st()+'/><circle cx="'+(x+1)+'" cy="'+y+'" r="'+(r*.55)+'" fill="'+(o&&o.angry&&!p.bone?'#C0392B':p.p)+'"/>'+(p.bone?'':'<circle cx="'+(x+2.2)+'" cy="'+(y-2.2)+'" r="'+(r*.22)+'" fill="'+p.w+'"/>')+
+  const eye0=(x,y,r,o)=>!p.bone?ddEye(x,y,r,o,p.o):'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+p.w+'" '+st()+'/><circle cx="'+(x+1)+'" cy="'+y+'" r="'+(r*.55)+'" fill="'+(o&&o.angry&&!p.bone?'#C0392B':p.p)+'"/>'+(p.bone?'':'<circle cx="'+(x+2.2)+'" cy="'+(y-2.2)+'" r="'+(r*.22)+'" fill="'+p.w+'"/>')+
     (o&&o.angry?line('M'+(x-r-2)+' '+(y-r-6)+' L'+(x+r+2)+' '+(y-r+1),p.o,4):'');
   const cheek=(x,y)=>p.k?'<ellipse cx="'+x+'" cy="'+y+'" rx="6" ry="4" fill="'+p.k+'" opacity=".55"/>':'';
   const smile=d=>line(d,p.o,3);
@@ -2255,6 +2258,7 @@ const drawSpecies=(function(){
     if(SLEEPY&&!p.bone&&!p.shadow) return closedEye(x,y,r,p.o);
     if(p.bone) return '<circle cx="'+x+'" cy="'+y+'" r="'+(r*.85)+'" fill="'+p.o+'" opacity=".55"/>';
     if(p.shadow) return '';
+    return ddEye(x,y,r,o,p.o);
     return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+(r*1.12)+'" fill="#fff" '+st()+'/>'+
       '<circle cx="'+(x+r*.18)+'" cy="'+(y+r*.12)+'" r="'+(r*.64)+'" fill="#2A2440"/>'+
       '<circle cx="'+(x+r*.4)+'" cy="'+(y-r*.25)+'" r="'+(r*.27)+'" fill="#fff"/><circle cx="'+(x-r*.12)+'" cy="'+(y+r*.42)+'" r="'+(r*.13)+'" fill="#fff"/>'+

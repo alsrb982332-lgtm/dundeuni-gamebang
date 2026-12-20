@@ -7,6 +7,7 @@ import { startPerfLog } from './shared/effects/perf'
 import { profileStore } from './shared/useProfile'
 import { settingsStore } from './shared/settings'
 import { setArtStyle } from './shared/art/svg'
+import { setRestyle, watchRestyle } from './shared/art/restyle'
 import { ROOM } from './shared/room'
 import { k } from './shared/storage'
 
@@ -38,8 +39,10 @@ void loadRecordings()
 void loadPremade() /* 구글 고급 목소리 파일 목록 */
 /* 2026-12-08: 「쓰기 먼저」는 우선 꺼 둠 (이미 켜져 있던 태블릿도 한 번만 끔 — 부모 설정 맨 위에서 다시 켤 수 있음) */
 /* 19차 B: 그림체 (부모 설정 「든든이 그림체」) — 그림 함수들이 이 값을 보고 새 그림/예전 그림을 그림 */
-setArtStyle(settingsStore.get().dunArt)
-settingsStore.subscribe(() => setArtStyle(settingsStore.get().dunArt))
+const applyArt = () => { const a = settingsStore.get().dunArt; setArtStyle(a); setRestyle(a !== 'old') }
+applyArt()
+settingsStore.subscribe(applyArt)
+watchRestyle(document) /* 19차 B 3단계: 옛 그림도 화면에 붙을 때 새 그림체 테두리·음영으로 */
 if (!localStorage.getItem(k('writeFirstOff1'))) { settingsStore.patch({ writeFirst: false }); localStorage.setItem(k('writeFirstOff1'), '1') }
 
 /* 게임 화면(공룡나라 등) 안에서 바뀐 기록을 게임방에도 바로 반영 (같은 주소의 다른 창에서만 storage 이벤트가 옴) */

@@ -9,7 +9,8 @@
 /* 시작 */
 :global(.hero) { display: block; padding: 0 }
 /* 반짝이 (4차: 이모지 ✨ 대신 별 묶음 Sparkle) */
-.hero-sparkle { position: absolute; right: -10%; top: -10%; width: min(16vw, 11vh, 96px) }
+.hero-sparkle { position: absolute; right: -12%; top: -12%; width: min(16vw, 11vh, 96px) }
+:global(.hero) svg.hero-sparkle { width: min(16vw, 11vh, 96px); height: auto } /* 19차 B: .hero svg 100% 가 반짝이까지 키우던 것 */
 @keyframes twinkle { 50% { transform: scale(.6) rotate(25deg); opacity: .4 } }
 
 /* 모드 고르기 (마음 날씨와 같은 모양) */

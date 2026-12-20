@@ -1,5 +1,6 @@
 import { useRef, type CSSProperties, type PointerEvent as RPE, type ReactNode } from 'react'
 import { Tap } from '../../shared/Tap'
+import { Cheek as PCheek, Eye as PEye } from '../../shared/art/parts'
 import css from './english.module.css'
 
 /* 영어 마을 공통 부품: 낱말 그림 · 다시 듣기 · 끌어다 놓기 · 그림(풍선·앵무새·가구) */
@@ -153,9 +154,8 @@ export function Parrot({ mood = 'idle', className }: { mood?: 'idle' | 'listen' 
         <path className={css.pWing} d="M70 108 Q50 150 78 178 Q98 150 92 112 Z" fill="#3FA055" stroke="#3B3651" strokeWidth="4" strokeLinejoin="round" />
         <circle cx="110" cy="64" r="40" fill="#F07C6C" stroke="#3B3651" strokeWidth="4" />
         <path className={css.pCrest} d="M98 28 Q92 6 108 12 Q112 0 122 14 Q134 8 126 30" fill="#FFD166" stroke="#3B3651" strokeWidth="4" strokeLinejoin="round" />
-        <circle cx="120" cy="58" r="13" fill="#fff" stroke="#3B3651" strokeWidth="3" />
-        <circle cx="123" cy="59" r="6" fill="#3B3651" /><circle cx="125" cy="56" r="2" fill="#fff" />
-        <circle cx="100" cy="76" r="7" fill="#FFB3B8" opacity=".8" />
+        <PEye cx={121} cy={58} r={9} />
+        <PCheek cx={100} cy={76} rx={9} />
         <g className={css.pBeak}>
           <path d="M136 62 Q166 64 160 90 Q150 80 136 78 Z" fill="#FFD166" stroke="#3B3651" strokeWidth="4" strokeLinejoin="round" />
         </g>

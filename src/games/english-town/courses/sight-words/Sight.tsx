@@ -11,6 +11,7 @@ import { Drag, Speaker } from '../../ui'
 import type { Word } from '../../logic'
 import type { PlayProps } from '../../index'
 import { Dots, Pic, readAlong, Sentence } from '../common'
+import { Eye as PEye } from '../../../../shared/art/parts'
 import css from '../courses.module.css'
 
 /* 👀 과정 D: 자주 보는 단어 (Sight Words) — I, see, the, my … 20개를 모양째로
@@ -114,7 +115,7 @@ export default function Sight({ who, onDone }: PlayProps) {
                 <svg viewBox="0 0 200 100" aria-hidden="true">
                   <path d="M150 50 L196 18 L190 50 L196 82 Z" fill={FISH[j % 4]} stroke="#3B3651" strokeWidth="5" strokeLinejoin="round" />
                   <ellipse cx="88" cy="50" rx="78" ry="44" fill={FISH[j % 4]} stroke="#3B3651" strokeWidth="5" />
-                  <circle cx="34" cy="40" r="7" fill="#3B3651" />
+                  <PEye cx={34} cy={40} r={8} />
                 </svg>
                 <span className={css.fishWord} lang="en">{w.en}</span>
               </Tap>

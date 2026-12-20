@@ -1,5 +1,6 @@
 import { memo, type CSSProperties, type ReactNode } from 'react'
 import { H, landOf, W, type Season, type Weather, type World } from './logic'
+import { Cheek as PCheek, Eye as PEye } from '../../shared/art/parts'
 import css from './dohwaji.module.css'
 
 /* 나라 배경 (오리지널 SVG): 하늘 → 땅(계절 적용) 레이어를 조합해서 그림 — 72장을 따로 그리지 않음
@@ -267,9 +268,9 @@ export function AmbientFx({ w, special, weather, layer }: { w: World; special: s
       <g transform="translate(1390 130)">
         <circle r="92" fill="#FFE27A" opacity=".35" className={css.sunHalo} />
         <circle r="56" fill="#FFE27A" stroke="#F2B84B" strokeWidth="5" />
-        <circle cx="-18" cy="-8" r="6" fill={O} /><circle cx="18" cy="-8" r="6" fill={O} />
+        <PEye cx={-18} cy={-8} r={7.5} /><PEye cx={18} cy={-8} r={7.5} />
         <path d="M-20 12 Q0 30 20 12" fill="none" stroke={O} strokeWidth="5" strokeLinecap="round" />
-        <ellipse cx="-32" cy="10" rx="9" ry="6" fill="#FF9E7A" opacity=".6" /><ellipse cx="32" cy="10" rx="9" ry="6" fill="#FF9E7A" opacity=".6" />
+        <PCheek cx={-32} cy={10} rx={11} /><PCheek cx={32} cy={10} rx={11} />
       </g>
     </g>,
   )

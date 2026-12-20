@@ -4,6 +4,7 @@ import { Tap } from '../../../shared/Tap'
 import { Dundun, Friend, StarSticker, PALETTE } from '../../../shared/art/Art'
 import { say } from '../../../shared/useVoice'
 import { sfx } from '../../../shared/sfx'
+import { Eye as PEye } from '../../../shared/art/parts'
 import type { Settings } from '../progress'
 
 const TITLE = '형아랑 같이'
@@ -41,7 +42,7 @@ export function Start({ s, total, onStart, onBoard, onSettings, onPuzzle }: { s:
         <Tap className={cx('big-btn soft puzzle-door')} aria-label="쏙쏙 퍼즐" onTap={() => { sfx.pop(); onPuzzle() }}>
           <svg viewBox="0 0 100 100" width="64" height="64" aria-hidden="true">
             <path d="M14 30 H40 Q36 14 50 14 Q64 14 60 30 H86 V56 Q70 52 70 66 Q70 80 86 76 V90 H14Z" fill="#F7B4C4" stroke="#3B3651" strokeWidth="5" strokeLinejoin="round" />
-            <circle cx="36" cy="56" r="5" fill="#3B3651" /><circle cx="56" cy="56" r="5" fill="#3B3651" /><path d="M38 70 Q46 78 54 70" fill="none" stroke="#3B3651" strokeWidth="4" strokeLinecap="round" />
+            <PEye cx={36} cy={56} r={6} /><PEye cx={56} cy={56} r={6} /><path d="M38 70 Q46 78 54 70" fill="none" stroke="#7A2E3B" strokeWidth="4" strokeLinecap="round" />
           </svg>
           쏙쏙 퍼즐
         </Tap>

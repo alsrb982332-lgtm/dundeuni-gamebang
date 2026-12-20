@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Eye as PEye } from '../../shared/art/parts'
 import type { PlayId } from './progress'
 
 /* 영어 마을 집 그림 (지도 · 오늘 갈 길) — 이모지 대신 오리지널 SVG
@@ -50,7 +51,7 @@ const ART: Record<PlayId, () => ReactNode> = {
     <T x={72} y={34} size={16}>Hi!</T>
     <path d="M24 34 Q20 18 32 22 Q34 12 42 22" fill="#FFD166" {...S} strokeWidth={3} />
     <circle cx="38" cy="58" r="26" fill="#F07C6C" {...S} />
-    <circle cx="44" cy="52" r="8" fill="#fff" stroke={O} strokeWidth="3" /><circle cx="46" cy="52" r="4" fill={O} />
+    <PEye cx={44} cy={52} r={6} />
     <path d="M60 52 Q80 54 76 74 Q68 66 60 66 Z" fill="#FFD166" {...S} />
     <path d="M18 82 Q30 96 50 86" fill="#5DBB6B" {...S} strokeWidth={3} />
   </>,
@@ -108,7 +109,7 @@ const ART: Record<PlayId, () => ReactNode> = {
     <path d="M62 10 Q70 30 70 46" fill="none" stroke={O} strokeWidth="2.5" />
     <path d="M56 70 L40 58 L40 82 Z" fill="#F9A45C" {...S} strokeWidth={3} />
     <ellipse cx="70" cy="70" rx="20" ry="14" fill="#F9A45C" {...S} />
-    <circle cx="78" cy="66" r="3.5" fill={O} />
+    <PEye cx={78} cy={66} r={4} lash={false} />
     <path d="M70 46 V56" stroke={O} strokeWidth="2.5" /><circle cx="70" cy="56" r="3.5" fill="none" stroke="#8A93A6" strokeWidth="3" />
     <path d="M6 90 q8 -6 16 0 t16 0 M58 92 q8 -6 16 0 t16 0" fill="none" stroke="#6BB3F0" strokeWidth="4" strokeLinecap="round" />
   </>,

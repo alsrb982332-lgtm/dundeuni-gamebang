@@ -8,6 +8,7 @@ import { fishById } from './fishing/logic'
 import { Cloud, O, TreeShape } from './WorldArt'
 import type { Season } from './logic'
 import css from './dohwaji.module.css'
+import { Cheek as SoftCheek, Eye as NewEye } from '../../shared/art/parts'
 
 /* 스티커 그림 (오리지널 SVG). 한 장 = 높이 200 상자, 기준점 = 발 밑 가운데 (100, 200). 오른쪽을 보고 있음
    night: 창문·전조등 불 켜짐, rain: 사람이 우산을 씀, season: 나무 모양 */
@@ -15,9 +16,10 @@ export type ArtCtx = { night?: boolean; season: Season; rain?: boolean; avatars?
 const S = { stroke: O, strokeWidth: 4, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const }
 
 /* ---------- 작은 부품 ---------- */
-const Eye = ({ x, y, r = 5 }: { x: number; y: number; r?: number }) => <g><circle cx={x} cy={y} r={r} fill={O} /><circle cx={x + r * 0.35} cy={y - r * 0.35} r={r * 0.33} fill="#fff" /></g>
-const Smile = ({ x, y, w = 10 }: { x: number; y: number; w?: number }) => <path d={`M${x - w} ${y} Q${x} ${y + w * 0.9} ${x + w} ${y}`} fill="none" stroke={O} strokeWidth="3.5" strokeLinecap="round" />
-const Cheek = ({ x, y }: { x: number; y: number }) => <ellipse cx={x} cy={y} rx="7" ry="4.5" fill="#FF8AB8" opacity=".5" />
+/* 19차 B: 새 그림체 눈·볼 (shared/art/parts) */
+const Eye = ({ x, y, r = 5 }: { x: number; y: number; r?: number }) => <NewEye cx={x} cy={y} r={r * 1.1} lash={r >= 4} />
+const Smile = ({ x, y, w = 10 }: { x: number; y: number; w?: number }) => <path d={`M${x - w} ${y} Q${x} ${y + w * 0.9} ${x + w} ${y}`} fill="none" stroke="#7A2E3B" strokeWidth="3.5" strokeLinecap="round" />
+const Cheek = ({ x, y }: { x: number; y: number }) => <SoftCheek cx={x} cy={y} rx={8} />
 const Win = ({ x, y, w = 26, h = 26, night }: { x: number; y: number; w?: number; h?: number; night?: boolean }) => (
   <g><rect x={x} y={y} width={w} height={h} rx="4" fill={night ? '#FFE27A' : '#CFEBFF'} {...S} strokeWidth={3} />{night && <rect x={x - 4} y={y - 4} width={w + 8} height={h + 8} rx="8" fill="#FFE27A" opacity=".25" />}<path d={`M${x + w / 2} ${y} v${h} M${x} ${y + h / 2} h${w}`} stroke={O} strokeWidth="2" opacity=".5" /></g>
 )

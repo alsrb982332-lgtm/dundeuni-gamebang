@@ -3,6 +3,7 @@ import { useFace } from '../../shared/face'
 import { roomKid } from '../../shared/room'
 import type { Role } from '../../shared/settings'
 import type { Hat, Outfit } from './data'
+import { ArcEye, Cheek, Eye, Gloss } from '../../shared/art/parts'
 
 /* 동화책 주인공 = 내 얼굴 사진(부모 설정 「내 얼굴 친구」) + 그림 몸 + 모자·헬멧·후드
    의뢰서 7-1: 모자가 얼굴 윗부분·가장자리를 덮어 사진과 그림의 경계를 가림, 얼굴은 크게(2등신), 분홍 볼 터치
@@ -23,7 +24,7 @@ export function Hero({ outfit, kid = roomKid(), mood = 'happy', className, style
       <circle cx="100" cy="96" r="64" fill="#FFE2C8" />
       {url ? <image href={url} x="40" y="36" width="120" height="120" clipPath={`url(#${cid})`} preserveAspectRatio="xMidYMid slice" /> : <DrawnFace mood={mood} />}
       {/* 볼 터치 */}
-      <circle cx="66" cy="116" r="11" fill="#FF8FA8" opacity=".28" /><circle cx="134" cy="116" r="11" fill="#FF8FA8" opacity=".28" />
+      <Cheek cx={66} cy={118} rx={14} /><Cheek cx={134} cy={118} rx={14} />
       <HatArt hat={outfit.hat} />
     </svg>
   )
@@ -33,9 +34,9 @@ function DrawnFace({ mood }: { mood: 'happy' | 'wow' | 'sleep' }) {
   return (
     <g>
       {mood === 'sleep'
-        ? <><path d="M72 98 q8 6 16 0" stroke="#4a3b2c" strokeWidth="4" fill="none" strokeLinecap="round" /><path d="M112 98 q8 6 16 0" stroke="#4a3b2c" strokeWidth="4" fill="none" strokeLinecap="round" /></>
-        : <><circle cx="80" cy="96" r="6" fill="#4a3b2c" /><circle cx="120" cy="96" r="6" fill="#4a3b2c" /></>}
-      {mood === 'wow' ? <ellipse cx="100" cy="124" rx="9" ry="11" fill="#C9584A" /> : <path d="M84 120 q16 16 32 0" stroke="#4a3b2c" strokeWidth="4.5" fill="none" strokeLinecap="round" />}
+        ? <><ArcEye cx={80} cy={98} r={9} up={false} /><ArcEye cx={120} cy={98} r={9} up={false} /></>
+        : <><Eye cx={80} cy={98} r={9} /><Eye cx={120} cy={98} r={9} /><Gloss x={70} y={58} w={16} h={6} /></>}
+      {mood === 'wow' ? <ellipse cx="100" cy="124" rx="9" ry="11" fill="#C9584A" /> : <path d="M88 120 q12 12 24 0" stroke="#7A2E3B" strokeWidth="4.5" fill="none" strokeLinecap="round" />}
     </g>
   )
 }

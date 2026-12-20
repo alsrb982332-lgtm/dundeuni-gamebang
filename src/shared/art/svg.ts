@@ -2,7 +2,8 @@
    React 없이도 쓸 수 있어서 기존 HTML 게임 복사본을 만드는 스크립트에서도 사용 */
 
 import { dundeuniInner, type DunFace, type DunStyle } from './characters/dundeuni'
-import { friendNew, softenStroke } from './characters/friends'
+import { face2, friendNew, softenStroke } from './characters/friends'
+import { eyeStr } from './parts'
 
 export const OUT = '#3B3651'
 
@@ -30,6 +31,7 @@ export type Mood = 'neutral' | 'happy' | 'joy' | 'sad' | 'angry' | 'scared' | 's
 
 /* 얼굴 표정: (x1,y)(x2,y) 두 눈 위치, r 눈 크기, my 입 위치 */
 export function face(x1: number, x2: number, y: number, r: number, my: number, mood: Mood, cheeks = true) {
+  if (ART !== 'old') return '<defs><radialGradient id="ddck"><stop offset="0" stop-color="#FF8FA3" stop-opacity=".75"/><stop offset="1" stop-color="#FFB0BE" stop-opacity="0"/></radialGradient></defs>' + face2(x1, x2, y, r * 0.9, my, mood)
   const cx = (x1 + x2) / 2
   const dotEye = (x: number, rr = r) =>
     `<circle cx="${x}" cy="${y}" r="${rr}" fill="#fff" ${st(2.5)}/><circle cx="${x + 0.6}" cy="${y + 0.6}" r="${rr * 0.58}" fill="${PUPIL}"/><circle cx="${x + 2}" cy="${y - 1.8}" r="${rr * 0.24}" fill="#fff"/>`
@@ -300,7 +302,7 @@ export const GAME_ART: Record<string, () => string> = {
   'monster-maker': () =>
     `<ellipse cx="100" cy="98" rx="52" ry="48" fill="#C9B6F2" ${st(3.5)}/>` +
     `<path d="M66 60 L56 28 L80 52 M134 60 L144 28 L120 52" fill="#FFD166" ${st(3)} stroke-linejoin="round"/>` +
-    `<circle cx="100" cy="88" r="18" fill="#fff" ${st(3)}/><circle cx="103" cy="90" r="8" fill="${OUT}"/><circle cx="106" cy="86" r="3" fill="#fff"/>` +
+    `${eyeStr(100, 88, 15)}` +
     `<path d="M80 118 Q100 134 120 118" fill="#fff" ${st(3)}/><path d="M92 121 v6 M108 121 v6" ${st(2.5)}/>` +
     `<path d="M48 104 q-20 -6 -24 -24 M152 104 q20 -6 24 -24" fill="none" ${st(3.5)} stroke-linecap="round"/>` +
     `<path d="M168 34 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z" fill="#FFD34D"/>`,
@@ -330,7 +332,7 @@ export const GAME_ART: Record<string, () => string> = {
     `<rect x="92" y="112" width="18" height="40" rx="8" fill="#F2B84B" ${st(3)}/>` +
     `<circle cx="100" cy="72" r="52" fill="#FFD166" ${st(3.5)}/><circle cx="100" cy="72" r="40" fill="#DDF1FF" ${st(3)}/>` +
     `<path d="M78 44 Q70 10 84 8 Q96 10 90 42Z M110 42 Q106 8 120 10 Q132 14 118 46Z" fill="#FFF" ${st(3)}/><path d="M82 38 Q78 18 84 16 Q90 18 87 38Z M112 38 Q112 20 118 18 Q122 22 116 40Z" fill="#FFC2D4"/>` +
-    `<circle cx="88" cy="74" r="4.5" fill="${OUT}"/><circle cx="112" cy="74" r="4.5" fill="${OUT}"/><path d="M92 88 q8 8 16 0" fill="none" ${st(3)}/>` +
+    `${eyeStr(88, 74, 5.5)}${eyeStr(112, 74, 5.5)}<path d="M92 88 q8 8 16 0" fill="none" ${st(3)}/>` +
     `<circle cx="80" cy="84" r="6" fill="#FF9AB0" opacity=".55"/><circle cx="120" cy="84" r="6" fill="#FF9AB0" opacity=".55"/>` +
     `<path d="M72 56 q6 -10 16 -12" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>` +
     `<path d="M160 30 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z M34 40 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2Z" fill="#FFD34D"/>`,
@@ -338,7 +340,7 @@ export const GAME_ART: Record<string, () => string> = {
   storybook: () =>
     `<path d="M100 54 Q70 38 28 44 V134 Q70 128 100 144 Q130 128 172 134 V44 Q130 38 100 54Z" fill="#FFF6E0" ${st(3.5)}/>` +
     `<path d="M100 54 V144" ${st(3)}/><path d="M40 64 Q66 60 88 70 M40 80 Q66 76 88 86 M40 96 Q66 92 88 102" fill="none" stroke="#E2CFA8" stroke-width="5" stroke-linecap="round"/>` +
-    `<circle cx="138" cy="92" r="24" fill="#FFE2C8" ${st(3)}/><circle cx="130" cy="90" r="3.5" fill="${OUT}"/><circle cx="146" cy="90" r="3.5" fill="${OUT}"/><path d="M130 100 q8 8 16 0" fill="none" ${st(2.5)} stroke-linecap="round"/>` +
+    `<circle cx="138" cy="92" r="24" fill="#FFE2C8" ${st(3)}/>${eyeStr(130, 92, 4.2)}${eyeStr(146, 92, 4.2)}<path d="M130 100 q8 8 16 0" fill="none" ${st(2.5)} stroke-linecap="round"/>` +
     `<path d="M112 84 Q114 58 138 56 Q162 58 164 84 Z" fill="#E5574B" ${st(3)}/><path d="M106 84 Q138 76 170 84" fill="none" stroke="#B53A31" stroke-width="6" stroke-linecap="round"/>` +
     `<path d="M60 20 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4Z M166 24 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3Z" fill="#FFD34D"/>`,
   /* 18차-C: 마음일기 (아기 공룡 마음이 + 잠옷 모자 + 달) */
@@ -360,7 +362,7 @@ export const GAME_ART: Record<string, () => string> = {
     `<path d="M64 112 A36 36 0 0 1 136 112" fill="none" stroke="#C7CEEA" stroke-width="12"/>` +
     `<rect x="20" y="86" width="58" height="46" rx="6" fill="#fff" ${st(3)}/><rect x="25" y="91" width="48" height="22" fill="#BFE3FF"/><path d="M25 113 L40 100 L50 108 L58 102 L73 113 V127 H25Z" fill="#9FD89A"/>` +
     `<path d="M126 92 H140 Q138 82 146 82 Q154 82 152 92 H166 V106 Q158 104 158 112 Q158 120 166 118 V132 H126Z" fill="#F7B4C4" ${st(3)}/>` +
-    `<ellipse cx="100" cy="122" rx="24" ry="22" fill="#C9B6F2" ${st(3)}/><circle cx="100" cy="116" r="9" fill="#fff" ${st(2.5)}/><circle cx="101" cy="117" r="4" fill="#3B3651"/>` +
+    `<ellipse cx="100" cy="122" rx="24" ry="22" fill="#C9B6F2" ${st(3)}/>${eyeStr(100, 116, 7.5)}` +
     `<path d="M88 102 L84 90 L94 99 M112 102 L116 90 L106 99" fill="#FFD166" ${st(2.5)}/>` +
     `<path d="M92 132 Q100 137 108 132" fill="none" ${st(2.5)}/>` +
     `<path d="M168 40 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3Z M34 46 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2Z" fill="#FFD34D"/>`,
@@ -388,7 +390,7 @@ export const GAME_ART: Record<string, () => string> = {
     `<rect x="140" y="22" width="22" height="14" rx="4" fill="#FF8AB8" ${st(3)}/></g>`,
   blocks: () => {
     const blk = (x: number, y: number, f: string) => `<rect x="${x}" y="${y}" width="34" height="34" rx="7" fill="${f}" ${st(3)}/>`
-    const eyes = (x: number, y: number) => `<circle cx="${x + 11}" cy="${y + 14}" r="3" fill="${OUT}"/><circle cx="${x + 23}" cy="${y + 14}" r="3" fill="${OUT}"/><path d="M${x + 11} ${y + 22} q6 5 12 0" fill="none" stroke="${OUT}" stroke-width="2.5" stroke-linecap="round"/>`
+    const eyes = (x: number, y: number) => eyeStr(x + 11, y + 14, 3.6) + eyeStr(x + 23, y + 14, 3.6) + `<path d="M${x + 11} ${y + 22} q6 5 12 0" fill="none" stroke="${OUT}" stroke-width="2.5" stroke-linecap="round"/>`
     return (
       `<path d="M10 146 H190" stroke="#98BC8C" stroke-width="6" stroke-linecap="round"/>` +
       blk(26, 110, '#FF9A8C') + eyes(26, 110) +

@@ -133,9 +133,9 @@ function TownMap({ onPick, onGuest }: { onPick: (p: PlayId) => void; onGuest?: (
           <Tap key={h.id} className={css.house + (busy === h.id ? ' ' + css.picked : '') + (locked(h.id) ? ' ' + css.houseLocked : '')} aria-label={PLAY_NAME[h.id] + (locked(h.id) ? ' (잠김)' : '')} onTap={() => void pick(h.id)}
             style={{ '--roof': h.roof, '--wall': h.wall } as CSSProperties}>
             <svg viewBox="0 0 120 110" className={css.houseSvg} aria-hidden="true">
-              <rect x="16" y="46" width="88" height="60" rx="8" fill="var(--wall)" stroke="#3B3651" strokeWidth="4" />
-              <path d="M6 52 L60 8 L114 52 Z" fill="var(--roof)" stroke="#3B3651" strokeWidth="4" strokeLinejoin="round" />
-              <rect x="48" y="72" width="24" height="34" rx="11" fill="var(--roof)" stroke="#3B3651" strokeWidth="3.5" />
+              <rect x="16" y="46" width="88" height="60" rx="8" fill={h.wall} stroke="#3B3651" strokeWidth="4" />
+              <path d="M6 52 L60 8 L114 52 Z" fill={h.roof} stroke="#3B3651" strokeWidth="4" strokeLinejoin="round" />
+              <rect x="48" y="72" width="24" height="34" rx="11" fill={h.roof} stroke="#3B3651" strokeWidth="3.5" />
             </svg>
             <HouseIcon id={h.id} className={css.houseIcon} />
             <span className={css.houseName}>{PLAY_NAME[h.id]}{h.id === 'song' && !SONG_ROOM ? ' 🔧' : ''}</span>
@@ -147,9 +147,9 @@ function TownMap({ onPick, onGuest }: { onPick: (p: PlayId) => void; onGuest?: (
           <Tap className={css.house + (busy ? ' ' + css.picked : '')} aria-label="알파벳 몬스터" style={{ '--roof': '#8CC56F', '--wall': '#F1FAE8' } as CSSProperties}
             onTap={() => { if (busy || deco) return; unlockAudio(); sfx.pop(); void say('game_alpha-monster').then(() => { if (alive()) onGuest('alpha-monster') }) }}>
             <svg viewBox="0 0 120 110" className={css.houseSvg} aria-hidden="true">
-              <rect x="16" y="46" width="88" height="60" rx="8" fill="var(--wall)" stroke="#3B3651" strokeWidth="4" />
-              <path d="M6 52 L60 8 L114 52 Z" fill="var(--roof)" stroke="#3B3651" strokeWidth="4" strokeLinejoin="round" />
-              <rect x="48" y="72" width="24" height="34" rx="11" fill="var(--roof)" stroke="#3B3651" strokeWidth="3.5" />
+              <rect x="16" y="46" width="88" height="60" rx="8" fill="#F1FAE8" stroke="#3B3651" strokeWidth="4" />
+              <path d="M6 52 L60 8 L114 52 Z" fill="#8CC56F" stroke="#3B3651" strokeWidth="4" strokeLinejoin="round" />
+              <rect x="48" y="72" width="24" height="34" rx="11" fill="#8CC56F" stroke="#3B3651" strokeWidth="3.5" />
             </svg>
             <GameArt id="monster-maker" className={css.houseIcon} />
             <span className={css.houseName}>알파벳 몬스터</span>

@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import css from './ilgi.module.css'
+import { ArcEye, Cheek, Eye, Gloss } from '../../shared/art/parts'
 
 /* 아기 공룡 「마음이」 (오리지널 SVG) — 연두색 둥근 몸, 말랑한 파스텔 등판, 별무늬 잠옷 모자, 큰 이빨 없음
    pose: 서 있기 · 말하기(입이 움직임) · 듣기(고개 갸웃 + 몸 기울임, level 에 따라 꼬리·등판 반응) · 박수 · 놀람 · 잠 */
@@ -28,17 +29,17 @@ export function Maeumi({ pose = 'idle', level = 0, className, style }: { pose?: 
         {/* 머리 */}
         <g className={css.head}>
           <ellipse cx="112" cy="96" rx="58" ry="50" fill="#9EDB8F" stroke="#5E9B54" strokeWidth="4.5" />
-          <circle cx="84" cy="108" r="9" fill="#FF9AB0" opacity=".55" /><circle cx="140" cy="108" r="9" fill="#FF9AB0" opacity=".55" />
+          <Gloss x={84} y={66} w={16} h={7} /><Cheek cx={80} cy={110} rx={12} /><Cheek cx={144} cy={110} rx={12} />
           {sleep ? (
-            <><path d="M82 92 q9 7 18 0" stroke="#3B3651" strokeWidth="4" fill="none" strokeLinecap="round" /><path d="M124 92 q9 7 18 0" stroke="#3B3651" strokeWidth="4" fill="none" strokeLinecap="round" /></>
+            <><ArcEye cx={92} cy={92} r={9} up={false} /><ArcEye cx={132} cy={92} r={9} up={false} /></>
           ) : pose === 'wow' ? (
-            <><circle cx="92" cy="90" r="9" fill="#3B3651" /><circle cx="132" cy="90" r="9" fill="#3B3651" /><circle cx="95" cy="87" r="3" fill="#fff" /><circle cx="135" cy="87" r="3" fill="#fff" /></>
+            <><Eye cx={92} cy={90} r={10.5} /><Eye cx={132} cy={90} r={10.5} /></>
           ) : (
-            <g className={css.eyes}><ellipse cx="92" cy="90" rx="6.5" ry="8" fill="#3B3651" /><ellipse cx="132" cy="90" rx="6.5" ry="8" fill="#3B3651" /><circle cx="94" cy="87" r="2.5" fill="#fff" /><circle cx="134" cy="87" r="2.5" fill="#fff" /></g>
+            <g className={css.eyes}><Eye cx={92} cy={92} r={9} /><Eye cx={132} cy={92} r={9} /></g>
           )}
           {pose === 'talk' ? <ellipse className={css.mouthTalk} cx="112" cy="116" rx="10" ry="8" fill="#C9584A" />
             : pose === 'wow' ? <ellipse cx="112" cy="118" rx="8" ry="10" fill="#C9584A" />
-            : <path d="M98 112 q14 12 28 0" stroke="#3B3651" strokeWidth="4.5" fill="none" strokeLinecap="round" />}
+            : <path d="M100 114 q12 11 24 0" stroke="#7A2E3B" strokeWidth="4.5" fill="none" strokeLinecap="round" />}
           {/* 별무늬 잠옷 모자 */}
           <path d="M66 70 Q78 26 132 34 Q162 40 176 22 Q172 58 150 62 Q118 52 66 70Z" fill="#B9AEF0" stroke="#7F72C8" strokeWidth="4" strokeLinejoin="round" />
           <circle cx="178" cy="20" r="10" fill="#fff" stroke="#7F72C8" strokeWidth="3" />
