@@ -33,6 +33,41 @@ export type Settings = {
   buddyOn?: boolean
   /** 18차-B: 성까지 쓴 이름 — 따라 쓰기 「내 이름 쓰기」 (이 기기에만, 복사본이 localStorage 에서 직접 읽음) */
   fullNames?: Record<Role, string>
+  /** 19차: 따라 쓰기 「이름」 단계 낱말 (이 기기에만 — 비어 있으면 nameWordDefaults()) */
+  nameWords?: NameWord[]
+  /** 19차: 댄스파티 · 매직미러 */
+  danceSafety?: boolean
+  danceLyrics?: boolean
+  mirrorMin?: number
+  mirrorMission?: boolean
+}
+
+/** 19차: 이름 쓰기 낱말 — 누구 이름인지(아바타·칭찬 말) */
+export type NameWho = 'hyeong' | 'dong' | 'dad' | 'mom' | 'etc'
+export type NameWord = { w: string; who: NameWho }
+export const NAME_WHO: [NameWho, string][] = [['hyeong', '형'], ['dong', '동생'], ['dad', '아빠'], ['mom', '엄마'], ['etc', '기타']]
+/* 기본 낱말: 저장소에는 일반 낱말만. 실제 이름 목록은 빌드할 때 VITE_NAME_WORDS(「낱말:누구,낱말:누구」 — PC 는 .env.local,
+   배포는 GitHub 저장소 Secret NAME_WORDS)로 넣음 → 코드·커밋에는 이름이 없음 */
+const GENERIC_WORDS: NameWord[] = [{ w: '엄마', who: 'mom' }, { w: '아빠', who: 'dad' }, { w: '동생', who: 'dong' }, { w: '형아', who: 'hyeong' }]
+export function parseNameWords(raw: string | undefined): NameWord[] {
+  const out: NameWord[] = []
+  for (const part of String(raw ?? '').split(',')) {
+    const [w0, who0] = part.split(':')
+    const w = (w0 ?? '').replace(/[^가-힣]/g, '').slice(0, 6)
+    const k = (who0 ?? '').trim()
+    const who = NAME_WHO.some(([x]) => x === k) ? (k as NameWho) : 'etc'
+    if (w) out.push({ w, who })
+  }
+  return out
+}
+export const nameWordDefaults = (): NameWord[] => {
+  const env = parseNameWords(import.meta.env.VITE_NAME_WORDS as string | undefined)
+  return env.length ? env : GENERIC_WORDS
+}
+/** 지금 쓰는 이름 낱말 (부모가 고친 것 → 없으면 기본) */
+export const nameWordsOf = (s: Settings): NameWord[] => {
+  const mine = (s.nameWords ?? []).filter((x) => x.w.trim())
+  return mine.length ? mine : nameWordDefaults()
 }
 
 export const DEFAULT_NAMES: Record<Role, string> = { hyeong: '형', dong: '동생' }
@@ -58,6 +93,10 @@ export const DEFAULT_SETTINGS: Settings = {
   writeEveryMin: 10,
   buddyOn: true,
   fullNames: { hyeong: '', dong: '' },
+  danceSafety: true,
+  danceLyrics: false,
+  mirrorMin: 10,
+  mirrorMission: true,
 }
 
 /* 18차: 형제별 방 — 설정을 둘로 나눠 저장 (화면 코드는 지금처럼 settingsStore 하나만 봄)
@@ -109,3 +148,7 @@ export const roomTitle = (s: Settings, room: Role | null) => {
   const n = s.names[room]?.trim()
   return n ? `${n} 게임방` : room === 'dong' ? '아기 게임방' : '형아 게임방'
 }
+
+/* 19차: 1단계 복사본(따라 쓰기)이 이름 낱말을 물어보는 창구 */
+declare global { interface Window { ddNameWords?: () => NameWord[] } }
+if (typeof window !== 'undefined') window.ddNameWords = () => nameWordsOf(settingsStore.get())

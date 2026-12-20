@@ -11,7 +11,7 @@ export default function ParentStoryIlgi() {
   return (<><Ilgi /><Story /></>)
 }
 
-function Ilgi() {
+export function Ilgi() {
   const r = ilgiStore.use()
   const c = r.cfg
   const put = (p: Partial<typeof c>) => ilgiStore.patch({ cfg: { ...c, ...p } })
@@ -86,7 +86,7 @@ function Ilgi() {
 }
 
 const ACT_KO: Record<ActKind, string> = { name: '이름', english: '영어', number: '숫자' }
-function Story() {
+export function Story() {
   const r = storyStore.use()
   const age = ageOfRoom()
   const books = [...r.books].sort((a, b) => b.at - a.at)

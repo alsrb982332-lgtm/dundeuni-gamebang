@@ -39,7 +39,8 @@ export type Game = LegacyGame | ModuleGame
    동생 방 메인: 아기 공룡나라 · 동물 소리 놀이 · 상상도화지 · 괴물 그림판 · 쏙쏙 퍼즐 · 마음·습관 놀이 (모두 동생 모드) */
 export const GAMES: Game[] = [
   { id: 'dino', name: '든든 공룡나라', color: '#5DBB6B', kind: 'legacy', src: 'legacy/dino/index.html' },
-  { id: 'trace', name: '따라 쓰기 놀이', color: '#5C9FDA', kind: 'legacy', src: 'legacy/trace/index.html', rooms: ['hyeong'] },
+  /* 19차: 따라 쓰기는 두 방 모두 — 동생 방은 마음·습관 놀이 묶음 안에서 「📛 이름 쓰기」만 */
+  { id: 'trace', name: '따라 쓰기 놀이', color: '#5C9FDA', kind: 'legacy', src: 'legacy/trace/index.html', roomHost: { hyeong: null, dong: 'heart-hub' } },
   { id: 'blocks', name: '든든 블록 놀이', color: '#E58F3E', kind: 'legacy', src: 'legacy/blocks/index.html', rooms: ['hyeong'] },
   { id: 'english-town', name: '든든 영어 마을', color: '#4FB6C9', kind: 'module', component: lazy(() => import('./english-town')), rooms: ['hyeong'] },
   { id: 'hyeonga-rang', name: '상상 놀이', color: '#DE7BA8', kind: 'module', component: lazy(() => import('./hyeonga-rang')), art: 'sangsang-nori', wide: true, rooms: ['hyeong'] },

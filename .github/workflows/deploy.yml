@@ -32,6 +32,9 @@ jobs:
         continue-on-error: true
       - name: 빌드
         run: npm run build
+        env:
+          # 19차: 이름 쓰기 기본 낱말 (저장소 Settings → Secrets → NAME_WORDS, 코드에는 넣지 않음)
+          VITE_NAME_WORDS: ${{ secrets.NAME_WORDS }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

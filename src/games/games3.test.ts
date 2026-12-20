@@ -16,10 +16,11 @@ describe('게임 목록', () => {
     expect(mainGames('dong').map((g) => g.id)).toEqual(['dino', 'sound-quiz', 'sangsang-dohwaji', 'puzzle', 'monster-maker', 'heart-hub', 'storybook', 'maeum-ilgi'])
     expect(GAMES.find((g) => g.id === 'hyeonga-rang')?.name).toBe('상상 놀이')
     for (const id of ['sangsang-dohwaji', 'puzzle', 'monster-maker', 'sound-quiz']) expect(guestsOf('hyeonga-rang', 'hyeong').map((g) => g.id)).toContain(id)
-    expect(guestsOf('heart-hub', 'dong').map((g) => g.id).sort()).toEqual(['banjjak-habits', 'maeum-nalssi'])
+    expect(guestsOf('heart-hub', 'dong').map((g) => g.id).sort()).toEqual(['banjjak-habits', 'maeum-nalssi', 'trace'])
+    expect(guestsOf('heart-hub', 'hyeong').map((g) => g.id).sort()).toEqual(['banjjak-habits', 'maeum-nalssi'])
     expect(guestsOf('english-town', 'hyeong').map((g) => g.id)).toEqual(['alpha-monster'])
     expect(guestsOf('english-town', 'dong')).toEqual([])
-    for (const id of ['trace', 'blocks', 'english-town', 'hyeonga-rang', 'alpha-monster']) expect(inRoom(GAMES.find((g) => g.id === id)!, 'dong')).toBe(false)
+    for (const id of ['blocks', 'english-town', 'hyeonga-rang', 'alpha-monster']) expect(inRoom(GAMES.find((g) => g.id === id)!, 'dong')).toBe(false)
   })
 })
 
