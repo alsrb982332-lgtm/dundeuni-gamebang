@@ -5,7 +5,7 @@
    조각(몸·머리 장식·팔·다리·눈)을 <g class="dd-..."> 로 나눠 두어 CSS transform 으로 숨쉬기·깜빡임·손 흔들기 */
 
 export type DunStyle = 'jelly' | 'book' | 'toy'
-export type DunFace = 'happy' | 'joy' | 'surprise' | 'cheer' | 'think' | 'sleepy' | 'shy'
+export type DunFace = 'happy' | 'joy' | 'surprise' | 'cheer' | 'think' | 'sleepy' | 'shy' | 'sad'
 export type DunPose = 'stand' | 'wave' | 'hooray' | 'point' | 'jump' | 'sit'
 
 export const DUN_STYLES: { id: DunStyle; name: string; note: string }[] = [
@@ -87,14 +87,18 @@ function face(f: DunFace, p: Pal, id: string) {
     case 'cheer': return cheeks(1.1) + brow(2, -3) + eye(L, Y, { line }) + eye(R, Y, { line }) + openMouth
     case 'think': return cheeks(.9) + brow(-3, 1) + eye(L, Y, { dx: 3, dy: -4, line }) + eye(R, Y, { dx: 3, dy: -4, line }) + `<path d="M92 118Q100 115 108 119" fill="none" stroke="#7A2E3B" stroke-width="3.2" stroke-linecap="round"/>`
     case 'sleepy': return cheeks(1) + shut(L, Y + 2, false) + shut(R, Y + 2, false) + `<ellipse cx="100" cy="118" rx="4.5" ry="3.8" fill="#7A2E3B"/>`
+    case 'sad': return brow(-2, 3) + eye(L, Y, { dy: 2, line }) + eye(R, Y, { dy: 2, line }) + `<path d="M90 122Q100 114 110 122" fill="none" stroke="#7A2E3B" stroke-width="3.2" stroke-linecap="round"/><path d="M70 110q-4 7 0 10q4 -3 0 -10Z" fill="#9BD3FF" stroke="#5FA6DE" stroke-width="1.4"/>`
     case 'shy': return cheeks(1.35) + shut(L, Y + 2, true) + shut(R, Y + 2, true) + `<path d="M93 117Q96 120 100 117Q104 120 107 117" fill="none" stroke="#7A2E3B" stroke-width="3" stroke-linecap="round"/>`
     default: return cheeks() + eye(L, Y, { line }) + eye(R, Y, { line }) + `<path d="M90 113Q100 123 110 113" fill="none" stroke="#7A2E3B" stroke-width="3.4" stroke-linecap="round"/>`
   }
 }
 
+/* 아기 든든이: 머리 위 깨진 알껍질 모자 (동생 방) */
+const EGG = '<g transform="rotate(-8 100 30)"><path d="M58 40C58 6 80 -8 100 -8C120 -8 142 6 142 40L131 30L121 43L110 30L100 44L90 30L79 43L69 30Z" fill="#FFFDF4" stroke="#C9B98E" stroke-width="3.4" stroke-linejoin="round"/><ellipse cx="84" cy="12" rx="8" ry="5.5" fill="#F6E3B4"/><ellipse cx="116" cy="18" rx="5.5" ry="4" fill="#F6E3B4"/><path d="M72 8C76 2 82 -2 88 -3" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>'
+
 let seq = 0
 /** 든든이 SVG 속(내용)만 — viewBox="0 0 220 250". id 는 그라디언트 이름이 겹치지 않게 */
-export function dundeuniInner(o: { style?: DunStyle; face?: DunFace; pose?: DunPose; id?: string } = {}): string {
+export function dundeuniInner(o: { style?: DunStyle; face?: DunFace; pose?: DunPose; id?: string; baby?: boolean; still?: boolean } = {}): string {
   const st = o.style ?? 'jelly', f = o.face ?? 'happy'
   let pose = o.pose ?? 'stand'
   if (f === 'cheer' && pose === 'stand') pose = 'point' /* 응원 = 주먹 불끈 (한 팔 위로) */
@@ -125,7 +129,7 @@ export function dundeuniInner(o: { style?: DunStyle; face?: DunFace; pose?: DunP
   const extra = f === 'sleepy' ? `<text x="168" y="40" font-size="24" fill="#6F7FB0" font-family="sans-serif">z</text><text x="184" y="22" font-size="16" fill="#6F7FB0" font-family="sans-serif">z</text>`
     : f === 'think' ? `<circle cx="168" cy="44" r="5" fill="#fff" stroke="#B8C6D6" stroke-width="2"/><circle cx="182" cy="28" r="8" fill="#fff" stroke="#B8C6D6" stroke-width="2"/><text x="177" y="33" font-size="12" fill="#6F7FB0" font-family="sans-serif" font-weight="bold">?</text>`
     : f === 'surprise' ? `<path d="M40 36l-8-8M48 26l-2-10M30 50l-10-2" stroke="#FFB84D" stroke-width="3.4" stroke-linecap="round"/>` : ''
-  return `${defs(st, p, id)}${ground}<g class="dd-pose-${pose}" transform="translate(10 ${lift})"><g class="dd-breath">
+  const out = `${defs(st, p, id)}${ground}<g class="dd-pose-${pose}" transform="translate(10 ${lift})"><g class="dd-breath">
 <path d="${TAIL}" fill="${fill('b')}"${stroke}${wc}/>
 ${legs}
 <g class="dd-spikes"><path d="${SPIKE_FILL}" fill="${fill('sp')}"${p.spikeLine === 'none' ? '' : ` stroke="${p.spikeLine}" stroke-width="2.6" stroke-linejoin="round"`}/>${st === 'toy' ? '' : `<path d="${SPIKES}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".5"/>`}</g>
@@ -133,13 +137,14 @@ ${arm('l', 46, al)}
 <path class="dd-body" d="${BODY}" fill="${fill('b')}"${stroke}${wc}/>
 <path d="${BELLY}" fill="${fill('bl')}"${p.line === 'none' ? '' : ` stroke="${p.bellyShade}" stroke-width="2.4"`}${pen}/>
 ${gloss}
-<g class="dd-face">${face(f, p, id)}</g>
+<g class="dd-face">${face(f, p, id)}</g>${o.baby ? EGG : ''}
 ${arm('r', 154, armR)}
 </g></g>${extra}`
+  return o.still ? out.replace(/ class="dd-[a-z-]+"/g, '') : out
 }
 
 /** 완성된 <svg> 문자열 (art-preview·이미지 만들기용) */
-export function dundeuniSVG(o: { style?: DunStyle; face?: DunFace; pose?: DunPose; id?: string } = {}): string {
+export function dundeuniSVG(o: { style?: DunStyle; face?: DunFace; pose?: DunPose; id?: string; baby?: boolean; still?: boolean } = {}): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 250">${dundeuniInner(o)}</svg>`
 }
 

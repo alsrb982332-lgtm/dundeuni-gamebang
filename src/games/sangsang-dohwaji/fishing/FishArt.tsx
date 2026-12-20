@@ -27,7 +27,7 @@ export const HALF: Record<string, { w: number; h: number }> = {
 export const halfOf = (sp: string) => HALF[sp] ?? HALF.dongle
 
 const S = { stroke: O, strokeWidth: 5, strokeLinejoin: 'round' as const }
-const Eye = ({ x, y, r = 8 }: { x: number; y: number; r?: number }) => <g><circle cx={x} cy={y} r={r} fill={O} /><circle cx={x + r * 0.3} cy={y - r * 0.35} r={r * 0.35} fill="#fff" /></g>
+const Eye = ({ x, y, r = 8 }: { x: number; y: number; r?: number }) => <g><ellipse cx={x} cy={y} rx={r} ry={r * 1.15} fill="#2A2740" /><circle cx={x - r * 0.3} cy={y - r * 0.38} r={r * 0.4} fill="#fff" /><circle cx={x + r * 0.36} cy={y + r * 0.36} r={r * 0.18} fill="#fff" /></g>
 const Gloss = ({ x, y, rx, ry }: { x: number; y: number; rx: number; ry: number }) => <ellipse cx={x} cy={y} rx={rx} ry={ry} fill="#fff" opacity=".45" transform={`rotate(-18 ${x} ${y})`} />
 const Key = ({ x, y }: { x: number; y: number }) => (
   <g transform={`translate(${x} ${y})`}>

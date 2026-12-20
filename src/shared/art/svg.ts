@@ -1,7 +1,20 @@
 /* 든든이 시리즈 오리지널 그림 (SVG 문자열). 출처: legacy/maeum-nalssi/src/components/Art.tsx 를 복사해 나눔 (2026-11-22)
    React 없이도 쓸 수 있어서 기존 HTML 게임 복사본을 만드는 스크립트에서도 사용 */
 
+import { dundeuniInner, type DunFace, type DunStyle } from './characters/dundeuni'
+import { friendNew, softenStroke } from './characters/friends'
+
 export const OUT = '#3B3651'
+
+/* 19차 B 2단계: 새 그림체 (부모 설정 「든든이 그림체」 — old 면 예전 그림). main.tsx 가 설정을 읽어 setArtStyle */
+export type ArtStyle = DunStyle | 'old'
+let ART: ArtStyle = 'jelly'
+export const setArtStyle = (a: ArtStyle | undefined) => { ART = a ?? 'jelly' }
+export const artStyle = () => ART
+/** 카드·소품 그림 테두리를 채운 색의 진한 톤으로 (예전 그림이면 그대로) */
+export const soft = (svg: string) => (ART === 'old' ? svg : softenStroke(svg, OUT))
+const DUN_MOOD: Partial<Record<Mood, DunFace>> = { neutral: 'happy', happy: 'happy', joy: 'joy', surprised: 'surprise', sleepy: 'sleepy', sad: 'sad', scared: 'surprise', upset: 'sad', angry: 'think' }
+let dseq = 0
 const PUPIL = '#2A2440'
 const CHEEK = '#FF8AB8'
 
@@ -98,7 +111,9 @@ const groundShadow = (cx: number, cy: number, rx: number) => `<ellipse cx="${cx}
 
 /* ---------- 든든이 (초록 아기 공룡) ---------- */
 const DUN = { b: '#7DD08A', d: '#5BB56B', l: '#EAF9E0', h: '#FFC93C' }
-export function dundunSVG(mood: Mood = 'neutral', wave = false) {
+export function dundunSVG(mood: Mood = 'neutral', wave = false, baby = false) {
+  if (ART !== 'old') /* 새 든든이(220×250)를 예전 자리(200×160) 가운데에 */
+    return `<g transform="translate(${baby ? 34 : 30} ${baby ? 8 : 0}) scale(${baby ? 0.6 : 0.64})">${dundeuniInner({ style: ART, face: DUN_MOOD[mood] ?? 'happy', pose: wave ? 'wave' : 'stand', id: 'dg' + ++dseq, still: true, baby })}</g>`
   const p = DUN
   const o = shade(p.b, -0.55)
   const f = fillOf(p.b)
@@ -175,6 +190,7 @@ function adultExtras(k: AdultKind, c: Col, o: string) {
 export function friendSVG(kind: Kind, mood: Mood = 'neutral', color?: Col, wave = false) {
   const base: BaseKind = isAdult(kind) ? ADULT_BASE[kind] : kind
   const c = color || KIND_COLORS[kind]
+  if (ART !== 'old') return friendNew(base, isAdult(kind) ? kind : null, c, mood, wave, ART === 'toy' ? 'toy' : 'jelly')
   const o = shade(c.b, -0.52)
   const f = fillOf(c.b)
   let ears = ''

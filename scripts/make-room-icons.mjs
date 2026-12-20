@@ -13,25 +13,21 @@ const server = await createServer({ server: { middlewareMode: true }, appType: '
 const { dundunSVG } = await server.ssrLoadModule('/src/shared/art/svg.ts')
 await server.close()
 
-for (const s of ['192', '512', 'maskable-512']) fs.copyFileSync(`public/icons/icon-${s}.png`, `public/icons/hyeong-${s}.png`)
 
-/* 아기 든든이: 둥근 연노랑 바탕 + 든든이 + 머리 위 알껍질 모자 (지그재그 깨진 선, 작은 점무늬 없이 깨끗하게) */
-const shell = `
-  <path d="M -62 0 C -62 -58 -30 -92 0 -92 C 30 -92 62 -58 62 0 L 48 -16 L 34 2 L 18 -18 L 2 2 L -14 -18 L -30 2 L -46 -16 Z"
-        fill="#FFFDF4" stroke="#3B3651" stroke-width="7" stroke-linejoin="round"/>
-  <ellipse cx="-22" cy="-58" rx="10" ry="7" fill="#F6E3B4"/>
-  <ellipse cx="20" cy="-44" rx="7" ry="5" fill="#F6E3B4"/>`
-const icon = (pad) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  ${pad ? '<rect width="512" height="512" fill="#FFF0B3"/>' : '<rect x="0" y="0" width="512" height="512" rx="110" fill="#FFF0B3"/>'}
-  <circle cx="256" cy="300" r="${pad ? 150 : 190}" fill="#FFE380" opacity=".55"/>
-  <g transform="translate(256 ${pad ? 300 : 300}) scale(${pad ? 1.55 : 1.95}) translate(-100 -80)">
-    ${dundunSVG('joy', false)}
-    <g transform="translate(118 46) rotate(-8)">${shell}</g>
-  </g>
+/* 19차 B: 새 그림체 — 형 방 = 손 흔드는 든든이(민트 바탕), 동생 방 = 알껍질 모자 아기 든든이(연노랑 바탕) */
+const icon = (pad, baby) => {
+  const bg = baby ? '#FFF0B3' : '#DDF4E4', glow = baby ? '#FFE380' : '#B5E8C4'
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  ${pad ? `<rect width="512" height="512" fill="${bg}"/>` : `<rect width="512" height="512" rx="110" fill="${bg}"/>`}
+  <circle cx="256" cy="290" r="${pad ? 150 : 190}" fill="${glow}" opacity=".55"/>
+  <g transform="translate(256 ${pad ? 278 : 268}) scale(${pad ? 1.75 : 2.3}) translate(-100 -80)">${dundunSVG(baby ? 'joy' : 'happy', !baby, baby)}</g>
 </svg>`
+}
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ddicon-'))
-fs.writeFileSync(path.join(tmp, 'dong.svg'), icon(false))
-fs.writeFileSync(path.join(tmp, 'dong-mask.svg'), icon(true))
+fs.writeFileSync(path.join(tmp, 'dong.svg'), icon(false, true))
+fs.writeFileSync(path.join(tmp, 'dong-mask.svg'), icon(true, true))
+fs.writeFileSync(path.join(tmp, 'hyeong.svg'), icon(false, false))
+fs.writeFileSync(path.join(tmp, 'hyeong-mask.svg'), icon(true, false))
 
 /* 헤드리스 Edge 로 찍기 */
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
@@ -55,6 +51,9 @@ const shot = async (svgFile, size, out) => {
 await shot(path.join(tmp, 'dong.svg'), 192, 'public/icons/dong-192.png')
 await shot(path.join(tmp, 'dong.svg'), 512, 'public/icons/dong-512.png')
 await shot(path.join(tmp, 'dong-mask.svg'), 512, 'public/icons/dong-maskable-512.png')
+await shot(path.join(tmp, 'hyeong.svg'), 192, 'public/icons/hyeong-192.png')
+await shot(path.join(tmp, 'hyeong.svg'), 512, 'public/icons/hyeong-512.png')
+await shot(path.join(tmp, 'hyeong-mask.svg'), 512, 'public/icons/hyeong-maskable-512.png')
 p.kill()
 console.log('아이콘: public/icons/hyeong-*.png, dong-*.png')
 process.exit(0)

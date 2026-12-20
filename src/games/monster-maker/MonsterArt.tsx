@@ -1,6 +1,7 @@
 import { useId, type CSSProperties, type PointerEvent as RPE, type ReactNode } from 'react'
 import { PARTS, partOf, SLOTS, type Part, type Parts, type Pick, type Slot } from './logic'
 import css from './monster.module.css'
+import { artStyle } from '../../shared/art/svg'
 
 /* 괴물 그림 (오리지널 SVG) — 연결점(소켓) 방식으로 한 마리처럼 합치기
    좌표: 괴물 한 마리 = 가로 300 기준. 몸통 data 의 sockets(neck·hip·back)에 머리·다리·날개의 기준점(anchor)을 맞춤
@@ -23,6 +24,8 @@ export function mix(a: string, b: string, t: number) {
 }
 const lighten = (c: string, t = 0.45) => mix(c, '#ffffff', t)
 const darken = (c: string, t = 0.25) => mix(c, '#3b3651', t)
+/* 19차 B: 테두리는 몸 색의 진한 톤 (stroke=currentColor 에 svg 의 color 로 넣음) */
+export const lineOf = (c: string) => (artStyle() === 'old' ? OUT : mix(c, '#2A2740', 0.55))
 
 const DEFAULT_BODY = PARTS.body[0]
 
@@ -30,7 +33,7 @@ const DEFAULT_BODY = PARTS.body[0]
 function Head({ id, fill, uid }: { id: string; fill: string; uid: string }) {
   const f = `url(#${uid}-hg)`
   const eye = (x: number, y: number, r = 7) => (
-    <g className={css.eyes}><circle cx={x} cy={y} r={r} fill={OUT} /><circle cx={x + r * 0.35} cy={y - r * 0.35} r={r * 0.32} fill="#fff" /></g>
+    <g className={css.eyes}><ellipse cx={x} cy={y} rx={r} ry={r * 1.18} fill="#2A2740" /><circle cx={x - r * 0.32} cy={y - r * 0.4} r={r * 0.4} fill="#fff" /><circle cx={x + r * 0.36} cy={y + r * 0.38} r={r * 0.18} fill="#fff" /></g>
   )
   const cheeks = (y: number, dx: number) => (
     <><ellipse cx={-dx} cy={y} rx="9" ry="6" fill="#FF8AB8" opacity=".5" /><ellipse cx={dx} cy={y} rx="9" ry="6" fill="#FF8AB8" opacity=".5" /></>
@@ -39,55 +42,55 @@ function Head({ id, fill, uid }: { id: string; fill: string; uid: string }) {
     case 'dk': return ( /* 도깨비: 삐죽 머리카락 · 굵은 눈썹 · 웃는 입에 작은 송곳니 */
       <g>
         <g className={css.curlHair}>
-          <path d="M-46 -78 L-50 -118 L-30 -104 L-18 -140 L-2 -110 L12 -142 L22 -108 L40 -126 L46 -80 Z" fill="#8C7CC8" stroke={OUT} strokeWidth="4" strokeLinejoin="round" />
+          <path d="M-46 -78 L-50 -118 L-30 -104 L-18 -140 L-2 -110 L12 -142 L22 -108 L40 -126 L46 -80 Z" fill="#8C7CC8" stroke="currentColor" strokeWidth="4" strokeLinejoin="round" />
         </g>
-        <circle cx="0" cy="-56" r="56" fill={f} stroke={OUT} strokeWidth="4" />
-        <path d="M-34 -78 L-12 -84 M34 -78 L12 -84" stroke={OUT} strokeWidth="7" strokeLinecap="round" />
+        <circle cx="0" cy="-56" r="56" fill={f} stroke="currentColor" strokeWidth="4" />
+        <path d="M-34 -78 L-12 -84 M34 -78 L12 -84" stroke="currentColor" strokeWidth="7" strokeLinecap="round" />
         {eye(-21, -64, 8)}{eye(21, -64, 8)}
         <ellipse cx="0" cy="-48" rx="7" ry="5" fill={darken(fill, 0.2)} />
         {cheeks(-38, 38)}
-        <path d="M-28 -34 Q0 -6 28 -34 Q0 -24 -28 -34Z" fill="#E9849B" stroke={OUT} strokeWidth="3.5" strokeLinejoin="round" />
-        <path d="M-19 -24 L-14 -34 L-9 -23 Z M9 -23 L14 -34 L19 -24 Z" fill="#fff" stroke={OUT} strokeWidth="2.5" strokeLinejoin="round" />
+        <path d="M-28 -34 Q0 -6 28 -34 Q0 -24 -28 -34Z" fill="#E9849B" stroke="currentColor" strokeWidth="3.5" strokeLinejoin="round" />
+        <path d="M-19 -24 L-14 -34 L-9 -23 Z M9 -23 L14 -34 L19 -24 Z" fill="#fff" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />
       </g>
     )
     case 'cy': return ( /* 외눈박이 */
       <g>
-        <circle cx="0" cy="-58" r="58" fill={f} stroke={OUT} strokeWidth="4" />
+        <circle cx="0" cy="-58" r="58" fill={f} stroke="currentColor" strokeWidth="4" />
         <g className={css.blinkEye}>
-          <path d="M-15 -90 l-7 -11 M0 -94 v-12 M15 -90 l7 -11" stroke={OUT} strokeWidth="3.5" strokeLinecap="round" />
-          <circle cx="0" cy="-66" r="27" fill="#fff" stroke={OUT} strokeWidth="3.5" />
-          <circle cx="3" cy="-62" r="13" fill={OUT} /><circle cx="8" cy="-67" r="4.5" fill="#fff" />
+          <path d="M-15 -90 l-7 -11 M0 -94 v-12 M15 -90 l7 -11" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
+          <circle cx="0" cy="-66" r="27" fill="#fff" stroke="currentColor" strokeWidth="3.5" />
+          <circle cx="3" cy="-62" r="13" fill="#2A2740" /><circle cx="-2" cy="-67" r="5.2" fill="#fff" /><circle cx="8" cy="-57" r="2.4" fill="#fff" />
         </g>
         {cheeks(-34, 36)}
-        <path d="M-14 -24 Q0 -12 14 -24" fill="none" stroke={OUT} strokeWidth="3.5" strokeLinecap="round" />
+        <path d="M-14 -24 Q0 -12 14 -24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
       </g>
     )
     case 'dn': return ( /* 공룡: 등 가시 · 큰 주둥이 · 콧구멍 · 작은 이빨 */
       <g>
         {[[-26, -92, -118], [0, -100, -130], [26, -92, -118]].map(([x, b, t], i) => (
-          <path key={i} d={`M${x - 14} ${b} L${x} ${t} L${x + 14} ${b} Z`} fill="#FFB27A" stroke={OUT} strokeWidth="3.5" strokeLinejoin="round" />
+          <path key={i} d={`M${x - 14} ${b} L${x} ${t} L${x + 14} ${b} Z`} fill="#FFB27A" stroke="currentColor" strokeWidth="3.5" strokeLinejoin="round" />
         ))}
-        <path d="M-54 -14 Q-64 -70 -40 -98 Q0 -122 40 -98 Q64 -70 54 -14 Q0 6 -54 -14Z" fill={f} stroke={OUT} strokeWidth="4" strokeLinejoin="round" />
+        <path d="M-54 -14 Q-64 -70 -40 -98 Q0 -122 40 -98 Q64 -70 54 -14 Q0 6 -54 -14Z" fill={f} stroke="currentColor" strokeWidth="4" strokeLinejoin="round" />
         <ellipse cx="0" cy="-32" rx="40" ry="20" fill={lighten(fill, 0.35)} />
         {eye(-24, -74, 8)}{eye(24, -74, 8)}
         <ellipse cx="-10" cy="-46" rx="4" ry="3" fill={OUT} opacity=".6" /><ellipse cx="10" cy="-46" rx="4" ry="3" fill={OUT} opacity=".6" />
         {cheeks(-50, 42)}
         <g className={css.yawnMouth}>
-          <path d="M-30 -30 Q0 -12 30 -30" fill="none" stroke={OUT} strokeWidth="3.5" strokeLinecap="round" />
-          <path d="M-22 -25 L-18 -17 L-14 -23 Z M14 -23 L18 -17 L22 -25 Z" fill="#fff" stroke={OUT} strokeWidth="2" strokeLinejoin="round" />
+          <path d="M-30 -30 Q0 -12 30 -30" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
+          <path d="M-22 -25 L-18 -17 L-14 -23 Z M14 -23 L18 -17 L22 -25 Z" fill="#fff" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
         </g>
       </g>
     )
     default: return ( /* li 사자: 갈기 · 귀 · 주둥이 */
       <g>
-        <g className={css.curlHair}><path d={scallop(0, -58, 60, 60, 14, 14)} fill="#F2B261" stroke={OUT} strokeWidth="4" strokeLinejoin="round" /></g>
-        {[-1, 1].map((s) => <g key={s}><circle cx={s * 32} cy="-92" r="12" fill={f} stroke={OUT} strokeWidth="3.5" /><circle cx={s * 32} cy="-92" r="5.5" fill="#F4A7C0" /></g>)}
-        <circle cx="0" cy="-56" r="44" fill={f} stroke={OUT} strokeWidth="4" />
+        <g className={css.curlHair}><path d={scallop(0, -58, 60, 60, 14, 14)} fill="#F2B261" stroke="currentColor" strokeWidth="4" strokeLinejoin="round" /></g>
+        {[-1, 1].map((s) => <g key={s}><circle cx={s * 32} cy="-92" r="12" fill={f} stroke="currentColor" strokeWidth="3.5" /><circle cx={s * 32} cy="-92" r="5.5" fill="#F4A7C0" /></g>)}
+        <circle cx="0" cy="-56" r="44" fill={f} stroke="currentColor" strokeWidth="4" />
         {eye(-16, -66, 7)}{eye(16, -66, 7)}
         <ellipse cx="-10" cy="-38" rx="13" ry="10" fill={lighten(fill, 0.5)} /><ellipse cx="10" cy="-38" rx="13" ry="10" fill={lighten(fill, 0.5)} />
         {[[-14, -40], [-8, -34], [8, -34], [14, -40]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="1.8" fill={OUT} opacity=".6" />)}
-        <path d="M-9 -52 L9 -52 L0 -43 Z" fill="#E9849B" stroke={OUT} strokeWidth="2.5" strokeLinejoin="round" />
-        <path d="M0 -43 v5 M-9 -32 Q-4 -28 0 -38 Q4 -28 9 -32" fill="none" stroke={OUT} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M-9 -52 L9 -52 L0 -43 Z" fill="#E9849B" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />
+        <path d="M0 -43 v5 M-9 -32 Q-4 -28 0 -38 Q4 -28 9 -32" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
       </g>
     )
   }
@@ -111,24 +114,24 @@ function Body({ part, fill }: { part: Part; fill: string }) {
   switch (part.id) {
     case '1': return (
       <g>
-        <ellipse cx="150" cy="234" rx="86" ry="90" fill={fill} fillOpacity=".92" stroke={OUT} strokeWidth="4" />
+        <ellipse cx="150" cy="234" rx="86" ry="90" fill={fill} fillOpacity=".92" stroke="currentColor" strokeWidth="4" />
         <ellipse cx="118" cy="196" rx="22" ry="34" fill="#fff" opacity=".45" transform="rotate(20 118 196)" />
         {[[176, 214, 9], [190, 252, 6], [140, 270, 7], [164, 286, 5], [116, 244, 5]].map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} fill="#fff" fillOpacity=".55" stroke="#fff" strokeWidth="2" />)}
       </g>
     )
     case '2': return (
       <g>
-        <path d={scallop(150, 234, 82, 84, 16, 13)} fill={fill} stroke={OUT} strokeWidth="4" strokeLinejoin="round" />
+        <path d={scallop(150, 234, 82, 84, 16, 13)} fill={fill} stroke="currentColor" strokeWidth="4" strokeLinejoin="round" />
         <path d={scallop(150, 246, 46, 46, 10, 7)} fill={lighten(fill, 0.4)} />
         {[[120, 200], [180, 206], [150, 190]].map(([x, y], i) => <path key={i} d={`M${x} ${y} q6 -8 12 0`} fill="none" stroke={darken(fill, 0.25)} strokeWidth="3" strokeLinecap="round" />)}
       </g>
     )
     case '3': return (
       <g>
-        <ellipse cx="150" cy="234" rx="86" ry="90" fill={fill} stroke={OUT} strokeWidth="4" />
+        <ellipse cx="150" cy="234" rx="86" ry="90" fill={fill} stroke="currentColor" strokeWidth="4" />
         {[-52, -18, 18, 52].map((dx, i) => <path key={i} d={`M${150 + dx * 0.55} 148 Q${150 + dx * 1.25} 234 ${150 + dx * 0.55} 320`} fill="none" stroke={darken(fill, 0.22)} strokeWidth="7" strokeLinecap="round" opacity=".7" />)}
         <ellipse cx="150" cy="250" rx="60" ry="60" fill="#FF9EA8" stroke="#F3F8E3" strokeWidth="8" />
-        <ellipse cx="150" cy="250" rx="64" ry="64" fill="none" stroke={OUT} strokeWidth="2.5" opacity=".5" />
+        <ellipse cx="150" cy="250" rx="64" ry="64" fill="none" stroke="currentColor" strokeWidth="2.5" opacity=".5" />
         {[[130, 230], [160, 222], [176, 248], [122, 258], [150, 272], [168, 280], [140, 248]].map(([x, y], i) => <ellipse key={i} cx={x} cy={y} rx="3.4" ry="5.5" fill={OUT} transform={`rotate(${i * 25 - 60} ${x} ${y})`} />)}
       </g>
     )
@@ -136,7 +139,7 @@ function Body({ part, fill }: { part: Part; fill: string }) {
       const belly = [214, 238, 262, 286].map((y) => { const w = 48 * Math.sqrt(Math.max(0, 1 - ((y - 254) / 62) ** 2)); return { y, w } })
       return (
         <g>
-          <ellipse cx="150" cy="234" rx="86" ry="90" fill={fill} stroke={OUT} strokeWidth="4" />
+          <ellipse cx="150" cy="234" rx="86" ry="90" fill={fill} stroke="currentColor" strokeWidth="4" />
           <ellipse cx="150" cy="254" rx="50" ry="64" fill={lighten(fill, 0.5)} />
           {belly.map(({ y, w }, i) => <path key={i} d={`M${150 - w} ${y} Q150 ${y + 7} ${150 + w} ${y}`} fill="none" stroke={darken(fill, 0.18)} strokeWidth="3" strokeLinecap="round" />)}
           {[[96, 196], [118, 176], [182, 176], [204, 196], [86, 226], [214, 226], [90, 258], [210, 258], [102, 288], [198, 288], [150, 166]].map(([x, y], i) => (
@@ -152,15 +155,15 @@ function Body({ part, fill }: { part: Part; fill: string }) {
 function Seam({ kind, x, y, w, fill }: { kind?: string; x: number; y: number; w: number; fill: string }) {
   if (kind === 'fur') {
     const n = Math.max(5, Math.round(w / 20))
-    return <g>{Array.from({ length: n }, (_, i) => <circle key={i} cx={x - w / 2 + (i + 0.5) * (w / n)} cy={y + (i % 2 ? 2 : -2)} r={w / n / 1.55} fill={lighten(fill, 0.2)} stroke={OUT} strokeWidth="3" />)}</g>
+    return <g>{Array.from({ length: n }, (_, i) => <circle key={i} cx={x - w / 2 + (i + 0.5) * (w / n)} cy={y + (i % 2 ? 2 : -2)} r={w / n / 1.55} fill={lighten(fill, 0.2)} stroke="currentColor" strokeWidth="3" />)}</g>
   }
   if (kind === 'melon') return (
     <g>
-      <rect x={x - w / 2} y={y - 9} width={w} height="18" rx="9" fill="#5FB65E" stroke={OUT} strokeWidth="3" />
+      <rect x={x - w / 2} y={y - 9} width={w} height="18" rx="9" fill="#5FB65E" stroke="currentColor" strokeWidth="3" />
       {Array.from({ length: 5 }, (_, i) => <path key={i} d={`M${x - w / 2 + 10 + i * ((w - 20) / 4)} ${y - 6} v12`} stroke="#B9E6A8" strokeWidth="4" strokeLinecap="round" />)}
     </g>
   )
-  return <rect x={x - w / 2} y={y - 10} width={w} height="20" rx="10" fill={lighten(fill, 0.35)} fillOpacity=".95" stroke={OUT} strokeWidth="3" />
+  return <rect x={x - w / 2} y={y - 10} width={w} height="20" rx="10" fill={lighten(fill, 0.35)} fillOpacity=".95" stroke="currentColor" strokeWidth="3" />
 }
 
 /* ---------------- 다리 5종 (기준점 = 위 가운데, 발끝은 +x 쪽) ---------------- */
@@ -170,9 +173,9 @@ function Leg({ id, color }: { id: string; color: string }) {
       const coil = 'M0 -4 C16 2 16 12 0 15 C-16 18 -16 28 0 31 C16 34 16 44 0 47 C-16 50 -16 58 0 60'
       return (
         <g>
-          <path d={coil} fill="none" stroke={OUT} strokeWidth="11" strokeLinecap="round" />
+          <path d={coil} fill="none" stroke="currentColor" strokeWidth="11" strokeLinecap="round" />
           <path d={coil} fill="none" stroke="#C3CCEB" strokeWidth="6" strokeLinecap="round" />
-          <ellipse cx="0" cy="68" rx="23" ry="11" fill={color} stroke={OUT} strokeWidth="3.5" />
+          <ellipse cx="0" cy="68" rx="23" ry="11" fill={color} stroke="currentColor" strokeWidth="3.5" />
         </g>
       )
     }
@@ -180,34 +183,34 @@ function Leg({ id, color }: { id: string; color: string }) {
       const toes = 'M0 52 L-15 66 M0 52 L2 70 M0 52 L18 64 M0 52 L-6 44'
       return (
         <g>
-          <path d="M0 0 L0 52" stroke={OUT} strokeWidth="11" strokeLinecap="round" />
+          <path d="M0 0 L0 52" stroke="currentColor" strokeWidth="11" strokeLinecap="round" />
           <path d="M0 0 L0 52" stroke={color} strokeWidth="5.5" strokeLinecap="round" />
-          <path d={toes} stroke={OUT} strokeWidth="9" strokeLinecap="round" fill="none" />
+          <path d={toes} stroke="currentColor" strokeWidth="9" strokeLinecap="round" fill="none" />
           <path d={toes} stroke={color} strokeWidth="4" strokeLinecap="round" fill="none" />
-          <ellipse cx="0" cy="4" rx="17" ry="13" fill="#E3C59E" stroke={OUT} strokeWidth="3.5" />
+          <ellipse cx="0" cy="4" rx="17" ry="13" fill="#E3C59E" stroke="currentColor" strokeWidth="3.5" />
         </g>
       )
     }
     case 'el': return ( /* 코끼리: 굵은 기둥 + 하얀 발톱 */
       <g>
-        <path d="M-20 -4 L-22 56 Q-22 66 -12 66 L12 66 Q22 66 22 56 L20 -4Z" fill={color} stroke={OUT} strokeWidth="3.5" strokeLinejoin="round" />
+        <path d="M-20 -4 L-22 56 Q-22 66 -12 66 L12 66 Q22 66 22 56 L20 -4Z" fill={color} stroke="currentColor" strokeWidth="3.5" strokeLinejoin="round" />
         <path d="M-12 18 q12 5 24 0 M-12 30 q12 5 24 0" fill="none" stroke={darken(color, 0.2)} strokeWidth="2.5" strokeLinecap="round" />
-        {[-12, 0, 12].map((x) => <path key={x} d={`M${x - 6} 66 Q${x - 6} 56 ${x} 56 Q${x + 6} 56 ${x + 6} 66Z`} fill="#FFF8EE" stroke={OUT} strokeWidth="2.5" strokeLinejoin="round" />)}
+        {[-12, 0, 12].map((x) => <path key={x} d={`M${x - 6} 66 Q${x - 6} 56 ${x} 56 Q${x + 6} 56 ${x + 6} 66Z`} fill="#FFF8EE" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />)}
       </g>
     )
     case 'dn': return ( /* 공룡: 굵은 허벅지 + 발톱 셋 + 점무늬 */
       <g>
-        <path d="M-18 -4 Q-32 24 -12 42 L-12 54 L18 54 L14 42 Q32 22 18 -4Z" fill={color} stroke={OUT} strokeWidth="3.5" strokeLinejoin="round" />
-        <path d="M-22 66 Q-24 50 -8 50 L18 50 Q32 52 30 66Z" fill={color} stroke={OUT} strokeWidth="3.5" strokeLinejoin="round" />
-        {[-14, 4, 22].map((x) => <path key={x} d={`M${x - 5} 65 L${x} 75 L${x + 5} 65Z`} fill="#fff" stroke={OUT} strokeWidth="2.5" strokeLinejoin="round" />)}
+        <path d="M-18 -4 Q-32 24 -12 42 L-12 54 L18 54 L14 42 Q32 22 18 -4Z" fill={color} stroke="currentColor" strokeWidth="3.5" strokeLinejoin="round" />
+        <path d="M-22 66 Q-24 50 -8 50 L18 50 Q32 52 30 66Z" fill={color} stroke="currentColor" strokeWidth="3.5" strokeLinejoin="round" />
+        {[-14, 4, 22].map((x) => <path key={x} d={`M${x - 5} 65 L${x} 75 L${x + 5} 65Z`} fill="#fff" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />)}
         <circle cx="-4" cy="14" r="4.5" fill={darken(color, 0.2)} /><circle cx="8" cy="28" r="3.5" fill={darken(color, 0.2)} />
       </g>
     )
     default: return ( /* hu 사람: 다리 + 양말 + 운동화 */
       <g>
-        <rect x="-9" y="-4" width="18" height="48" rx="8" fill="#FFD9B8" stroke={OUT} strokeWidth="3.5" />
-        <rect x="-11" y="32" width="22" height="12" rx="5" fill="#fff" stroke={OUT} strokeWidth="2.5" />
-        <path d="M-14 46 Q-16 62 -6 63 L26 63 Q35 63 33 54 Q30 46 14 46 Z" fill={color} stroke={OUT} strokeWidth="3.5" strokeLinejoin="round" />
+        <rect x="-9" y="-4" width="18" height="48" rx="8" fill="#FFD9B8" stroke="currentColor" strokeWidth="3.5" />
+        <rect x="-11" y="32" width="22" height="12" rx="5" fill="#fff" stroke="currentColor" strokeWidth="2.5" />
+        <path d="M-14 46 Q-16 62 -6 63 L26 63 Q35 63 33 54 Q30 46 14 46 Z" fill={color} stroke="currentColor" strokeWidth="3.5" strokeLinejoin="round" />
         <path d="M-10 63 L30 63" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
         <circle cx="12" cy="52" r="2.5" fill="#fff" />
       </g>
@@ -220,38 +223,38 @@ function Arm({ id, color }: { id: string; color: string }) {
   switch (id) {
     case 'bug': return ( /* 곤충: 마디 팔 + 갈고리 */
       <g>
-        <path d="M14 0 L-34 -28 L-60 6" fill="none" stroke={OUT} strokeWidth="13" strokeLinejoin="round" strokeLinecap="round" />
+        <path d="M14 0 L-34 -28 L-60 6" fill="none" stroke="currentColor" strokeWidth="13" strokeLinejoin="round" strokeLinecap="round" />
         <path d="M14 0 L-34 -28 L-60 6" fill="none" stroke={color} strokeWidth="7" strokeLinejoin="round" strokeLinecap="round" />
-        <circle cx="-34" cy="-28" r="7" fill={color} stroke={OUT} strokeWidth="3" />
-        <path d="M-60 6 q-14 0 -16 12 M-60 6 q2 12 -4 18" fill="none" stroke={OUT} strokeWidth="5" strokeLinecap="round" />
+        <circle cx="-34" cy="-28" r="7" fill={color} stroke="currentColor" strokeWidth="3" />
+        <path d="M-60 6 q-14 0 -16 12 M-60 6 q2 12 -4 18" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
       </g>
     )
     case 'mk': return ( /* 원숭이: 길고 털 난 팔 + 손 */
       <g>
-        <path d="M14 0 Q-48 -16 -60 44" fill="none" stroke={OUT} strokeWidth="24" strokeLinecap="round" />
+        <path d="M14 0 Q-48 -16 -60 44" fill="none" stroke="currentColor" strokeWidth="24" strokeLinecap="round" />
         <path d="M14 0 Q-48 -16 -60 44" fill="none" stroke={color} strokeWidth="16" strokeLinecap="round" />
         <path d="M-30 -8 l-4 -6 M-46 0 l-6 -4" stroke={darken(color, 0.2)} strokeWidth="3" strokeLinecap="round" />
-        <ellipse cx="-60" cy="54" rx="14" ry="12" fill="#F3D3B0" stroke={OUT} strokeWidth="3.5" />
-        <path d="M-68 62 v5 M-60 64 v6 M-52 62 v5" stroke={OUT} strokeWidth="3" strokeLinecap="round" />
+        <ellipse cx="-60" cy="54" rx="14" ry="12" fill="#F3D3B0" stroke="currentColor" strokeWidth="3.5" />
+        <path d="M-68 62 v5 M-60 64 v6 M-52 62 v5" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
       </g>
     )
     case 'hu': return ( /* 사람: 반팔 소매 + 손 흔드는 팔 */
       <g>
-        <path d="M14 0 Q-30 4 -46 -34" fill="none" stroke={OUT} strokeWidth="20" strokeLinecap="round" />
+        <path d="M14 0 Q-30 4 -46 -34" fill="none" stroke="currentColor" strokeWidth="20" strokeLinecap="round" />
         <path d="M14 0 Q-30 4 -46 -34" fill="none" stroke="#FFD9B8" strokeWidth="13" strokeLinecap="round" />
-        <path d="M14 0 L-16 -1" stroke={OUT} strokeWidth="28" strokeLinecap="round" />
+        <path d="M14 0 L-16 -1" stroke="currentColor" strokeWidth="28" strokeLinecap="round" />
         <path d="M14 0 L-16 -1" stroke={color} strokeWidth="21" strokeLinecap="round" />
-        <ellipse cx="-38" cy="-46" rx="5" ry="8" transform="rotate(30 -38 -46)" fill="#FFD9B8" stroke={OUT} strokeWidth="3" />
-        <circle cx="-50" cy="-44" r="13" fill="#FFD9B8" stroke={OUT} strokeWidth="3.5" />
+        <ellipse cx="-38" cy="-46" rx="5" ry="8" transform="rotate(30 -38 -46)" fill="#FFD9B8" stroke="currentColor" strokeWidth="3" />
+        <circle cx="-50" cy="-44" r="13" fill="#FFD9B8" stroke="currentColor" strokeWidth="3.5" />
       </g>
     )
     default: return ( /* cr 집게 */
       <g>
-        <path d="M14 0 L-36 -6" stroke={OUT} strokeWidth="16" strokeLinecap="round" />
+        <path d="M14 0 L-36 -6" stroke="currentColor" strokeWidth="16" strokeLinecap="round" />
         <path d="M14 0 L-36 -6" stroke={color} strokeWidth="10" strokeLinecap="round" />
-        <path d="M-40 -2 Q-62 20 -84 8 Q-68 4 -56 -6Z" fill={color} stroke={OUT} strokeWidth="3.5" strokeLinejoin="round" />
-        <g className={css.pincer}><path d="M-40 -10 Q-60 -46 -86 -32 Q-70 -26 -56 -14Z" fill={color} stroke={OUT} strokeWidth="3.5" strokeLinejoin="round" /></g>
-        <circle cx="-38" cy="-6" r="9" fill={color} stroke={OUT} strokeWidth="3" />
+        <path d="M-40 -2 Q-62 20 -84 8 Q-68 4 -56 -6Z" fill={color} stroke="currentColor" strokeWidth="3.5" strokeLinejoin="round" />
+        <g className={css.pincer}><path d="M-40 -10 Q-60 -46 -86 -32 Q-70 -26 -56 -14Z" fill={color} stroke="currentColor" strokeWidth="3.5" strokeLinejoin="round" /></g>
+        <circle cx="-38" cy="-6" r="9" fill={color} stroke="currentColor" strokeWidth="3" />
       </g>
     )
   }
@@ -264,31 +267,31 @@ function Wing({ id, color }: { id: string; color: string }) {
       <g>
         {[3, 2, 1, 0].map((i) => {
           const cx = -104 + i * 8, cy = -56 + i * 24
-          return <ellipse key={i} cx={cx} cy={cy} rx={54 - i * 7} ry="15" transform={`rotate(${-26 + i * 16} ${cx} ${cy})`} fill={i % 2 ? color : lighten(color, 0.4)} stroke={OUT} strokeWidth="3.5" />
+          return <ellipse key={i} cx={cx} cy={cy} rx={54 - i * 7} ry="15" transform={`rotate(${-26 + i * 16} ${cx} ${cy})`} fill={i % 2 ? color : lighten(color, 0.4)} stroke="currentColor" strokeWidth="3.5" />
         })}
-        <path d="M-36 -34 Q-80 -92 -128 -78 Q-104 -40 -46 6Z" fill={lighten(color, 0.55)} stroke={OUT} strokeWidth="3.5" strokeLinejoin="round" />
+        <path d="M-36 -34 Q-80 -92 -128 -78 Q-104 -40 -46 6Z" fill={lighten(color, 0.55)} stroke="currentColor" strokeWidth="3.5" strokeLinejoin="round" />
       </g>
     )
     case 'bug': return ( /* 곤충(잠자리): 투명한 날개 두 장 + 날개맥 */
       <g>
-        <ellipse cx="-96" cy="-48" rx="70" ry="22" transform="rotate(22 -96 -48)" fill={color} fillOpacity=".8" stroke={OUT} strokeWidth="3.5" />
-        <ellipse cx="-86" cy="4" rx="56" ry="18" transform="rotate(-14 -86 4)" fill={color} fillOpacity=".8" stroke={OUT} strokeWidth="3.5" />
+        <ellipse cx="-96" cy="-48" rx="70" ry="22" transform="rotate(22 -96 -48)" fill={color} fillOpacity=".8" stroke="currentColor" strokeWidth="3.5" />
+        <ellipse cx="-86" cy="4" rx="56" ry="18" transform="rotate(-14 -86 4)" fill={color} fillOpacity=".8" stroke="currentColor" strokeWidth="3.5" />
         <path d="M-38 -26 L-150 -70 M-70 -38 l-10 14 M-100 -50 l-8 14 M-128 -61 l-6 12 M-38 -8 L-132 16 M-70 -4 l-6 12 M-100 4 l-4 11" fill="none" stroke="#8FB8D8" strokeWidth="2.5" strokeLinecap="round" />
         <ellipse cx="-120" cy="-66" rx="12" ry="5" transform="rotate(22 -120 -66)" fill="#fff" opacity=".7" />
       </g>
     )
     case 'dn': return ( /* 공룡(익룡): 뼈대 하나 + 가죽 막 */
       <g>
-        <path d="M-30 -20 L-100 -78 L-170 -60 Q-140 -40 -130 -10 Q-96 -14 -84 16 Q-56 10 -30 30Z" fill={color} stroke={OUT} strokeWidth="3.5" strokeLinejoin="round" />
+        <path d="M-30 -20 L-100 -78 L-170 -60 Q-140 -40 -130 -10 Q-96 -14 -84 16 Q-56 10 -30 30Z" fill={color} stroke="currentColor" strokeWidth="3.5" strokeLinejoin="round" />
         <path d="M-30 -20 L-100 -78 L-170 -60" fill="none" stroke={darken(color, 0.3)} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M-100 -78 q-2 -12 8 -16" fill="none" stroke={OUT} strokeWidth="4" strokeLinecap="round" />
+        <path d="M-100 -78 q-2 -12 8 -16" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
       </g>
     )
     default: return ( /* bat 박쥐: 손가락 뼈 + 물결 막 */
       <g>
-        <path d="M-30 -24 L-80 -62 L-160 -72 Q-150 -34 -168 -8 Q-140 -6 -138 24 Q-110 14 -96 38 Q-70 18 -30 24Z" fill={color} stroke={OUT} strokeWidth="3.5" strokeLinejoin="round" />
+        <path d="M-30 -24 L-80 -62 L-160 -72 Q-150 -34 -168 -8 Q-140 -6 -138 24 Q-110 14 -96 38 Q-70 18 -30 24Z" fill={color} stroke="currentColor" strokeWidth="3.5" strokeLinejoin="round" />
         <path d="M-30 -24 L-80 -62 L-160 -72 M-80 -62 L-168 -8 M-80 -62 L-138 24 M-80 -62 L-96 38" fill="none" stroke={darken(color, 0.3)} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M-80 -62 q-4 -12 6 -16" fill="none" stroke={OUT} strokeWidth="4" strokeLinecap="round" />
+        <path d="M-80 -62 q-4 -12 6 -16" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
       </g>
     )
   }
@@ -300,15 +303,15 @@ function Horn({ id, color, uid }: { id: string; color: string; uid: string }) {
     case 'rb': {
       const h = (s: number) => (
         <g key={s} transform={`translate(${s * 26} 6) rotate(${s * 14})`}>
-          <path d="M-12 2 Q-10 -36 0 -44 Q10 -36 12 2 Z" fill={`url(#${uid}-rb)`} stroke={OUT} strokeWidth="3.5" strokeLinejoin="round" />
-          <circle cx="0" cy="-42" r="5" fill="#fff" stroke={OUT} strokeWidth="2.5" />
+          <path d="M-12 2 Q-10 -36 0 -44 Q10 -36 12 2 Z" fill={`url(#${uid}-rb)`} stroke="currentColor" strokeWidth="3.5" strokeLinejoin="round" />
+          <circle cx="0" cy="-42" r="5" fill="#fff" stroke="currentColor" strokeWidth="2.5" />
         </g>
       )
       return <g>{h(-1)}{h(1)}</g>
     }
     case 'dk': return ( /* 도깨비 뿔: 가운데 큰 뿔 하나 */
       <g className={css.hornShine}>
-        <path d="M-17 8 Q-14 -34 0 -54 Q14 -34 17 8Z" fill={color} stroke={OUT} strokeWidth="3.5" strokeLinejoin="round" />
+        <path d="M-17 8 Q-14 -34 0 -54 Q14 -34 17 8Z" fill={color} stroke="currentColor" strokeWidth="3.5" strokeLinejoin="round" />
         <path d="M-14 -8 Q0 -2 14 -8 M-10 -28 Q0 -23 10 -28" fill="none" stroke="#F2B84B" strokeWidth="4" strokeLinecap="round" />
       </g>
     )
@@ -316,8 +319,8 @@ function Horn({ id, color, uid }: { id: string; color: string; uid: string }) {
       <g>
         {[-1, 1].map((s) => (
           <g key={s} className={css.antenna}>
-            <path d={`M${s * 12} 8 Q${s * 38} -22 ${s * 24} -46`} fill="none" stroke={OUT} strokeWidth="5" strokeLinecap="round" />
-            <circle cx={s * 24} cy="-52" r="10" fill={color} stroke={OUT} strokeWidth="3.5" />
+            <path d={`M${s * 12} 8 Q${s * 38} -22 ${s * 24} -46`} fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+            <circle cx={s * 24} cy="-52" r="10" fill={color} stroke="currentColor" strokeWidth="3.5" />
             <circle cx={s * 24 - 3} cy="-55" r="3" fill="#fff" />
           </g>
         ))}
@@ -327,7 +330,7 @@ function Horn({ id, color, uid }: { id: string; color: string; uid: string }) {
       const d = (s: number) => `M${s * 16} 8 Q${s * 22} -20 ${s * 40} -46 M${s * 25} -14 L${s * 46} -20 M${s * 32} -32 L${s * 24} -54`
       return (
         <g className={css.hornShine}>
-          {[-1, 1].map((s) => <g key={s}><path d={d(s)} fill="none" stroke={OUT} strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" /><path d={d(s)} fill="none" stroke={color} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" /></g>)}
+          {[-1, 1].map((s) => <g key={s}><path d={d(s)} fill="none" stroke="currentColor" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" /><path d={d(s)} fill="none" stroke={color} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" /></g>)}
         </g>
       )
     }
@@ -389,7 +392,7 @@ export function Monster({ pick, color, phase = 'idle', fx = {}, ghost = false, f
   const fxCls = SLOTS.map((s) => fx[s] && partOf(s, pick[s], parts)?.fx && css['fx_' + partOf(s, pick[s], parts)!.fx])
   const cls = [css.mon, css['ph_' + phase], ...fxCls, fx.wing && !fx.leg && css.flyUp, className].filter(Boolean).join(' ')
   return (
-    <svg viewBox="-30 -70 360 490" className={cls} style={width !== undefined ? { ...style, width, height } : style} aria-hidden="true" x={x} y={y} width={width} height={height}>
+    <svg viewBox="-30 -70 360 490" className={cls} style={{ color: lineOf(bodyFill), ...(width !== undefined ? { ...style, width, height } : style) }} aria-hidden="true" x={x} y={y} width={width} height={height}>
       <Defs uid={uid} headFill={headFill} bodyFill={bodyFill} />
       <g className={css.whole}>
         {/* 날개 (맨 뒤) */}
@@ -449,12 +452,12 @@ export function PartIcon({ slot, id, color, parts = PARTS }: { slot: Slot; id: s
   const fillHead = color ? mix(color, '#ffffff', 0.25) : p.color
   const defs = <Defs uid={uid} headFill={fillHead} bodyFill={fillHead} solid />
   switch (slot) {
-    case 'head': return <svg viewBox="-86 -148 172 170" aria-hidden="true">{defs}<Head id={id} fill={fillHead} uid={uid} /></svg>
-    case 'body': return <svg viewBox="56 132 188 196" aria-hidden="true">{defs}<Body part={p} fill={color ?? p.color} /></svg>
-    case 'leg': return <svg viewBox="-72 -10 144 92" aria-hidden="true">{defs}{[-1, 1].map((s) => <g key={s} transform={`translate(${s * 32} 0) scale(${s} 1)`}><Leg id={id} color={p.color} /></g>)}</svg>
-    case 'arm': return <svg viewBox="-94 -66 116 140" aria-hidden="true">{defs}<Arm id={id} color={p.color} /></svg>
-    case 'wing': return <svg viewBox="-180 -104 360 156" aria-hidden="true">{defs}<Wing id={id} color={p.color} /><g transform="scale(-1 1)"><Wing id={id} color={p.color} /></g></svg>
-    default: return <svg viewBox="-60 -66 120 80" aria-hidden="true">{defs}<Horn id={id} color={p.color} uid={uid} /></svg>
+    case 'head': return <svg viewBox="-86 -148 172 170" aria-hidden="true" style={{ color: lineOf(color ?? p.color) }}>{defs}<Head id={id} fill={fillHead} uid={uid} /></svg>
+    case 'body': return <svg viewBox="56 132 188 196" aria-hidden="true" style={{ color: lineOf(color ?? p.color) }}>{defs}<Body part={p} fill={color ?? p.color} /></svg>
+    case 'leg': return <svg viewBox="-72 -10 144 92" aria-hidden="true" style={{ color: lineOf(color ?? p.color) }}>{defs}{[-1, 1].map((s) => <g key={s} transform={`translate(${s * 32} 0) scale(${s} 1)`}><Leg id={id} color={p.color} /></g>)}</svg>
+    case 'arm': return <svg viewBox="-94 -66 116 140" aria-hidden="true" style={{ color: lineOf(color ?? p.color) }}>{defs}<Arm id={id} color={p.color} /></svg>
+    case 'wing': return <svg viewBox="-180 -104 360 156" aria-hidden="true" style={{ color: lineOf(color ?? p.color) }}>{defs}<Wing id={id} color={p.color} /><g transform="scale(-1 1)"><Wing id={id} color={p.color} /></g></svg>
+    default: return <svg viewBox="-60 -66 120 80" aria-hidden="true" style={{ color: lineOf(color ?? p.color) }}>{defs}<Horn id={id} color={p.color} uid={uid} /></svg>
   }
 }
 

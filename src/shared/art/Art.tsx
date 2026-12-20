@@ -1,5 +1,6 @@
 import { useId, type CSSProperties } from 'react'
-import { CUSTOM_ICONS, dundunSVG, face, friendSVG, GAME_ART, st, weatherSVG, type Kind, type Mood, type Weather } from './svg'
+import { artStyle, CUSTOM_ICONS, dundunSVG, face, friendSVG, GAME_ART, soft, st, weatherSVG, type Kind, type Mood, type Weather } from './svg'
+import { face2 } from './characters/friends'
 
 /* 그림 컴포넌트 (svg.ts 의 문자열 그림을 화면에 보여 줌) */
 type Box = { className?: string; style?: CSSProperties }
@@ -14,12 +15,12 @@ export function Friend({ kind, mood = 'neutral', color, wave, className, style }
 }
 
 export function WeatherIcon({ w, className, style }: { w: Weather } & Box) {
-  return <svg viewBox="0 0 100 100" className={className} style={style} aria-hidden="true" dangerouslySetInnerHTML={{ __html: weatherSVG(w) }} />
+  return <svg viewBox="0 0 100 100" className={className} style={style} aria-hidden="true" dangerouslySetInnerHTML={{ __html: soft(weatherSVG(w)) }} />
 }
 
 export function GameArt({ id, className, style }: { id: string } & Box) {
   const art = GAME_ART[id]
-  return <svg viewBox="0 0 200 160" className={className} style={style} aria-hidden="true" dangerouslySetInnerHTML={{ __html: art ? art() : dundunSVG('happy') }} />
+  return <svg viewBox="0 0 200 160" className={className} style={style} aria-hidden="true" dangerouslySetInnerHTML={{ __html: soft(art ? art() : dundunSVG('happy')) }} />
 }
 
 /* 별 스티커 (gold = 진짜 습관 같은 특별 스티커) — 4차: 얼굴 없이 반들반들한 별만 (배경 없음) */
@@ -46,7 +47,9 @@ export function StarSticker({ gold = false, className, style }: { gold?: boolean
 
 /* 기분 카드용 동그란 얼굴 */
 export function EmotionFace({ mood, className }: { mood: Mood; className?: string }) {
-  const html = `<circle cx="50" cy="50" r="40" fill="#FFF4E2" ${st(3)}/>` + face(36, 64, 46, 7, 64, mood)
+  const html = artStyle() === 'old'
+    ? `<circle cx="50" cy="50" r="40" fill="#FFF4E2" ${st(3)}/>` + face(36, 64, 46, 7, 64, mood)
+    : `<defs><linearGradient id="ddemo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE6C7"/></linearGradient><radialGradient id="ddck"><stop offset="0" stop-color="#FF8FA3" stop-opacity=".75"/><stop offset="1" stop-color="#FFB0BE" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="50" r="40" fill="url(#ddemo)" stroke="#E0B98C" stroke-width="3"/><path d="M26 32Q34 18 50 15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>` + face2(36, 64, 48, 7, 66, mood, '#FFF1DE', '#B98C5E')
   return <svg viewBox="0 0 100 100" className={className} aria-hidden="true" dangerouslySetInnerHTML={{ __html: html }} />
 }
 
@@ -55,7 +58,7 @@ export function Glyph({ icon, className, style }: { icon: string } & Box) {
   if (icon.startsWith('svg:'))
     return (
       <span className={'glyph ' + (className || '')} style={style}>
-        <svg viewBox="0 0 100 100" width="1em" height="1em" aria-hidden="true" dangerouslySetInnerHTML={{ __html: CUSTOM_ICONS[icon.slice(4)] || '' }} />
+        <svg viewBox="0 0 100 100" width="1em" height="1em" aria-hidden="true" dangerouslySetInnerHTML={{ __html: soft(CUSTOM_ICONS[icon.slice(4)] || '') }} />
       </span>
     )
   return <span className={'glyph ' + (className || '')} style={style}>{icon}</span>
