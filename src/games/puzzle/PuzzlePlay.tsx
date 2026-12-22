@@ -6,7 +6,8 @@ import { sfx } from '../../shared/sfx'
 import { celebrate } from '../../shared/fx'
 import { whenIdle, type FxType } from '../../shared/effects'
 import { useAlive } from '../../shared/useAlive'
-import { BW, clampAspect, GAP, makePieces, snaps, trayHeight, trayLayout, type Count } from './logic'
+import { BW, clampAspect, GAP, makePieces, SIDE_W, snaps, trayHeight, trayLayout, type Count } from './logic'
+import { useLandscape } from '../../shared/useLandscape'
 import { hintAfterAuto, hintFail, hintIdle, hintInit, hintPress, hintSelfPlace, type HintAt, type HintState } from './hint'
 import type { Effect } from './pictures'
 import css from './puzzle.module.css'
@@ -32,9 +33,13 @@ export function PuzzlePlay({ src, rules, both, hintAt, onDone, buttons }: {
   const uid = 'z' + useId().replace(/[^a-zA-Z0-9]/g, '')
   const bh = Math.round(BW / clampAspect(src.aspect))
   const th = trayHeight(bh)
-  const VH = bh + GAP + th
+  /* 21차: 가로 화면 = 조각 칸이 그림판 오른쪽 (세로 화면 = 아래) */
+  const side = useLandscape()
+  const VW = side ? BW + GAP + SIDE_W : BW
+  const VH = side ? bh : bh + GAP + th
+  const inBoard = (x: number, y: number) => (side ? x < BW + GAP / 2 : y < bh + GAP / 2)
   const pieces = useMemo(() => makePieces(rules.count, bh, { jigsaw: rules.jigsaw, seed: src.id }), [rules.count, rules.jigsaw, bh, src.id])
-  const spots = useMemo(() => trayLayout(pieces, bh, Math.random, rules.near), [pieces, bh, rules.near])
+  const spots = useMemo(() => trayLayout(pieces, bh, Math.random, rules.near, side), [pieces, bh, rules.near, side])
   const home = (i: number): P => ({ cx: pieces[i].x + pieces[i].w / 2, cy: pieces[i].y + pieces[i].h / 2, s: 1, placed: false })
   const [pos, setPos] = useState<P[]>(() => pieces.map((_, i) => home(i)))
   const [phase, setPhase] = useState<'preview' | 'scatter' | 'play' | 'done'>('preview')
@@ -62,6 +67,16 @@ export function PuzzlePlay({ src, rules, both, hintAt, onDone, buttons }: {
   const lastTouch = useRef(Date.now())
   const okN = useRef(0)
   const turn = useRef<'hyeong' | 'dong'>('hyeong')
+
+  /* 21차: 놀다가 태블릿을 돌리면 아직 안 맞춘 조각은 새 조각 칸으로 */
+  const firstSide = useRef(true)
+  useEffect(() => {
+    if (firstSide.current) { firstSide.current = false; return }
+    if (phase === 'preview') return
+    act.current = null
+    setDrag(null)
+    setPos((ps) => ps.map((p, i) => (p.placed ? p : { ...spots[i], placed: false })))
+  }, [side]) // eslint-disable-line react-hooks/exhaustive-deps
 
   /* 미리 보기 → 퐁! 흩어지기 */
   useEffect(() => {
@@ -210,7 +225,7 @@ export function PuzzlePlay({ src, rules, both, hintAt, onDone, buttons }: {
     const pt = toSvg(e)
     if (!el) {
       /* 동생: 조각을 고른 뒤 그림판을 누르면 제자리로 */
-      if (rules.tapTap && sel != null && pt.y < bh + GAP / 2) place(sel)
+      if (rules.tapTap && sel != null && inBoard(pt.x, pt.y)) place(sel)
       return
     }
     const i = Number(el.getAttribute('data-p'))
@@ -229,7 +244,7 @@ export function PuzzlePlay({ src, rules, both, hintAt, onDone, buttons }: {
     if (!a.moved && Math.hypot(pt.x - a.x0, pt.y - a.y0) > 14) a.moved = true
     const lift = pieces[a.i].h * 0.12
     /* 마지막 위치는 ref 에 (손을 빨리 떼면 화면이 다시 그려지기 전에 up 이 올 수 있음) */
-    a.cx = Math.max(0, Math.min(BW, pt.x)); a.cy = Math.max(0, Math.min(VH, pt.y - lift))
+    a.cx = Math.max(0, Math.min(VW, pt.x)); a.cy = Math.max(0, Math.min(VH, pt.y - lift))
     const { cx, cy } = a
     setPos((ps) => ps.map((p, k) => (k === a.i ? { ...p, cx, cy } : p)))
   }
@@ -246,7 +261,7 @@ export function PuzzlePlay({ src, rules, both, hintAt, onDone, buttons }: {
       return
     }
     if (snaps(pieces[a.i], a.cx, a.cy)) place(a.i)
-    else sendBack(a.i, Math.hypot(a.cx - a.x0, a.cy + pieces[a.i].h * 0.12 - a.y0) > FAIL_PX && a.cy < bh + GAP / 2)
+    else sendBack(a.i, Math.hypot(a.cx - a.x0, a.cy + pieces[a.i].h * 0.12 - a.y0) > FAIL_PX && inBoard(a.cx, a.cy))
   }
 
   const order = pos.map((_, i) => i).sort((a, b) => (pos[a].placed === pos[b].placed ? (a === drag ? 1 : b === drag ? -1 : 0) : pos[a].placed ? -1 : 1))
@@ -261,7 +276,7 @@ export function PuzzlePlay({ src, rules, both, hintAt, onDone, buttons }: {
   return (
     <div className={css.play}>
       <div className={css.boardWrap}>
-        <svg ref={svg} viewBox={`-10 -10 ${BW + 20} ${VH + 20}`} className={css.boardSvg} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+        <svg ref={svg} viewBox={`-10 -10 ${VW + 20} ${VH + 20}`} className={css.boardSvg} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
           <defs>
             {pieces.map((p) => <clipPath key={p.i} id={`${uid}-c${p.i}`}><path d={p.d} /></clipPath>)}
             <clipPath id={`${uid}-board`}><rect x="0" y="0" width={BW} height={bh} rx="18" /></clipPath>
@@ -275,7 +290,9 @@ export function PuzzlePlay({ src, rules, both, hintAt, onDone, buttons }: {
             {glow != null && <path d={pieces[glow].d} className={css.glow} fill="#FFE27A" fillOpacity=".45" stroke="#FFCB2F" strokeWidth="8" />}
             {phase === 'done' && <EffectLayer effect={src.effect} h={bh} />}
           </g>
-          {phase !== 'done' && <rect x="0" y={bh + GAP * 0.45} width={BW} height={th + GAP * 0.4} rx="28" className={css.tray} />}
+          {phase !== 'done' && (side
+            ? <rect x={BW + GAP * 0.45} y="0" width={SIDE_W + GAP * 0.4} height={bh} rx="28" className={css.tray} />
+            : <rect x="0" y={bh + GAP * 0.45} width={BW} height={th + GAP * 0.4} rx="28" className={css.tray} />)}
           {/* 조각 */}
           {phase !== 'preview' && phase !== 'done' && order.map((i) => {
             const p = pieces[i]

@@ -28,7 +28,7 @@ export function HubScreen({ hostId, title, intro, openGuest }: { hostId: string;
   return (
     <div className={css.hub + (isBabyRoom() ? ' ' + css.baby : '')}>
       <h1 className={css.title}>{title}</h1>
-      <main className={css.grid} style={{ ['--rows' as string]: Math.max(1, Math.ceil(list.length / 2)) }}>
+      <main className={css.grid} style={{ ['--rows' as string]: Math.max(1, Math.ceil(list.length / 2)), ['--lcols' as string]: Math.max(1, Math.min(3, list.length)), ['--lrows' as string]: Math.max(1, Math.ceil(list.length / 3)) }}>
         {list.map((g) => (
           <Card key={g.id} art={<GameArt id={g.art || g.id} />} label={g.name} glow={busy === g.id}
             style={{ ['--kc' as string]: g.color }} onTap={() => void open(g.id)} />

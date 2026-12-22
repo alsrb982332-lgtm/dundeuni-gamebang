@@ -88,17 +88,23 @@ export function makePieces(count: Count, bh: number, opts: { jigsaw: boolean; se
 export const GAP = 40
 export const trayHeight = (bh: number) => Math.round(bh * 0.95)
 
+/** 21차: 가로 화면에서는 조각 칸을 그림판 오른쪽에 (너비) */
+export const SIDE_W = Math.round(BW * 0.56)
+
 export type Spot = { cx: number; cy: number; s: number } // 가운데 + 크기(그림판 크기 대비)
-/** 조각을 그림판 아래 칸에 겹치지 않게 흩어 놓기 (작게, 집으면 원래 크기). near = 동생 모드: 제 칸 아래쪽 근처 */
-export function trayLayout(pieces: Piece[], bh: number, rnd: () => number, near = false): Spot[] {
+/** 조각을 그림판 아래 칸에 겹치지 않게 흩어 놓기 (작게, 집으면 원래 크기). near = 동생 모드: 제 칸 아래쪽 근처
+    side = 가로 화면: 그림판 오른쪽 칸에 */
+export function trayLayout(pieces: Piece[], bh: number, rnd: () => number, near = false, side = false): Spot[] {
   const n = pieces.length
-  const cols = Math.ceil(Math.sqrt(n * 1.6))
+  const tw = side ? SIDE_W : BW
+  const th = side ? bh : trayHeight(bh)
+  const cols = side ? Math.max(1, Math.round(Math.sqrt((n * tw) / th))) : Math.ceil(Math.sqrt(n * 1.6))
   const rows = Math.ceil(n / cols)
-  const top = bh + GAP
-  const th = trayHeight(bh)
-  const cw = BW / cols, ch = th / rows
+  const top = side ? 0 : bh + GAP
+  const left = side ? BW + GAP : 0
+  const cw = tw / cols, ch = th / rows
   let order = pieces.map((p) => p.i)
-  if (near) order.sort((a, b) => pieces[a].x + pieces[a].w / 2 - (pieces[b].x + pieces[b].w / 2))
+  if (near) order.sort((a, b) => side ? pieces[a].y + pieces[a].h / 2 - (pieces[b].y + pieces[b].h / 2) : pieces[a].x + pieces[a].w / 2 - (pieces[b].x + pieces[b].w / 2))
   else order = shuffleWith(order, rnd)
   const spots: Spot[] = new Array(n)
   order.forEach((pi, k) => {
@@ -106,7 +112,7 @@ export function trayLayout(pieces: Piece[], bh: number, rnd: () => number, near 
     const c = k % cols, rw = Math.floor(k / cols)
     const s = Math.min(0.82, (0.86 * cw) / (p.w + p.pad.l + p.pad.r), (0.86 * ch) / (p.h + p.pad.t + p.pad.b))
     const jx = (rnd() - 0.5) * cw * 0.08, jy = (rnd() - 0.5) * ch * 0.08
-    spots[pi] = { cx: c * cw + cw / 2 + jx, cy: top + rw * ch + ch / 2 + jy, s }
+    spots[pi] = { cx: left + c * cw + cw / 2 + jx, cy: top + rw * ch + ch / 2 + jy, s }
   })
   return spots
 }

@@ -130,3 +130,7 @@
 /* 18차-C: 방 메인 = 2열 × 여러 줄, 넘기기 없이 한 화면 */
 .grid.gridRoom { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(var(--rows, 4), minmax(0, 1fr)); gap: clamp(10px, 1.8vmin, 18px); padding-top: 6px }
 .gridRoom > * { min-height: 0 }
+/* 21차: 가로로 눕힌 태블릿 — 2줄로 넓게 (줄·칸 수는 Main.tsx 가 --lcols·--lrows 로) */
+@media (orientation: landscape) {
+  .grid.gridRoom { grid-template-columns: repeat(var(--lcols, 4), minmax(0, 1fr)); grid-template-rows: repeat(var(--lrows, 2), minmax(0, 1fr)); gap: clamp(12px, 2vmin, 22px) }
+}

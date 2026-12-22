@@ -233,3 +233,44 @@
   .moving * { animation: none !important }
   .ambient, .ambient * { animation: none !important }
 }
+
+/* ---------- 21차: 가로로 눕힌 태블릿 ----------
+   꾸미기: 도구 = 왼쪽 세로줄 · 도화지 = 가운데 크게(높이에 맞춤) · 크레용 색 = 오른쪽 · 서랍과 스티커 줄 = 도화지 아래
+   나라 고르기: 미리 보기 = 왼쪽 · 고르는 칸 = 오른쪽 */
+@media (orientation: landscape) {
+  .deco {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "tools top palette strip" "tools pop palette strip" "tools board palette strip" "tools drawers palette strip";
+    column-gap: clamp(10px, 1.6vw, 20px); row-gap: clamp(6px, 1.2vh, 10px); justify-items: center; align-items: center; padding: 10px 14px 12px
+  }
+  .topbar { grid-area: top; padding-left: 0; max-width: none }
+  .topBtn { width: clamp(64px, 9.5vh, 84px); height: clamp(64px, 9.5vh, 84px); font-size: clamp(30px, 4.6vh, 40px) }
+  .doneBtn { min-height: clamp(64px, 9.5vh, 84px) }
+  .popRow { grid-area: pop }
+  .boardBox { grid-area: board; width: min(100%, calc((100dvh - 300px) * 1.6)); max-width: none; align-self: center }
+  .tools { grid-area: tools; flex-direction: column; flex-wrap: nowrap; align-self: stretch; justify-content: center; padding-top: var(--home-space); gap: clamp(6px, 1.2vh, 10px) }
+  .tool { width: clamp(70px, 10.5vh, 96px); height: clamp(70px, 10.5vh, 96px); font-size: clamp(32px, 5vh, 42px) }
+  .undo { width: clamp(70px, 10.5vh, 96px); font-size: clamp(36px, 5.6vh, 50px) }
+  .palette { grid-area: palette; display: grid; grid-template-columns: repeat(2, auto); align-content: center; gap: clamp(6px, 1.2vh, 10px) }
+  .color { width: clamp(48px, 7.4vh, 64px); height: clamp(48px, 7.4vh, 64px) }
+  .chip { width: clamp(54px, 8vh, 72px); height: clamp(54px, 8vh, 72px) }
+  .cardStrip { grid-area: strip; flex-direction: column; align-self: stretch; width: auto; max-width: none; overflow-x: hidden; overflow-y: auto; touch-action: pan-y; padding: 4px 8px 4px 4px; animation-name: stripInSide }
+  .sCard { width: clamp(96px, 15vh, 124px); height: clamp(96px, 15vh, 124px); touch-action: pan-y }
+  .drawers { grid-area: drawers; flex-wrap: nowrap }
+  .drawer { width: clamp(72px, min(12vh, calc((100vw - 420px) / 9)), 104px); height: clamp(72px, min(12vh, calc((100vw - 420px) / 9)), 104px); font-size: clamp(32px, 5.6vh, 46px) }
+
+  .picker { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-auto-rows: auto; align-content: center; align-items: center; column-gap: clamp(16px, 2.6vw, 34px); row-gap: clamp(8px, 1.6vh, 14px) }
+  .picker > .preview { grid-column: 1; grid-row: 1 / span 5; padding-left: var(--home-space); align-self: center }
+  .picker > :not(.preview) { grid-column: 2 }
+  .pickCard { width: clamp(80px, 12.5vh, 112px); height: clamp(80px, 12.5vh, 112px); font-size: clamp(16px, 2.4vh, 20px) }
+  .pickIc { font-size: clamp(34px, 5.4vh, 44px) }
+  .pickSheet { max-width: 1100px }
+  .pickSheet .preview { padding-left: 0 }
+
+  /* 액자: 그림 높이에 맞춤 */
+  .frameWood { width: min(100%, calc((100dvh - 250px) * 1.6 + 36px)) }
+  .galGrid { grid-template-columns: repeat(3, 1fr) }
+  .projGrid { grid-template-columns: repeat(3, minmax(0, 240px)) }
+  .wallPic { width: min(30vw, 46vh * 1.6, 380px) }
+}
+@keyframes stripInSide { from { opacity: 0; transform: translateX(16px) } }

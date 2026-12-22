@@ -4,3 +4,8 @@
 .grid { flex: 0 1 auto; margin: auto 0; height: min(76vh, calc(var(--rows, 3) * 34vh)); width: min(100%, 820px); display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--rows, 3), minmax(0, 1fr)); gap: 18px }
 .baby .grid { gap: 26px }
 .baby .title { font-size: clamp(26px, 4vw, 36px) }
+
+/* 21차: 가로로 눕힌 태블릿 — 한 줄에 3개까지 */
+@media (orientation: landscape) {
+  .grid { width: min(100%, 1100px); height: min(74vh, calc(var(--lrows, 1) * 52vh)); grid-template-columns: repeat(var(--lcols, 3), minmax(0, 1fr)); grid-template-rows: repeat(var(--lrows, 1), minmax(0, 1fr)) }
+}

@@ -273,3 +273,8 @@
 /* 19차 B: 시작 화면 그린 배경(AmbientSky) — 내용 뒤에 */
 .habit-iso { isolation: isolate }
 .deco { z-index: -1 }
+
+/* 21차: 가로로 눕힌 태블릿 — 습관 카드를 화면 높이에 맞게 크게 */
+@media (orientation: landscape) {
+  .habits .hcard, .hcard { min-height: max(150px, min(32vh, 260px)) }
+}

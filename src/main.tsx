@@ -44,6 +44,8 @@ applyArt()
 settingsStore.subscribe(applyArt)
 watchRestyle(document) /* 19차 B 3단계: 옛 그림도 화면에 붙을 때 새 그림체 테두리·음영으로 */
 if (!localStorage.getItem(k('writeFirstOff1'))) { settingsStore.patch({ writeFirst: false }); localStorage.setItem(k('writeFirstOff1'), '1') }
+/* 21차 (2026-12-22, 부모 요청): 형 방은 「쓰기 먼저」 다시 켬 — 하루 처음 5개, 다른 놀이 10분마다 다시 5개 (한 번만 켜고, 그 뒤엔 부모 설정을 따름) */
+if (ROOM === 'hyeong' && !localStorage.getItem(k('writeFirstOn2'))) { settingsStore.patch({ writeFirst: true, writeGoal: 5, writeEveryMin: 10 }); localStorage.setItem(k('writeFirstOn2'), '1') }
 
 /* 게임 화면(공룡나라 등) 안에서 바뀐 기록을 게임방에도 바로 반영 (같은 주소의 다른 창에서만 storage 이벤트가 옴) */
 window.addEventListener('storage', (e) => {

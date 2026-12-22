@@ -214,3 +214,9 @@
 
 /* 가로 화면: 왼쪽 구역 위쪽에 「집으로 가기」 자리 */
 @media (min-aspect-ratio: 1/1) { .split > :first-child { padding-top: calc(12px + var(--home-space, 0px)) } }
+
+/* 21차: 가로로 눕힌 태블릿 — 놀이 고르기는 4줄로 넓게 */
+@media (orientation: landscape) {
+  .all-games { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(100%, 1180px) }
+  .all-games .gcard { min-height: max(140px, min(24vh, 220px)) }
+}

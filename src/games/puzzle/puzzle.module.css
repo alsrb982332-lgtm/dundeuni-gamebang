@@ -88,3 +88,19 @@
 
 @media (prefers-reduced-motion: reduce) { .point { display: none } }
 @media (prefers-reduced-motion: reduce) { .hintBtn::before, .selected > g, .fall, .rise, .twinkle, .waveMove { animation: none } }
+
+/* 21차: 가로로 눕힌 태블릿 — 앨범은 4줄, 그림 종류·조각 수는 한 줄로 / 맞추기는 그림판 옆에 조각 칸(PuzzlePlay side) */
+@media (orientation: landscape) {
+  .album { gap: 10px; padding-top: 10px }
+  .albumTop { min-height: 64px }
+  .tabs, .counts { gap: 10px }
+  .tab { height: clamp(76px, 11vh, 100px); min-width: 108px }
+  .tabIc { font-size: clamp(32px, 5vh, 42px) }
+  .countBtn { width: clamp(76px, 11vh, 96px); height: clamp(76px, 11vh, 96px) }
+  .grid { grid-template-columns: repeat(4, 1fr); gap: 14px }
+  .play { padding-top: 10px; padding-left: calc(var(--home-space) + 6px); gap: 6px }
+  .boardSvg { max-width: none }
+  .playBtns { min-height: 112px; max-width: none }
+  .hintSlot, .hintBtn { width: 112px; height: 112px }
+  .peekBtn { width: 96px; height: 96px; font-size: 44px }
+}

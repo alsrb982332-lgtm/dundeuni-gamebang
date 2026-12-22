@@ -86,3 +86,13 @@
 .bigBtn { min-width: 220px; min-height: 110px; background: #E1F3D6 }
 
 @media (prefers-reduced-motion: reduce) { .hit, .lit, .hint, .earIc { animation: none } }
+
+/* 21차: 가로로 눕힌 태블릿 — 합창단 동물은 6줄로 (넘기지 않고 한 화면) */
+@media (orientation: landscape) {
+  .menu { width: min(92vw, 940px) }
+  .grid { grid-template-columns: repeat(6, 1fr); width: min(94vw, 1100px) }
+  .cell { min-height: clamp(100px, 15vh, 132px) }
+  .cell .emoji { font-size: clamp(44px, 7vh, 64px) }
+  .band { width: min(92vw, 1000px); min-height: 92px }
+  .met { width: min(94vw, 1100px) }
+}

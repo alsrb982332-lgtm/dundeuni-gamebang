@@ -1,6 +1,7 @@
 <!doctype html>
 <!-- 든든이 게임방 1단계 복사본 · 원본: legacy/든든 공룡나라.html · 만든 날: 2026-11-22 · scripts/build-legacy.mjs 로 처음 만듦
      바꾼 것: 글꼴 로컬 / 없는 그림 파일 찾기 끔 -->
+<!-- 21차 (2026-12-22): 가로 화면 놀이 고르기 5줄 (head 끝 style) -->
 <!-- 2차 개선 (2026-11-22, 게임방에서 이 복사본을 직접 고침 — build-legacy 로 덮어쓰지 않음): 공룡길찾기: 무서운 친구 → 간식(아이스크림·젤리·딸기·쿠키, 길을 막지 않고 냠냠), 엄마는 출발점에서 가장 먼 곳, 따라간 길 실선·발자국·반짝 효과, 배경 장식 흐리게 -->
 <!-- 6차 (2026-12-01): 공룡 그림 21마리를 그림 파일(images/번호.png, 부모가 준 공룡 그림책에서 큰 그림만 오려 색을 입힘)로 바꿈 · 새 공룡 4마리(101 세이스모사우루스 · 102 에우오플로케팔루스 · 103 친타오사우루스 · 104 토로사우루스) · 도감 공룡 40 → 50마리 -->
 <!-- 5차 (2026-12-01): 탐험대·화석발굴·길찾기 3가지 탭 없이 첫 화면에 모든 놀이 / 시작 화면 건너뜀 -->
@@ -725,6 +726,14 @@ body > .fos{z-index:50}
 .rs-btns button{font-size:24px;padding:14px 28px;border-radius:999px;background:var(--chip);box-shadow:0 5px 0 var(--toy)}
 .rs-btns .primary{background:var(--green);color:#fff}
 @media (prefers-reduced-motion: reduce){.rs-world .alive{transition-duration:.01ms}}
+</style>
+<!-- 21차 (2026-12-22): 가로로 눕힌 태블릿 — 놀이 고르기 5줄(한 화면에 다 보이게) -->
+<style>
+@media (orientation:landscape){
+  .all-tiles{grid-template-columns:repeat(5,minmax(0,1fr));width:min(100%,1180px)}
+  .all-tiles .tile{padding:12px 8px 12px}
+  .all-tiles .tile .ti{height:clamp(56px,13vh,110px);font-size:clamp(44px,10vh,84px)}
+}
 </style>
 </head>
 <body>

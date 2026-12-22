@@ -10,6 +10,7 @@ import { Board, STAMPS, type Tool } from './Canvas'
 import { StickerArt, type ArtCtx } from './StickerArt'
 import { WorldPicker } from './WorldPicker'
 import type { SentMonster } from '../monster-maker/logic'
+import { useLandscape } from '../../shared/useLandscape'
 import css from './dohwaji.module.css'
 
 type Rules = ReturnType<typeof import('./logic').rules>
@@ -162,6 +163,7 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, mons
 
   /* 서랍 카드: 탭 = 자동 자리, (형 모드) 위로 끌어서 도화지에 놓기 */
   const cardDown = useRef<{ x: number; y: number; pid: number; dragging: boolean; def: StickerDef; m?: SentMonster } | null>(null)
+  const side = useLandscape()
   const cDown = (e: RPE<HTMLButtonElement>, def: StickerDef, m?: SentMonster) => {
     cardDown.current = { x: e.clientX, y: e.clientY, pid: e.pointerId, dragging: false, def, m }
     e.currentTarget.classList.add('pressing')
@@ -169,7 +171,10 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, mons
   const cMove = (e: RPE<HTMLButtonElement>) => {
     const c = cardDown.current
     if (!c || c.pid !== e.pointerId || !rules.drag) return
-    if (!c.dragging && c.y - e.clientY > 22 && Math.abs(c.x - e.clientX) < c.y - e.clientY) {
+    /* 21차: 가로 화면은 스티커 줄이 오른쪽 세로줄 → 왼쪽(도화지 쪽)으로 끌면 붙이기, 위아래는 넘기기 */
+    const out = side ? c.x - e.clientX : c.y - e.clientY
+    const cross = side ? Math.abs(c.y - e.clientY) : Math.abs(c.x - e.clientX)
+    if (!c.dragging && out > 22 && cross < out) {
       c.dragging = true
       try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* 무시 */ }
     }
@@ -183,7 +188,7 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, mons
     setDrag(null)
     if (!c.dragging) {
       const r = e.currentTarget.getBoundingClientRect()
-      if (Math.abs(e.clientX - c.x) < 30 && e.clientY > r.top - 30) add(c.def, c.m)
+      if (side ? Math.abs(e.clientY - c.y) < 30 && e.clientX > r.left - 30 : Math.abs(e.clientX - c.x) < 30 && e.clientY > r.top - 30) add(c.def, c.m)
       return
     }
     const box = boardBox.current?.querySelector('svg')?.getBoundingClientRect()

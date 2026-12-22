@@ -96,3 +96,13 @@
 .qCap { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 10px 16px; border-radius: 18px; background: rgba(255,253,245,.92); color: #3d2f22; font-size: 24px }
 .qList { margin: 0; padding: 0; list-style: none; font-size: 24px; display: flex; flex-direction: column; gap: 6px }
 @media (prefers-reduced-motion: reduce) { .body, .tail, .eyes, .mouthTalk, .stars i, .listenDots i, .zzz, .sleep { animation: none } }
+
+/* 21차: 가로로 눕힌 태블릿 — 달력 칸을 납작하게 (한 화면에 한 달), 지난 일기 영상은 높이에 맞춤 */
+@media (orientation: landscape) {
+  .cal { padding-top: 16px; padding-left: calc(var(--home-space, 80px) + 16px); padding-right: calc(var(--home-space, 80px) + 16px); gap: 8px }
+  .week, .grid { width: min(100%, calc((100dvh - 190px) / 6 * 7 * 1.45)) }
+  .cell { aspect-ratio: 1.45 }
+  .cellMood { font-size: clamp(24px, 4.6vh, 40px) }
+  .dayView { padding-top: 20px }
+  .player { width: min(56vw, calc((100dvh - 220px) * 4 / 3), 640px) }
+}

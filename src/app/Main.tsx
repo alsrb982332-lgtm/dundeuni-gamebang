@@ -39,6 +39,8 @@ export function Main() {
   const five = wideOk && list.some((g) => g.wide)
   /* 18차-C: 방에서는 넘기기 없이 2열로 모두 한 화면 (8개 = 2×4) */
   const rows = Math.max(2, Math.ceil(list.length / 2))
+  /* 21차: 가로 화면은 2줄 (8개 = 4×2, 6개 = 3×2) */
+  const lcols = Math.min(4, Math.max(2, Math.ceil(list.length / 2)))
   const total = book.list.length + GAMES.reduce((a, g) => a + (g.kind === 'legacy' ? readLegacyStars(g.id) : 0), 0)
 
   useEffect(() => {
@@ -75,7 +77,7 @@ export function Main() {
         </div>
       </header>
       {left > 0 && !over && <WriteBanner left={left} goal={goal} onTap={() => open(WRITE_GAME)} />}
-      <main className={css.grid + (five ? ' ' + css.gridWide : ROOM ? ' ' + css.gridRoom : list.length <= 4 ? ' ' + css.grid4 : '')} style={five ? ({ '--rows': narrow / 2 + 1 } as CSSProperties) : ROOM ? ({ '--rows': rows } as CSSProperties) : undefined}>
+      <main className={css.grid + (five ? ' ' + css.gridWide : ROOM ? ' ' + css.gridRoom : list.length <= 4 ? ' ' + css.grid4 : '')} style={five ? ({ '--rows': narrow / 2 + 1 } as CSSProperties) : ROOM ? ({ '--rows': rows, '--lcols': lcols, '--lrows': Math.ceil(list.length / lcols) } as CSSProperties) : undefined}>
         {list.map((g) => (
           <Card
             key={g.id}
