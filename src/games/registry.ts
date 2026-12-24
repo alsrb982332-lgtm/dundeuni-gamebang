@@ -58,7 +58,7 @@ export const GAMES: Game[] = [
   { id: 'puzzle', name: '쏙쏙 퍼즐', color: '#DE7BA8', kind: 'module', component: lazy(() => import('./puzzle')), host: 'hyeonga-rang', roomHost: { dong: null } },
   /* 19차: 든든 댄스파티 · 매직미러 — 형 방 상상 놀이 안 / 동생 방 동물 소리 놀이(누구 소리일까?) 안 (아기 버전, 위치는 roomHost 한 줄로 바꿈) */
   { id: 'dance-party', name: '든든 댄스파티', color: '#9D7FDA', kind: 'module', component: lazy(() => import('./dance-party')), host: 'hyeonga-rang', roomHost: { dong: 'sound-quiz' } },
-  { id: 'magic-mirror', name: '매직미러', color: '#4FB6C9', kind: 'module', component: lazy(() => import('./magic-mirror')), host: 'hyeonga-rang', roomHost: { dong: 'sound-quiz' }, rooms: ['dong'] /* 21차: 형 방에서는 숨김 (부모 요청) */ },
+  { id: 'magic-mirror', name: '매직미러', color: '#4FB6C9', kind: 'module', component: lazy(() => import('./magic-mirror')), host: 'hyeonga-rang', roomHost: { dong: 'sound-quiz' }, rooms: [] /* 21차: 형 방 숨김 · 22차: 동생 방도 숨김 (부모 요청) — 코드는 남겨 둠, 다시 켜려면 rooms 에 방을 넣기 */ },
   /* 18차: 알파벳 몬스터는 형 방 영어 마을 지도 안으로 (11번 의뢰서 B-2) */
   { id: 'alpha-monster', name: '알파벳 몬스터', color: '#8CC56F', kind: 'module', component: lazy(() => import('./alpha-monster')), host: 'english-town', rooms: ['hyeong'] },
 ]
