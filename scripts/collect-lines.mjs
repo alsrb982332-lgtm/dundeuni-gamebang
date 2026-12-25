@@ -228,6 +228,12 @@ async function extraLines(load) {
     for (const [en, ko] of [['laundry', '빨래 바구니'], ['toys', '장난감 상자'], ['trash', '쓰레기통']]) { out.push([en + '!', 'en-US']); KO(ko + '!') }
     for (const n of ['하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉', '열']) KO(n + '!')
   }
+  /* 2026-12-25: 동화책 그림 누르기(친구·물건 이름) · 오늘의 낱말 · 질문 보기 */
+  for (const th of SB.THEMES) {
+    for (const f of th.friends) if (f.en) { KO((f.short ?? f.ko) + ','); out.push([f.en + '!', 'en-US']) }
+    for (const d of th.deeds) if (d.propEn) { KO(d.propEn.ko + ','); out.push([d.propEn.en + '!', 'en-US']) }
+    for (const w of th.words) { out.push([w.en + ',', 'en-US']); KO(w.ko + '!') }
+  }
   /* 2026-12-25: 마음일기 단계별 녹화 (셋·둘·하나는 낱말 파일 있음) */
   for (const t of ['오늘 하루 기분이 어땠어? 골라 줄래?', '잘 나왔는지 볼까?', '좋아! 다시 해 보자!', '셋!', '둘!', '하나!']) KO(t)
   /* 19차 (2026-12-21): 빈칸({count}·{색}·{누구}·{L}·{때})이 있는 등록 문장 — 놀 때 채우는 값으로 모두 */

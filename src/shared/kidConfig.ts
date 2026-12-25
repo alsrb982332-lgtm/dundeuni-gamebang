@@ -71,6 +71,8 @@ export type LearnCfg = { newWordsPerDay: number }
 export type HeartCfg = { openFeel: boolean; english: boolean; extras: boolean }
 /** 습관 놀이 (요청 12) */
 export type HabitsCfg = { english: boolean; count: boolean; sort: boolean }
+/** 동화책 (요청 12) */
+export type StoryCfg = { review: boolean; tapWords: boolean }
 export type KidConfig = {
   /** 학습 단계 (8장 커리큘럼: 1~4) */
   stage: 1 | 2 | 3 | 4
@@ -81,6 +83,7 @@ export type KidConfig = {
   learn: LearnCfg
   heart: HeartCfg
   habits: HabitsCfg
+  story: StoryCfg
 }
 
 export const KID_CONFIG: Record<RoomId, KidConfig> = {
@@ -93,6 +96,7 @@ export const KID_CONFIG: Record<RoomId, KidConfig> = {
     learn: { newWordsPerDay: 4 },
     heart: { openFeel: true, english: true, extras: true },
     habits: { english: true, count: true, sort: true },
+    story: { review: true, tapWords: true },
   },
   dong: {
     stage: 1,
@@ -103,6 +107,7 @@ export const KID_CONFIG: Record<RoomId, KidConfig> = {
     learn: { newWordsPerDay: 3 },
     heart: { openFeel: false, english: false, extras: false },
     habits: { english: false, count: false, sort: false },
+    story: { review: false, tapWords: false },
   },
 }
 

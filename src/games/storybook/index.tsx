@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { GameProps } from '../registry'
 import { Tap } from '../../shared/Tap'
-import { registerLines, say, sayText, stopVoice } from '../../shared/useVoice'
+import { registerLines, say, sayText, speakParts, stopVoice } from '../../shared/useVoice'
+import { kidConfig } from '../../shared/kidConfig'
+import { Review } from './Review'
 import { sfx, unlockAudio } from '../../shared/sfx'
 import { celebrate } from '../../shared/fx'
 import { useAlive } from '../../shared/useAlive'
@@ -197,8 +199,11 @@ function Read({ book, onEnd }: { book: Book; onEnd: (b: Book) => void }) {
   const acts = useRef<BookAct[]>([])
   const count = useRef<number | undefined>(book.count)
   const sc = scenes[i]
+  const [review, setReview] = useState(false)
   const next = () => {
     if (i + 1 < scenes.length) { setI(i + 1); return }
+    /* 23차: 다 읽은 뒤 질문·순서·낱말 (건너뛰기 가능) */
+    if (kidConfig().story.review && !review) { stopVoice(); setReview(true); return }
     const finished = { ...book, finished: book.finished + 1, acts: [...book.acts, ...acts.current], count: count.current ?? book.count }
     patchBook(book.id, { finished: finished.finished, acts: finished.acts.slice(-30), count: finished.count })
     onEnd(finished)
@@ -217,7 +222,9 @@ function Read({ book, onEnd }: { book: Book; onEnd: (b: Book) => void }) {
   return (
     <div className={css.read}>
       <div className={css.progress} aria-hidden="true"><i style={{ width: `${((i + 1) / scenes.length) * 100}%` }} /></div>
-      {sc.kind === 'story'
+      {review
+        ? <Review p={p} name={name} scenes={scenes.filter((x): x is Extract<Scene, { kind: 'story' }> => x.kind === 'story')} onDone={() => next()} />
+        : sc.kind === 'story'
         ? <StoryScene key={i} sc={sc} p={p} name={name} onNext={next} onPrev={i > 0 ? () => setI(i - 1) : undefined} />
         : <Act key={i} act={sc.act} p={p} name={name} onDone={actDone} />}
     </div>
@@ -248,6 +255,13 @@ function StoryScene({ sc, p, name, onNext, onPrev }: { sc: Extract<Scene, { kind
     setBump((b) => b + 1)
     const c = p.friend.cry ? critter(p.friend.cry) : undefined
     if (c) void cry(c, { voice: false }); else { sfx.pop(); void sayText(p.friend.hello) }
+    /* 23차: 그림 속 친구 이름을 우리말·영어로 — 읽어 주는 중이면 그 문장이 끝난 뒤 (소리 관리자 대기 1개) */
+    if (kidConfig().story.tapWords && p.friend.en) void speakParts([[(p.friend.short ?? p.friend.ko) + ',', 'ko-KR'], [p.friend.en + '!', 'en-US']], 'storybook')
+  }
+  const tapProp = () => {
+    const pe = p.deed.propEn
+    sfx.pop(); setBump((b) => b + 1)
+    if (kidConfig().story.tapWords && pe) void speakParts([[pe.ko + ',', 'ko-KR'], [pe.en + '!', 'en-US']], 'storybook')
   }
   const touch = sc.show.touch
   const night = sc.show.night
@@ -259,7 +273,7 @@ function StoryScene({ sc, p, name, onNext, onPrev }: { sc: Extract<Scene, { kind
           <Hero outfit={p.outfit} mood={night ? 'sleep' : 'happy'} className={css.hero + (bump % 2 ? ' ' + css.hop : '')} />
         </Tap>
         {sc.show.friend && <Tap className={css.friend + (bump % 2 ? ' ' + css.hop : '')} aria-label={p.friend.ko} onTap={tapFriend}>{p.friend.e}</Tap>}
-        {sc.show.prop && <span className={css.prop} aria-hidden="true">{sc.show.prop}</span>}
+        {sc.show.prop && (kidConfig().story.tapWords && p.deed.propEn ? <Tap className={css.prop + ' ' + css.propTap} aria-label={p.deed.propEn.ko} onTap={tapProp}>{sc.show.prop}</Tap> : <span className={css.prop} aria-hidden="true">{sc.show.prop}</span>)}
         {touch && (
           <div className={css.touchRow}>
             {[0, 1, 2].map((k) => (
