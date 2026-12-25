@@ -38,3 +38,36 @@
   .choices { flex: 1 1 52%; height: calc(100% - 70px) }
   .pic { font-size: clamp(48px, 11vh, 96px) }
 }
+
+/* ---------- 14차 F: 형 방 놀이 틀 (14_화면예시.html) ---------- */
+.hy { padding: calc(150px + env(safe-area-inset-top, 0px)) 28px 28px; gap: 22px; justify-content: flex-end }
+.hy > * { position: relative; z-index: 1 }
+.hy > :first-child { position: absolute; z-index: 0 }
+.stars { position: absolute !important; top: calc(36px + env(safe-area-inset-top, 0px)); left: 130px; right: 170px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap }
+.stars img { width: 46px; height: 46px; object-fit: contain }
+.sOff { opacity: .3; filter: grayscale(1) }
+.sNow { transform: scale(1.15) }
+.stage { flex: 1 1 auto; width: 100%; min-height: 0; max-height: 48vh; display: flex; align-items: center; justify-content: center; font-size: clamp(110px, 13vh, 160px) }
+.stage :global(svg), .stage :global(img) { max-height: 100%; max-width: 100% }
+.stageDun { width: auto; height: min(36vh, 380px); aspect-ratio: 478 / 641 }
+.hy .choices { flex: 0 0 auto; width: min(100%, 760px); gap: 22px }
+.hy .opt {
+  min-height: 220px; border-radius: 40px; background: linear-gradient(#fffefb, #fff1d8);
+  box-shadow: 0 14px 0 #e6b878, 0 24px 26px rgba(110, 70, 20, .22), inset 0 6px 0 #fff; transition: transform .08s, opacity .3s, box-shadow .08s;
+}
+.hy .opt:active { transform: translateY(8px); box-shadow: 0 6px 0 #e6b878, 0 12px 16px rgba(110, 70, 20, .2), inset 0 6px 0 #fff }
+.hy .pic { font-size: 120px }
+.hy .pic :global(img.dd-pic) { width: 1.25em; height: 1.25em; max-width: 170px; max-height: 170px }
+.hy .lab { font-size: 34px; color: #4a3426 }
+.hy.textOpts .lab, .hy .textOpts .lab { font-size: 110px; line-height: 1 }
+.hy .right { box-shadow: 0 14px 0 #7fbf6c, 0 24px 26px rgba(40, 110, 20, .25), inset 0 0 0 6px #8CCB7E; animation: ddHop .5s ease }
+.hy .dim { opacity: .45; animation: wob .3s ease }
+@keyframes ddHop { 40% { transform: translateY(-18px) scale(1.04) } }
+@media (orientation: landscape) {
+  .hy { padding-top: calc(120px + env(safe-area-inset-top, 0px)); flex-direction: row; align-items: flex-end }
+  .hy .stage { max-height: none; height: calc(100% - 20px); flex: 1 1 40% }
+  .hy .choices { flex: 1 1 55%; height: auto; align-self: center }
+  .hy .opt { min-height: 200px }
+}
+.hy > :global(.dd-listen) { position: fixed; z-index: 40 }
+.hy .stars { left: 220px }

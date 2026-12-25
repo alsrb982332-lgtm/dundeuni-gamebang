@@ -12,6 +12,7 @@ import { Maker, type CopyTask } from './Maker'
 import { Born } from './Born'
 import { Dex } from './Dex'
 import { Monster } from './MonsterArt'
+import { friendURL, useClay } from '../../shared/art/clay'
 import { finishSticker, kidKey, monsterStore, recordCopyOk, recordMonster, sendToCanvas, todayMonsters } from './progress'
 import css from './monster.module.css'
 import VOICE from './data/voice.json'
@@ -136,7 +137,9 @@ function Lab({ mode, level, who, todayCount, onMake, onDex, onCopy, onBro, onBye
       <div className="maker">🧪 괴물 연구소</div>
       <h1 className="title" aria-label={title}>{[...title].map((ch, i) => (ch === ' ' ? <span key={i} className="sp" /> : <span key={i} style={{ ['--i' as string]: i }}>{ch}</span>))}</h1>
       <Tap className={css.hero} aria-label="괴물 친구" onTap={() => { sfx.boing(); setJump(Date.now()) }}>
-        <Monster key={jump} pick={parseId(hero)!} phase={jump ? 'show' : 'idle'} fx={jump ? { leg: true, head: true } : {}} />
+        {useClay() /* 14차 E-3.5: 형 방 첫 화면 = 점토 괴물 친구 (만들기 놀이는 부품 그대로) */
+          ? <img src={friendURL('monster', jump ? 'cheer' : 'joy')} alt="" draggable={false} key={jump} className={css.clayHero} />
+          : <Monster key={jump} pick={parseId(hero)!} phase={jump ? 'show' : 'idle'} fx={jump ? { leg: true, head: true } : {}} />}
       </Tap>
       <Tap className="big-btn" onTap={onMake}>🧪 괴물 만들기</Tap>
       <div className="start-row">

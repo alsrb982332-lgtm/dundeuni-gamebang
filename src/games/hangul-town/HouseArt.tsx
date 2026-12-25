@@ -1,3 +1,4 @@
+import { Pic } from '../../shared/art/Pic'
 import type { ReactNode } from 'react'
 import type { HouseId } from './store'
 
@@ -67,4 +68,8 @@ const ART: Record<HouseId, () => ReactNode> = {
     <Txt x={24} y={32} s={20}>?</Txt><Txt x={82} y={26} s={16}>가</Txt>
   </>,
 }
-export const HouseArt = ({ id, className }: { id: HouseId; className?: string }) => <svg viewBox="0 0 100 100" className={className} aria-hidden="true">{ART[id]()}</svg>
+/* 14차 E-3: 형 방 = Fluent 그림 (코드로 그린 집 대신) */
+const PIC: Record<HouseId, string> = { write: '✏️', market: '🧺', expr: '🎈', factory: '🏭', bridge: '🪵', train: '🚂', pond: '🐸' }
+export const HouseArt = ({ id, className }: { id: HouseId; className?: string }) => (
+  <Pic e={PIC[id]} className={className} fallback={<svg viewBox="0 0 100 100" className={className} aria-hidden="true">{ART[id]()}</svg>} />
+)

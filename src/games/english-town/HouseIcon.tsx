@@ -1,3 +1,4 @@
+import { Pic } from '../../shared/art/Pic'
 import type { ReactNode } from 'react'
 import { Eye as PEye } from '../../shared/art/parts'
 import type { PlayId } from './progress'
@@ -122,6 +123,8 @@ const ART: Record<PlayId, () => ReactNode> = {
   </>,
 }
 
+/* 14차 E-3: 형 방 = Fluent 그림 (코드로 그린 집 그림 대신) */
+const PIC: Record<PlayId, string> = { balloon: '🎈', train: '🚂', errand: '🛒', star: '⭐', parrot: '🦜', library: '📚', sight: '👀', blend: '🏭', talk: '📞', song: '🎤', spell: '🔤', plus: '➕', fishing: '🎣' }
 export function HouseIcon({ id, className }: { id: PlayId; className?: string }) {
-  return <svg viewBox="0 0 100 100" className={className} aria-hidden="true">{ART[id]()}</svg>
+  return <Pic e={PIC[id]} className={className} fallback={<svg viewBox="0 0 100 100" className={className} aria-hidden="true">{ART[id]()}</svg>} />
 }

@@ -1,3 +1,4 @@
+import { ListenButton } from '../../shared/ListenButton'
 import { useContext, useEffect, useMemo, useState } from 'react'
 import { QuizRun, Finish, LearnEmbed, type Q } from '../../shared/learn/Quiz'
 import { areaStage, recordAnswer } from '../../shared/learn/engine'
@@ -215,9 +216,9 @@ export function Plan() {
   return (
     <div className={css.maker}>
       <div className={css.planHead}>
-        <span className={css.qTitle}>🌉 다리 놓기</span>
+        <span className={css.qTitle}>🪵 다리 놓기</span>
         <span className={css.dotsRow}>{gaps.map((_, k) => <i key={k} className={k < gi ? css.on : k === gi ? css.now : ''} />)}</span>
-        <Tap className={css.again} aria-label="다시 듣기" onTap={() => void sayText(T.gap(gap))}>🔊</Tap>
+        <ListenButton onTap={() => void sayText(T.gap(gap))} />
       </div>
       <div className={css.river}>
         <span className={css.bank}>🧸</span>
@@ -269,7 +270,7 @@ export function OpenQ() {
   }
   return (
     <div className={css.maker}>
-      <div className={css.planHead}><span className={css.qTitle}>💭 오늘의 생각 질문</span><Tap className={css.again} aria-label="다시 듣기" onTap={() => void sayText(q.q)}>🔊</Tap></div>
+      <div className={css.planHead}><span className={css.qTitle}>💭 오늘의 생각 질문</span><ListenButton onTap={() => void sayText(q.q)} /></div>
       <span className={css.scene}>{q.pic}</span>
       <p className={css.openQ}>{q.q}</p>
       <div className={css.ideas}>{q.ideas.map(([w, e]) => <Tap key={w} className={css.idea + (picked === w ? ' ' + css.ideaOn : '')} onTap={() => void pick(w)}><span>{e}</span><b>{w}</b></Tap>)}</div>

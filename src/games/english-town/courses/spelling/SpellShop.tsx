@@ -1,3 +1,4 @@
+import { ListenButton } from '../../../../shared/ListenButton'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Tap } from '../../../../shared/Tap'
 import { sfx } from '../../../../shared/sfx'
@@ -128,7 +129,7 @@ export default function SpellShop({ who, onDone }: PlayProps) {
     <div className={css.head}>
       <span className={css.title}>🏪 스펠링 가게</span>
       <span className={css.dots}>{items.map((_, j) => <i key={j} className={j < i ? css.on : j === i ? css.now : ''} />)}</span>
-      <Tap className={css.again} aria-label="다시 듣기" onTap={() => void ask()}>🔊</Tap>
+      <ListenButton onTap={() => void ask()} />
     </div>
   )
   let top: ReactNode = null

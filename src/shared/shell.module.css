@@ -34,3 +34,7 @@
 .loading > span { width: min(40vw, 30vh, 220px); aspect-ratio: 5/4 }
 
 @keyframes fadeIn { from { opacity: 0 } }
+/* 14차 F: 형 방 집 버튼 — 크림색 입체 + 집 그림 */
+:global(html[data-room=hyeong]) .home { background: linear-gradient(#fff, #ffeccd); box-shadow: 0 8px 0 #e0b987, 0 14px 18px rgba(90, 60, 20, .25); border: 0; -webkit-backdrop-filter: none; backdrop-filter: none }
+:global(html[data-room=hyeong]) .home:global(.pressing) { transform: translateY(6px); box-shadow: 0 2px 0 #e0b987, 0 6px 10px rgba(90, 60, 20, .2) }
+.homePic { width: 66%; height: 66%; object-fit: contain; pointer-events: none }

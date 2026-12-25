@@ -38,7 +38,7 @@ export function Market({ onExit }: { onExit: () => void }) {
       return { skill: 'ko.word.picture', item: w.w, ask: () => talk(T.find(w.w)), opts: opts.map((x) => ({ id: x.w, pic: x.e, label: x.w })), ans: w.w, after: () => talk(T.word(w.w)) }
     })
   }, [n])
-  return <QuizRun key={n} qs={qs} game="ht-market" onExit={onExit} onAgain={() => setN(n + 1)} title={<span className={css.qTitle}>🧺 낱말 시장</span>} />
+  return <QuizRun key={n} qs={qs} game="ht-market" scene="market" onExit={onExit} onAgain={() => setN(n + 1)} title={<span className={css.qTitle}>🧺 낱말 시장</span>} />
 }
 
 /* ---------- 2. 표현말 놀이터: 흉내말·꾸미는 말·문장을 듣고 그림 고르기 → 그 낱말의 표현 3개 눌러 보기 ---------- */
@@ -108,5 +108,5 @@ export function Pond({ onExit }: { onExit: () => void }) {
     }
     return out
   }, [n])
-  return <QuizRun key={n} qs={qs} game="ht-pond" onExit={onExit} onAgain={() => setN(n + 1)} title={<span className={css.qTitle}>🐸 말놀이 연못</span>} />
+  return <QuizRun key={n} qs={qs} game="ht-pond" scene="river" onExit={onExit} onAgain={() => setN(n + 1)} title={<span className={css.qTitle}>🐸 말놀이 연못</span>} />
 }

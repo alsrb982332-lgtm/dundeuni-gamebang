@@ -1,0 +1,16 @@
+/* 14차 E-4: 장면 배경 (14_화면예시.html 의 값) — 그림자는 움직이지 않는 그림에만 */
+.scene { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: linear-gradient(#7fd0f7, #c9eefc 34%, #fdf3d3 52%) }
+.far { position: absolute; left: -20%; right: -20%; bottom: 30%; height: 26%; border-radius: 50% 50% 0 0; background: linear-gradient(#a6dc7e, #86c95f) }
+.near { position: absolute; left: -10%; right: -10%; bottom: 0; height: 36%; border-radius: 60% 60% 0 0 / 30% 30% 0 0; background: linear-gradient(#8fd16a, #5fb14a) }
+.deco { position: absolute; height: auto; filter: drop-shadow(0 8px 6px rgba(60, 40, 20, .2)) }
+.river .near { background: linear-gradient(#8fd16a 0 30%, #66b8ee 30% 70%, #8fd16a 70%) }
+.volcano { background: linear-gradient(#ffcf9a, #ffe6c4 40%, #fdf3d3 55%) }
+.volcano .far { background: linear-gradient(#c7a07a, #a7805c) }
+.volcano .near { background: linear-gradient(#b5d98a, #8cbf5a) }
+.night { background: linear-gradient(#26305e, #3d4a86 45%, #6a5f9e 60%) }
+.night .far { background: linear-gradient(#3d6a63, #2f5650) }
+.night .near { background: linear-gradient(#4c7f5a, #3a6747) }
+.sea .near { background: linear-gradient(#ffe7b0, #f3d08c) }
+.sea .far { background: linear-gradient(#7fd2f0, #4fb2e0) }
+.room { background: linear-gradient(#fff4e2, #ffe8c8 60%, #f2d2a4 61%, #e7c08e) }
+.room .far, .room .near { display: none }

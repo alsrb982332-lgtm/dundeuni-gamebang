@@ -1,3 +1,4 @@
+import { ListenButton } from '../ListenButton'
 import { useEffect, useRef, useState } from 'react'
 import { Choices } from './Quiz'
 import { recordAnswer } from './engine'
@@ -84,7 +85,7 @@ function PopCard({ q, game, onClose }: { q: PopQ; game: string; onClose: () => v
       <div className={css.card}>
         <div className={css.head}>
           <span className={css.badge}>💡</span>
-          <Tap className={css.again} aria-label="다시 듣기" onTap={() => void sayAll(q.ask, alive)}>🔊</Tap>
+          <ListenButton onTap={() => void sayAll(q.ask, alive)} />
           <Tap className={css.later} onTap={onClose}>나중에</Tap>
         </div>
         {top && <div className={css.topBox}>{top}</div>}

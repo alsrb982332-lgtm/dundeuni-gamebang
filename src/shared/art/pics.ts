@@ -47,6 +47,25 @@ function doText(t: Text) {
   if (!p || SKIP.test(p.tagName) || p.closest('svg,[contenteditable],[data-raw-emoji]')) return
   const s = t.data
   if (!HAS.test(s)) return
+  /* 1단계 복사본(iframe — React 가 없는 화면)은 글자 가운데 이모지도 모두 그림으로 (글자 마디를 나눠도 안전) */
+  if (t.ownerDocument !== document) {
+    const doc = t.ownerDocument
+    const frag = doc.createDocumentFragment()
+    let last = 0
+    let any = false
+    for (const mm of s.matchAll(EMOJI_RE)) {
+      const u = picURL(mm[0])
+      if (!u) continue
+      any = true
+      if (mm.index! > last) frag.appendChild(doc.createTextNode(s.slice(last, mm.index)))
+      frag.appendChild(imgFor(doc, mm[0], u))
+      last = mm.index! + mm[0].length
+    }
+    if (!any) return
+    if (last < s.length) frag.appendChild(doc.createTextNode(s.slice(last)))
+    t.replaceWith(frag)
+    return
+  }
   const m = s.match(LEAD)
   if (!m) return
   const lead = m[1]

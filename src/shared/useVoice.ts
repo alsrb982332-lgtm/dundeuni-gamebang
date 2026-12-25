@@ -316,6 +316,7 @@ async function decodeURL(c: AudioContext, u: string) {
   return b
 }
 const stopped = new WeakSet<AudioBufferSourceNode>()
+let quietUntil = 0 /* 줄여 끄는 중인 말이 완전히 멈추는 때 — 그 전엔 새 말을 시작하지 않음 */
 function stopNode(fadeMs: number) {
   const n = curNode
   curNode = null
@@ -328,6 +329,7 @@ function stopNode(fadeMs: number) {
     n.g.gain.linearRampToValueAtTime(0, t + fadeMs / 1000)
     n.s.stop(t + fadeMs / 1000 + 0.005)
   } catch { try { n.s.stop() } catch { /* 무시 */ } }
+  quietUntil = Math.max(quietUntil, performance.now() + fadeMs + 5)
   audioLog('ve', performance.now() + fadeMs)
   audioLog('vx')
 }
@@ -346,11 +348,14 @@ function playBufURL(c: AudioContext, url: string, speed: number): Promise<void> 
       if (speed !== 1) s.playbackRate.value = speed
       const g = c.createGain()
       s.connect(g).connect(vGain!)
+      /* 통로 하나: 다른 길로 먼저 시작한 말이 아직 나오면 0.05초에 줄여 끄고 그 뒤에 시작 (겹침 0) */
+      if (curNode) stopNode(AUDIO.FADE_MS)
+      const lag = Math.max(0, Math.ceil(quietUntil - performance.now()))
       curNode = { s, g }
       s.onended = () => { if (!stopped.has(s)) audioLog('ve'); if (curNode?.s === s) curNode = null; fin() }
-      s.start()
-      audioLog('vs')
-      setTimeout(fin, (buf.duration / (speed || 1)) * 1000 + AUDIO.FALLBACK_EXTRA_MS)
+      s.start(lag ? c.currentTime + lag / 1000 : 0)
+      audioLog('vs', performance.now() + lag)
+      setTimeout(fin, lag + (buf.duration / (speed || 1)) * 1000 + AUDIO.FALLBACK_EXTRA_MS)
     }).catch(() => fin())
   })
 }

@@ -28,7 +28,7 @@ const GAMES: Record<Id, { comp: string; pic: string; name: string }> = {
   pattern: { comp: 'Pattern', pic: '📿', name: '규칙 목걸이' },
   cause: { comp: 'Cause', pic: '🤔', name: '왜 그럴까' },
   clue: { comp: 'Clue', pic: '🔍', name: '단서 탐정' },
-  plan: { comp: 'Plan', pic: '🌉', name: '다리 놓기' },
+  plan: { comp: 'Plan', pic: '🪵' /* 14차 E-3.4: 금문교 대신 다리 놓을 나무 */, name: '다리 놓기' },
   open: { comp: 'OpenQ', pic: '💭', name: '오늘의 생각 질문' },
 }
 const COMP = Object.fromEntries(Object.entries(GAMES).map(([id, g]) => [id, L(g.comp)])) as unknown as Record<Id, ComponentType>

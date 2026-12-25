@@ -73,6 +73,12 @@ export function MissionSuccess({ kind, onDone }: { kind: 'name' | 'mix'; onDone:
 export function MissionStamps() {
   const m = missionStore.use()
   const c = m.cur
+  /* 14차 F-9 (13번 오류): 도장 띠가 글자 칸을 가리지 않게 — 띠가 있는 동안 놀이 화면을 띠 아래로 내림 */
+  useEffect(() => {
+    if (!c) return
+    document.documentElement.classList.add('dd-mission-bar')
+    return () => document.documentElement.classList.remove('dd-mission-bar')
+  }, [c])
   if (!c) return null
   return (
     <div className={css.bar} aria-label="쓰기 미션">

@@ -9,6 +9,11 @@ import { kidConfig } from '../kidConfig'
 import { pick } from '../storage'
 import { recordAnswer } from './engine'
 import css from './quiz.module.css'
+import { useClay } from '../art/clay'
+import { picURL } from '../art/pics'
+import { ListenButton } from '../ListenButton'
+import { SceneBg, type Scene } from '../SceneBg'
+const star = () => picURL('⭐') ?? ''
 
 /* 13번: 학습 놀이 공통 고르기 판 (한글 마을 · 수·생각 놀이터 · 스펠링 가게 · 오늘의 학습)
    - 문제마다 ask(말) → 보기 누르기. 틀려도 벌 없음: 살짝 흔들리고 흐려짐 + 「다시 골라 볼까?」, coach.glowAt 번 틀리면 답이 반짝
@@ -52,7 +57,9 @@ export function Choices({ opts, onPick, dim, glow, done, cols, text }: { opts: O
   )
 }
 
-export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'lq_done' }: { qs: Q[]; game: string; onDone?: (r: Result[]) => void; onExit: () => void; onAgain?: () => void; title?: ReactNode; doneSay?: string }) {
+export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'lq_done', scene = 'field' }: { qs: Q[]; game: string; onDone?: (r: Result[]) => void; onExit: () => void; onAgain?: () => void; title?: ReactNode; doneSay?: string; scene?: Scene }) {
+  const hy = useClay()
+  const [wig, setWig] = useState(false)
   const alive = useAlive()
   const complete = useComplete()
   const cfg = kidConfig().coach
@@ -71,7 +78,7 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
 
   useEffect(() => {
     if (!q) return
-    miss.current = 0; busy.current = false; setDim(new Set()); setGlow(undefined); setRight(undefined)
+    miss.current = 0; busy.current = false; setDim(new Set()); setGlow(undefined); setRight(undefined); setWig(false)
     const t = setTimeout(() => void q.ask(), 350)
     const nq = qs[i + 1]
     if (nq) setTimeout(() => prefetchSay(() => nq.ask()), 1200) /* 14차 A-1: 다음 문제 소리만 미리 */
@@ -83,6 +90,13 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
     if (fin) return
     const t = setInterval(() => {
       if (busy.current || !q) return
+      /* 14차 D-4 (형 방): 문제 말은 듣기 버튼으로만 다시 — 5초 가만히 있으면 버튼이 흔들리고, 12초 지나면 한 번만 다시 */
+      if (hy) {
+        const idleMs = Date.now() - idle.current.t
+        if (idleMs > 5000) setWig(true)
+        if (idleMs > 12000 && idle.current.n < 1) { idle.current = { t: Date.now(), n: 1 }; setWig(false); void q.ask() }
+        return
+      }
       if (Date.now() - idle.current.t > cfg.idleMs + 2500 && idle.current.n < cfg.idleMax) { idle.current = { t: Date.now(), n: idle.current.n + 1 }; void q.ask() }
     }, 700)
     return () => clearInterval(t)
@@ -90,7 +104,7 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
 
   const onPick = async (id: string, el: HTMLElement | null) => {
     if (busy.current || dim.has(id)) return
-    idle.current.t = Date.now()
+    idle.current.t = Date.now(); setWig(false)
     if (!isAns(id)) {
       miss.current++
       sfx.boing()
@@ -121,6 +135,16 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
 
   if (fin) return embed ? <div className={css.finish}><Dundeuni face="cheer" className={css.finPic} /><p className={css.finText}>다 했다!</p></div> : <Finish onAgain={onAgain} onExit={onExit} />
   if (!q) return null
+  /* 14차 F: 형 방 공통 놀이 틀 — 가운데 위 별 진행(글자 제목 없음) · 오른쪽 위 듣기 140px · 가운데 장면 · 아래 큰 카드 */
+  if (hy) return (
+    <div className={css.quiz + ' ' + css.hy}>
+      <SceneBg scene={scene} />
+      <div className={css.stars} aria-label={`${qs.length}문제 중 ${i + 1}번째`}>{qs.map((_, k) => <img key={k} src={star()} alt="" draggable={false} className={k < i ? css.sOn : k === i ? css.sNow : css.sOff} />)}</div>
+      <ListenButton wiggle={wig} onTap={() => { idle.current.t = Date.now(); setWig(false); void q.ask() }} />
+      <div className={css.stage}>{q.top ?? <Dundeuni act="point" className={css.stageDun} />}</div>
+      <Choices opts={q.opts} onPick={onPick} dim={dim} glow={glow} done={right} cols={q.cols} text={q.text} />
+    </div>
+  )
   return (
     <div className={css.quiz}>
       <div className={css.head}>

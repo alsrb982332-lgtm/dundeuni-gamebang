@@ -250,3 +250,4 @@
   .dexCard { gap: 8px }
   .dexBig { width: auto; height: min(50vh, 400px) }
 }
+.clayHero { width: min(60vw, 34vh, 360px); height: auto; display: block }

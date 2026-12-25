@@ -1,5 +1,5 @@
+import { ListenButton } from '../../shared/ListenButton'
 import { useRef, type CSSProperties, type PointerEvent as RPE, type ReactNode } from 'react'
-import { Tap } from '../../shared/Tap'
 import { Cheek as PCheek, Eye as PEye } from '../../shared/art/parts'
 import css from './english.module.css'
 
@@ -31,7 +31,7 @@ export function WordPic({ pic, className, style }: { pic: string; className?: st
 }
 
 export function Speaker({ onTap }: { onTap: () => void }) {
-  return <Tap className={css.speaker} aria-label="다시 듣기" onTap={onTap}>🔊</Tap>
+  return <ListenButton onTap={onTap} />
 }
 
 /* ---------- 끌어다 놓기 (손가락 하나, Pointer Events) ----------

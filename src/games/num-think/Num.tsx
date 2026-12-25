@@ -40,7 +40,7 @@ function Flash({ n }: { n: number }) {
 function Wrap({ title, make, game }: { title: string; make: () => Q[]; game: string }) {
   const [k, setK] = useState(0)
   const qs = useMemo(make, [k]) // eslint-disable-line react-hooks/exhaustive-deps
-  return <QuizRun key={k} qs={qs} game={game} onExit={() => window.dispatchEvent(new CustomEvent('nt:back'))} onAgain={() => setK(k + 1)} title={<span className={css.qTitle}>{title}</span>} />
+  return <QuizRun key={k} qs={qs} game={game} scene={/bridge/.test(game) ? 'river' : 'field'} onExit={() => window.dispatchEvent(new CustomEvent('nt:back'))} onAgain={() => setK(k + 1)} title={<span className={css.qTitle}>{title}</span>} />
 }
 
 /* ---------- 하나 더 하나 덜 (+ 한눈에 알아보기) ---------- */

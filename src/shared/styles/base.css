@@ -237,3 +237,23 @@ body { background: var(--paper); background-image: linear-gradient(180deg, #F2F6
 .dd-clay-dun { transform-origin: 50% 100%; animation: ddBreath 3.2s ease-in-out infinite }
 @keyframes ddBreath { 50% { transform: scaleY(1.02) } }
 @media (prefers-reduced-motion: reduce) { .dd-clay-dun { animation: none } }
+
+/* 14차 F: 형 방 공통 놀이 틀 — 왼쪽 위 집 100px · 오른쪽 위 듣기 140px(노란 입체) · 누르는 것은 두꺼운 아래 테두리, 누르면 8px 내려감 */
+html[data-room=hyeong] { --home-size: 100px }
+.dd-listen {
+  position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); right: 14px; z-index: 40; width: 140px; height: 140px; border-radius: 50%;
+  border: 6px solid #fff; padding: 0; display: grid; place-items: center; cursor: pointer;
+  background: radial-gradient(circle at 35% 25%, #ffe985, #ffb81f 65%, #f79a0c);
+  box-shadow: 0 12px 0 #cf7a00, 0 22px 26px rgba(120, 70, 0, .35), inset 0 5px 0 rgba(255, 255, 255, .65);
+  transition: transform .08s, box-shadow .08s;
+}
+.dd-listen:active { transform: translateY(8px); box-shadow: 0 4px 0 #cf7a00, 0 10px 14px rgba(120, 70, 0, .3), inset 0 5px 0 rgba(255, 255, 255, .65) }
+.dd-listen img { width: 64%; height: 64%; object-fit: contain; pointer-events: none }
+.dd-listen span { font-size: 64px }
+.dd-listen::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 6px solid rgba(255, 196, 40, .7); opacity: 0; pointer-events: none }
+.dd-listen.on::after { animation: ddWave 1.1s ease-out infinite }
+.dd-listen.wig { animation: ddWig .7s ease 2 }
+@keyframes ddWave { 0% { transform: scale(1); opacity: .8 } 100% { transform: scale(1.35); opacity: 0 } }
+@keyframes ddWig { 20% { transform: rotate(-9deg) } 40% { transform: rotate(8deg) } 60% { transform: rotate(-6deg) } 80% { transform: rotate(4deg) } }
+/* 14차 F-9: 쓰기 미션 도장 띠는 제 줄에 — 아래 놀이(따라 쓰기)는 띠 밑에서 시작 */
+html.dd-mission-bar iframe { margin-top: 76px; height: calc(100% - 76px) !important }

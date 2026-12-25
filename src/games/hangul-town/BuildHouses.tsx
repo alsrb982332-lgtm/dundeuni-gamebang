@@ -1,3 +1,4 @@
+import { ListenButton } from '../../shared/ListenButton'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Tap } from '../../shared/Tap'
 import { Finish } from '../../shared/learn/Quiz'
@@ -101,7 +102,7 @@ function FactoryRound({ onExit, onAgain }: { onExit: () => void; onAgain: () => 
       <div className={css.bHead}>
         <span className={css.qTitle}>🏭 글자 공장</span>
         <span className={css.dotsRow}>{plan.list.map((_, k) => <i key={k} className={k < i ? css.on : k === i ? css.now : ''} />)}</span>
-        <Tap className={css.again} aria-label="다시 듣기" onTap={() => void sayText(T.syl(syl))}>🔊</Tap>
+        <ListenButton onTap={() => void sayText(T.syl(syl))} />
       </div>
       <div className={css.line}>
         <span className={css.mold} aria-label={'만들 글자 ' + syl}>{syl}</span>
@@ -166,8 +167,8 @@ function BridgeRound({ onExit, onAgain }: { onExit: () => void; onAgain: () => v
   return (
     <div className={css.build}>
       <div className={css.bHead}>
-        <span className={css.qTitle}>🌉 받침 다리</span>
-        {t && <Tap className={css.again} aria-label="다시 듣기" onTap={() => void sayText(T.word(t.w))}>🔊</Tap>}
+        <span className={css.qTitle}>🪵 받침 다리</span>
+        {t && <ListenButton onTap={() => void sayText(T.word(t.w))} />}
       </div>
       <div className={css.river} aria-label={`다리 판자 ${Math.min(i, list.length)}개`}>
         <span className={css.bank}>🌳</span>

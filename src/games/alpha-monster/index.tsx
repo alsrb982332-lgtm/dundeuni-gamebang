@@ -1,3 +1,4 @@
+import { ListenButton } from '../../shared/ListenButton'
 import { useEffect, useRef, useState, type PointerEvent as RPE, type ReactNode } from 'react'
 import type { GameProps } from '../registry'
 import { Tap } from '../../shared/Tap'
@@ -126,7 +127,7 @@ function Gauge({ items }: { items: string[] }) {
   )
 }
 function Replay({ onTap }: { onTap: () => void }) {
-  return <Tap className={css.replay} aria-label="다시 듣기" onTap={onTap}>🔊</Tap>
+  return <ListenButton onTap={onTap} />
 }
 
 /* 23차 (형 방 수정의뢰서 요청 10): 틀렸을 때·가만히 있을 때 도와주기 — 숫자는 kidConfig().coach

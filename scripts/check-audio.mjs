@@ -10,6 +10,12 @@ await b.send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.__ddAudi
 await b.go(room + '#/main', 3000)
 await b.ev(SETUP)
 const INSTR = '1'
+const STEP = ['/play/num-think', '/play/english-town']
+const BIG = `(()=>{const r=[...document.querySelectorAll('button')].map(e=>e.getBoundingClientRect()).find(r=>r.width>150&&r.height>120);return r?[r.x+r.width/2,r.y+r.height/2]:null})()`
+const EMPTY = `(()=>{const HIT='button,[role=button],a,input,label,select,textarea,img,svg,canvas,video,[onclick],[tabindex],[draggable=true]';
+const busy=(d,x,y)=>{const e=d.elementFromPoint(x,y);if(!e)return true;if(e.tagName==='IFRAME'){try{const r=e.getBoundingClientRect();return busy(e.contentDocument,x-r.x,y-r.y)}catch{return true}}
+let n=e;for(let k=0;n&&k<12;k++,n=n.parentElement){if(n.matches&&n.matches(HIT))return true;const c=getComputedStyle(n);if(c.cursor==='pointer')return true}return false};
+for(let y=innerHeight*0.12;y<innerHeight*0.95;y+=37)for(let x=44;x<innerWidth-44;x+=41)if([[0,0],[-40,0],[40,0],[0,-40],[0,40],[-28,-28],[28,28],[-28,28],[28,-28]].every(([dx,dy])=>!busy(document,x+dx,y+dy)))return [x,y];return null})()`
 /* 겹침: 시작·끝을 시간순으로 → 동시에 2개 이상 */
 const analyse = (log) => {
   const ev = log.filter(([k]) => k !== 'vx').map(([k, t]) => [t, k === 'vs' ? 1 : -1]).sort((a, b) => a[0] - b[0] || a[1] - b[1])
@@ -25,10 +31,18 @@ for (const scr of HYEONG_SCREENS.filter((s) => s !== '/mydino')) {
   /* ① 빈 곳(화면 가운데 위 배경)을 10번 — 안내가 끝까지 나오는지 */
   await sleep(300)
   const n0 = JSON.parse(await b.ev('JSON.stringify(window.__ddAudio)') || '[]').length
-  for (let i = 0; i < 10; i++) { await b.tap(20 + (i % 3) * 4, 640); await sleep(60) } /* 왼쪽 가장자리 빈 곳 */
+  /* 정말 빈 곳 = 누를 것(버튼·그림·카드·글자판)이 40px 안에 없는 자리 (손가락 보정이 가까운 버튼을 눌러 주므로) */
+  const spot = await b.ev(EMPTY) /* 빈 곳이 없는 화면(카드로 꽉 참)은 건너뜀 */
+  const taps = []
+  for (let i = 0; spot && i < 10; i++) { taps.push(await b.ev('performance.now()')); await b.tap(spot[0], spot[1]); await sleep(60) }
   await sleep(600)
-  const cut = JSON.parse(await b.ev('JSON.stringify(window.__ddAudio)') || '[]').slice(n0).filter(([k]) => k === 'vx').length
+  const cut = JSON.parse(await b.ev('JSON.stringify(window.__ddAudio)') || '[]').slice(n0).filter(([k, t]) => k === 'vx' && taps.some((p) => t >= p && t <= p + 150)).length /* 누른 직후 끊긴 것만 (화면이 스스로 다음 말로 넘어간 것은 빼고) */
   /* ② 듣기 버튼이 있으면 안내 중에 누르기 → 소리까지 걸린 시간 */
+  /* 첫 화면이 고르기뿐인 놀이는 첫 놀이 하나에 들어가서 듣기 버튼을 잼 */
+  if (STEP.includes(scr)) {
+    const big = await b.ev(BIG)
+    if (big) { await b.tap(big[0], big[1]); await sleep(2500) }
+  }
   const listen = await b.ev(`(()=>{const el=document.querySelector('[data-listen],[aria-label*="다시 듣기"],[aria-label="듣기"]');if(!el)return null;const r=el.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`)
   let lat = null
   if (listen) {
@@ -54,7 +68,7 @@ for (const scr of HYEONG_SCREENS.filter((s) => s !== '/mydino')) {
   const overlap = analyse(log) > 1
   const ok = !overlap && (lat == null || lat <= 150) && !cut
   if (!ok) bad++
-  rows.push({ 화면: scr, 목소리수: log.filter(([k]) => k === 'vs').length, 겹침: overlap ? '있음' : '0', '듣기→소리(ms)': lat ?? '-', '빈곳 끊김': cut ? `${cut}번` : '0', 결과: ok ? '통과' : '확인' })
+  rows.push({ 화면: scr, 목소리수: log.filter(([k]) => k === 'vs').length, 겹침: overlap ? '있음' : '0', '듣기→소리(ms)': lat ?? '-', '빈곳 끊김': !spot ? '빈 곳 없음' : cut ? `${cut}번` : '0', 결과: ok ? '통과' : '확인' })
   process.stdout.write('.')
 }
 console.log()

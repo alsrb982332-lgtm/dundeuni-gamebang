@@ -2242,6 +2242,8 @@ function art(key,mode,c,attrs){
   const d=DX[key];
   if(d&&IMG[d.no]){const cv=clayVar(IMG[d.no],mode),pre=cv!==IMG[d.no];return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" '+(attrs||'')+' aria-hidden="true"><image href="'+cv+'" x="0" y="0" width="200" height="160" preserveAspectRatio="xMidYMid meet"'+(IMGF[mode]&&!pre?' style="filter:'+IMGF[mode]+'"':'')+'/></svg>';}
   if(d&&d.spec) return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" '+(attrs||'')+' aria-hidden="true">'+drawSpecies(d.spec,d.spal,mode,c)+'</svg>';
+  /* 14차 E-2: 형 방 든든이(탐험가·박사·기본) = 점토 그림 */
+  if(ART_ONLY&&!d&&(key==='explorer'||key==='prof'||key==='dundun')) return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" '+(attrs||'')+' aria-hidden="true"><image href="../../art/clay/dundun/'+(key==='prof'?'think':key==='explorer'?'point':'stand')+'.webp" x="0" y="4" width="200" height="152" preserveAspectRatio="xMidYMax meet"/></svg>';
   const tpl=d?d.tpl:key,opt=d?d.opt:(key==='explorer'?{hat:'explorer'}:key==='prof'?{hat:'prof'}:key==='scary'?{angry:true}:{});
   const t=key==='explorer'||key==='prof'?'dundun':key==='scary'?'big':tpl;
   DRAW._set(palette(d?d.pal:(PAL[key]||PAL.dundun),mode,c));
@@ -3112,7 +3114,7 @@ function rescueRound(s,list,who){
     $('#rsNext').innerHTML='';gauge.hidden=true;
     drawBubble();drawTools();
     $('#rsDots').innerHTML=dotsHTML(friends.length,i);
-    $('#rsAsk').textContent='🔈 '+nm()+'를 도와줄까?';
+    $('#rsAsk').textContent='🔈 '+jo(nm(),'을','를')+' 도와줄까?' /* 14차 F-9: 조사 */;
     say2(F.intro+' '+F.needSay+(who==='dong'?' 친구를 톡톡 눌러 봐!':''));
   }
   function drawBubble(){
@@ -4011,7 +4013,7 @@ async function setupDig(d,L,pc){
     $('#dgSide').innerHTML=infoCard(d,{compact:innerWidth<innerHeight});
     fanfare();confetti();buddy('깨어났다!','jump');
     digRound++;$('#dgDots').innerHTML=dotsHTML(ROUNDS,digRound);
-    const msg='우와! '+jo(d.name,'이','가')+' 깨어났어요! '+(d.feat||'')+(nt?' 새 도구 '+nt.n+'를 받았어!':'');
+    const msg='우와! '+jo(d.name,'이','가')+' 깨어났어요! '+(d.feat||'')+(nt?' 새 도구 '+jo(nt.n,'을','를')+' 받았어!':'');
     if(digRound>=ROUNDS){
       after(say(msg),400,()=>{digRound=0;winRound('dig',{pic:art(d.id),title:'발굴 대장!',sub:'화석 '+ROUNDS+'개를 찾아서 공룡을 깨웠어요. 박물관에 가 볼까요?',delay:0,
         btns:[{label:'🏛️ 박물관',primary:true,fn:()=>{go('hub');openDex('woke');}},{label:'↺ 또 발굴',fn:()=>go('game','dig')}]});});
