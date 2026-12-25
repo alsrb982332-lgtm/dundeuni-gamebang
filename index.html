@@ -24,6 +24,10 @@
         var shown = false
         function show(msg) {
           if (shown) return
+          /* 14차: 새 버전을 올린 사이 예전 화면이 없어진 코드 조각을 찾음 → 오류 화면 대신 한 번 새로고침 */
+          if (/dynamically imported module|Importing a module script failed|error loading dynamically|ChunkLoadError|Unable to preload/i.test(String(msg))) {
+            try { if (!sessionStorage.getItem('dd-reload-once')) { sessionStorage.setItem('dd-reload-once', '1'); location.reload(); return } } catch (e) { location.reload(); return }
+          }
           var root = document.getElementById('root')
           if (root && root.children.length) return
           shown = true
