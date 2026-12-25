@@ -122,19 +122,21 @@ export function tapActor(c: ActorCore, o: { limit?: number; screen?: string; sil
 
 const SLOP = 40
 /** 자리에 누르기 붙이기 (손을 뗄 때 반응 — 화면을 밀 때는 반응하지 않게). 버튼·답 카드 안이면 답이 먼저 → 아무 일도 안 함 */
-export function bindTap(c: ActorCore, o: () => { limit?: number; screen?: string; silent?: boolean; onTap?: () => void }) {
+export function bindTap(c: ActorCore, o: () => { limit?: number; screen?: string; silent?: boolean; onTap?: () => void; rub?: boolean }) {
   const el = c.host
   el.setAttribute('data-actor-tap', '')
-  el.style.touchAction = 'manipulation'
+  el.style.touchAction = o().rub ? 'none' : 'manipulation'
   el.style.cursor = 'pointer'
+  el.style.pointerEvents = 'auto' /* 예전 그림 자리는 누름이 안 먹게 해 둔 곳이 있음 */
   const inButton = () => !!el.parentElement?.closest('button,[role=button],a,[onclick],.card')
   let at: { id: number; x: number; y: number } | null = null
   const down = (e: PointerEvent) => { if (!inButton()) at = { id: e.pointerId, x: e.clientX, y: e.clientY } }
   const up = (e: PointerEvent) => {
     const a = at
     at = null
-    if (!a || a.id !== e.pointerId || Math.hypot(e.clientX - a.x, e.clientY - a.y) > SLOP) return
+    if (!a || a.id !== e.pointerId) return
     const p = o()
+    if (!p.rub && Math.hypot(e.clientX - a.x, e.clientY - a.y) > SLOP) return
     if (p.onTap) p.onTap(); else tapActor(c, p)
   }
   const cancel = () => { at = null }

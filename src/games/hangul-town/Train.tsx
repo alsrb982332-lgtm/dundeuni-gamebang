@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Tap } from '../../shared/Tap'
+import { Dundeuni } from '../../shared/Dundeuni'
+import { useClay } from '../../shared/art/clay'
 import { Finish, QuizRun, type Q } from '../../shared/learn/Quiz'
 import { areaStage, recordAnswer } from '../../shared/learn/engine'
 import { say, speakParts, stopVoice } from '../../shared/useVoice'
@@ -21,6 +23,11 @@ import css from './hangul.module.css'
 
 type Card = { id: string; role: 'S' | 'A' | 'O' | 'V' | 'P'; text: string; e: string; ref: Subj | Obj | Verb | Place | string }
 const maxLv = () => { const s = areaStage('ko'); return s <= 2 ? 2 : s === 3 ? 4 : 5 }
+
+/** 15차: 장면 구석에서 안내하는 든든이 (형 방) — 기차가 떠나면 만세 */
+function TrainDun({ go }: { go: boolean }) {
+  return useClay() ? <Dundeuni act={go ? 'cheer' : 'point'} playKey={String(go)} className={css.trainDun} /> : null
+}
 
 export function Train({ onExit }: { onExit: () => void }) {
   const [n, setN] = useState(0)
@@ -121,6 +128,7 @@ function TrainRound({ lv, onExit, onAgain }: { lv: number; onExit: () => void; o
         {cars.length > 0 && !go && <Tap className={css.again} aria-label="다시 놓기" onTap={() => setCars([])}>↺</Tap>}
       </div>
       <div className={css.scene} style={{ background: p?.bg }}>
+        <TrainDun go={!!go} />
         {go && s && <span className={css.actor + ' ' + css['mv_' + (v?.move ?? 'hop')] + (go === 'funny' ? ' ' + css.funny : '')}>{s.e}{o && <span className={css.prop}>{o.e}</span>}</span>}
         {go && p && <span className={css.placeE}>{p.e}</span>}
       </div>

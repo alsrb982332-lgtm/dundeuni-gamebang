@@ -122,6 +122,7 @@
 
 /* 21차: 가로로 눕힌 태블릿 — 달력 칸을 납작하게 (한 화면에 한 달), 지난 일기 영상은 높이에 맞춤 */
 @media (orientation: landscape) {
+  .homeDino { height: min(46vh, 380px); width: auto }
   .cal { padding-top: 16px; padding-left: calc(var(--home-space, 80px) + 16px); padding-right: calc(var(--home-space, 80px) + 16px); gap: 8px }
   .week, .grid { width: min(100%, calc((100dvh - 190px) / 6 * 7 * 1.45)) }
   .cell { aspect-ratio: 1.45 }

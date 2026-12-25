@@ -22,6 +22,8 @@ export type ActorProps = {
   /** 'react' = 누르면 반응(두 번까지) · 'none' = 못 누름 · 함수 = 화면이 직접 */
   onTap?: 'react' | 'none' | (() => void)
   tapLimit?: number
+  /** 문지르기(쓰다듬기)도 누르기로 셈 */
+  rub?: boolean
   rest?: Rest
   /** 나올 때(또는 playKey 가 바뀔 때) 한 번 하는 동작 */
   play?: Act
@@ -34,16 +36,16 @@ export type ActorProps = {
   className?: string
   style?: CSSProperties
 }
-export function Actor({ who, ref, onTap = 'react', tapLimit, rest = 'basic', play, playKey, pointTalk, mouth, noShadow, pad, still, className, style }: ActorProps) {
+export function Actor({ who, ref, onTap = 'react', tapLimit, rub, rest = 'basic', play, playKey, pointTalk, mouth, noShadow, pad, still, className, style }: ActorProps) {
   const host = useRef<HTMLSpanElement>(null)
   const core = useRef<ActorCore | null>(null)
-  const tap = useRef({ onTap, tapLimit })
-  tap.current = { onTap, tapLimit }
+  const tap = useRef({ onTap, tapLimit, rub })
+  tap.current = { onTap, tapLimit, rub }
   const canTap = onTap !== 'none'
   useLayoutEffect(() => {
     const c = new ActorCore(host.current!, who, { rest, pointTalk, mouth, noShadow, pad, still })
     core.current = c
-    const off = canTap ? bindTap(c, () => ({ limit: tap.current.tapLimit, onTap: typeof tap.current.onTap === 'function' ? tap.current.onTap : undefined })) : undefined
+    const off = canTap ? bindTap(c, () => ({ limit: tap.current.tapLimit, rub: tap.current.rub, onTap: typeof tap.current.onTap === 'function' ? tap.current.onTap : undefined })) : undefined
     return () => { off?.(); c.destroy(); core.current = null }
   }, [who, canTap, noShadow, pad]) // eslint-disable-line react-hooks/exhaustive-deps
   useLayoutEffect(() => { const c = core.current; if (c) { c.setRest(rest); c.opts.pointTalk = pointTalk; c.opts.mouth = mouth } }, [who, rest, pointTalk, mouth])

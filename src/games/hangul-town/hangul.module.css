@@ -83,6 +83,7 @@
 .walkerA.go { transform: translateX(min(62vw, 600px)) }
 .sideDun { height: clamp(120px, 17vh, 210px); aspect-ratio: 421 / 641 }
 /* 문장 기차 */
+.trainDun { position: absolute; left: 14px; bottom: 6px; height: 74%; aspect-ratio: 421 / 641; z-index: 2 }
 .scene { position: relative; width: min(100%, 820px); height: clamp(130px, 20vh, 220px); border-radius: 30px; background: #EEF6FB; box-shadow: var(--sh-1); overflow: hidden; transition: background .5s }
 .actor { position: absolute; left: 12%; bottom: 14%; font-size: clamp(70px, 11vh, 120px); line-height: 1 }
 .prop { font-size: .55em; margin-left: 4px }

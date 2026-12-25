@@ -78,7 +78,7 @@ async function acts() {
 const inFrame = (js) => `document.querySelector('iframe').contentWindow.document.${js}`
 export const SCREENS = [
   ['메인', '/main'], ['오늘의 학습', '/play/today-learn'], ['한글 마을', '/play/hangul-town'], ['수·생각', '/play/num-think'], ['영어 마을', '/play/english-town'],
-  ['마음·습관', '/play/heart-hub'], ['동화책', '/play/storybook'], ['마음일기', '/play/maeum-ilgi'], ['상상 놀이', '/play/hyeonga-rang'], ['내 공룡', '/mydino'],
+  ['마음·습관', '/play/heart-hub'], ['동화책', '/play/storybook'], ['마음일기', '/play/maeum-ilgi'], ['상상 놀이', '/play/hyeonga-rang'], ['내 공룡', '/mydino'], ['다 자란 내 공룡', '/mydino'],
   ['공룡나라 지도', '/play/dino'],
   ['공룡나라 먹이', '/play/dino', inFrame(`querySelectorAll('.tile')[0].click()`)], ['공룡나라 도와주기', '/play/dino', inFrame(`querySelectorAll('.tile')[4].click()`)],
   ['따라 쓰기', '/play/trace', inFrame(`querySelector('.go-start').click()`)], ['블록 놀이', '/play/blocks', inFrame(`querySelector('#games button').click()`)],
@@ -88,14 +88,17 @@ export const SCREENS = [
 let okScr = 0
 async function screens(list) {
   const b = await open()
-  await b.ev(`(()=>{const k='dundeuni:hyeong:mydino';return 1})()`)
   for (const [name, url, js] of list) {
+    if (name === '다 자란 내 공룡') await b.ev(`localStorage.setItem('dundeuni:hyeong:myDino',JSON.stringify({version:1,xp:40,no:71,day:'',learnDay:'',dinoToday:0,seen:40}))`)
     await b.go(srv.url + 'hyeong/#' + url, 2300)
     if (js) { const r = await b.ev(`(()=>{try{${js};return ''}catch(e){return e.message}})()`); if (r) fail(name + ': 들어가지 못함 ' + r); await sleep(1500) }
     const s = await b.ev(`(async()=>{const cells=new Map();const t0=performance.now();while(performance.now()-t0<6500){for(const c of window.__ddCores()){if(!c.shown)continue;if(!cells.has(c.id))cells.set(c.id,{who:c.who,s:new Set()});cells.get(c.id).s.add(c.cell)}
       if([...cells.values()].some(x=>x.s.size>1)&&performance.now()-t0>${shotDir ? 0 : 500})break;await new Promise(r=>setTimeout(r,40))}
       return {n:cells.size,act:window.__ddCores().filter(c=>c.active).length,move:[...cells.values()].filter(x=>x.s.size>1).map(x=>x.who)}})()`)
     if (!s?.move?.length) fail(`${name}: 움직이는 캐릭터가 없음 ${JSON.stringify(s)}`); else okScr++
+    /* 누를 수 있다고 한 캐릭터가 정말 눌리는지 (다른 것에 가려지지 않았는지) */
+    const cov = await b.ev(`(()=>{const out=[];const chk=(d)=>{for(const e of d.querySelectorAll('[data-actor-tap]')){if(e.closest('button,[hidden]'))continue;const r=e.getBoundingClientRect();if(r.width<30||r.bottom>d.defaultView.innerHeight)continue;const t=d.elementFromPoint(r.left+r.width/2,r.top+r.height*.6);if(!t||!(e===t||e.contains(t)))out.push(e.getAttribute('data-actor')+'←'+(t&&(t.className||t.tagName)))}};chk(document);for(const f of document.querySelectorAll('iframe'))chk(f.contentDocument);return out})()`)
+    if (cov?.length) fail(`${name}: 가려져서 안 눌림 ${cov.join(', ')}`)
     if (s?.act > 5) fail(`${name}: 움직이는 캐릭터 ${s.act}명 (> 5)`)
     if (shotDir) for (let i = 0; i < 5; i++) {
       const t = Date.now()

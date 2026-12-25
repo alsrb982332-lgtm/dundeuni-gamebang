@@ -136,7 +136,7 @@ export function MyDino() {
             <EggArt key={wiggle} className={css.egg + (wiggle ? ' ' + css.wiggle : '')} crack={stepFrac(s.xp) > 0} />
           </Tap> :
           <div className={css.dinoTap + (grew ? ' ' + css.grow : '')}>
-            <Actor ref={act} who={`dino:${s.no}`} rest={asleep ? 'sleep' : 'basic'} className={css.dino} style={{ height: `${Math.round(st.scale * 100)}%`, aspectRatio: String(aspectOf(`dino:${s.no}`)) }} />
+            <Actor ref={act} rub who={`dino:${s.no}`} rest={asleep ? 'sleep' : 'basic'} className={css.dino} style={{ height: `${Math.round(st.scale * 100)}%`, aspectRatio: String(aspectOf(`dino:${s.no}`)) }} />
           </div>}
           <div className={css.card}>
             <b>{st.id === 'egg' ? `${dinoName(s.no)} 알` : `${st.name} ${dinoName(s.no)}`}</b>

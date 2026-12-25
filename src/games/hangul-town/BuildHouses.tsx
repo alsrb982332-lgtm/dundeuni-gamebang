@@ -111,8 +111,8 @@ function FactoryRound({ onExit, onAgain }: { onExit: () => void; onAgain: () => 
         <span className={css.dotsRow}>{plan.list.map((_, k) => <i key={k} className={k < i ? css.on : k === i ? css.now : ''} />)}</span>
         <ListenButton onTap={() => void sayText(T.syl(syl))} />
       </div>
+      {clay && <Dundeuni ref={dun} act="point" className={css.sideDun} />}
       <div className={css.line}>
-        {clay && <Dundeuni ref={dun} act="point" className={css.sideDun} />}
         <span className={css.mold} aria-label={'만들 글자 ' + syl}>{syl}</span>
         <span className={css.arrow}>⬅</span>
         {phase === 'merged'

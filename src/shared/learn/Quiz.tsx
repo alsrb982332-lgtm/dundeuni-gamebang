@@ -148,7 +148,7 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
   if (!q) return null
   /* 14차 F: 형 방 공통 놀이 틀 — 가운데 위 별 진행(글자 제목 없음) · 오른쪽 위 듣기 140px · 가운데 장면 · 아래 큰 카드 */
   if (hy) return (
-    <div className={css.quiz + ' ' + css.hy}>
+    <div className={css.quiz + ' ' + css.hy + ((q.cols ?? 0) > 4 ? ' ' + css.many : '')}>
       <SceneBg scene={scene} />
       <div className={css.stars} aria-label={`${qs.length}문제 중 ${i + 1}번째`}>{qs.map((_, k) => <img key={k} src={star()} alt="" draggable={false} className={k < i ? css.sOn : k === i ? css.sNow : css.sOff} />)}</div>
       <ListenButton wiggle={wig} onTap={() => { idle.current.t = Date.now(); setWig(false); void q.ask() }} />

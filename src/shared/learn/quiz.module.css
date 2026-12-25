@@ -70,13 +70,23 @@
 .hy .dim { opacity: .45; animation: wob .3s ease }
 @keyframes ddHop { 40% { transform: translateY(-18px) scale(1.04) } }
 @media (orientation: landscape) {
-  .hy { padding-top: calc(120px + env(safe-area-inset-top, 0px)); flex-direction: row; align-items: flex-end }
-  .hy .stage { max-height: none; height: calc(100% - 20px); flex: 1 1 40% }
-  .hy .choices { flex: 1 1 55%; height: auto; align-self: center }
+  .hy { padding-top: calc(120px + env(safe-area-inset-top, 0px)); flex-direction: row; flex-wrap: nowrap; align-items: flex-end }
+  .hy .stage { min-width: 0; max-height: none; height: calc(100% - 20px); flex: 1 1 40% }
+  .topBox > * { max-width: 100% }
+  .hy .choices { min-width: 0; flex: 1 1 55%; height: auto; align-self: center }
   .withTop .duo { --dh: min(30vh, 250px) }
   .duo { --dh: min(46vh, 360px) }
   .stageBud { max-width: 24vw }
   .hy .opt { min-height: 200px }
+}
+/* 한 줄에 6~8칸(몇 번째 줄): 카드가 화면 폭 안에 들어가게, 가로에서도 카드는 아래 한 줄 */
+.many .choices { width: 100%; gap: 10px }
+.many .opt { min-width: 0; min-height: 150px; padding: 8px; border-radius: 24px }
+.many .pic :global(img.dd-pic) { width: 100%; height: auto }
+@media (orientation: landscape) {
+  .many.hy { flex-direction: column; align-items: center }
+  .many .stage { height: auto; flex: 1 1 auto; min-height: 0 }
+  .many .choices { flex: 0 0 auto }
 }
 .hy > :global(.dd-listen) { position: fixed; z-index: 40 }
 .hy .stars { left: 220px }
