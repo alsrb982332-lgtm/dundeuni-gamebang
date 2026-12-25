@@ -73,7 +73,8 @@ export function WriteBadge({ onHome }: { onHome: () => void }) {
   return null /* 남은 개수는 따라 쓰기 위 메뉴(✏️ N개 남음)에 나옴 */
 }
 
-export function WriteBanner({ left, goal, onTap, label }: { left: number; goal: number; onTap: () => void; label?: string }) {
+export function WriteBanner({ left, goal, onTap, label, plain }: { left: number; goal: number; onTap: () => void; label?: string; plain?: string }) {
+  if (plain) return <Tap className={css.banner} onTap={onTap} aria-label={plain}><span className={css.bannerText}>{plain}</span></Tap>
   return (
     <Tap className={css.banner} onTap={onTap} aria-label={`쓰기 ${left}개 남았어요`}>
       <span className={css.bannerText}>{label ? <>{label} <b>{left}</b></> : <>✏️ 쓰기 먼저! 다른 놀이까지 <b>{left}개</b></>}</span>

@@ -18,6 +18,7 @@ import { unlockParent } from '../parent/access'
 import { kcount, useWriteLeft, WriteBanner } from '../shared/WriteFirst'
 import { WRITE_GAME } from '../shared/writing'
 import { missionStore, nameLeft, startName } from '../shared/mission'
+import { tlStore, todayDone } from '../games/today-learn/store'
 import css from './app.module.css'
 
 /* 게임방 메인: 게임 그림 카드 — 4차: 깔끔한 머리글 + 카드, 누가 놀까 버튼 없앰
@@ -34,6 +35,9 @@ export function Main() {
   const { left, goal, again } = useWriteLeft()
   missionStore.use()
   const nameL = nameLeft() /* 13차 A-2: 이름 쓰기 미션이 남았으면 따라 쓰기·마음일기만 */
+  tlStore.use()
+  /* 13차 F: 오늘의 학습 띠 (형 방, 이름 쓰기 뒤, 오늘 아직 안 끝냈으면) */
+  const todayOn = ROOM === 'hyeong' && nameL === 0 && left === 0 && !over && !todayDone()
   const locked = (id: string) => (left > 0 && id !== WRITE_GAME) || (nameL > 0 && id !== WRITE_GAME && id !== 'maeum-ilgi')
   const list = MAIN_GAMES.filter((g) => !s.gamesOff.includes(g.id))
   /* 넓은 카드는 나머지 카드가 짝수일 때만 (홀수면 빈칸이 생겨서 보통 카드로) */
@@ -51,7 +55,7 @@ export function Main() {
       if (over) return void say('sleepy')
       if (nameL > 0) return void say('ms_name')
       if (left > 0) return void say(again || left < goal ? 'write_main_left' : 'write_main', { vars: { count: kcount(left) } })
-      if (alive()) await say('main')
+      if (alive()) await say(todayOn ? 'tl_banner' : 'main')
     }, 400)
     return () => clearTimeout(t)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -85,6 +89,7 @@ export function Main() {
       </header>
       {left > 0 && !over && <WriteBanner left={left} goal={goal} onTap={() => open(WRITE_GAME)} />}
       {nameL > 0 && !over && <WriteBanner left={nameL} goal={nameL} label="📛 내 이름 쓰기 미션! 남은 번" onTap={() => open(WRITE_GAME)} />}
+      {todayOn && <WriteBanner left={0} goal={0} plain="📅 오늘의 학습  가 → 🔢 → abc → 🎮" onTap={() => open('today-learn')} />}
       <main className={css.grid + (five ? ' ' + css.gridWide : ROOM ? ' ' + css.gridRoom : list.length <= 4 ? ' ' + css.grid4 : '')} style={five ? ({ '--rows': narrow / 2 + 1 } as CSSProperties) : ROOM ? ({ '--rows': rows, '--lcols': lcols, '--lrows': Math.ceil(list.length / lcols) } as CSSProperties) : undefined}>
         {list.map((g) => (
           <Card

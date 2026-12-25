@@ -14,7 +14,7 @@ const MODULES = [
   '/src/games/alpha-monster/index.tsx', '/src/games/banjjak-habits/index.tsx', '/src/games/hyeonga-rang/index.tsx', '/src/games/maeum-nalssi/index.tsx',
   '/src/games/monster-maker/index.tsx', '/src/games/puzzle/index.tsx', '/src/games/sangsang-dohwaji/index.tsx', '/src/games/sangsang-dohwaji/fishing/Fishing.tsx',
   '/src/games/sangsang-dohwaji/fishing/Pond.tsx', '/src/games/english-town/voice.ts', '/src/games/sound-quiz/index.tsx', '/src/games/storybook/index.tsx', '/src/games/maeum-ilgi/index.tsx',
-  '/src/games/dance-party/index.tsx', '/src/games/magic-mirror/index.tsx', '/src/games/hangul-town/index.tsx', '/src/games/num-think/index.tsx', '/src/games/english-town/courses/spelling/SpellShop.tsx',
+  '/src/games/dance-party/index.tsx', '/src/games/magic-mirror/index.tsx', '/src/games/hangul-town/index.tsx', '/src/games/num-think/index.tsx', '/src/games/today-learn/index.tsx', '/src/games/english-town/courses/spelling/SpellShop.tsx',
 ]
 /* 문장 안이 그때그때 바뀌지만 경우가 정해진 말 (낱말·세기·낚시 부탁) */
 async function extraLines(load) {

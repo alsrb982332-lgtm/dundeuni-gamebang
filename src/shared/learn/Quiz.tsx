@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Tap } from '../Tap'
 import { Dundeuni } from '../Dundeuni'
 import { say, stopVoice } from '../useVoice'
@@ -35,6 +35,8 @@ export type Q = {
   text?: boolean
 }
 export type Result = { item: string; skill: string; firstTry: boolean }
+/** 13번 F: 오늘의 학습 안에 넣으면 — 다 했을 때 「한 번 더/돌아가기」 없이 done(결과) 로 다음 칸 */
+export const LearnEmbed = createContext<{ done: (r: Result[]) => void } | null>(null)
 
 export function Choices({ opts, onPick, dim, glow, done, cols, text }: { opts: Opt[]; onPick: (id: string, el: HTMLElement | null) => void; dim?: Set<string>; glow?: string; done?: string; cols?: number; text?: boolean }) {
   return (
@@ -54,6 +56,7 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
   const alive = useAlive()
   const complete = useComplete()
   const cfg = kidConfig().coach
+  const embed = useContext(LearnEmbed)
   const [i, setI] = useState(0)
   const [dim, setDim] = useState<Set<string>>(new Set())
   const [glow, setGlow] = useState<string>()
@@ -110,10 +113,11 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
       setFin(true)
       onDone?.(res.current)
       complete({ type: 'confetti', big: true, sound: 'clap', say: () => say(doneSay) })
+      if (embed) setTimeout(() => { if (alive()) embed.done(res.current) }, 2200)
     } else setI(i + 1)
   }
 
-  if (fin) return <Finish onAgain={onAgain} onExit={onExit} />
+  if (fin) return embed ? <div className={css.finish}><Dundeuni face="cheer" className={css.finPic} /><p className={css.finText}>다 했다!</p></div> : <Finish onAgain={onAgain} onExit={onExit} />
   if (!q) return null
   return (
     <div className={css.quiz}>

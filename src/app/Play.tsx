@@ -26,7 +26,7 @@ export function Play() {
   const { left } = useWriteLeft()
   const isWrite = game?.id === WRITE_GAME
   /* 13차 A-2: 형 방 쓰기 미션 — 따라 쓰기·마음일기는 잠그지 않음 */
-  const mission = useMissionGate(game?.id ?? '', !game || isWrite || game.id === 'maeum-ilgi' || !missionRoom())
+  const mission = useMissionGate(game?.id ?? '', !game || isWrite || game.id === 'maeum-ilgi' || game.id === 'today-learn' || !missionRoom())
   const [success, setSuccess] = useState<{ kind: 'name' | 'mix'; back?: string } | null>(null)
   useEffect(() => {
     if (!isWrite) return
@@ -42,7 +42,7 @@ export function Play() {
   if (!game || blocked || over) return null
 
   /* 다른 게임 안에 들어간 게임은 집 버튼을 누르면 그 게임으로 돌아감 */
-  const home = () => { const h = hostOf(game); go(h ? '/play/' + h : '/main') }
+  const home = () => { const h = hostOf(game); go(h && gameById(h) ? '/play/' + h : '/main') }
   /* 쓰기 먼저: 쓰기가 남았으면 다른 놀이 대신 「쓰기 시간」 화면 → 따라 쓰기로 (8차) */
   if (left > 0 && !isWrite) return <WriteCall key="call" onGo={() => go('/play/' + WRITE_GAME)} />
   if (mission) return <MissionCall key={'m' + mission} kind={mission} onGo={() => { goMission(mission, '/play/' + game.id); go('/play/' + WRITE_GAME) }} />

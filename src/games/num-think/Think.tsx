@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { QuizRun, Finish, type Q } from '../../shared/learn/Quiz'
+import { useContext, useEffect, useMemo, useState } from 'react'
+import { QuizRun, Finish, LearnEmbed, type Q } from '../../shared/learn/Quiz'
 import { areaStage, recordAnswer } from '../../shared/learn/engine'
 import { say, sayText, stopVoice } from '../../shared/useVoice'
 import { shuffle, createStore, todayKey } from '../../shared/storage'
@@ -66,8 +66,9 @@ function detect(seq: string[]): string {
 }
 export function Pattern() {
   const [make, setMake] = useState(false)
+  const embed = useContext(LearnEmbed) /* 오늘의 학습 안에서는 만들기 없이 */
   if (make) return <PatMaker />
-  return <Wrap title="📿 규칙 목걸이" game="nt-pattern" onDone={() => setTimeout(() => setMake(true), 1800)} make={() => {
+  return <Wrap title="📿 규칙 목걸이" game="nt-pattern" onDone={embed ? undefined : () => setTimeout(() => setMake(true), 1800)} make={() => {
     const st = Math.max(1, areaStage('think'))
     return uniq(() => {
       const pat = PATS[Math.min(4, st)][rnd(0, PATS[Math.min(4, st)].length - 1)]
