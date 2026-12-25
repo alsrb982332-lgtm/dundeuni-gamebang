@@ -19,6 +19,8 @@ import { kcount, useWriteLeft, WriteBanner } from '../shared/WriteFirst'
 import { WRITE_GAME } from '../shared/writing'
 import { missionStore, nameLeft, startName } from '../shared/mission'
 import { tlStore, todayDone } from '../games/today-learn/store'
+import { MyDinoThumb } from './MyDino'
+import md from './mydino.module.css'
 import css from './app.module.css'
 
 /* 게임방 메인: 게임 그림 카드 — 4차: 깔끔한 머리글 + 카드, 누가 놀까 버튼 없앰
@@ -81,6 +83,7 @@ export function Main() {
           <div><h1 className={css.brandName}>{roomTitle(s, ROOM)}</h1><p className={css.brandSub}>오늘은 뭐 하고 놀까?</p></div>
         </div>
         <div className={css.topRight}>
+          {ROOM === 'hyeong' && <Tap className={md.thumbBtn} aria-label="내 공룡" onTap={() => { if (busy) return; sfx.pop(); stopVoice(); go(over ? '/sleep' : '/mydino') }}><MyDinoThumb /> 내 공룡</Tap>}
           <Tap className={css.stickerBtn} aria-label="우리 스티커판" onTap={() => go('/stickers')}>
             <StarSticker /> <span>{total}</span>
           </Tap>

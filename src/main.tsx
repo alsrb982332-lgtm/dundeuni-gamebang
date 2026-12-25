@@ -6,7 +6,7 @@ import { startFpsMeter } from './shared/effects/fps'
 import { startPerfLog } from './shared/effects/perf'
 import { profileStore } from './shared/useProfile'
 import { settingsStore } from './shared/settings'
-import { setArtStyle } from './shared/art/svg'
+import { setArtStyle, dundunSVG } from './shared/art/svg'
 import { setRestyle, watchRestyle } from './shared/art/restyle'
 import { ROOM } from './shared/room'
 import { k } from './shared/storage'
@@ -74,3 +74,5 @@ startPerfLog() /* 19차: ?perf=1 일 때만 50ms 넘는 긴 작업 기록 (점�
 ;(window as unknown as { ddSpellWords?: () => { w: string; e: string; known: boolean }[] }).ddSpellWords = () => { const k = new Set(availableAt(curL()).map((x) => x.w)); return SP_WORDS.map((x) => ({ w: x.w, e: x.pic, known: k.has(x.w) })) }
 /* 13차 E: 따라 쓰기 심화 한글 낱말 — 한글 단계 3부터 한글 마을 낱말 (받침 없는 두 글자 이상 · 받침 낱말은 쓰기 미션과 받침 다리에서) */
 ;(window as unknown as { ddHangulWords?: () => { w: string; e: string }[] | null }).ddHangulWords = () => (areaStage('ko') < 3 ? null : HANGUL_WORDS.filter((x) => x.w.length >= 2 && [...x.w].every((c) => /[가-힣]/.test(c) && !hasBatchim(c))).map((x) => ({ w: x.w, e: x.e })))
+/* 13차 H: 로봇 안내 → 든든이 — 1단계 복사본(따라 쓰기)이 친구 그림을 게임방 든든이로 (그림체 설정을 따름) */
+;(window as unknown as { ddDundun?: (s: number) => string }).ddDundun = (size) => `<svg width="${size}" height="${size}" viewBox="0 0 200 160" aria-hidden="true">${dundunSVG('happy', true)}</svg>`

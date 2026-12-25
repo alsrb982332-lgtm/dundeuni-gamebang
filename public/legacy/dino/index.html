@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- 13차 H (2026-12-26): 형 방은 그림 파일이 있는 공룡 21마리만 (ART_ONLY) · 공룡 돕기 형 방 = 그림 있는 친구 8마리(rescue.json) · 한 판 끝나면 내 공룡 키우기(window.parent.ddGrow) -->
 <!-- 13차 E (2026-12-25): mark() 가 생각 놀이 기록을 게임방 학습 엔진(window.parent.ddLearn)에도 남김 -->
 <!-- 든든이 게임방 1단계 복사본 · 원본: legacy/든든 공룡나라.html · 만든 날: 2026-11-22 · scripts/build-legacy.mjs 로 처음 만듦
      바꾼 것: 글꼴 로컬 / 없는 그림 파일 찾기 끔 -->
@@ -1924,6 +1925,7 @@ function mark(id,ok){const g=gs(id);g.tries++;if(ok)g.ok++;g.hist.push(ok?1:0);i
   try{if(LSK[id]&&window.parent!==window&&window.parent.ddLearn)window.parent.ddLearn.record({skill:LSK[id],item:'dino-'+id+'-'+lvl(id),firstTry:!!ok,game:'dino'});}catch(e){}}
 function roundDone(id){
   const g=gs(id);g.wins++;
+  try{if(window.parent!==window&&window.parent.ddGrow)window.parent.ddGrow('dino');}catch(e){} /* 13차 H: 내 공룡 키우기 (형 방만 자람) */
   if(SET.level==='auto'&&g.hist.length>=5){
     const acc=g.hist.reduce((a,b)=>a+b,0)/g.hist.length;
     if(acc>=.8&&g.lvl<5){g.lvl++;g.hist=[];later(()=>toast('🎉 한 단계 올라갔어요! ('+g.lvl+'단계)'),900);}
@@ -2214,6 +2216,8 @@ const DRAW={};
 const IMG={};
 /* 6차: 그림 파일이 있는 공룡 (미리 알고 있으니 찾아보지 않고 바로 씀) */
 [2,3,9,14,20,31,42,44,50,56,67,71,81,82,85,94,98,101,102,103,104].forEach(no=>{IMG[no]='images/'+String(no).padStart(3,'0')+'.png';});
+/* 13차 H: 형 방은 그림 파일이 있는 공룡(21마리)만 보여 줌 — 공룡을 코드로 그리지 않음 */
+const ART_ONLY=(()=>{try{return !!(window.parent&&window.parent.ddRoom&&window.parent.ddRoom()==='hyeong');}catch(e){return false;}})();
 function probeImages(list,done){
   let left=list.length;if(!left){done();return;}
   list.forEach(no=>{
@@ -2803,7 +2807,7 @@ const D=Object.fromEntries(DINOS.map(d=>[d.id,d]));
 const FAMOUS=[50,71,60,20,26,57,77,98,27,80,23,54,29,28,56,82,81,14,92,46,44,34,66,67,33,88,70,58,61,72,74,84,83,99,51,63,24,47,94,21,
   /* 6차: 그림 파일로 들어온 공룡 */ 2,3,9,31,42,85,101,102,103,104];
 const ALL_DINOS=DINOS.slice();
-DINOS.splice(0,DINOS.length,...FAMOUS.map(n=>D['d'+String(n).padStart(3,'0')]).filter(Boolean).sort((a,b)=>a.no-b.no));
+DINOS.splice(0,DINOS.length,...FAMOUS.map(n=>D['d'+String(n).padStart(3,'0')]).filter(Boolean).filter(d=>!ART_ONLY||IMG[d.no]).sort((a,b)=>a.no-b.no));
 Object.assign(DX,D);
 const byNo=no=>D['d'+String(no).padStart(3,'0')];
 /* 예전 기록(10마리 시절) 옮기기 */
@@ -2952,7 +2956,7 @@ RENDER.hub=()=>{
   ask.addEventListener('click',()=>say(DD_BABY?'어떤 놀이를 할까? 먹이 나누기, 크기 순서, 발자국, 공룡 도와주기가 있어!':'어떤 놀이를 할까? 먹이 나누기, 크기 순서, 발자국, 탐정, 공룡 도와주기, 모래 파기, 알 무늬, 모양 화석, 길찾기가 있어!'));
   s.appendChild(ask);
   const t=h('<div class="tiles all-tiles"></div>');
-  const pics={food:'🌿🍖',size:art('d033','color',null,'style="height:42%;width:auto"')+art('d026','color',null,'style="height:100%;width:auto"'),foot:'🐾',spot:art('explorer'),rescue:'<span class="rs-tile">'+art((DINOS.find(d=>d.name==='트리케라톱스')||DINOS[0]).id,'color',null,'style="height:78%;width:auto"')+'<b>💗</b></span>',
+  const pics={food:'🌿🍖',size:art(ART_ONLY?'d003':'d033','color',null,'style="height:42%;width:auto"')+art(ART_ONLY?'d101':'d026','color',null,'style="height:100%;width:auto"'),foot:'🐾',spot:art('explorer'),rescue:'<span class="rs-tile">'+art((DINOS.find(d=>d.name==='트리케라톱스')||DINOS[0]).id,'color',null,'style="height:78%;width:auto"')+'<b>💗</b></span>',
     dig:'<span class="combo">'+art('d050','bone')+'<b class="brushi">🖌️</b></span>',egg:eggSVG({c:'#4CC27A',m:'dots'},'style="height:90%;width:auto"')+eggSVG({c:'#F26B5B',m:'dots'},'style="height:90%;width:auto"'),shape:fossilSVG('circle','d020')};
   Object.entries(GAMES).filter(([k])=>!DD_BABY||BABY_PLAYS.includes(k)).forEach(([k,g])=>{
     const b=h('<button class="tile"><span class="ti">'+pics[k]+'</span><span class="tn">'+g.name+'</span><span class="tl">'+lvl(k)+'단계 · ⭐ '+gs(k).wins+'</span>'+(gs(k).wins>=3?'<span class="tb">🏅</span>':'')+'</button>');
@@ -2972,7 +2976,7 @@ RENDER.zone=(zk)=>{
   ask.addEventListener('click',()=>say(zk==='explore'?'어떤 탐험을 할까? 먹이 나누기, 크기 순서, 발자국, 탐정 놀이, 공룡 도와주기가 있어.':'무엇을 할까? 모래 파기, 알 무늬, 모양 화석, 그리고 나의 박물관이 있어.'));
   s.appendChild(ask);
   const t=h('<div class="tiles"></div>');
-  const pics={food:'🌿🍖',size:art('d033','color',null,'style="height:42%;width:auto"')+art('d026','color',null,'style="height:100%;width:auto"'),foot:'🐾',spot:art('explorer'),rescue:'<span class="rs-tile">'+art((DINOS.find(d=>d.name==='트리케라톱스')||DINOS[0]).id,'color',null,'style="height:78%;width:auto"')+'<b>💗</b></span>',
+  const pics={food:'🌿🍖',size:art(ART_ONLY?'d003':'d033','color',null,'style="height:42%;width:auto"')+art(ART_ONLY?'d101':'d026','color',null,'style="height:100%;width:auto"'),foot:'🐾',spot:art('explorer'),rescue:'<span class="rs-tile">'+art((DINOS.find(d=>d.name==='트리케라톱스')||DINOS[0]).id,'color',null,'style="height:78%;width:auto"')+'<b>💗</b></span>',
     dig:'<span class="combo">'+art('d050','bone')+'<b class="brushi">🖌️</b></span>',egg:eggSVG({c:'#4CC27A',m:'dots'},'style="height:90%;width:auto"')+eggSVG({c:'#F26B5B',m:'dots'},'style="height:90%;width:auto"'),shape:fossilSVG('circle','d020')};
   Object.entries(GAMES).filter(([,g])=>g.z===zk).forEach(([k,g])=>{
     const b=h('<button class="tile"><span class="ti">'+pics[k]+'</span><span class="tn">'+g.name+'</span><span class="tl">'+lvl(k)+'단계 · ⭐ '+gs(k).wins+'</span>'+(gs(k).wins>=3?'<span class="tb">🏅</span>':'')+'</button>');
@@ -3702,7 +3706,7 @@ RENDER.spot=()=>{
     later(ask,250);
   };
   function whyQ(){
-    const it=pickOne(WHY),d=byNo(it.no);meet([d]);
+    const it=pickOne(ART_ONLY?WHY.filter(w=>IMG[w.no]):WHY),d=byNo(it.no);meet([d]);
     cur={say:d.name+'. '+it.q};
     $('#spKw').innerHTML='<span class="ki">🤔</span><span class="kt">왜 그럴까?</span>';
     const g=$('#spG');g.innerHTML='<div class="why-pic">'+art(d.id)+'<p>'+it.q+'</p></div>';
@@ -4249,7 +4253,7 @@ const VILL=[
 /* 게임방 2차: 무서운 친구 대신 먹으면 좋은 간식 (길을 막지 않고, 가면 냠냠 먹음) */
 const MONSTERS=[{e:'🍦',n:'아이스크림'},{e:'🍬',n:'젤리'},{e:'🍓',n:'딸기'},{e:'🍪',n:'쿠키'}];
 const villOf=id=>VILL.find(v=>id>=v.from&&id<=v.to);
-const BABIES=[50,71,26,20,77,60,57,80,81,33,73,72,84,37,18,36,5,64,39,30,82,85,83,74,67].map((n,i)=>FAMOUS.includes(n)?n:FAMOUS[(i*3+5)%FAMOUS.length]); /* 게임방 2차: 길찾기 아기도 익숙한 공룡으로 */
+const BABIES=[50,71,26,20,77,60,57,80,81,33,73,72,84,37,18,36,5,64,39,30,82,85,83,74,67].map((n,i)=>FAMOUS.includes(n)?n:FAMOUS[(i*3+5)%FAMOUS.length]).map((n,i)=>!ART_ONLY||IMG[n]?n:DINOS[(i*5+n)%DINOS.length].no); /* 13차 H: 형 방은 그림 있는 공룡만 */ /* 게임방 2차: 길찾기 아기도 익숙한 공룡으로 */
 const STAGES=SPEC.map((sp,i)=>({id:i+1,mode:sp[4],rep:!!sp[5],eggsN:sp[3],baby:byNo(BABIES[i]).id}));
 const DIRS={U:[0,-1],R:[1,0],D:[0,1],L:[-1,0]};
 const MOVEW={U:'위로',R:'오른쪽으로',D:'아래로',L:'왼쪽으로'};

@@ -35,6 +35,19 @@ describe('공룡 도와주기', () => {
     dong.forEach((f) => expect(f.action).toBe('feed'))
   })
 
+  it('13차 H: 형 방 친구는 8마리, 모두 그림 파일이 있는 공룡', () => {
+    const html = fs.readFileSync(path.join(DIR, 'index.html'), 'utf8')
+    const nos = JSON.parse(html.match(/\[(2,3,9,[\d,]+)\]\.forEach\(no=>\{IMG\[no\]/)![0].split('.forEach')[0]) as number[]
+    const names = new Set<string>()
+    for (const n of nos) {
+      const m = html.match(new RegExp('\\[' + String(n).padStart(3, '0') + '\\] ([^|]+)\\|'))
+      if (m) names.add(m[1].trim())
+    }
+    const hy = FRIENDS.filter((f) => f.modes.includes('hyeong'))
+    expect(hy).toHaveLength(8)
+    hy.forEach((f) => expect(names.has((f as unknown as { dino: string }).dino)).toBe(true))
+  })
+
   it('알맞은 도구 판정: 여러 개면 아무거나 정답, 주사 끄기면 약만', () => {
     const sick = FRIENDS.find((f) => f.tools.includes('shot'))!
     expect(R.isRight(sick, 'medicine')).toBe(true)

@@ -220,3 +220,5 @@
   .all-games { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(100%, 1180px) }
   .all-games .gcard { min-height: max(140px, min(24vh, 220px)) }
 }
+/* 13차 H: 카드 그림 (이모지 대신 게임방 그림) */
+.all-games .gcard .gart { flex: 1; width: 100%; min-height: 0; max-height: clamp(96px, 14vh, 150px) }

@@ -13,6 +13,8 @@ import { noteUse } from '../../parent/usage'
 import { themeOfWeek } from '../hangul-town/data'
 import { mathDay } from '../num-think'
 import { STEPS, tlStore, todayState, type StepId } from './store'
+import { growMyDino } from '../../shared/myDino'
+import { MyDinoThumb } from '../../app/MyDino'
 import VOICE from './voice.json'
 import css from './today.module.css'
 
@@ -74,7 +76,7 @@ export default function TodayLearn({ onExit }: GameProps) {
     const i = STEPS.indexOf(st.step)
     const nx = STEPS[i + 1] ?? 'play'
     tlStore.set((s) => ({ ...s, day: st.day, step: nx, started: true, done: nx === 'play' }))
-    if (nx === 'play') { resetClock(); void flushStores() }
+    if (nx === 'play') { resetClock(); growMyDino('learn'); void flushStores() } /* 13차 H: 오늘의 학습을 끝내면 내 공룡이 자람 */
   }
   const body = useMemo(() => {
     if (!area) return null
@@ -105,6 +107,7 @@ export default function TodayLearn({ onExit }: GameProps) {
         <div className={css.end}>
           <Dundeuni face="cheer" className={css.endPic} />
           <p className={css.endText}>오늘은 여기까지!</p>
+          <p className={css.endDino}><MyDinoThumb className={css.endDinoPic} /> 내 공룡도 쑥 자랐어!</p>
           <Tap className="big-btn" onTap={() => { stopVoice(); onExit() }}>🎮 놀러 가기</Tap>
         </div>
       </div>

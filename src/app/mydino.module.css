@@ -1,0 +1,40 @@
+/* 13차 H: 내 공룡 키우기 */
+.wrap { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--bg) }
+.pick { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 20px }
+.ask { font-size: clamp(30px, 4.4vh, 44px); color: var(--ink) }
+.pickRow { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px }
+.pickCard { width: min(30vw, 240px); min-height: 200px; border-radius: 32px; background: var(--sheet); box-shadow: var(--sh-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 14px }
+.pickCard img { width: 100%; height: clamp(120px, 18vh, 190px); object-fit: contain; pointer-events: none }
+.pickCard span { font-size: clamp(18px, 2.4vh, 24px); color: var(--ink); text-align: center; word-break: keep-all }
+.pickCard:global(.pressing) { transform: scale(.95) }
+
+.field { position: relative; flex: 1; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end }
+.sky { position: absolute; inset: 0; background: linear-gradient(#DDF1FF 0%, #F3FAFF 55%, #CDEBB4 55%, #A9D98E 100%) }
+.clouds { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 34%; pointer-events: none }
+.props { position: absolute; left: 0; right: 0; bottom: 12%; width: 100%; height: 60%; pointer-events: none }
+.dinoTap { position: absolute; left: 50%; bottom: 19%; width: min(86vw, 680px); height: 58%; transform: translateX(-50%); display: flex; align-items: flex-end; justify-content: center; background: none; box-shadow: none }
+.dino { max-width: 100%; object-fit: contain; pointer-events: none; transform-origin: 50% 100% }
+.egg { height: 58%; width: auto; transform-origin: 50% 100% }
+.hop { animation: hop .6s ease-out }
+.wiggle { animation: wiggle .7s ease-in-out }
+.grow .dino, .grow .egg { animation: growIn 1.4s cubic-bezier(.2, 1.4, .4, 1) }
+@keyframes hop { 0%, 100% { transform: translateY(0) } 40% { transform: translateY(-8%) scaleY(1.04) } 70% { transform: translateY(0) scaleY(.96) } }
+@keyframes wiggle { 0%, 100% { transform: rotate(0) } 25% { transform: rotate(-7deg) } 75% { transform: rotate(7deg) } }
+@keyframes growIn { 0% { transform: scale(.6) } 100% { transform: scale(1) } }
+.card { position: relative; margin: 0 auto 3vh; background: var(--sheet); border-radius: 28px; box-shadow: var(--sh-2); padding: 14px 26px; display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 92vw }
+.card b { font-size: clamp(22px, 3vh, 30px); color: var(--ink); text-align: center; word-break: keep-all }
+.hint { font-size: clamp(15px, 2vh, 19px); color: var(--ink-soft, #6b6f80); text-align: center }
+.steps { display: flex; gap: 10px }
+.step { width: 44px; height: 44px; fill: #E3E7EE }
+.stepOn { fill: #7CC36B }
+
+/* 메인 위 「내 공룡」 버튼 */
+.thumbBtn { height: 64px; padding: 0 16px 0 8px; border-radius: 999px; background: var(--sheet); box-shadow: var(--sh-1); display: flex; align-items: center; gap: 6px; font-size: 22px; color: var(--ink) }
+.thumbBtn img, .thumbBtn svg { height: 54px; width: 54px; object-fit: contain }
+.thumbBtn:global(.pressing) { transform: scale(.96) }
+
+@media (orientation: landscape) {
+  .dinoTap { height: 52%; bottom: 18% }
+  .props { height: 66% }
+  .pickCard { width: min(24vw, 240px) }
+}

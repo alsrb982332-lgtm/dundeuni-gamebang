@@ -3,6 +3,7 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router'
 import { Start } from './app/Start'
 import { Main } from './app/Main'
 import { StickerBoard } from './app/StickerBoard'
+import { MyDino } from './app/MyDino'
 import { Play } from './app/Play'
 import { Sleepy } from './app/Sleepy'
 import { ParentHome } from './parent/ParentHome'
@@ -74,6 +75,7 @@ export default function App() {
         <Route path="/who" element={<Navigate to="/main" replace />} />
         <Route path="/main" element={<Main />} />
         <Route path="/stickers" element={<StickerBoard />} />
+        <Route path="/mydino" element={<MyDino />} />
         <Route path="/play/:id" element={<Play />} />
         <Route path="/sleep" element={<Sleepy />} />
         <Route path="/pin" element={<PinGuide />} />

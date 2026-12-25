@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- 13차 H (2026-12-26): 로봇 친구 → 든든이 (게임방 window.parent.ddDundun) -->
 <!-- 든든이 게임방 1단계 복사본 · 원본: legacy/든든 따라쓰기.html · 만든 날: 2026-11-22 · scripts/build-legacy.mjs 로 처음 만듦
      바꾼 것: 글꼴 로컬 / 사진→아바타 / 이름→게임방 설정(기본 형·동생) -->
 <!-- 23차 (2026-12-25, 형 방 수정의뢰서): 따라 그을 때 효과음 없앰(글자 완성 소리만) · 작은 칸마다 글자 이름 · 낱말 카드 「지읒, 자동차!」 자동 읽기 ·
@@ -1094,8 +1095,9 @@ let stars=0,doneSet=new Set(),level=1,limit=0;
 const resetLabel=()=>setKid().name+' 기록 처음부터';
 const RESET_ALL_LABEL='형, 동생 모두 처음부터';
 
-/* 원본 캐릭터: 바퀴 달린 동글이 로봇 */
+/* 원본 캐릭터: 바퀴 달린 동글이 로봇 → 13차 H: 게임방 안에서는 든든이 (window.parent.ddDundun) */
 function mascot(c,s){
+  try{const P=window.parent,d=P!==window&&P.ddDundun&&P.ddRoom&&P.ddRoom()==='hyeong'&&P.ddDundun(s); /* 형 방만 (13차는 동생 방을 바꾸지 않음) */if(d)return d;}catch(e){}
   return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 120 120" aria-hidden="true">'+
   '<line x1="60" y1="10" x2="60" y2="24" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>'+
   '<circle cx="60" cy="9" r="7" fill="var(--green)"/>'+
@@ -1849,7 +1851,7 @@ $('#demoBtn').addEventListener('click',()=>{
   demo={t0:performance.now()};
 });
 
-/* ---------- 로봇 친구 ---------- */
+/* ---------- 친구 (13차 H: 든든이) ---------- */
 let bubbleT=null;
 /* 18차-B: 내 얼굴 친구 — 부모 설정에서 넣은 얼굴 사진이 있으면 친구 그림 대신 (사진은 기기 IndexedDB, 게임방이 window.parent.ddFace 로 줌) */
 function ddFaceHTML(kidId,fallback){try{const r=(window.parent.ddRoom&&window.parent.ddRoom())||kidId;const u=window.parent.ddFace&&window.parent.ddFace(r);if(u)return '<img class="ddface" alt="" src="'+u+'">';}catch(e){}return fallback;}

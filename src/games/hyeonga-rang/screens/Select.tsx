@@ -1,15 +1,15 @@
 import { cx } from '../cx'
 import { guestsOf } from '../../registry'
-import { useEffect, type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { Tap } from '../../../shared/Tap'
-import { StarSticker } from '../../../shared/art/Art'
+import { GameArt, StarSticker } from '../../../shared/art/Art'
 import { say, stopVoice } from '../../../shared/useVoice'
 import { useAlive } from '../../../shared/useAlive'
 import { sfx } from '../../../shared/sfx'
 import type { GameId, Settings } from '../progress'
 
 /* 함께 하는 놀이 4가지 (형아랑 같이 시절부터 있던 놀이) */
-export const GAMES: { id: GameId; name: string; pic: string; kc: string }[] = [
+export const GAMES: { id: GameId; name: string; pic: string; kc: string }[] = [ /* pic 이모지는 놀이 안 제목 띠에만 — 카드는 그림(GAME_ART tg-*) */
   { id: 'bridge', name: '동시에 꾹!', pic: '🌉', kc: '#5C9FDA' },
   { id: 'tower', name: '차례차례 탑', pic: '🧱', kc: '#E58F3E' },
   { id: 'coloring', name: '같이 색칠', pic: '🎨', kc: '#DE7BA8' },
@@ -29,26 +29,34 @@ export const GUESTS: { id: string; name: string; pic: string; kc: string; line: 
   { id: 'magic-mirror', name: '매직미러', pic: '🤳', kc: '#4FB6C9', line: '매직미러' },
 ]
 
+/* 함께 놀이 하나를 하고 오면 함께 놀이 목록으로 돌아옴 */
+let backToTogether = false
+
 type Props = {
   s: Settings; played: number; stars: number; guestsOff: string[]
   onPick: (g: GameId) => void; onGuest?: (id: string) => void; onEnd: () => void; onSettings: () => void
 }
 
-/* 상상 놀이 첫 화면: 들어오면 바로 모든 놀이를 고름 (시작 버튼·누가 할까 없음) */
+/* 상상 놀이 첫 화면: 들어오면 바로 모든 놀이를 고름 (시작 버튼·누가 할까 없음)
+   13차 H: 카드는 게임방 그림(이모지 대신), 함께 놀이 4가지는 「함께 놀이」 한 칸 → 누르면 4가지 */
 export function Select({ s, played, stars, guestsOff, onPick, onGuest, onEnd, onSettings }: Props) {
   const alive = useAlive()
+  const [together, setTogether] = useState(backToTogether)
   const list = GAMES.filter((g) => !s.off.includes(g.id))
   /* 18차: 이 방에서 상상 놀이 안에 들어가는 게임만 (registry 의 hostOf) */
   const mine = new Set(guestsOf('hyeonga-rang').map((g) => g.id))
   const guests = onGuest ? GUESTS.filter((g) => mine.has(g.id) && !guestsOff.includes(g.id)) : []
   useEffect(() => { say(played ? 'more' : 'pick_game') }, [played])
+  const openTogether = () => { sfx.pop(); stopVoice(); setTogether(true); say('g_together') }
   const pickGame = async (g: GameId) => {
+    backToTogether = true
     sfx.pop()
     stopVoice()
     await say('g_' + g)
     if (alive()) onPick(g)
   }
   const pickGuest = async (id: string, line: string) => {
+    backToTogether = false
     sfx.pop()
     stopVoice()
     await say('guest_' + id, { text: line })
@@ -57,7 +65,8 @@ export function Select({ s, played, stars, guestsOff, onPick, onGuest, onEnd, on
   return (
     <>
       <header className={cx('top sel-top')}>
-        <h1 className={cx('sel-title')}>상상 놀이</h1>
+        {together && <Tap className={cx('icon small')} aria-label="상상 놀이로" onTap={() => { stopVoice(); backToTogether = false; setTogether(false) }}>◀</Tap>}
+        <h1 className={cx('sel-title')}>{together ? '함께 놀이' : '상상 놀이'}</h1>
         <div className={cx('right')}>
           {played > 0 && <Tap className={cx('icon small')} aria-label="오늘은 그만" onTap={onEnd}>🌙</Tap>}
           <div className={cx('stars')}><StarSticker /> {stars}</div>
@@ -66,15 +75,21 @@ export function Select({ s, played, stars, guestsOff, onPick, onGuest, onEnd, on
       </header>
       <main className={cx('screen sel-screen')} data-scroll>
         <div className={cx('games all-games')}>
-          {guests.map((g) => (
+          {!together && guests.map((g) => (
             <Tap key={g.id} className={cx('gcard')} style={{ '--kc': g.kc } as CSSProperties} aria-label={g.name} onTap={() => pickGuest(g.id, g.line)}>
-              <span className={cx('gp')}>{g.pic}</span>
+              <GameArt id={g.id} className={cx('gart')} />
               <span className={cx('gn')}>{g.name}</span>
             </Tap>
           ))}
-          {list.map((g) => (
+          {!together && list.length > 0 && (
+            <Tap className={cx('gcard g-together')} style={{ '--kc': '#DE7BA8' } as CSSProperties} aria-label="함께 놀이" onTap={openTogether}>
+              <GameArt id="hyeonga-rang" className={cx('gart')} />
+              <span className={cx('gn')}>함께 놀이</span>
+            </Tap>
+          )}
+          {together && list.map((g) => (
             <Tap key={g.id} className={cx('gcard g-' + g.id)} style={{ '--kc': g.kc } as CSSProperties} aria-label={g.name} onTap={() => pickGame(g.id)}>
-              <span className={cx('gp')}>{g.pic}</span>
+              <GameArt id={'tg-' + g.id} className={cx('gart')} />
               <span className={cx('gn')}>{g.name}</span>
             </Tap>
           ))}

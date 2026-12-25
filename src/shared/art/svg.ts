@@ -426,6 +426,27 @@ export const GAME_ART: Record<string, () => string> = {
     `<path d="M82 34 q18 -22 36 0 q-18 14 -36 0 Z" fill="#FF8AB8" ${st(2.5)}/>` +
     g(4, 30, 0.78, friendSVG('bear', 'joy', undefined, true)) +
     g(96, 30, 0.78, friendSVG('bunny', 'joy')),
+  /* 13차 H: 상상 놀이 안 함께 놀이 4가지 (이모지 대신) */
+  'tg-bridge': () =>
+    `<path d="M0 118 H200 V160 H0Z" fill="#9FD3F2"/><path d="M0 126 q25 -8 50 0 t50 0 t50 0 t50 0" fill="none" stroke="#fff" stroke-width="4" opacity=".7"/>` +
+    `<path d="M14 104 Q100 54 186 104" fill="none" stroke="#C98F5B" stroke-width="14" stroke-linecap="round"/><path d="M14 104 Q100 54 186 104" fill="none" ${st(3)}/>` +
+    [40, 70, 100, 130, 160].map((x) => `<path d="M${x} ${104 - (1 - ((x - 100) / 86) ** 2) * 46} V118" stroke="#A8744A" stroke-width="6" stroke-linecap="round"/>`).join('') +
+    g(-2, 40, 0.5, friendSVG('bear', 'joy', undefined, true)) + g(138, 40, 0.5, friendSVG('bunny', 'joy')),
+  'tg-tower': () =>
+    `<path d="M0 140 H200 V160 H0Z" fill="#E8D7B8"/>` +
+    `<rect x="58" y="108" width="84" height="32" rx="8" fill="#F2A65A" ${st(3)}/><rect x="68" y="76" width="64" height="32" rx="8" fill="#7CC47F" ${st(3)}/>` +
+    `<rect x="78" y="44" width="44" height="32" rx="8" fill="#6FA8E0" ${st(3)}/><rect x="88" y="14" width="24" height="30" rx="7" fill="#F28B82" ${st(3)}/>` +
+    `<path d="M160 30 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4Z M30 40 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3Z" fill="#FFD34D"/>`,
+  'tg-coloring': () =>
+    `<path d="M40 30 Q100 6 160 30 Q190 60 166 96 Q150 118 120 106 Q100 98 96 118 Q92 146 60 136 Q20 122 22 80 Q22 46 40 30Z" fill="#FFF3D6" ${st(3.5)}/>` +
+    `<circle cx="62" cy="56" r="13" fill="#F28B82" ${st(2.5)}/><circle cx="98" cy="40" r="13" fill="#FFD34D" ${st(2.5)}/><circle cx="136" cy="54" r="13" fill="#6FA8E0" ${st(2.5)}/>` +
+    `<circle cx="146" cy="86" r="12" fill="#7CC47F" ${st(2.5)}/><circle cx="56" cy="98" r="12" fill="#B9AEF0" ${st(2.5)}/>` +
+    `<path d="M150 150 L184 100" stroke="#C98F5B" stroke-width="9" stroke-linecap="round"/><path d="M180 104 L192 86 Q196 98 186 108Z" fill="#F28B82" ${st(2.5)}/>`,
+  'tg-moving': () =>
+    `<path d="M0 132 H200 V160 H0Z" fill="#CFE8B0"/>` +
+    `<rect x="62" y="58" width="76" height="60" rx="6" fill="#E3B47A" ${st(3)}/><path d="M62 74 H138 M100 58 V74" stroke="#B9874E" stroke-width="5"/>` +
+    `<path d="M88 92 H112" stroke="#B9874E" stroke-width="4" stroke-linecap="round"/>` +
+    g(-6, 54, 0.5, friendSVG('bear', 'joy')) + g(134, 54, 0.5, friendSVG('bunny', 'joy')),
   'banjjak-habits': () =>
     g(18, 30, 1.05, CUSTOM_ICONS.toothbrush) + g(90, 40, 0.95, CUSTOM_ICONS.bubble) +
     `<path d="M160 22 l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6 Z" fill="#FFD84D" ${st(2.5)}/>` +
