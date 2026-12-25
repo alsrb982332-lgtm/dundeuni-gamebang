@@ -14,7 +14,7 @@ const MODULES = [
   '/src/games/alpha-monster/index.tsx', '/src/games/banjjak-habits/index.tsx', '/src/games/hyeonga-rang/index.tsx', '/src/games/maeum-nalssi/index.tsx',
   '/src/games/monster-maker/index.tsx', '/src/games/puzzle/index.tsx', '/src/games/sangsang-dohwaji/index.tsx', '/src/games/sangsang-dohwaji/fishing/Fishing.tsx',
   '/src/games/sangsang-dohwaji/fishing/Pond.tsx', '/src/games/english-town/voice.ts', '/src/games/sound-quiz/index.tsx', '/src/games/storybook/index.tsx', '/src/games/maeum-ilgi/index.tsx',
-  '/src/games/dance-party/index.tsx', '/src/games/magic-mirror/index.tsx', '/src/games/hangul-town/index.tsx', '/src/games/num-think/index.tsx',
+  '/src/games/dance-party/index.tsx', '/src/games/magic-mirror/index.tsx', '/src/games/hangul-town/index.tsx', '/src/games/num-think/index.tsx', '/src/games/english-town/courses/spelling/SpellShop.tsx',
 ]
 /* 문장 안이 그때그때 바뀌지만 경우가 정해진 말 (낱말·세기·낚시 부탁) */
 async function extraLines(load) {
@@ -200,6 +200,8 @@ async function extraLines(load) {
   /* 13차 B: 한글 마을 — 낱말·표현·글자·받침·문장 칸·말놀이 (lines.ts 의 allLines 와 화면이 같은 함수로 말함) */
   { const HT = await load('/src/games/hangul-town/lines.ts'); for (const t of HT.allLines()) KO(t) }
   { const NT = await load('/src/games/num-think/lines.ts'); for (const t of NT.allLines()) KO(t) }
+  /* 13차 D: 스펠링 가게 — 낱말·문장 (따라 쓰기 심화 영어도 같은 낱말) */
+  { const SPL = await load('/src/games/english-town/courses/spelling/spell.ts'); for (const t of SPL.spellLines()) out.push([t, 'en-US']) }
   /* 2026-12-25: 블록 복사본 「누가 더 많을까요? 눌러 보세요.」 (문장 단위로 찾음) */
   for (const t of ['누가 더 많을까요?', '누가 더 적을까요?', '눌러 보세요.']) KO(t)
   for (const th of SB.THEMES) for (const w of th.words) out.push([w.en[0].toUpperCase() + w.en.slice(1) + '!', 'en-US'])

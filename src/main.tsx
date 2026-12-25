@@ -20,6 +20,7 @@ import { loadPremade, registerLines } from './shared/useVoice'
 import { installTapGuard } from './shared/audioBus'
 import './shared/kidConfig' /* window.ddKidCfg — 아이(방)별 판정 기준 */
 import './shared/learnWords' /* 13차: 학습 엔진 (window.ddLearn) + 예전 낱말 기록 옮기기 */
+import { SP_WORDS, availableAt, curL } from './games/english-town/courses/spelling/spell'
 import { autoCacheVoices } from './shared/voiceCache'
 import { loadRecordings } from './shared/recordings'
 import { stickerStore } from './shared/useStickers'
@@ -66,3 +67,6 @@ window.addEventListener('storage', (e) => {
 createRoot(document.getElementById('root')!).render(<App />)
 startFpsMeter() /* ?fps=1 일 때만 화면 구석에 fps 표시 (점검용) */
 startPerfLog() /* 19차: ?perf=1 일 때만 50ms 넘는 긴 작업 기록 (점검용) */
+
+/* 13차 D: 따라 쓰기 복사본 심화편 영어 낱말 = 스펠링 가게 낱말 (배운 글자로 된 것 known) */
+;(window as unknown as { ddSpellWords?: () => { w: string; e: string; known: boolean }[] }).ddSpellWords = () => { const k = new Set(availableAt(curL()).map((x) => x.w)); return SP_WORDS.map((x) => ({ w: x.w, e: x.pic, known: k.has(x.w) })) }

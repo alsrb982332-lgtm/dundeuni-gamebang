@@ -8,6 +8,7 @@
 <!-- 18차-B (2026-12-11): 「✏️ 내 이름 쓰기」 — 부모 설정의 성까지 쓴 이름(기기 localStorage dundeuni:settings fullNames)을 한 글자씩, 그다음 이름 전체를 따라 씀.
      연한 글씨 위를 덮어 쓰면 칠한 만큼 세어서 넘어감(획 데이터 없이 어떤 글자든). 이름은 소리로 읽지 않음. 친구 그림은 내 얼굴 친구(ddFace) -->
 <!-- 2차 개선 (2026-11-22, 게임방에서 이 복사본을 직접 고침 — build-legacy 로 덮어쓰지 않음): 위 메뉴 한 줄, 쓰는 칸 크게, 다 쓰면 위 메뉴도 흐리게, 큰 글자 뒤 작은 칸 3개 더 쓰기, 글자마다 낱말 4~5개 팝업, 숫자 딸기는 쓰는 칸 오른쪽 -->
+<!-- 13차 D (2026-12-25): 심화편 영어 낱말 = 영어 마을 스펠링 가게 낱말(window.parent.ddSpellWords, 배운 글자로 된 것) -->
 <!-- 13차 (2026-12-25): 쓰기 미션 — window.parent.ddMission() 이 있으면 고르기 없이 정해진 글자(이름 3번 / 한글·숫자·영어 3개)를 바로 열고 ddMissionDone() 으로 알림 -->
 <!-- 8차 (2026-12-03): 쓰기 먼저 — 글자를 다 쓰면 게임방(window.parent.ddWrote)에 알리고 「다른 놀이까지 N개 남았어」를 말해 줌 -->
 <!-- 5차 (2026-12-01): 상상도화지 입구는 상상 놀이로 옮김 -->
@@ -1882,7 +1883,9 @@ const VLIST=Object.keys(VNAME);
 const CNAME={};KOR.forEach(k=>{CNAME[k.g]=k.name;});
 const CLIST=KOR.map(k=>k.g);
 const ADV_KOR=[['나비','🦋'],['기차','🚂'],['오리','🦆'],['바나나','🍌'],['포도','🍇'],['치즈','🧀'],['해','☀️'],['라디오','📻'],['우유','🥛'],['아기','👶'],['소','🐄'],['새','🐦'],['개','🐕'],['게','🦀'],['피자','🍕'],['고구마','🍠'],['가지','🍆'],['배','🍐'],['사자','🦁'],['거미','🕷️'],['나무','🌳'],['구두','👞'],['버스','🚌'],['오이','🥒'],['토마토','🍅'],['바지','👖'],['코','👃']].map(([w,e])=>({w,e}));
-const ADV_EN=[['CAT','🐱'],['DOG','🐶'],['SUN','☀️'],['BUS','🚌'],['PIG','🐷'],['BEE','🐝'],['HAT','🎩'],['BED','🛏️'],['EGG','🥚'],['ANT','🐜'],['BOX','📦'],['FOX','🦊'],['KEY','🔑'],['OWL','🦉'],['COW','🐄'],['FISH','🐟'],['BALL','⚽'],['MOON','🌙'],['CAKE','🍰'],['TREE','🌳'],['DUCK','🦆'],['BEAR','🐻'],['FROG','🐸'],['STAR','⭐'],['APPLE','🍎'],['HOUSE','🏠'],['TRAIN','🚂'],['PIZZA','🍕'],['ZEBRA','🦓'],['LEMON','🍋'],['BREAD','🍞'],['HORSE','🐴']].map(([w,e])=>({w,e}));
+const ADV_EN0=[['CAT','🐱'],['DOG','🐶'],['SUN','☀️'],['BUS','🚌'],['PIG','🐷'],['BEE','🐝'],['HAT','🎩'],['BED','🛏️'],['EGG','🥚'],['ANT','🐜'],['BOX','📦'],['FOX','🦊'],['KEY','🔑'],['OWL','🦉'],['COW','🐄'],['FISH','🐟'],['BALL','⚽'],['MOON','🌙'],['CAKE','🍰'],['TREE','🌳'],['DUCK','🦆'],['BEAR','🐻'],['FROG','🐸'],['STAR','⭐'],['APPLE','🍎'],['HOUSE','🏠'],['TRAIN','🚂'],['PIZZA','🍕'],['ZEBRA','🦓'],['LEMON','🍋'],['BREAD','🍞'],['HORSE','🐴']].map(([w,e])=>({w,e}));
+/* 13차 D: 영어 낱말은 영어 마을 스펠링 가게와 같은 목록 (배운 글자로 된 것 먼저, window.parent.ddSpellWords) — 없으면 예전 목록 */
+function advEn(){try{const sw=window.parent.ddSpellWords&&window.parent.ddSpellWords();if(sw&&sw.length){const k=sw.filter(x=>x.known);return (k.length>=4?k:sw).map(x=>({w:x.w.toUpperCase(),e:x.e}));}}catch(e){}return ADV_EN0;}
 const NATIVE=['하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열'];
 const native=n=>n<=10?NATIVE[n-1]:(n<20?'열'+NATIVE[n-11]:'스물');
 const josa=w=>{const k=w.charCodeAt(w.length-1)-0xAC00;return (k>=0&&k<=11171&&k%28)?'은':'는';};
@@ -1905,7 +1908,7 @@ function enterAdv(){
 }
 function advPool(){
   if(isKoMode()) return ADV_KOR.filter(x=>level===1?x.w.length<=2:true);
-  return ADV_EN.filter(x=>level===1?x.w.length===3:level===2?x.w.length<=4:true);
+  return advEn().filter(x=>level===1?x.w.length===3:level===2?x.w.length<=4:true);
 }
 function advNew(){
   $('#wordPop').hidden=true;
@@ -2158,7 +2161,7 @@ function openAdvAlbum(){
     grid.innerHTML='<p style="grid-column:1/-1;font-size:24px;line-height:1.6">➕ 더하기 '+r.add+'문제<br>➖ 빼기 '+r.sub+'문제를 맞혔어요!</p>';
     $('#album').hidden=false;return;
   }
-  const list=isKoMode()?ADV_KOR:ADV_EN;let n=0;
+  const list=isKoMode()?ADV_KOR:advEn();let n=0;
   list.forEach(it=>{
     const got=doneSet.has('adv'+mode+':'+it.w);if(got)n++;
     const b=document.createElement('div');b.className='cell'+(got?' got':'');

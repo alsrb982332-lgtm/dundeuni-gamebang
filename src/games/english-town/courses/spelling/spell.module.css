@@ -1,0 +1,41 @@
+/* 13번 D 스펠링 가게 — 세로 기준, 가로는 끝의 @media (orientation: landscape) */
+.shop { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 2vh, 22px); padding: 8px clamp(16px, 4vw, 40px) clamp(16px, 3vh, 30px); overflow: hidden }
+.head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center; min-height: 64px }
+.title { font-size: clamp(24px, 3.2vh, 32px); color: #3B3651; white-space: nowrap }
+.dots { display: inline-flex; gap: 8px }
+.dots i { width: 16px; height: 16px; border-radius: 50%; background: #E8E1D4 }
+.dots i.on { background: #8CCB7E }
+.dots i.now { background: #F2B84B; transform: scale(1.25) }
+.again { width: 76px; height: 76px; border-radius: 50%; font-size: 34px; background: #fff; box-shadow: var(--sh-1); border: 0 }
+.top { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(10px, 2vh, 20px); flex: 1 1 auto; min-height: 0 }
+.body { flex: 1 1 auto; min-height: 0; width: min(100%, 820px); display: flex; align-items: center; justify-content: center }
+.body > div { width: 100% }
+.pic { font-size: clamp(90px, 15vh, 160px); line-height: 1; background: #fff; border-radius: 36px; padding: 10px 30px; box-shadow: var(--sh-2) }
+.optPic { font-size: clamp(64px, 10vh, 110px); line-height: 1 }
+.word { display: inline-flex; gap: 12px; align-items: center }
+.slot { width: clamp(84px, 12vh, 120px); height: clamp(96px, 14vh, 136px); border-radius: 22px; border: 0; background: #fff; box-shadow: var(--sh-2), inset 0 0 0 4px #E8DCC6; display: inline-flex; align-items: center; justify-content: center;
+  font-family: Jua, sans-serif; font-size: clamp(64px, 10vh, 100px); color: #3B3651; line-height: 1; padding-bottom: 8px }
+.blank { box-shadow: var(--sh-2), inset 0 0 0 5px #F2B84B; color: #E0803A; background: #FFF8E6 }
+.lit { box-shadow: var(--sh-2), inset 0 0 0 6px #8CCB7E; transform: translateY(-8px); transition: transform .2s }
+.rest { font-size: clamp(50px, 8vh, 80px); color: #CFC6B5; letter-spacing: 8px }
+.blendBtn { width: 96px; height: 96px; border-radius: 50%; border: 0; background: #8CCB7E; color: #fff; font-size: 40px; box-shadow: var(--sh-2) }
+.tile { display: inline-flex; align-items: center; justify-content: center; width: clamp(80px, 11vh, 110px); height: clamp(80px, 11vh, 110px); border-radius: 22px; background: linear-gradient(#FFE9A8, #F7D154); box-shadow: inset 0 -6px 0 #E2B93C;
+  font-family: Jua, sans-serif; font-size: clamp(56px, 8.5vh, 84px); color: #3B3651; line-height: 1; padding-bottom: 6px }
+.tDim { opacity: .3 }
+.tray { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(12px, 2.4vw, 22px) }
+.tileBtn { border: 0; background: transparent; padding: 6px; border-radius: 26px; min-width: 96px; min-height: 96px }
+.tileBtn:disabled { pointer-events: none }
+.glow { box-shadow: 0 0 0 6px rgba(255, 214, 107, .7); animation: breathe 1.4s ease-in-out infinite }
+.wob { animation: wob .4s ease }
+.sentence { border: 0; background: #fff; border-radius: 28px; padding: 14px 26px; box-shadow: var(--sh-2); font-family: Jua, sans-serif; font-size: clamp(40px, 6.4vh, 66px); color: #3B3651 }
+.sBlank { display: inline-block; min-width: 2.6em; margin: 0 .2em; border-bottom: 5px solid #F2B84B; color: #E0803A; font-weight: normal; text-align: center }
+.stepTag { position: absolute; right: 16px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); font-size: 20px; color: #8a84a0; background: rgba(255, 255, 255, .8); padding: 4px 12px; border-radius: 14px }
+@keyframes wob { 25% { transform: translateX(-8px) } 75% { transform: translateX(8px) } }
+@keyframes breathe { 50% { transform: scale(1.05) } }
+@media (prefers-reduced-motion: reduce) { .glow, .wob, .lit { animation: none; transition: none } }
+@media (orientation: landscape) {
+  .shop { flex-direction: row; flex-wrap: wrap; align-content: center }
+  .head { width: 100% }
+  .top { flex: 1 1 42%; height: calc(100% - 90px) }
+  .body { flex: 1 1 50%; height: calc(100% - 90px) }
+}

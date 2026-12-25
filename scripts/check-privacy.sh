@@ -33,6 +33,9 @@ while IFS= read -r f; do
     # 15차(2026-12-08, 부모 확인): npm run voices 가 구글 음성으로 만든 안내 문장 파일만 허용 (이름 = 16자리 해시). 사람 목소리·사진은 그대로 막음
     public/audio/tts/[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].mp3)
       continue ;;
+    # 13차 D(2026-12-25): scripts/make-phonics.mjs 가 구글 음성으로 만든 알파벳 글자 소리 26개만 허용 (이름 = 글자 하나). 엄마·아빠 녹음은 기기에만 저장
+    public/audio/en/phonics/[a-z].mp3)
+      continue ;;
     *.jpg|*.JPG|*.jpeg|*.JPEG|*.heic|*.HEIC|*.mp3|*.m4a|*.wav|*.ogg|*.webm|*.aac|*.mp4|*.mov)
       echo "❌ 사진·녹음 파일: $f"; fail=1; continue ;;
   esac

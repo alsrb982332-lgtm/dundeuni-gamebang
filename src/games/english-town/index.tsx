@@ -41,7 +41,8 @@ const Talk = lazy(() => import('./courses/talk-time/Talk'))
 const SongRoom = lazy(() => import('./courses/song-room/SongRoom'))
 const Plus = lazy(() => import('./courses/phonics-plus/Plus'))
 const Fishing = lazy(() => import('./courses/fishing/EnFishing'))
-const VIEW = { balloon: Balloon, train: Train, errand: Errand, star: Star, parrot: Parrot, library: Library, sight: Sight, blend: Blend, talk: Talk, song: SongRoom, plus: Plus, fishing: Fishing }
+const Spell = lazy(() => import('./courses/spelling/SpellShop'))
+const VIEW = { balloon: Balloon, train: Train, errand: Errand, star: Star, parrot: Parrot, library: Library, sight: Sight, blend: Blend, talk: Talk, song: SongRoom, plus: Plus, fishing: Fishing, spell: Spell }
 
 /** 놀이 화면이 받는 것 — who: 놀이별로 정해진 사람 (둘이 번갈아는 풍선 팡·심부름만) */
 export type PlayProps = { who: Who; onDone: (met: Word[]) => void }
@@ -59,6 +60,7 @@ const HOUSES: { id: PlayId; roof: string; wall: string }[] = [
   { id: 'song', roof: '#F2B84B', wall: '#FFF8E1' },
   { id: 'plus', roof: '#9CCB7E', wall: '#EFF8E8' },
   { id: 'fishing', roof: '#6BB3F0', wall: '#E6F4FF' },
+  { id: 'spell', roof: '#F49AC1', wall: '#FFF0F6' },
 ]
 const OLD: PlayId[] = ['balloon', 'train', 'errand', 'star', 'parrot']
 /** 노래방은 개발만 해 둠: 켜기 전에는 개발 서버(npm run dev)에서만 「🔧」 표시와 함께 보임 */

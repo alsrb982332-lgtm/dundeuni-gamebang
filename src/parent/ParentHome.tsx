@@ -32,6 +32,7 @@ import css from './parent.module.css'
 /* 블록 놀이 안 「괴물 그림판」, 따라 쓰기 안 「상상도화지」 설정 (부모 설정을 열 때만 불러옴) */
 const NewGamesSettings = lazy(() => import('./NewGamesSettings'))
 const ParentEnglish = lazy(() => import('../games/english-town/ParentEnglish'))
+const ParentPhonics = lazy(() => import('../games/english-town/ParentPhonics'))
 const StorySettings = lazy(() => import('./ParentStoryIlgi').then((m) => ({ default: m.Story })))
 const IlgiSettings = lazy(() => import('./ParentStoryIlgi').then((m) => ({ default: m.Ilgi })))
 const NewPlaySettings = lazy(() => import('./NewPlaySettings'))
@@ -287,6 +288,9 @@ function Settings() {
               {gtab === 'english' && (<>
             <Row title="🏡 든든 영어 마을">
               <Suspense fallback={<p className="note">불러오는 중…</p>}><ParentEnglish /></Suspense>
+            </Row>
+            <Row title="🔤 글자 소리 26개 (듣기·바꿔 녹음)">
+              <Suspense fallback={<p className="note">불러오는 중…</p>}><ParentPhonics /></Suspense>
             </Row>
             <Row title="상상 놀이 › 알파벳 몬스터">
               <h3>찾아 주기 단계</h3>

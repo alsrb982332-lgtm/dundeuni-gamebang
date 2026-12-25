@@ -95,6 +95,13 @@ const ART: Record<PlayId, () => ReactNode> = {
     <path d="M74 20 L86 16 V26 L74 30" fill={O} />
     <Shine x={44} y={30} />
   </>,
+  /* 13번 D 스펠링 가게: 차양 + 글자 타일 c a t */
+  spell: () => <>
+    <path d="M8 30 H92 L86 44 H14 Z" fill="#F49AC1" {...S} />
+    <path d="M22 30 L20 44 M36 30 L35 44 M50 30 V44 M64 30 L65 44 M78 30 L80 44" stroke="#fff" strokeWidth="4" />
+    <rect x="10" y="52" width="24" height="26" rx="6" fill="#FFE27A" {...S} /><rect x="38" y="52" width="24" height="26" rx="6" fill="#FFE27A" {...S} /><rect x="66" y="52" width="24" height="26" rx="6" fill="#FFE27A" {...S} />
+    <T x={22} y={72} size={20}>c</T><T x={50} y={72} size={20}>a</T><T x={78} y={72} size={20}>t</T>
+  </>,
   /* 파닉스 2단계: sh 블록 두 개가 붙음 */
   plus: () => <>
     <rect x="10" y="30" width="38" height="40" rx="8" fill="#9CCB7E" {...S} />

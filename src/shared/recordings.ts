@@ -68,4 +68,5 @@ export const subscribeRecordings = (f: () => void) => { subs.add(f); return () =
    다시 쓰려면 true */
 export const PARENT_RECORDINGS_ON = false
 /** 게임에서 틀 녹음 (꺼져 있으면 없음) */
-export const voiceRecording = (key: string) => (PARENT_RECORDINGS_ON ? urls.get(key) : undefined)
+/* 13번 D: 알파벳 글자 소리(etp_<글자>)만은 부모가 바꿔 녹음할 수 있음 (부모 설정 「글자 소리 26개」) */
+export const voiceRecording = (key: string) => (PARENT_RECORDINGS_ON || key.startsWith('etp_') ? urls.get(key) : undefined)

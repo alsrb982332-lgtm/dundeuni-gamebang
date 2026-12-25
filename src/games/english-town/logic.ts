@@ -31,7 +31,7 @@ export const CATEGORY_NAME: Record<Category, string> = { animal: '동물', food:
 /* ---------- 영어 문장 다듬기 ---------- */
 export const up = (s: string) => s[0].toUpperCase() + s.slice(1)
 const vowel = (s: string) => /^[aeio]/i.test(s) || /^u(?!ni|se)/i.test(s)
-export const a = (w: Word) => (['color', 'number'].includes(w.category) || ['water', 'milk', 'bread', 'juice', 'hair'].includes(w.id) ? '' : vowel(w.en) ? 'an ' : 'a ')
+export const a = (w: Word) => (['color', 'number'].includes(w.category) || ['water', 'milk', 'bread', 'juice', 'hair', 'rice', 'honey', 'cheese', 'popcorn', 'corn', 'candy'].includes(w.id) ? '' : vowel(w.en) ? 'an ' : 'a ')
 /** That's a bear. · That's an apple. · That's red. · That's milk. */
 export const thatIs = (w: Word) => `That's ${a(w)}${w.en}.`
 export const plural = (en: string, n: number) => (n === 1 || ['fish', 'sheep'].includes(en) ? en : en + 's')
