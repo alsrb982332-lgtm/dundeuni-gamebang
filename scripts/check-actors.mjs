@@ -48,7 +48,7 @@ if (mode === 'perf') {
     const enter = async () => { await b.go(room + '#' + url, 2300); if (prep) { const at = await b.ev(prep); if (at) await b.tap(at[0], at[1]); await sleep(1500) } }
     await enter()
     /* 입: 말이 끝난 때(ve·vx)부터 모든 입이 닫힐 때까지 */
-    const MOUTH = `(()=>{const M=window.__mouth={late:[],n:0};let seen=0,wait=0;const go=()=>{const L=window.__ddAudio;for(;seen<L.length;seen++){if(L[seen][0]==='vs')wait=0;else wait=L[seen][1]}
+    const MOUTH = `(()=>{const M=window.__mouth={late:[],n:0,gap:0};let seen=window.__ddAudio.length,wait=0,prev=performance.now();const go=()=>{const nw=performance.now();if(nw-prev>60&&wait)M.gap=Math.max(M.gap,Math.round(nw-prev));prev=nw;const L=window.__ddAudio;for(;seen<L.length;seen++){if(L[seen][0]==='vs')wait=0;else wait=L[seen][1]}
       const open=window.__ddCores().some(c=>c.mouth);if(wait&&!open){M.late.push(performance.now()-wait);wait=0;M.n++}requestAnimationFrame(go)};go();return 1})()`
     await b.ev(MOUTH)
     /* ① 문제·안내 말이 나오는 동안 캐릭터 누르기 → 끊기지 않음 */
@@ -65,7 +65,8 @@ if (mode === 'perf') {
     for (let i = 0; i < 30 && !(await b.ev(`window.__ddAudio.length&&window.__ddAudio[window.__ddAudio.length-1][0]!=='vs'&&performance.now()-window.__ddAudio[window.__ddAudio.length-1][1]>700`)); i++) await sleep(250)
     for (let i = 0; i < 60; i++) { if (i % 12 === 0) ps = (await b.ev(PLACES)) ?? []; if (!ps.length) { await sleep(120); continue } const p = ps[(i * 7) % ps.length]; await b.tap(p[0], p[1]); await sleep(120) }
     await sleep(1800)
-    const r = await b.ev(`(()=>{let n=0,max=0;for(const [k] of window.__ddAudio.slice().sort((a,b)=>a[1]-b[1]||(a[0]==='vs')-(b[0]==='vs'))){n=Math.max(0,n+(k==='vs'?1:-1));max=Math.max(max,n)}return {max,vs:window.__ddAudio.filter(x=>x[0]==='vs').length,late:Math.round(Math.max(0,...window.__mouth.late)),m:window.__mouth.n}})()`)
+    const r = await b.ev(`(()=>{let n=0,max=0;for(const [k] of window.__ddAudio.slice().sort((a,b)=>a[1]-b[1]||(a[0]==='vs')-(b[0]==='vs'))){n=Math.max(0,n+(k==='vs'?1:-1));max=Math.max(max,n)}return {max,vs:window.__ddAudio.filter(x=>x[0]==='vs').length,late:Math.round(Math.max(0,...window.__mouth.late)),m:window.__mouth.n,gap:window.__mouth.gap,l:window.__mouth.late.map(Math.round)}})()`)
+    if (r.late > 100) console.log('    입:', JSON.stringify(r.l), '그때 화면 멈춤', r.gap + 'ms')
     r.vs += before.vs; r.late = Math.max(r.late, before.late)
     line(ps.length > 0 && r.max <= 1 && !cut && r.late <= 100, `${name}: 캐릭터 ${ps.length}명 · 목소리 ${r.vs}번 · 겹침 ${r.max > 1 ? '있음' : 0} · 문제 말 끊김 ${cut}${talking ? '' : ' (안내가 안 나오던 때)'} · 말 끝 → 입 닫힘 최대 ${r.late}ms (${r.m}번)`)
     b.close()
