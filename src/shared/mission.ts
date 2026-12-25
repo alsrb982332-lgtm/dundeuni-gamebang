@@ -1,6 +1,6 @@
 import { createStore, flushStores, pick, todayKey } from './storage'
 import { ROOM } from './room'
-import { nameWordsOf, settingsStore, type Settings } from './settings'
+import { nameWordDefaults, settingsStore, type Settings } from './settings'
 import { areaStage, nextItems, recordAnswer, type Area } from './learn/engine'
 import { ilgiStore } from '../games/maeum-ilgi/store'
 import ITEMS from './learn/write-items.json'
@@ -65,8 +65,12 @@ export function bedSoon(now = new Date()) {
 /** 이 방 아이 이름 (이름 쓰기 낱말 중 이 방 아이 → 성까지 쓴 이름 → 부르는 이름) — 코드에 실명 없음, 없으면 null */
 export function myName(s: Settings = settingsStore.get()): string | null {
   const who = ROOM ?? 'hyeong'
-  const fromWords = nameWordsOf(s).find((x) => x.who === who)?.w
-  const v = (fromWords || s.fullNames?.[who] || s.names?.[who] || '').trim()
+  /* 14차: 부모가 넣은 이름이 먼저 — 고치지 않은 기본 낱말(「형아」·「동생」)이 실제 이름을 가리던 문제 */
+  const mine = (s.nameWords ?? []).find((x) => x.who === who && x.w.trim())?.w
+  const env = nameWordDefaults().find((x) => x.who === who)?.w
+  const generic = new Set(['형아', '동생', '형'])
+  const named = [s.fullNames?.[who], s.names?.[who]].map((x) => (x ?? '').trim()).find((x) => x && !generic.has(x))
+  const v = (mine || named || env || '').trim()
   return v && /^[가-힣]+$/.test(v) ? v : null
 }
 
