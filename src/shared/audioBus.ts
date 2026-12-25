@@ -1,0 +1,79 @@
+/* 소리 관리자 — 목소리·효과음·배경 소리가 서로 알 수 있게 하는 작은 연결판 (형 방 수정의뢰서 2026-12-25, 요청 0)
+   useVoice(목소리)와 sfx(효과음)가 둘 다 이 파일만 불러옴 (서로 부르지 않게)
+   - 엄격한 소리 규칙(strict)은 형 방만: AUDIO.strictAudioRooms
+   - 누른 때 기록 → 그 직후 나온 말은 「누른 음성」, 아니면 「안내 음성」
+   - 목소리가 나오는 중인지 → 효과음은 건너뛰거나(짧은 터치음) 목소리 뒤로(정답음), 배경 소리는 줄임
+   - 효과음이 울리는 중이면 → 목소리가 그 뒤에 시작 */
+import { AUDIO } from './audioConfig'
+import { ROOM } from './room'
+
+let strict = !!ROOM && AUDIO.strictAudioRooms.includes(ROOM)
+export const isStrictAudio = () => strict
+/** 시험용 */
+export const setStrictAudio = (on: boolean) => { strict = on }
+
+const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now())
+
+/* ---------- 누른 때 ---------- */
+let lastPointer = -1e9
+const pointerHooks = new Set<() => void>()
+export function notePointer() {
+  lastPointer = now()
+  for (const f of [...pointerHooks]) f()
+}
+/** 손가락을 댈 때마다 (자동재생이 막혔던 말 다시 틀기 등) */
+export const onPointer = (f: () => void) => { pointerHooks.add(f); return () => pointerHooks.delete(f) }
+/** 방금 누른 것 때문에 나온 소리인가 */
+export const fromPress = () => now() - lastPointer < AUDIO.PRESS_WINDOW_MS
+
+/* ---------- 목소리 상태 ---------- */
+let voiceOn = false
+const voiceHooks = new Set<(on: boolean) => void>()
+let afterVoice: (() => void) | null = null
+export const voiceActive = () => voiceOn
+export const onVoice = (f: (on: boolean) => void) => { voiceHooks.add(f); return () => voiceHooks.delete(f) }
+export function setVoiceActive(on: boolean) {
+  if (on === voiceOn) return
+  voiceOn = on
+  for (const f of [...voiceHooks]) f(on)
+  if (!on && afterVoice) { const f = afterVoice; afterVoice = null; setTimeout(f, AUDIO.GAP_MS) }
+}
+/** 목소리가 끝나면 할 일 (마지막 1개만) — 정답음처럼 목소리 뒤에 순서대로 울릴 소리 */
+export function whenVoiceEnds(f: () => void) {
+  if (!voiceOn) { f(); return }
+  afterVoice = f
+}
+/** 화면을 나갈 때: 목소리 뒤로 미뤄 둔 소리도 버림 */
+export const dropAfterVoice = () => { afterVoice = null }
+
+/* ---------- 효과음이 울리는 중 ---------- */
+let sfxUntil = 0
+export function markSfx(ms: number, cap: number = AUDIO.SFX_MAX_WAIT_MS) { sfxUntil = Math.max(sfxUntil, now() + Math.min(ms, cap)) }
+/** 목소리가 시작하기 전에 기다릴 시간 */
+export const sfxWait = () => Math.max(0, sfxUntil - now())
+
+/* ---------- 연타 막기 (같은 것을 0.3초 안에 다시 누르면 무시) ---------- */
+const lastHit = new WeakMap<object, number>()
+/** true 면 이번 누름은 무시 */
+export function tooSoon(target: object | null | undefined) {
+  if (!strict || !target) return false
+  const t = now()
+  const prev = lastHit.get(target)
+  if (prev !== undefined && t - prev < AUDIO.DEBOUNCE_MS) return true
+  lastHit.set(target, t)
+  return false
+}
+
+/** 문서(게임방·1단계 복사본 iframe)에 누른 때 기록 + click 연타 막기를 붙임 */
+export function installTapGuard(doc: Document) {
+  if (!strict) return
+  const w = doc.defaultView as (Window & { __ddTapGuard?: boolean }) | null
+  if (!w || w.__ddTapGuard) return
+  w.__ddTapGuard = true
+  doc.addEventListener('pointerdown', () => notePointer(), true)
+  doc.addEventListener('click', (e) => {
+    notePointer()
+    const el = (e.target as Element | null)?.closest?.('button,[role=button],a,[onclick],.tile,.card') ?? e.target
+    if (el && tooSoon(el as object)) { e.stopImmediatePropagation(); e.preventDefault() }
+  }, true)
+}

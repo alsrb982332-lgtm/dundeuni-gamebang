@@ -17,6 +17,8 @@ import App from './App'
 import { installNoZoom } from './kids-mode/noZoom'
 import { installAutoFullscreen } from './kids-mode/device'
 import { loadPremade, registerLines } from './shared/useVoice'
+import { installTapGuard } from './shared/audioBus'
+import { autoCacheVoices } from './shared/voiceCache'
 import { loadRecordings } from './shared/recordings'
 import { stickerStore } from './shared/useStickers'
 import { rescueStore } from './parent/rescueSettings'
@@ -37,6 +39,8 @@ registerLines(HYEONGA_LINES, '형아랑 같이')
 registerLines(BANJJAK_LINES, '반짝반짝 습관 놀이')
 void loadRecordings()
 void loadPremade() /* 구글 고급 목소리 파일 목록 */
+installTapGuard(document) /* 형 방: 누른 때 기록·연타 막기 (소리 관리자) */
+autoCacheVoices() /* 형 방: 고급 목소리 파일 미리 받기 (비행기 모드 대비) */
 /* 2026-12-08: 「쓰기 먼저」는 우선 꺼 둠 (이미 켜져 있던 태블릿도 한 번만 끔 — 부모 설정 맨 위에서 다시 켤 수 있음) */
 /* 19차 B: 그림체 (부모 설정 「든든이 그림체」) — 그림 함수들이 이 값을 보고 새 그림/예전 그림을 그림 */
 const applyArt = () => { const a = settingsStore.get().dunArt; setArtStyle(a); setRestyle(a !== 'old') }

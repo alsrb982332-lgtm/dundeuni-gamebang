@@ -27,7 +27,7 @@ async function extraLines(load) {
   const C = await load('/src/games/english-town/course.ts')
   for (const l of 'abcdefghijklmnopqrstuvwxyz') { out.push([`${l.toUpperCase()}… ${L.trainLetter(l).words[0]?.en ?? ''}`, 'en-US'], [l.toUpperCase() + '.', 'en-US']) }
   for (const d of ['sh', 'ch', 'th', 'ck']) out.push([`${d}… ${C.plusHint(d) ?? ''}`, 'en-US'], [d, 'en-US'])
-  for (const w of L.SIGHT_LIST) out.push([w.en + '!', 'en-US'], [w.sentence, 'en-US'])
+  for (const w of L.SIGHT_LIST) out.push([w.en + '!', 'en-US'], [w.sentence, 'en-US'], ['Find "' + w.en + '"!', 'en-US']) /* 2026-12-25: 자주 보는 낱말 낚시 질문 */
   const F = await load('/src/games/sangsang-dohwaji/fishing/logic.ts')
   const D = F.DATA
   const ms = []
@@ -116,7 +116,7 @@ async function extraLines(load) {
     }
   }
   /* 마음 날씨 */
-  for (const s of JSON.parse(fs.readFileSync('src/games/maeum-nalssi/data/situations.json', 'utf8'))) { KO(s.story); KO(s.ask); KO(s.badReply); for (const a of s.actions ?? []) KO(a.reply) }
+  for (const s of JSON.parse(fs.readFileSync('src/games/maeum-nalssi/data/situations.json', 'utf8'))) { const FV = (t) => KO(t && V.fill(t)); FV(s.story); FV(s.ask); FV(s.badReply); for (const a of s.actions ?? []) FV(a.reply) } /* 2026-12-25: {형}{동생} 채움 (예전엔 빠졌음) */
   /* 쏙쏙 퍼즐 */
   for (const p of (await load('/src/games/puzzle/pictures.tsx')).PICTURES) { KO(`${p.name} 그림이야. 앗, 조각조각 흩어진대! 다시 맞춰 줄까?`); KO(`${J(p.name, '을')} 완성했어!`); KO(p.sound); KO(p.fact) }
   KO('와~ 다 맞췄다!')
@@ -180,6 +180,9 @@ async function extraLines(load) {
   /* 18차-C: 내가 주인공 동화책 · 마음일기 — 이야기·제목·활동·마음이 대사 (이름 자리는 「나/너」로 바꾼 문장) */
   const SB = await load('/src/games/storybook/logic.ts')
   for (const t of SB.voiceTexts()) out.push([t, 'ko-KR'])
+  for (const t of Object.values(SB.STEP_ASK)) out.push([t, 'ko-KR']) /* 2026-12-25: 고르기 질문 */
+  /* 2026-12-25: 블록 복사본 「누가 더 많을까요? 눌러 보세요.」 (문장 단위로 찾음) */
+  for (const t of ['누가 더 많을까요?', '누가 더 적을까요?', '눌러 보세요.']) KO(t)
   for (const th of SB.THEMES) for (const w of th.words) out.push([w.en[0].toUpperCase() + w.en.slice(1) + '!', 'en-US'])
   const MI = await load('/src/games/maeum-ilgi/logic.ts')
   for (const t of MI.voiceTexts()) out.push([t, 'ko-KR'])

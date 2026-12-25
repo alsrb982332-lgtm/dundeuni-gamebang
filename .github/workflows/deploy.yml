@@ -30,6 +30,8 @@ jobs:
       - name: 이펙트 규칙 검사 (경고만, 배포는 막지 않음)
         run: npm run check:effects
         continue-on-error: true
+      - name: 고급 목소리 파일 검사 (목록에 있는데 파일이 없으면 실패, 아직 못 만든 문장은 경고)
+        run: npm run check:voices
       - name: 빌드
         run: npm run build
         env:

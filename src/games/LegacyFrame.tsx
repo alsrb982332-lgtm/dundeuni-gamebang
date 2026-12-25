@@ -5,6 +5,7 @@ import { guardFrame, hushFrame } from '../kids-mode/frameGuard'
 import { GAMES, hostOf, inRoom, type LegacyGame } from './registry'
 import css from '../shared/shell.module.css'
 import { watchRestyle } from '../shared/art/restyle'
+import { installTapGuard } from '../shared/audioBus'
 import '../shared/critters' /* 16차: window.ddCry — 공룡나라 복사본의 공룡 울음소리 */
 
 /* 1단계 게임: public/legacy/<id>/index.html 을 게임 화면 안에 그대로 띄움
@@ -39,7 +40,7 @@ export function LegacyFrame({ game, onOpen }: { game: LegacyGame; onOpen?: (id: 
         src={import.meta.env.BASE_URL + game.src}
         title={game.name}
         allow="autoplay; microphone; fullscreen; screen-wake-lock"
-        onLoad={(e) => { guardFrame(e.currentTarget); try { const d = e.currentTarget.contentDocument; if (d) watchRestyle(d) } catch { /* 무시 */ } setReady(true); try { e.currentTarget.contentWindow?.focus() } catch { /* 무시 */ } }}
+        onLoad={(e) => { guardFrame(e.currentTarget); try { const d = e.currentTarget.contentDocument; if (d) { watchRestyle(d); installTapGuard(d) } } catch { /* 무시 */ } setReady(true); try { e.currentTarget.contentWindow?.focus() } catch { /* 무시 */ } }}
       />
       {!ready && <div className={css.loading}><Dundeuni face="cheer" /></div>}
     </>

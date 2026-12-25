@@ -1,5 +1,7 @@
 import { recordingURL, voiceRecording } from './recordings'
 import { noteHeard } from './heard'
+import { AUDIO } from './audioConfig'
+import { dropAfterVoice, fromPress, isStrictAudio, onPointer, setVoiceActive, sfxWait } from './audioBus'
 
 /* 게임방 공통 목소리 안내
    0순위 (2026-12-08): 구글 고급 목소리로 미리 만든 파일 (public/audio/tts — PC 에서 npm run voices, 문장 이름표 textKey 로 찾음)
@@ -19,7 +21,9 @@ let premade: Record<string, string> = {}
 let premadeReady = false
 export const isPremadeReady = () => premadeReady
 const TTS_DIR = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL ? import.meta.env.BASE_URL : '/') + 'audio/tts/'
-export async function loadPremade() {
+let premadeLoading: Promise<void> | null = null
+export function loadPremade() { return (premadeLoading ??= loadPremade0()) }
+async function loadPremade0() {
   try {
     const r = await fetch(TTS_DIR + 'manifest.json')
     if (r.ok) premade = ((await r.json()) as { files?: Record<string, string> }).files ?? {}
@@ -204,9 +208,10 @@ let finishCurrent: (() => void) | null = null
 let fxClip: HTMLAudioElement | null = null
 export const trackFx = (a: HTMLAudioElement | null) => { fxClip = a }
 /** 지금 무슨 말을 하는 중인가 (고급 목소리 파일 · 기기 목소리) */
-export const isSpeaking = () => !!(clip && !clip.paused) || !!finishCurrent || (hasTTS && (() => { try { return speechSynthesis.speaking } catch { return false } })())
+export const isSpeaking = () => !!cur || !!(clip && !clip.paused) || !!finishCurrent || (hasTTS && (() => { try { return speechSynthesis.speaking } catch { return false } })())
 
 export function stopVoice() {
+  if (isStrictAudio()) return hardStop(true)
   seq++
   if (fxClip) { try { fxClip.pause() } catch { /* 무시 */ } fxClip = null }
   try { if (hasTTS) speechSynthesis.cancel() } catch { /* 무시 */ }
@@ -267,13 +272,16 @@ function speakTTS(text: string, tone?: { pitch?: number; rate?: number }, lang =
    예전: 새 말이 시작되며 앞 파일을 멈추면(pause) 앞 파일의 play() 가 「중단됨」 오류로 끝나고 → 그 오류를 「파일 고장」으로 보고
          앞 문장을 기기 목소리로 다시 읽음 → 새 고급 목소리와 옛 기계 목소리가 겹침 (빨리 누르는 상상도화지에서 특히)
    지금: 이미 다른 말로 넘어갔으면(seq 가 바뀜) 아무것도 다시 읽지 않음. 멈춤(AbortError)도 고장으로 보지 않음 */
-function playURL(url: string, fallbackText: string, tone?: { pitch?: number; rate?: number }, lang = 'ko-KR', speed = 1, robot = !premadeReady): Promise<void> {
+function playURL(url: string, fallbackText: string, tone?: { pitch?: number; rate?: number }, lang = 'ko-KR', speed = 1, robot = !premadeReady && !isStrictAudio()): Promise<void> {
   const my = seq
+  const strict = isStrictAudio()
   return new Promise((res) => {
     let done = false
     const fin = () => { if (!done) { done = true; if (finishCurrent === fin) finishCurrent = null; res() } }
     finishCurrent = fin
     const fallback = (e?: unknown) => {
+      /* 형 방: 첫 터치 전 자동재생이 막힌 말은 첫 터치 때 다시 (소리 관리자) */
+      if (strict && e instanceof DOMException && e.name === 'NotAllowedError' && my === seq) blocked = true
       if (done || my !== seq || (e instanceof DOMException && e.name === 'AbortError') || !robot) return fin()
       clip = null; finishCurrent = null
       void speakTTS(fallbackText, tone, lang).then(fin)
@@ -285,7 +293,13 @@ function playURL(url: string, fallbackText: string, tone?: { pitch?: number; rat
       clip = a
       a.onended = fin
       a.onerror = () => fallback()
-      setTimeout(fin, 20000)
+      /* 끝 신호가 안 오면: 형 방은 파일 길이 + 1초 뒤 (모르면 20초), 동생 방은 예전대로 20초 */
+      let guard = setTimeout(fin, AUDIO.FALLBACK_MAX_MS)
+      if (strict) a.onloadedmetadata = () => {
+        if (!isFinite(a.duration) || a.duration <= 0) return
+        clearTimeout(guard)
+        guard = setTimeout(fin, (a.duration / (speed || 1)) * 1000 + AUDIO.FALLBACK_EXTRA_MS)
+      }
       a.play().catch(fallback)
     } catch {
       fallback()
@@ -313,13 +327,14 @@ function playPremade(u: string, text: string, tone: { pitch?: number; rate?: num
     finishCurrent = fin
     blobURL(u)
       .then((b) => { if (done || my !== seq) return fin(); finishCurrent = null; void playURL(b, text, tone, lang, speed).then(fin) })
-      .catch(() => { if (done || my !== seq || premadeReady) return fin(); finishCurrent = null; void speakTTS(text, tone, lang).then(fin) })
+      .catch(() => { if (done || my !== seq || premadeReady || isStrictAudio()) return fin(); finishCurrent = null; void speakTTS(text, tone, lang).then(fin) })
   })
 }
 
 /** 이름표(key)로 말하기. text 를 주면 등록된 문장 대신 그 문장을 읽음 (녹음은 같은 이름표로 찾음)
     pitch·rate: 읽어주기 목소리 높낮이·빠르기 (괴물 목소리 등, 기본 1.2 · 0.85) */
 export function say(key: string, opts?: { text?: string; vars?: Record<string, string>; pitch?: number; rate?: number; lang?: string }): Promise<void> {
+  if (isStrictAudio()) return sayStrict(key, opts)
   stopVoice()
   if (volume <= 0) return Promise.resolve()
   const text = fill(opts?.text ?? LINES[key] ?? key, opts?.vars)
@@ -369,8 +384,11 @@ export function piecesOf(text: string, lang = 'ko-KR', tone?: Tone): Piece[] {
 function playPieces(ps: Piece[], lang: string, speed: number): Promise<void> {
   const my = ++seq
   return (async () => {
+    let first = true
     for (const p of ps) {
       if (my !== seq) return
+      if (p.url && !first && isStrictAudio()) { await wait(AUDIO.GAP_MS); if (my !== seq) return }
+      if (p.url) first = false
       if (!p.url) { noteHeard(textKey(p.t, lang), clean(p.t), lang, gameNow()); continue }
       await playPremade(p.url, p.t, undefined, lang, speed)
     }
@@ -381,6 +399,7 @@ function playPieces(ps: Piece[], lang: string, speed: number): Promise<void> {
 let seq = 0
 export function speakParts(parts: [string, string][], game = ''): Promise<void> | null {
   /* 19차: 1단계 복사본도 늘 게임방이 대신 말함 (복사본이 자기 기계 목소리로 읽으면 게임방 목소리와 겹침) */
+  if (isStrictAudio()) return speakPartsStrict(parts, game)
   stopVoice()
   if (volume <= 0) return Promise.resolve()
   const items = parts.filter(([t]) => t && t.trim()).map(([t, l]) => ({ t, lang: l || 'ko-KR' }))
@@ -399,6 +418,142 @@ export function speakParts(parts: [string, string][], game = ''): Promise<void> 
     }
   })()
 }
+/* ======================================================================
+   소리 관리자 — 형 방 목소리 규칙 (2026-12-25 수정의뢰서 요청 0 · 숫자는 audioConfig.ts)
+   - 안내 음성(누르지 않았는데 나온 말): 한 번에 하나. 새 안내가 오면 앞 안내를 이어받음. 화면 터치로는 끊기지 않음
+   - 누른 음성(누르고 바로 나온 말 — 스피커·단어 카드·다시 듣기·정답 칭찬): 같은 말이 나오는 중이면 무시,
+     다른 말이 나오는 중이면 끝난 뒤에 (대기는 마지막에 누른 1개만)
+   - 기기(기계) 목소리는 쓰지 않음. 다음 말은 실제 끝 신호를 받고 0.25초 뒤 (끝 신호가 없으면 파일 길이 + 1초)
+   - 효과음이 울리는 중이면 그 뒤에 시작 (sfx → audioBus.markSfx)
+   - stopVoice() = 화면을 나갈 때: 짧게 줄이며 끄고, 기다리던 말·목소리 뒤 효과음도 버림
+   - 첫 터치 전이라 자동재생이 막힌 안내는 첫 터치 때 다시
+   ====================================================================== */
+type Job = { sig: string; run: () => Promise<void>; done: () => void; promise: Promise<void> }
+let cur: Job | null = null
+let pend: Job | null = null
+let blocked = false
+let waitingTouch: Job | null = null
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
+function mkJob(sig: string, run: () => Promise<void>): Job {
+  let done!: () => void
+  const promise = new Promise<void>((r) => { done = r })
+  return { sig, run, done, promise }
+}
+function fadeOut(a: HTMLAudioElement) {
+  const v0 = a.volume
+  const steps = 6
+  let i = 0
+  const t = setInterval(() => {
+    i++
+    try { a.volume = Math.max(0, v0 * (1 - i / steps)) } catch { /* 무시 */ }
+    if (i >= steps) { clearInterval(t); try { a.pause() } catch { /* 무시 */ } }
+  }, AUDIO.FADE_MS / steps)
+}
+/** 지금 말·기다리던 말을 모두 끔. fade = 짧게 줄이며 (화면 나갈 때), keep = 다른 안내가 바로 이어받음 */
+function hardStop(fade: boolean, keep = false) {
+  seq++
+  if (fxClip) { try { fxClip.pause() } catch { /* 무시 */ } fxClip = null }
+  try { if (hasTTS) speechSynthesis.cancel() } catch { /* 무시 */ }
+  if (clip) { const a = clip; clip = null; if (fade) fadeOut(a); else try { a.pause() } catch { /* 무시 */ } }
+  const f = finishCurrent
+  finishCurrent = null
+  f?.()
+  const c = cur
+  const p = pend
+  cur = null
+  pend = null
+  waitingTouch = null
+  c?.done()
+  p?.done()
+  if (!keep) { dropAfterVoice(); setVoiceActive(false) }
+}
+async function start(job: Job, gap = 0) {
+  cur = job
+  setVoiceActive(true)
+  if (gap) await wait(gap)
+  const w = sfxWait()
+  if (w > 0) await wait(w)
+  if (cur !== job) return job.done()
+  blocked = false
+  try { await job.run() } catch { /* 무시 */ }
+  if (cur !== job) return job.done() /* 다른 안내가 이어받았거나 화면을 나감 */
+  if (blocked) waitingTouch = mkJob(job.sig, job.run)
+  job.done()
+  const next = pend
+  pend = null
+  if (next) { void start(next, AUDIO.GAP_MS); return }
+  cur = null
+  setVoiceActive(false)
+}
+function submit(sig: string, run: () => Promise<void>): Promise<void> {
+  if (fromPress()) {
+    if (cur && cur.sig === sig) return cur.promise
+    if (pend && pend.sig === sig) return pend.promise
+    if (cur) { pend?.done(); pend = mkJob(sig, run); return pend.promise }
+  } else if (cur) {
+    hardStop(false, true)
+  }
+  const job = mkJob(sig, run)
+  void start(job)
+  return job.promise
+}
+if (typeof window !== 'undefined') {
+  onPointer(() => { if (waitingTouch && !cur) { const j = waitingTouch; waitingTouch = null; void start(j) } })
+  if (isStrictAudio()) {
+    /* 화면(주소)이 바뀌면 앞 화면 소리 정리 · 앱이 뒤로 가면 끄기 */
+    window.addEventListener('hashchange', () => hardStop(true))
+    document.addEventListener('visibilitychange', () => { if (document.hidden) hardStop(false) })
+  }
+}
+function sayStrict(key: string, opts?: { text?: string; vars?: Record<string, string>; pitch?: number; rate?: number; lang?: string }): Promise<void> {
+  if (volume <= 0) return Promise.resolve()
+  const text = fill(opts?.text ?? LINES[key] ?? key, opts?.vars)
+  const tone = { pitch: opts?.pitch, rate: opts?.rate }
+  const lang = opts?.lang ?? langOf(key)
+  const custom = opts?.text !== undefined && opts.text !== LINES[key]
+  const tk = textKey(text, lang)
+  const vtext = fillVoice(opts?.text ?? LINES[key] ?? key, opts?.vars)
+  const t = opts?.pitch !== undefined ? toneOf(opts.pitch) : undefined
+  const speed = t ? 1 : Math.max(0.6, Math.min(1.3, (opts?.rate ?? 0.85) / 0.85))
+  const sig = lang + '|' + (t ?? '') + '|' + speed.toFixed(2) + '|' + clean(vtext)
+  return submit(sig, async () => {
+    await loadPremade()
+    const url = (!custom && voiceRecording(key)) || voiceRecording(tk)
+    if (url) return playURL(url, text, tone, lang)
+    const ps = piecesOf(vtext, lang, t)
+    if (ps.some((p) => p.url)) return playPieces(ps, lang, speed)
+    noteHeard(textKey(vtext, lang), clean(vtext), lang, gameNow())
+  })
+}
+function speakPartsStrict(parts: [string, string][], game: string): Promise<void> {
+  if (volume <= 0) return Promise.resolve()
+  const items = parts.filter(([t]) => t && t.trim()).map(([t, l]) => ({ t, lang: l || 'ko-KR' }))
+  const sig = 'p|' + items.map((i) => i.lang + ':' + clean(i.t)).join('|')
+  return submit(sig, async () => {
+    await loadPremade()
+    const my = ++seq
+    let first = true
+    for (const i of items) {
+      for (const p of piecesOf(i.t, i.lang)) {
+        if (my !== seq) return
+        if (!p.url) { noteHeard(textKey(p.t, i.lang), clean(p.t), i.lang, game || gameNow()); continue }
+        if (!first) { await wait(AUDIO.GAP_MS); if (my !== seq) return }
+        first = false
+        await playPremade(p.url, p.t, undefined, i.lang)
+      }
+    }
+  })
+}
+/** 파일 하나를 소리 관리자 규칙대로 (영어 마을 녹음 파일). 파일이 없으면 false */
+export function sayURL(url: string, speed = 1): Promise<boolean> {
+  let ok = true
+  return submit('f|' + speed.toFixed(2) + '|' + url, async () => {
+    let b: string
+    try { b = await blobURL(url) } catch { ok = false; return }
+    await playURL(b, '', undefined, 'en-US', speed, false)
+  }).then(() => ok)
+}
+
 /** 녹음 화면 미리 듣기: 문장 이름표(t:..)로 */
 export function sayRecorded(key: string, text: string, lang = 'ko-KR') {
   stopVoice()

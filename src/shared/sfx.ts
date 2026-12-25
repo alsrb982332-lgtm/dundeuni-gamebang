@@ -1,6 +1,8 @@
 /* 부드러운 효과음 (파일 없이 소리를 직접 만들어 냄). 큰 소리·버저 소리는 쓰지 않음
    앱개선 개발서 A-3 (2026-12-06): AudioContext 는 게임방 전체에서 「하나」 (1단계 복사본 게임도 window.ddTone 으로 같이 씀),
    동시에 울리는 소리 마디는 최대 MAX_VOICES 개 (넘으면 그 소리는 건너뜀), 잡음 소리 재료는 소리를 깨울 때 미리 만들어 둠 */
+import { AUDIO } from './audioConfig'
+import { isStrictAudio, markSfx, onVoice, voiceActive, whenVoiceEnds } from './audioBus'
 const MAX_VOICES = 10
 let ends: number[] = []
 /** 이 시각(when)에 소리 마디 하나를 더 낼 수 있나 */
@@ -57,7 +59,7 @@ export function unlockAudio() {
     } catch { /* 무시 */ }
   }
   try {
-    if ('speechSynthesis' in window && !unlocked) {
+    if ('speechSynthesis' in window && !unlocked && !isStrictAudio()) {
       const u = new SpeechSynthesisUtterance(' ')
       u.volume = 0
       speechSynthesis.speak(u)
@@ -157,6 +159,34 @@ export const sfx = {
 }
 
 export type SfxName = keyof typeof sfx
+
+/* ---------- 소리 관리자 (형 방, 2026-12-25 수정의뢰서 요청 0) ----------
+   - 목소리가 나오는 중: 짧은 터치음은 건너뜀, 정답음(띠링·반짝·축하·박수)은 목소리가 끝난 뒤 순서대로
+   - 효과음이 울리는 동안 시작하려는 목소리는 효과음이 끝나고 (markSfx)
+   - 배경 소리(악보 연주)는 목소리가 나오는 동안 AUDIO.DUCK 크기로 */
+const SEQ_SFX = new Set<string>(['ding', 'sparkle', 'fanfare', 'clap'])
+const SFX_MS: Record<SfxName, number> = {
+  ding: 400, boing: 220, pop: 70, hmm: 480, sparkle: 370, fanfare: 620, clap: 140, thunk: 160, whoosh: 350, chika: 850, water: 1000,
+  bubble: 550, nyam: 520, sseuk: 440, click: 100, quack: 320, tong: 140, crayon: 90, stamp: 120, swish: 600, beep: 340,
+}
+function gated(name: string, ms: number, seqAfterVoice: boolean, play: () => void, cap?: number) {
+  if (!isStrictAudio()) return play()
+  if (voiceActive()) { if (seqAfterVoice) whenVoiceEnds(() => { play(); markSfx(ms, cap) }); return }
+  play()
+  markSfx(ms, cap)
+}
+for (const k of Object.keys(sfx) as SfxName[]) {
+  const raw = sfx[k]
+  ;(sfx as Record<string, () => void>)[k] = () => gated(k, SFX_MS[k] ?? 300, SEQ_SFX.has(k), raw)
+}
+if (typeof window !== 'undefined') {
+  onVoice((on) => {
+    if (!isStrictAudio() || !ac || !master) return
+    try { master.gain.setTargetAtTime(volume * (on ? AUDIO.DUCK : 1), ac.currentTime, 0.05) } catch { /* 무시 */ }
+  })
+  /* 앱이 뒤로 갔다 돌아오면 소리 장치를 다시 깨움 */
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && ac && ac.state !== 'running') void ac.resume().catch(() => {}) })
+}
 export const playSfx = (n?: string) => { if (n && n in sfx) sfx[n as SfxName]() }
 
 /* 노래: 음 높이 배열을 박자에 맞춰 연주 (오리지널 멜로디만 사용) */
@@ -167,7 +197,13 @@ export function playMelody(notes: (number | 0)[], beat = 0.32, v = 0.07) {
 
 /* 1단계 복사본(iframe) 게임의 삑·띵 소리도 게임방의 AudioContext 하나로 */
 declare global { interface Window { ddTone?: (f: number, d?: number, type?: OscillatorType, v?: number, when?: number) => boolean } }
-if (typeof window !== 'undefined') window.ddTone = (f, d, type, v, when) => { tone(f, d, type, v, when); return true }
+if (typeof window !== 'undefined') window.ddTone = (f, d, type, v, when) => {
+  /* 형 방: 목소리가 나오는 중이면 복사본의 삑·띵은 건너뜀 */
+  if (isStrictAudio() && voiceActive()) return true
+  tone(f, d, type, v, when)
+  if (isStrictAudio()) markSfx(((when ?? 0) + (d ?? 0.15)) * 1000)
+  return true
+}
 
 /* ---------- 16차 (2026-12-08): 동물·공룡 울음소리 (파일 없이 만들어 냄) ----------
    목소리처럼 들리게: 톱니파·세모파 → 입 모양 필터(formant) → 떨림(vibrato). 너무 크지 않게 (최대 0.13)
@@ -232,6 +268,11 @@ export const cries = {
   sea() { for (let i = 0; i < 5; i++) tone(300 + Math.random() * 300, 0.1, 'sine', 0.05, i * 0.1, 700); voiced([[0, 95], [1.2, 75]], { type: 'sine', formant: 280, v: 0.1, filter: 'lowpass', when: 0.3 }) },
 }
 export type CryName = keyof typeof cries
+/* 소리 관리자: 울음소리는 목소리 뒤에 순서대로, 울리는 동안 목소리는 기다림 */
+for (const k of Object.keys(cries) as CryName[]) {
+  const raw = cries[k]
+  ;(cries as Record<string, () => void>)[k] = () => gated('cry', 1400, true, raw, 2000)
+}
 
 /* ---------- 축하 소리 여러 가지 (오리지널 짧은 가락 — 매번 같은 소리만 나지 않게) ---------- */
 const JINGLES: [number | 0, number][][] = [
@@ -243,7 +284,16 @@ const JINGLES: [number | 0, number][][] = [
 ]
 let lastJ = -1
 /** 축하 가락 하나 (지난번과 다른 것) — 마림바 느낌 */
-export function jingle(big = true) {
+export function jingle(big = true): number {
+  if (isStrictAudio()) {
+    if (voiceActive()) { whenVoiceEnds(() => { const d = jingle0(big); markSfx(d * 1000, 2000) }); return 1 }
+    const d = jingle0(big)
+    markSfx(d * 1000, 2000)
+    return d
+  }
+  return jingle0(big)
+}
+function jingle0(big: boolean) {
   let i = Math.floor(Math.random() * JINGLES.length)
   if (i === lastJ) i = (i + 1) % JINGLES.length
   lastJ = i

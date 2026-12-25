@@ -1,4 +1,5 @@
-import { registerLines, say, stopVoice } from '../../shared/useVoice'
+import { registerLines, say, sayURL, stopVoice } from '../../shared/useVoice'
+import { isStrictAudio } from '../../shared/audioBus'
 import { voiceRecording as recordingURL } from '../../shared/recordings'
 import { sleep } from '../../shared/storage'
 import { englishSettings } from './progress'
@@ -32,6 +33,8 @@ void loadManifest()
 
 let clip: HTMLAudioElement | null = null
 function playFile(path: string, rate = 1): Promise<boolean> {
+  /* 형 방: 소리 관리자 규칙대로 (따로 틀지 않음) */
+  if (isStrictAudio()) return sayURL(import.meta.env.BASE_URL + path, rate)
   stopVoice()
   return new Promise((res) => {
     try {

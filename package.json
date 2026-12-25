@@ -13,7 +13,8 @@
     "check-privacy": "sh scripts/check-privacy.sh",
     "check:effects": "node scripts/check-effects.mjs",
     "voices": "node scripts/make-voices.mjs",
-    "prebuild": "node scripts/copy-mediapipe.mjs"
+    "prebuild": "node scripts/copy-mediapipe.mjs",
+    "check:voices": "node scripts/check-voices.mjs"
   },
   "dependencies": {
     "@fontsource/jua": "5.3.0",

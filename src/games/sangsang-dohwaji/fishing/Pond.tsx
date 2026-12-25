@@ -3,6 +3,7 @@ import { Tap } from '../../../shared/Tap'
 import { Dundeuni } from '../../../shared/Dundeuni'
 import { enVoices, josa, registerLines, say, stopVoice } from '../../../shared/useVoice'
 import { sfx } from '../../../shared/sfx'
+import { isStrictAudio } from '../../../shared/audioBus'
 import { celebrate } from '../../../shared/fx'
 import { useAlive } from '../../../shared/useAlive'
 import { countAloud, english } from '../../../shared/numerals'
@@ -490,7 +491,7 @@ export function Pond({ world, mode, level, settings, ctx, isNew, onDone, en = fa
 
       {/* 든든이 말풍선 (부탁) */}
       {bubble && (
-        <Tap className={css.bubble} aria-label="부탁 다시 듣기" onTap={() => { stopVoice(); void V('fs_mission', bubble, bubble) }}>
+        <Tap className={css.bubble} aria-label="부탁 다시 듣기" onTap={() => { if (!isStrictAudio()) stopVoice(); void V('fs_mission', bubble, bubble) }}>
           <Dundeuni face="cheer" className={css.bubbleDun} /><span>{bubble}</span>
         </Tap>
       )}

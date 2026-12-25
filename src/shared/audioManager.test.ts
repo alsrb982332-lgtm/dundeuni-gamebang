@@ -1,0 +1,112 @@
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+
+/* 소리 관리자 (형 방) 규칙 시험 — 2026-12-25 수정의뢰서 요청 0 완료 기준
+   가짜 오디오: 파일 하나 = 120ms. 실제로 틀어진 문장을 played 에 적음 */
+const played: string[] = []
+let playing = 0
+let maxPlaying = 0
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+type Mod = typeof import('./useVoice')
+type Bus = typeof import('./audioBus')
+let V: Mod
+let B: Bus
+
+beforeAll(async () => {
+  const listeners: Record<string, ((e: unknown) => void)[]> = {}
+  const target = {
+    addEventListener: (t: string, f: (e: unknown) => void) => { (listeners[t] ??= []).push(f) },
+    removeEventListener: () => {},
+  }
+  Object.assign(globalThis, { window: Object.assign(globalThis, target, { __ROOM__: 'hyeong' }), document: { ...target, hidden: false } })
+  class FakeAudio {
+    src: string
+    volume = 1
+    playbackRate = 1
+    paused = true
+    duration = 0.12
+    onended: (() => void) | null = null
+    onerror: (() => void) | null = null
+    onloadedmetadata: (() => void) | null = null
+    private t: ReturnType<typeof setTimeout> | null = null
+    constructor(src: string) { this.src = src }
+    play() {
+      this.paused = false
+      played.push(this.src)
+      playing++
+      maxPlaying = Math.max(maxPlaying, playing)
+      this.onloadedmetadata?.()
+      this.t = setTimeout(() => { this.stop(); this.onended?.() }, 120)
+      return Promise.resolve()
+    }
+    pause() { this.stop() }
+    private stop() { if (!this.paused) { this.paused = true; playing-- } if (this.t) clearTimeout(this.t); this.t = null }
+  }
+  const files: Record<string, string> = { 't:ko:안내 하나.': 'g1.mp3', 't:ko:안내 둘.': 'g2.mp3', 't:ko:지읒!': 'p1.mp3', 't:ko:기역!': 'p2.mp3', 't:ko:니은!': 'p3.mp3' }
+  Object.assign(globalThis, {
+    Audio: FakeAudio,
+    fetch: async (u: string) => (u.endsWith('manifest.json')
+      ? { ok: true, json: async () => ({ files }) }
+      : { ok: true, blob: async () => new Blob([u]) }),
+  })
+  const urls = new Map<Blob, string>()
+  URL.createObjectURL = ((b: Blob) => { const k = 'blob:' + urls.size; urls.set(b, k); return k }) as typeof URL.createObjectURL
+  B = await import('./audioBus')
+  V = await import('./useVoice')
+  B.setStrictAudio(true)
+  await V.loadPremade()
+  /* blob 주소 → 원래 파일 이름 */
+  const orig = URL.createObjectURL
+  URL.createObjectURL = ((b: Blob) => { const k = orig(b); void b.text().then((t) => names.set(k, t.split('/').pop()!)); return k }) as typeof URL.createObjectURL
+})
+const names = new Map<string, string>()
+const heard = () => played.map((p) => names.get(p) ?? p)
+const press = () => B.notePointer()
+
+beforeEach(() => { V.stopVoice(); played.length = 0; maxPlaying = 0 })
+
+describe('소리 관리자 (형 방)', () => {
+  it('안내 중 화면을 연타해도 안내는 끝까지, 누른 말은 끝난 뒤에', async () => {
+    const g = V.sayText('안내 하나.')
+    await sleep(30)
+    for (let i = 0; i < 10; i++) press()
+    press(); void V.sayText('지읒!')
+    await g
+    await sleep(500)
+    expect(heard()).toEqual(['g1.mp3', 'p1.mp3'])
+    expect(maxPlaying).toBe(1)
+  })
+  it('같은 스피커를 빠르게 5번 → 한 번만', async () => {
+    for (let i = 0; i < 5; i++) { press(); void V.sayText('지읒!'); await sleep(20) }
+    await sleep(600)
+    expect(heard()).toEqual(['p1.mp3'])
+  })
+  it('말하는 중 여러 개를 누르면 마지막 1개만 기다림', async () => {
+    const g = V.sayText('안내 하나.')
+    await sleep(20)
+    press(); void V.sayText('지읒!')
+    press(); void V.sayText('기역!')
+    press(); void V.sayText('니은!')
+    await g
+    await sleep(600)
+    expect(heard()).toEqual(['g1.mp3', 'p3.mp3'])
+    expect(maxPlaying).toBe(1)
+  })
+  it('화면을 나가면(stopVoice) 기다리던 말도 버림', async () => {
+    void V.sayText('안내 하나.')
+    await sleep(20)
+    press(); void V.sayText('지읒!')
+    V.stopVoice()
+    await sleep(500)
+    expect(heard()).toEqual(['g1.mp3'])
+  })
+  it('새 안내는 앞 안내를 이어받음 (두 목소리가 동시에 나오지 않음)', async () => {
+    await sleep(500) /* 누른 때 기록이 지나가게 */
+    void V.sayText('안내 하나.')
+    await sleep(30)
+    await V.sayText('안내 둘.')
+    await sleep(200)
+    expect(heard()).toEqual(['g1.mp3', 'g2.mp3'])
+    expect(maxPlaying).toBe(1)
+  })
+})
