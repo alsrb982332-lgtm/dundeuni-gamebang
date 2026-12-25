@@ -46,6 +46,28 @@ export function whenVoiceEnds(f: () => void) {
 /** 화면을 나갈 때: 목소리 뒤로 미뤄 둔 소리도 버림 */
 export const dropAfterVoice = () => { afterVoice = null }
 
+/* ---------- 14차 B: 검사용 기록 (npm run check:audio 가 window.__ddAudio 를 만들어 둘 때만) ---------- */
+export function audioLog(kind: 'vs' | 've' | 'vx', extra?: number) {
+  const w = typeof window !== 'undefined' ? (window as unknown as { __ddAudio?: [string, number][] }) : null
+  if (w?.__ddAudio) w.__ddAudio.push([kind, extra ?? performance.now()])
+}
+
+/* ---------- 14차 B: 누른 것 때문에 안내를 끊기 ---------- */
+let interruptHook: (() => void) | null = null
+export const setInterruptHook = (f: () => void) => { interruptHook = f }
+/** 안내 중에 답·듣기를 누름 → 안내를 0.05초에 줄여 끔 (남은 안내는 버림) */
+export const interruptVoice = () => interruptHook?.()
+let lastTarget: Element | null = null
+/** 나오고 있는 말의 듣기를 또 누름 → 버튼이 통통 (「나오는 중」) */
+export function bounceLast() {
+  const el = lastTarget?.closest?.('button,[role=button],.tile,.card') as HTMLElement | null
+  if (!el) return
+  el.classList.remove('dd-busy')
+  void el.offsetWidth
+  el.classList.add('dd-busy')
+  setTimeout(() => el.classList.remove('dd-busy'), 450)
+}
+
 /* ---------- 효과음이 울리는 중 ---------- */
 let sfxUntil = 0
 export function markSfx(ms: number, cap: number = AUDIO.SFX_MAX_WAIT_MS) { sfxUntil = Math.max(sfxUntil, now() + Math.min(ms, cap)) }
@@ -70,7 +92,7 @@ export function installTapGuard(doc: Document) {
   const w = doc.defaultView as (Window & { __ddTapGuard?: boolean }) | null
   if (!w || w.__ddTapGuard) return
   w.__ddTapGuard = true
-  doc.addEventListener('pointerdown', () => notePointer(), true)
+  doc.addEventListener('pointerdown', (e) => { lastTarget = e.target as Element | null; notePointer() }, true)
   doc.addEventListener('click', (e) => {
     notePointer()
     const el = (e.target as Element | null)?.closest?.('button,[role=button],a,[onclick],.tile,.card') ?? e.target

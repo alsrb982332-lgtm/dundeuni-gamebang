@@ -2,7 +2,8 @@ import { recordingURL, voiceRecording } from './recordings'
 import { noteHeard } from './heard'
 import { sha1hex } from './sha1'
 import { AUDIO } from './audioConfig'
-import { dropAfterVoice, fromPress, isQuiet, isStrictAudio, onPointer, onQuiet, setVoiceActive, sfxWait } from './audioBus'
+import { audioLog, bounceLast, dropAfterVoice, fromPress, isQuiet, isStrictAudio, onPointer, onQuiet, setInterruptHook, setVoiceActive, sfxWait } from './audioBus'
+import { audioOut } from './sfx'
 
 /* 게임방 공통 목소리 안내
    0순위 (2026-12-08): 구글 고급 목소리로 미리 만든 파일 (public/audio/tts — PC 에서 npm run voices, 문장 이름표 textKey 로 찾음)
@@ -228,7 +229,7 @@ let finishCurrent: (() => void) | null = null
 let fxClip: HTMLAudioElement | null = null
 export const trackFx = (a: HTMLAudioElement | null) => { fxClip = a }
 /** 지금 무슨 말을 하는 중인가 (고급 목소리 파일 · 기기 목소리) */
-export const isSpeaking = () => !!cur || !!(clip && !clip.paused) || !!finishCurrent || (hasTTS && (() => { try { return speechSynthesis.speaking } catch { return false } })())
+export const isSpeaking = () => !!cur || !!curNode || !!(clip && !clip.paused) || !!finishCurrent || (hasTTS && (() => { try { return speechSynthesis.speaking } catch { return false } })())
 
 export function stopVoice() {
   if (isStrictAudio()) return hardStop(true)
@@ -292,9 +293,72 @@ function speakTTS(text: string, tone?: { pitch?: number; rate?: number }, lang =
    예전: 새 말이 시작되며 앞 파일을 멈추면(pause) 앞 파일의 play() 가 「중단됨」 오류로 끝나고 → 그 오류를 「파일 고장」으로 보고
          앞 문장을 기기 목소리로 다시 읽음 → 새 고급 목소리와 옛 기계 목소리가 겹침 (빨리 누르는 상상도화지에서 특히)
    지금: 이미 다른 말로 넘어갔으면(seq 가 바뀜) 아무것도 다시 읽지 않음. 멈춤(AbortError)도 고장으로 보지 않음 */
+/* ---------- 14차 B: 목소리를 AudioBuffer 로 풀어 목소리 통로(GainNode) 하나로만 (형 방) ----------
+   - 멈출 때 0.05초에 줄이고 완전히 멈춘 뒤 다음 소리 → 두 목소리가 겹치지 않음
+   - 소리 장치를 못 쓰면(아주 오래된 브라우저·시험) 예전 오디오 태그로 */
+let vGain: GainNode | null = null
+let curNode: { s: AudioBufferSourceNode; g: GainNode } | null = null
+const decoded = new Map<string, AudioBuffer>()
+function waCtx(): AudioContext | null {
+  if (typeof window === 'undefined' || !('AudioContext' in window || 'webkitAudioContext' in window)) return null
+  const o = audioOut()
+  if (!o) return null
+  if (!vGain) { vGain = o.c.createGain(); vGain.gain.value = volume; vGain.connect(o.c.destination) }
+  return o.c
+}
+async function decodeURL(c: AudioContext, u: string) {
+  const had = decoded.get(u)
+  if (had) return had
+  const ab = await (await fetch(u)).arrayBuffer()
+  const b = await new Promise<AudioBuffer>((res, rej) => { const p = c.decodeAudioData(ab, res, rej); if (p && typeof p.catch === 'function') p.catch(rej) })
+  decoded.set(u, b)
+  if (decoded.size > 40) decoded.delete(decoded.keys().next().value as string)
+  return b
+}
+const stopped = new WeakSet<AudioBufferSourceNode>()
+function stopNode(fadeMs: number) {
+  const n = curNode
+  curNode = null
+  if (!n) return
+  stopped.add(n.s)
+  try {
+    const t = n.g.context.currentTime
+    n.g.gain.cancelScheduledValues(t)
+    n.g.gain.setValueAtTime(n.g.gain.value, t)
+    n.g.gain.linearRampToValueAtTime(0, t + fadeMs / 1000)
+    n.s.stop(t + fadeMs / 1000 + 0.005)
+  } catch { try { n.s.stop() } catch { /* 무시 */ } }
+  audioLog('ve', performance.now() + fadeMs)
+  audioLog('vx')
+}
+function playBufURL(c: AudioContext, url: string, speed: number): Promise<void> {
+  const my = seq
+  return new Promise((res) => {
+    let done = false
+    const fin = () => { if (!done) { done = true; if (finishCurrent === fin) finishCurrent = null; res() } }
+    finishCurrent = fin
+    const ready = c.state === 'running' ? Promise.resolve() : Promise.race([c.resume().catch(() => {}), wait(300)])
+    Promise.all([decodeURL(c, url), ready]).then(([buf]) => {
+      if (done || my !== seq) return fin()
+      if (c.state !== 'running') { blocked = true; return fin() } /* 첫 터치 전: 첫 터치 때 다시 */
+      const s = c.createBufferSource()
+      s.buffer = buf
+      if (speed !== 1) s.playbackRate.value = speed
+      const g = c.createGain()
+      s.connect(g).connect(vGain!)
+      curNode = { s, g }
+      s.onended = () => { if (!stopped.has(s)) audioLog('ve'); if (curNode?.s === s) curNode = null; fin() }
+      s.start()
+      audioLog('vs')
+      setTimeout(fin, (buf.duration / (speed || 1)) * 1000 + AUDIO.FALLBACK_EXTRA_MS)
+    }).catch(() => fin())
+  })
+}
+
 function playURL(url: string, fallbackText: string, tone?: { pitch?: number; rate?: number }, lang = 'ko-KR', speed = 1, robot = !premadeReady && !isStrictAudio()): Promise<void> {
   const my = seq
   const strict = isStrictAudio()
+  if (strict) { const c = waCtx(); if (c) return playBufURL(c, url, speed) }
   return new Promise((res) => {
     let done = false
     const fin = () => { if (!done) { done = true; if (finishCurrent === fin) finishCurrent = null; res() } }
@@ -501,6 +565,7 @@ function fadeOut(a: HTMLAudioElement) {
 /** 지금 말·기다리던 말을 모두 끔. fade = 짧게 줄이며 (화면 나갈 때), keep = 다른 안내가 바로 이어받음 */
 function hardStop(fade: boolean, keep = false) {
   seq++
+  stopNode(fade ? AUDIO.FADE_MS : 8)
   if (fxClip) { try { fxClip.pause() } catch { /* 무시 */ } fxClip = null }
   try { if (hasTTS) speechSynthesis.cancel() } catch { /* 무시 */ }
   if (clip) { const a = clip; clip = null; if (fade) fadeOut(a); else try { a.pause() } catch { /* 무시 */ } }
@@ -541,8 +606,18 @@ async function start(job: Job, gap = 0) {
 }
 function submit(sig: string, run: () => Promise<void>): Promise<void> {
   if (isQuiet()) return Promise.resolve() /* 녹화 중엔 말하지 않음 */
-  /* 같은 말이 나오는 중이거나 기다리는 중이면 또 틀지 않음 */
-  for (const j of [cur, pendG, pendP]) if (j && j.sig === sig) return j.promise
+  /* 같은 말이 나오는 중이거나 기다리는 중이면 또 틀지 않음 (누른 것이면 버튼만 통통) */
+  for (const j of [cur, pendG, pendP]) if (j && j.sig === sig) { if (fromPress()) bounceLast(); return j.promise }
+  /* 14차 B: 안내 중에 듣기·낱말 카드·답을 누름 → 안내를 0.05초에 줄여 끄고(남은 안내는 버림) 완전히 멈춘 뒤 바로 누른 소리.
+     마구 누르면 마지막 것 하나만. 빈 곳·배경을 누른 것은 말을 부르지 않으니 안내가 끊기지 않음 */
+  if (cur && fromPress()) {
+    hardStop(true, true)
+    const job = mkJob(sig, run)
+    cur = job
+    setVoiceActive(true)
+    setTimeout(() => { if (cur === job) void start(job) }, AUDIO.FADE_MS + 5)
+    return job.promise
+  }
   if (cur) {
     const job = mkJob(sig, run)
     if (fromPress()) { pendP?.done(); pendP = job } else { pendG?.done(); pendG = job }
@@ -554,6 +629,7 @@ function submit(sig: string, run: () => Promise<void>): Promise<void> {
 }
 if (typeof window !== 'undefined') {
   onPointer(() => { if (waitingTouch && !cur) { const j = waitingTouch; waitingTouch = null; void start(j) } })
+  setInterruptHook(() => hardStop(true))
   if (isStrictAudio()) {
     /* 화면(주소)이 바뀌면 앞 화면 소리 정리 · 앱이 뒤로 가면 끄기 */
     window.addEventListener('hashchange', () => hardStop(true))
@@ -628,7 +704,7 @@ export async function goThenSay(go: () => void, key: string, opts?: { text?: str
 /** 이름표 없이 문장 그대로 읽기 */
 export const sayText = (text: string) => say('__text__', { text })
 
-export function setVoiceVolume(v: number) { volume = v }
+export function setVoiceVolume(v: number) { volume = v; if (vGain) vGain.gain.value = v }
 export function setVoiceVars(v: Record<string, string>) { vars = v }
 export const voiceVars = () => ({ ...vars })
 

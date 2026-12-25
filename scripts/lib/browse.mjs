@@ -1,0 +1,72 @@
+/* 14차: 검사용 헤드리스 브라우저 (PC 의 Edge 또는 Chrome — 설치된 것을 씀, 새로 받지 않음)
+   check-perf.mjs · check-audio.mjs 가 같이 씀. dist/ 를 작은 서버로 띄우고 CDP 로 조종 */
+import fs from 'node:fs'
+import path from 'node:path'
+import os from 'node:os'
+import http from 'node:http'
+import { spawn } from 'node:child_process'
+
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+const BROWSERS = [
+  process.env.CHROME,
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
+].filter(Boolean)
+
+/** dist/ 를 /dundeuni-gamebang/ 아래로 서비스 (vite base 와 같게) */
+export function serveDist(root = 'dist', base = '/dundeuni-gamebang/') {
+  const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.txt': 'text/plain', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.wasm': 'application/wasm' }
+  const reqs = []
+  const srv = http.createServer((q, s) => {
+    let u = decodeURIComponent(q.url.split('?')[0])
+    reqs.push({ at: Date.now(), url: u })
+    if (!u.startsWith(base)) { s.writeHead(404); return s.end() }
+    u = u.slice(base.length)
+    let f = path.join(root, u)
+    if (!u || u.endsWith('/')) f = path.join(f, 'index.html')
+    if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end() }
+    s.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' })
+    fs.createReadStream(f).pipe(s)
+  })
+  return new Promise((res) => srv.listen(0, '127.0.0.1', () => res({ url: `http://127.0.0.1:${srv.address().port}${base}`, reqs, close: () => srv.close() })))
+}
+
+export async function openBrowser({ w = 800, h = 1280 } = {}) {
+  const exe = BROWSERS.find((p) => fs.existsSync(p))
+  if (!exe) throw new Error('Edge/Chrome 을 찾지 못했어요 (CHROME 환경변수로 경로를 줄 수 있어요)')
+  const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'ddchk-'))
+  const port = 9400 + Math.floor(Math.random() * 500)
+  const p = spawn(exe, ['--headless=new', '--disable-gpu', '--no-first-run', '--mute-audio', '--autoplay-policy=no-user-gesture-required', `--user-data-dir=${prof}`, `--remote-debugging-port=${port}`, 'about:blank'], { stdio: 'ignore' })
+  let list
+  for (let i = 0; i < 60; i++) { try { list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); if (list.length) break } catch { /* 기다림 */ } await sleep(200) }
+  const target = list.find((t) => t.type === 'page')
+  const ws = new WebSocket(target.webSocketDebuggerUrl)
+  await new Promise((r) => ws.addEventListener('open', r))
+  let id = 0
+  const pend = new Map()
+  const listeners = []
+  ws.addEventListener('message', (e) => {
+    const m = JSON.parse(e.data)
+    if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id) } else if (m.method) for (const f of listeners) f(m)
+  })
+  const send = (method, params = {}) => new Promise((r) => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })) })
+  await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable')
+  await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true })
+  await send('Emulation.setTouchEmulationEnabled', { enabled: true })
+  const ev = async (js) => { const r = await send('Runtime.evaluate', { expression: js, awaitPromise: true, returnByValue: true }); return r.result?.result?.value ?? r.result?.exceptionDetails?.exception?.description }
+  const go = async (url, wait = 2500) => { await send('Page.navigate', { url: 'about:blank' }); await sleep(80); await send('Page.navigate', { url }); await sleep(wait) }
+  const tap = async (x, y) => {
+    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+    await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  }
+  const close = () => { try { ws.close() } catch { /* 무시 */ } p.kill(); try { fs.rmSync(prof, { recursive: true, force: true }) } catch { /* 잠김 */ } }
+  return { send, ev, go, tap, close, on: (f) => listeners.push(f) }
+}
+
+/** 형 방에서 검사할 화면 (게임마다 주소) */
+export const HYEONG_SCREENS = ['/main', '/play/today-learn', '/play/hangul-town', '/play/num-think', '/play/english-town', '/play/hyeonga-rang', '/play/heart-hub', '/play/storybook', '/play/maeum-ilgi', '/play/dino', '/play/trace', '/play/sound-quiz', '/play/sangsang-dohwaji', '/play/monster-maker', '/play/puzzle', '/play/maeum-nalssi', '/play/banjjak-habits', '/mydino']
+
+/** 처음 열 때: 쓰기 미션·첫 안내가 놀이를 막지 않게 */
+export const SETUP = `(()=>{for(const r of ['hyeong']){const k='dundeuni:'+r+':roomSettings';const v=JSON.parse(localStorage.getItem(k)||'{}');v.writeFirst=false;localStorage.setItem(k,JSON.stringify(v));localStorage.setItem('dundeuni:'+r+':writeFirstOn2','1');localStorage.setItem('dundeuni:'+r+':mission13','1')};return 1})()`
