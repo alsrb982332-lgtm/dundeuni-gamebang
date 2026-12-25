@@ -12,7 +12,12 @@ const subs = new Set<() => void>()
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator && import.meta.env.PROD) {
   applyUpdate = registerSW({
     immediate: true,
-    onNeedRefresh() { waiting = true; subs.forEach((f) => f()) },
+    onNeedRefresh() {
+      waiting = true
+      /* 14차: 앱을 막 연 참(30초 안)이면 놀이 전이라 바로 새 버전으로 — 예전 버전이 오래 남지 않게 */
+      if (performance.now() < 30000 && applyUpdate) { void applyUpdate(true); return }
+      subs.forEach((f) => f())
+    },
     onRegisteredSW(_url, reg) {
       /* 앱을 오래 켜 두는 태블릿: 1시간마다 새 버전 확인 */
       if (reg) setInterval(() => { void reg.update().catch(() => {}) }, 60 * 60 * 1000)

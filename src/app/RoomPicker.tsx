@@ -1,4 +1,3 @@
-import { Friend, PALETTE } from '../shared/art/Art'
 import { Tap } from '../shared/Tap'
 import { sfx, unlockAudio } from '../shared/sfx'
 import { roomTitle, useSettings, type Role } from '../shared/settings'
@@ -13,6 +12,10 @@ const ROOMS: { id: Role; bg: string; sub: string }[] = [
   { id: 'dong', bg: '#FFF0B3', sub: '아기 방 · 알껍질 든든이 아이콘' },
 ]
 
+/* 14차: 방 고르기 그림도 점토 그림 (아바타 동물이 점토 그림에 있으면 그 동물, 없으면 든든이) */
+const CLAY: Record<string, string> = { bear: 'friends/bear-joy', bunny: 'friends/rabbit-joy', rabbit: 'friends/rabbit-joy', chick: 'friends/chick-joy' }
+const clayPic = (kind: string, id: Role) => `./art/clay/${CLAY[kind] ?? (id === 'hyeong' ? 'dundun/cheer' : 'dundun/wave')}.webp`
+
 export function RoomPicker() {
   const s = useSettings()
   const open = (id: Role) => { unlockAudio(); sfx.pop(); window.location.href = `./${id}/` }
@@ -24,7 +27,7 @@ export function RoomPicker() {
           const a = s.avatars[r.id]
           return (
             <Tap key={r.id} className={css.pickerRoom} style={{ background: r.bg }} aria-label={roomTitle(s, r.id)} onTap={() => open(r.id)}>
-              <Friend kind={a.kind} color={PALETTE[a.color]} mood="happy" className={css.pickerPic} />
+              <img src={clayPic(a.kind, r.id)} alt="" draggable={false} className={css.pickerPic} style={{ objectFit: 'contain', width: '100%', height: 'min(24vh, 240px)' }} />
               <b>{roomTitle(s, r.id)}</b>
               <small>{r.sub}</small>
             </Tap>
