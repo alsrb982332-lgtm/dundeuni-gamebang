@@ -20,6 +20,8 @@ const TONE_VOICES = {
 }
 /* 14차 C-5: 무료 한도 지키기 — Chirp3-HD 는 한 달 100만 글자까지 무료. 한 번에 30만 글자를 넘기면 만들지 않고 멈춤 */
 const MAX_CHARS = 300000
+/* 16차 E-3: 이번 작업(16번 의뢰서)에서 만들 수 있는 글자 — 여러 번 나눠 돌려도 모두 더해 1만 글자를 넘기면 멈춤 */
+const JOB = { id: 'job-16', max: 10000 }
 const COMPARE = { low: ['Charon', 'Algenib', 'Orus'], mid: ['Puck', 'Achird'], high: ['Leda', 'Zephyr'] }
 const FORMAT = 2
 const force = process.argv.includes('--force')
@@ -64,12 +66,19 @@ for (const it of items) {
 const chars = todo.reduce((a, t) => a + t.spoken.length, 0)
 console.log(`문장 ${Object.keys(files).length}개 · 새로 만들 것 ${todo.length}개 · 글자 ${chars.toLocaleString()}자 (한 번 한도 ${MAX_CHARS.toLocaleString()}자)`)
 if (chars > MAX_CHARS) { console.error('글자 수가 한도를 넘어서 만들지 않아요 (무료 한도 지키기). 문장을 줄이거나 나눠서 만들어 주세요.'); process.exit(2) }
+{
+  const u = fs.existsSync('.voice-usage.json') ? JSON.parse(fs.readFileSync('.voice-usage.json', 'utf8')) : {}
+  const before = u[JOB.id] ?? 0
+  console.log(`이번 작업(${JOB.id}) 글자: 지금까지 ${before.toLocaleString()}자 + ${chars.toLocaleString()}자 (한도 ${JOB.max.toLocaleString()}자)`)
+  if (before + chars > JOB.max) { console.error('이번 작업 한도를 넘어서 만들지 않아요. 문장을 줄여 주세요.'); process.exit(2) }
+}
 if (process.argv.includes('--dry')) process.exit(0)
 /* 이번 달 만든 글자 수 기록 (이 PC 에만 — .voice-usage.json, 저장소 제외) */
 const USAGE = '.voice-usage.json'
 const month = new Date().toISOString().slice(0, 7)
 const usage = fs.existsSync(USAGE) ? JSON.parse(fs.readFileSync(USAGE, 'utf8')) : {}
 usage[month] = (usage[month] ?? 0) + chars
+usage[JOB.id] = (usage[JOB.id] ?? 0) + chars
 fs.writeFileSync(USAGE, JSON.stringify(usage, null, 1))
 console.log(`이번 달(${month}) 이 PC 에서 만든 글자: ${usage[month].toLocaleString()}자`)
 

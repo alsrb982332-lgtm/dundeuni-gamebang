@@ -12,7 +12,7 @@ const BASE_LINES = [['/src/app/voice.json', '게임방'], ['/src/games/maeum-nal
 /* 열 때 문장을 등록하는 게임 모듈 */
 const MODULES = [
   '/src/games/alpha-monster/index.tsx', '/src/games/banjjak-habits/index.tsx', '/src/games/hyeonga-rang/index.tsx', '/src/games/maeum-nalssi/index.tsx',
-  '/src/games/monster-maker/index.tsx', '/src/games/puzzle/index.tsx', '/src/games/sangsang-dohwaji/index.tsx', '/src/games/sangsang-dohwaji/fishing/Fishing.tsx',
+  '/src/games/monster-maker/index.tsx', '/src/games/monster-lab/index.tsx', '/src/games/puzzle/index.tsx', '/src/games/sangsang-dohwaji/index.tsx', '/src/games/sangsang-dohwaji/fishing/Fishing.tsx',
   '/src/games/sangsang-dohwaji/fishing/Pond.tsx', '/src/games/english-town/voice.ts', '/src/games/sound-quiz/index.tsx', '/src/games/storybook/index.tsx', '/src/games/maeum-ilgi/index.tsx',
   '/src/games/dance-party/index.tsx', '/src/games/magic-mirror/index.tsx', '/src/games/hangul-town/index.tsx', '/src/games/num-think/index.tsx', '/src/games/today-learn/index.tsx', '/src/games/english-town/courses/spelling/SpellShop.tsx',
 ]
@@ -199,6 +199,8 @@ async function extraLines(load) {
     for (let a = 0xB0; a <= 0xC8; a++) for (let b = 0xA1; b <= 0xFE; b++) { const c = dec.decode(new Uint8Array([a, b])); if (/^[가-힣]$/.test(c)) KO(c) }
   }
   /* 13차 B: 한글 마을 — 낱말·표현·글자·받침·문장 칸·말놀이 (lines.ts 의 allLines 와 화면이 같은 함수로 말함) */
+  /* 16차: 형 방 괴물 연구소 — 부품 이름·주문 조각·자기소개 조각(목소리 3종)·영어 조각 */
+  for (const l of (await load('/src/games/monster-lab/lines.ts')).allLines()) out.push([l.text, l.lang, l.tone])
   { const HT = await load('/src/games/hangul-town/lines.ts'); for (const t of HT.allLines()) KO(t) }
   { const NT = await load('/src/games/num-think/lines.ts'); for (const t of NT.allLines()) KO(t) }
   /* 13차 E: 원래 게임 안 배움 질문 */
