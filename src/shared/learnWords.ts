@@ -50,3 +50,13 @@ export function markWord(word: string, ok: boolean) {
 /** 오늘 다시 볼 낱말 (틀렸던 것 중 날짜가 된 것) */
 export const dueWords = (day = todayKey()) => Object.entries(learnStore.get().words).filter(([, w]) => w.due && w.due <= day).map(([k]) => k)
 export const knownWords = () => Object.keys(learnStore.get().words)
+
+/* ---------- 학습 단계 (8장 단계표 1~4) — 부모가 바꾸면 그 값, 아니면 kidConfig().stage ---------- */
+export const stageStore = createStore<{ version: 1; stage: 0 | 1 | 2 | 3 | 4 }>('learnStage', { version: 1, stage: 0 })
+export const currentStage = () => stageStore.get().stage || kidConfig().stage
+export const STAGE_TABLE: { stage: number; age: string; ko: string; num: string; en: string; write: string }[] = [
+  { stage: 1, age: '36~42개월', ko: '사물 이름, 통글자 낱말', num: '1~5 세기', en: '낱말 듣기, 따라 말하기', write: '곧은 선, 굽은 선' },
+  { stage: 2, age: '42~48개월', ko: '자음·모음 이름과 소리', num: '1~10 세기·읽기, 많고 적음', en: '알파벳 이름, 낱말 짝짓기', write: 'ㄱㄴㄷ, ㅏㅓㅗㅜ, 1~5' },
+  { stage: 3, age: '48~54개월', ko: '받침 없는 글자', num: '11~30, 10개 묶음', en: '첫소리 찾기', write: '자모 전체, 1~10, 대문자' },
+  { stage: 4, age: '54~60개월', ko: '받침 글자, 짧은 문장', num: '31~50, 빠진 수, 1 더하기', en: '첫소리 심화, 짧은 문장 듣기', write: '이름 쓰기, 소문자' },
+]

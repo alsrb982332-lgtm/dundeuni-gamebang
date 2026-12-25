@@ -3,6 +3,7 @@ import type { GameProps } from '../registry'
 import { Tap } from '../../shared/Tap'
 import { isSpeaking, premadeURL, registerLines, say, stopVoice, textKey } from '../../shared/useVoice'
 import { kidConfig } from '../../shared/kidConfig'
+import { markWord, seeWord } from '../../shared/learnWords'
 import { sfx, unlockAudio } from '../../shared/sfx'
 import { celebrate } from '../../shared/fx'
 import { sleep } from '../../shared/storage'
@@ -217,6 +218,7 @@ function Feed({ onDone }: { onDone: () => void }) {
     stopVoice()
     if (w.l === round.target.l) {
       setGone(id(w)); setMood('chew'); sfx.nyam(); recordFed()
+      seeWord(w.w.toLowerCase(), 'alpha'); markWord(w.w.toLowerCase(), coach.wrong === 0)
       await speak(vkey('thanks', rndOf(vcount('thanks')))); if (!alive()) return
       await speak('am_yum_' + id(w), soundHi(w)); if (!alive()) return
       const next = [...eaten, w.e]
@@ -331,6 +333,7 @@ function Find({ onDone }: { onDone: () => void }) {
       busy.current = true
       setRight(id(w)); setMood('clap'); sfx.ding()
       recordFound(first.current)
+      seeWord(w.w.toLowerCase(), 'alpha'); markWord(w.w.toLowerCase(), first.current)
       if (Math.random() < 0.5) { await speak(vkey('good', rndOf(vcount('good')))); if (!alive()) return }
       await speak('am_yes_' + id(w), soundHi(w)); if (!alive()) return
       const next = [...found, w.e]

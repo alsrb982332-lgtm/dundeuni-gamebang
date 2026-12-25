@@ -73,7 +73,18 @@ export type HeartCfg = { openFeel: boolean; english: boolean; extras: boolean }
 export type HabitsCfg = { english: boolean; count: boolean; sort: boolean }
 /** 동화책 (요청 12) */
 export type StoryCfg = { review: boolean; tapWords: boolean }
+/** 아이 정보 — 실제 이름·사진·성까지 쓴 이름은 여기 쓰지 않음 (부모 설정에서 그 기기에만 저장: settings.names · dundeuni-faces · fullNames · nameWords) */
+export type ProfileCfg = {
+  /** 이름이 없을 때 부르는 말 (목소리도 늘 이 말 — 실명은 글자로만) */
+  call: '형' | '동생'
+  /** 방 대표 색 · 아바타 (설정에서 바꾸기 전 기본) */
+  color: string
+  avatar: string
+  /** 「오늘의 학습」 하루 권장 시간 (분, 8장: 10~15분) */
+  dailyLearnMin: number
+}
 export type KidConfig = {
+  profile: ProfileCfg
   /** 학습 단계 (8장 커리큘럼: 1~4) */
   stage: 1 | 2 | 3 | 4
   trace: { name: NameTraceCfg }
@@ -88,6 +99,7 @@ export type KidConfig = {
 
 export const KID_CONFIG: Record<RoomId, KidConfig> = {
   hyeong: {
+    profile: { call: '형', color: '#4F94E8', avatar: 'bear', dailyLearnMin: 15 },
     stage: 2,
     trace: { name: { strict: true, startTol: 7, tol: 8, fill: 0.9, look: 3, failDemo: 3, widen: 1.3, layout: 'spec' } },
     coach: { idleMs: 8000, idleMax: 2, removeAt: 2, glowAt: 3 },
@@ -99,6 +111,7 @@ export const KID_CONFIG: Record<RoomId, KidConfig> = {
     story: { review: true, tapWords: true },
   },
   dong: {
+    profile: { call: '동생', color: '#F7A541', avatar: 'bunny', dailyLearnMin: 10 },
     stage: 1,
     trace: { name: { strict: false, startTol: 16, tol: 12, fill: 0.8, look: 12, failDemo: 3, widen: 1.3, layout: 'old' } },
     coach: { idleMs: 10000, idleMax: 2, removeAt: 2, glowAt: 2 },

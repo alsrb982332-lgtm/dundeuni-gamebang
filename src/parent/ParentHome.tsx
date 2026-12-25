@@ -21,6 +21,7 @@ import { Recorder } from './Recorder'
 import { rescueStore } from './rescueSettings'
 import { PinGuide } from './PinGuide'
 import { UsagePanel } from './UsagePanel'
+import { LearnSummary } from './LearnSummary'
 import { PremadePanel } from './PremadePanel'
 import { FaceSettings } from './FaceSettings'
 import { NameWordsSettings } from './NameWordsSettings'
@@ -320,6 +321,9 @@ function Settings() {
             {tab === 'record' && (<>
             <Row title="📊 어떤 놀이를 많이 했을까?">
               <UsagePanel />
+            </Row>
+            <Row title="📚 배움 기록 (오늘 한 것 · 잘한 것 · 자주 헷갈린 낱말)">
+              <LearnSummary />
             </Row>
             <Row title="기록 백업 (태블릿을 바꿀 때)">
               <div className="start-row" style={{ justifyContent: 'flex-start' }}>
