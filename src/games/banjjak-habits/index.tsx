@@ -8,6 +8,7 @@ import { useProfile } from '../../shared/useProfile'
 import { HABITS, type Habit } from './data/habits'
 import { ParentGate } from '../../parent/ParentGate'
 import { Start, ModeSelect, HabitSelect } from './screens/Menus'
+import { SortGame } from './screens/Sort'
 import { Play, type Mode } from './screens/Play'
 import { Complete } from './screens/After'
 import { Finish, Board, SettingsPanel } from './screens/Records'
@@ -22,7 +23,7 @@ registerLines(VOICE, '반짝반짝 습관 놀이')
 type Screen =
   | { s: 'start' } | { s: 'mode' } | { s: 'habit'; mode: Mode }
   | { s: 'play'; mode: Mode; habit: Habit; n: number } | { s: 'complete'; mode: Mode; habit: Habit }
-  | { s: 'finish'; mode: Mode } | { s: 'board' }
+  | { s: 'finish'; mode: Mode } | { s: 'board' } | { s: 'sort' }
 
 export default function BanjjakHabits({ onExit }: GameProps) {
   const { settings, setSettings, records, add, reset, totals, today } = useProgress()
@@ -46,8 +47,11 @@ export default function BanjjakHabits({ onExit }: GameProps) {
 
   let view = null
   switch (screen.s) {
+    case 'sort':
+      view = <SortGame onBack={() => go({ s: 'start' })} />
+      break
     case 'start':
-      view = <Start totals={totals} onStart={begin} onBoard={() => { unlockAudio(); go({ s: 'board' }) }} onSettings={() => setPanel('gate')} />
+      view = <Start totals={totals} onSort={() => { unlockAudio(); go({ s: 'sort' }) }} onStart={begin} onBoard={() => { unlockAudio(); go({ s: 'board' }) }} onSettings={() => setPanel('gate')} />
       break
     case 'mode':
       view = <ModeSelect s={settings} onHome={() => go({ s: 'start' })} onPick={toHabits} />

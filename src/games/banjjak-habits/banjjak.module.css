@@ -278,3 +278,31 @@
 @media (orientation: landscape) {
   .habits .hcard, .hcard { min-height: max(150px, min(32vh, 260px)) }
 }
+
+/* 23차 (형 방 요청 12): 생활 영어 · 양치 세기 · 정리 놀이 */
+.lifeEn { margin: 0; padding: 10px 24px; border-radius: 999px; background: #fff; box-shadow: var(--sh-2); font-size: clamp(24px, 3.4vh, 34px); color: #4a3b2c }
+.lifeEn b { color: #6A3FB5; font-family: 'Jua', system-ui, sans-serif; font-weight: normal; margin-right: 8px }
+.brushCount { position: absolute; right: 8%; top: 6%; font-family: 'Jua', system-ui, sans-serif; font-size: clamp(64px, 10vh, 110px); color: #4F94E8; text-shadow: 0 4px 0 #fff; animation: cntPop .4s cubic-bezier(.3,1.6,.5,1); pointer-events: none }
+@keyframes cntPop { from { transform: scale(.4); opacity: 0 } }
+.sortGame { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 20px; padding: 24px 16px }
+.sortBack { position: absolute; right: 16px; top: 14px }
+.sortItems { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; min-height: 280px; align-content: center }
+.sortItem { width: clamp(110px, 22vw, 150px); height: clamp(110px, 22vw, 150px); border-radius: 30px; background: #fff; box-shadow: var(--sh-2); font-size: clamp(60px, 12vw, 84px) }
+.sortItem.on { box-shadow: var(--sh-2), 0 0 0 6px #FFCB2F; transform: translateY(-6px) }
+.sortBins { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; width: min(100%, 760px) }
+.sortBin { min-height: 250px; border-radius: 34px; background: #FFF8E8; box-shadow: var(--sh-2), inset 0 0 0 4px #F0D9A8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px 6px }
+.sortBin.hint { box-shadow: var(--sh-2), inset 0 0 0 4px #F0D9A8, 0 0 0 6px #BFF0A8 }
+.sortBin.wobble { animation: binWob .5s ease-in-out }
+@keyframes binWob { 25% { transform: rotate(-4deg) } 75% { transform: rotate(4deg) } }
+.binIcon { font-size: clamp(54px, 7.5vh, 76px); line-height: 1.1 }
+.binIn { min-height: 34px; font-size: 28px; letter-spacing: -6px }
+.binName { font-size: 24px; color: #4a3b2c; display: flex; flex-direction: column; align-items: center }
+.binName small { font-size: 18px; color: #6A3FB5; font-family: 'Jua', system-ui, sans-serif }
+@media (orientation: landscape) {
+  .sortGame { flex-direction: row; flex-wrap: wrap; align-content: center; justify-content: center; gap: 40px }
+  .sortItems { min-height: 0 }
+  .sortItem { width: min(15vh, 130px); height: min(15vh, 130px); font-size: min(9vh, 74px) }
+  .sortBins { width: min(54vw, 720px) }
+  .sortBin { min-height: min(46vh, 260px) }
+}
+@media (prefers-reduced-motion: reduce) { .brushCount, .sortBin.wobble { animation: none } }

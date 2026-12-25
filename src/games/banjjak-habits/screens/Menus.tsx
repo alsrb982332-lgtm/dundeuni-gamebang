@@ -8,6 +8,7 @@ import { Avatar } from '../../../shared/Avatar'
 import { HabitSticker, StepIcon } from '../components/Habit'
 import { HABITS, THEMES, type Habit, type ThemeId } from '../data/habits'
 import { say, stopVoice } from '../../../shared/useVoice'
+import { kidConfig } from '../../../shared/kidConfig'
 import { useAlive } from '../../../shared/useAlive'
 import { sfx } from '../../../shared/sfx'
 import { isOn, type Settings } from '../progress'
@@ -15,7 +16,7 @@ import type { Mode } from './Play'
 
 const TITLE = '반짝반짝 습관 놀이'
 
-export function Start({ totals, onStart, onBoard, onSettings }: { totals: { play: number; real: number }; onStart: () => void; onBoard: () => void; onSettings: () => void }) {
+export function Start({ totals, onStart, onBoard, onSettings, onSort }: { totals: { play: number; real: number }; onStart: () => void; onBoard: () => void; onSettings: () => void; onSort?: () => void }) {
   let i = 0
   return (
     <div className={cx('start habit-iso')}>
@@ -30,6 +31,7 @@ export function Start({ totals, onStart, onBoard, onSettings }: { totals: { play
         <Sparkle className={cx('hero-sparkle')} />
       </Tap>
       <Tap className={cx('big-btn bounce')} onTap={onStart}>▶ 시작</Tap>
+      {kidConfig().habits.sort && onSort && <Tap className={cx('big-btn soft')} onTap={() => { sfx.pop(); onSort() }}>🧺 정리 놀이</Tap>}
       <Tap className={cx('big-btn soft')} aria-label="스티커판" onTap={onBoard}>
         <HabitSticker icon="⭐" style={{ width: 52, height: 52 }} /> {totals.play}
         <HabitSticker icon="⭐" gold style={{ width: 52, height: 52 }} /> {totals.real}

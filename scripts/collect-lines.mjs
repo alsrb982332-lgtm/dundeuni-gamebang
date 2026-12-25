@@ -221,6 +221,13 @@ async function extraLines(load) {
   }
   /* 2026-12-25: 마음 날씨 감정 영어 이름 */
   for (const [ko, en] of [['기뻐요', 'happy'], ['슬퍼요', 'sad'], ['화나요', 'angry'], ['무서워요', 'scared'], ['놀라요', 'surprised'], ['속상해요', 'upset']]) { KO(ko + ','); out.push([en + '!', 'en-US']) }
+  /* 2026-12-25: 습관 놀이 생활 영어 · 정리 놀이 · 양치 세기 */
+  {
+    const HB = await load('/src/games/banjjak-habits/data/habits.ts')
+    for (const [en, ko] of Object.values(HB.HABIT_EN)) { out.push([en, 'en-US']); KO(ko) }
+    for (const [en, ko] of [['laundry', '빨래 바구니'], ['toys', '장난감 상자'], ['trash', '쓰레기통']]) { out.push([en + '!', 'en-US']); KO(ko + '!') }
+    for (const n of ['하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉', '열']) KO(n + '!')
+  }
   /* 2026-12-25: 마음일기 단계별 녹화 (셋·둘·하나는 낱말 파일 있음) */
   for (const t of ['오늘 하루 기분이 어땠어? 골라 줄래?', '잘 나왔는지 볼까?', '좋아! 다시 해 보자!', '셋!', '둘!', '하나!']) KO(t)
   /* 19차 (2026-12-21): 빈칸({count}·{색}·{누구}·{L}·{때})이 있는 등록 문장 — 놀 때 채우는 값으로 모두 */

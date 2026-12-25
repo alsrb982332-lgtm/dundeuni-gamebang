@@ -30,6 +30,14 @@ export type Habit = {
 
 export const HABITS = RAW as unknown as Habit[]
 
+/** 23차 (형 방 요청 12): 생활 영어 한마디 [영어, 우리말] */
+export const HABIT_EN: Record<string, [string, string]> = {
+  wakeup: ['Wake up!', '일어나자!'], face: ['Wash your face.', '세수하자!'], brush: ['Brush your teeth.', '이 닦자!'], dress: ['Get dressed.', '옷 입자!'],
+  hands: ['Wash your hands.', '손 씻자!'], eat: ["Let's eat!", '밥 먹자!'], potty: ['Go potty.', '화장실 가자!'], nose: ['Blow your nose.', '코 풀자!'],
+  tidy: ['Clean up!', '정리하자!'], shoes: ['Put on your shoes.', '신발 신자!'], outing: ["Let's go out!", '나가자!'], bath: ['Take a bath.', '목욕하자!'],
+  hair: ['Wash your hair.', '머리 감자!'], sleep: ['Good night!', '잘 자!'],
+}
+
 export const THEMES: { id: ThemeId; name: string; icon: string }[] = [
   { id: 'morning', name: '아침', icon: '🌅' },
   { id: 'day', name: '낮', icon: '🌤️' },

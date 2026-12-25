@@ -69,6 +69,8 @@ export type DohwajiCfg = {
 export type LearnCfg = { newWordsPerDay: number }
 /** 마음 날씨 (요청 12) */
 export type HeartCfg = { openFeel: boolean; english: boolean; extras: boolean }
+/** 습관 놀이 (요청 12) */
+export type HabitsCfg = { english: boolean; count: boolean; sort: boolean }
 export type KidConfig = {
   /** 학습 단계 (8장 커리큘럼: 1~4) */
   stage: 1 | 2 | 3 | 4
@@ -78,6 +80,7 @@ export type KidConfig = {
   dohwaji: DohwajiCfg
   learn: LearnCfg
   heart: HeartCfg
+  habits: HabitsCfg
 }
 
 export const KID_CONFIG: Record<RoomId, KidConfig> = {
@@ -89,6 +92,7 @@ export const KID_CONFIG: Record<RoomId, KidConfig> = {
     dohwaji: { maxItems: 20, mergeInk: true, pauseIdle: true, english: true },
     learn: { newWordsPerDay: 4 },
     heart: { openFeel: true, english: true, extras: true },
+    habits: { english: true, count: true, sort: true },
   },
   dong: {
     stage: 1,
@@ -98,6 +102,7 @@ export const KID_CONFIG: Record<RoomId, KidConfig> = {
     dohwaji: { maxItems: 60, mergeInk: false, pauseIdle: false, english: false },
     learn: { newWordsPerDay: 3 },
     heart: { openFeel: false, english: false, extras: false },
+    habits: { english: false, count: false, sort: false },
   },
 }
 

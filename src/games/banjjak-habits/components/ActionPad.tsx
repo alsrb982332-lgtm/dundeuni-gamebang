@@ -2,7 +2,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPE } from 'react'
 import { Dundun, Glyph } from '../../../shared/art/Art'
 import { Sparkle } from '../../../shared/Sparkle'
-import { say } from '../../../shared/useVoice'
+import { say, sayText } from '../../../shared/useVoice'
+import { kidConfig } from '../../../shared/kidConfig'
 import { sfx } from '../../../shared/sfx'
 import type { StepDo } from '../data/habits'
 import { cx } from '../cx'
@@ -38,8 +39,27 @@ function RubPad({ act, onDone }: { act: Extract<StepDo, { type: 'rub' }>; onDone
   const [finished, setFinished] = useState(false)
   const last = useRef<{ x: number; y: number; acc: number } | null>(null)
   const soundAt = useRef(0)
+  /* 23차 (형 방 요청 12): 이 닦을 때 1부터 10까지 같이 세기 — 다 셀 때까지 기다렸다 끝남 */
+  const countOn = kidConfig().habits.count && act.target === '🦷'
+  const [cnt, setCnt] = useState(0)
+  const counting = useRef(false)
+  const wantFinish = useRef(false)
+  const countDone = useRef(false)
+  useEffect(() => () => { counting.current = false }, [])
+  const startCount = () => {
+    if (!countOn || counting.current) return
+    counting.current = true
+    void (async () => {
+      await new Promise((r) => setTimeout(r, 300))
+      for (let i = 1; i <= 10 && counting.current; i++) { setCnt(i); await sayText(NUM_KO[i] + '!'); await new Promise((r) => setTimeout(r, 200)) }
+      if (!counting.current) return
+      counting.current = false; countDone.current = true; setCnt(11)
+      if (wantFinish.current) finish(true)
+    })()
+  }
 
-  const finish = () => {
+  const finish = (force = false) => {
+    if (countOn && !force && !countDone.current) { wantFinish.current = true; return }
     if (finished) return
     setFinished(true)
     sfx.sparkle()
@@ -53,6 +73,7 @@ function RubPad({ act, onDone }: { act: Extract<StepDo, { type: 'rub' }>; onDone
   const down = (e: RPE<HTMLDivElement>) => {
     if (finished) return
     setTouched(true)
+    startCount()
     try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* 무시 */ }
     const { px, py } = at(e)
     last.current = { x: px, y: py, acc: 0 }
@@ -111,10 +132,12 @@ function RubPad({ act, onDone }: { act: Extract<StepDo, { type: 'rub' }>; onDone
       <div className={cx('pad-meter')} aria-label={`남은 ${left}`}>
         {Array.from({ length: act.mode === 'clean' ? CLEAN_SPOTS.length : FOAM_COUNT }, (_, i) => <i key={i} className={i < (act.mode === 'clean' ? CLEAN_SPOTS.length - left : spots.length) ? cx('on') : ''} />)}
       </div>
+      {countOn && cnt > 0 && cnt <= 10 && <span key={cnt} className={cx('brushCount')} aria-hidden="true">{cnt}</span>}
       {finished && <span className={cx('pad-sparkle')}><Sparkle /></span>}
     </div>
   )
 }
+const NUM_KO = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉', '열']
 
 /* ---------- 옮기기 ---------- */
 function DragPad({ act, onDone }: { act: Extract<StepDo, { type: 'drag' }>; onDone: () => void }) {
