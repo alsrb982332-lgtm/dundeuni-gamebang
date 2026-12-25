@@ -1,5 +1,6 @@
 import { registerLines, say, sayURL, stopVoice } from '../../shared/useVoice'
 import { isStrictAudio } from '../../shared/audioBus'
+import { ROOM } from '../../shared/room'
 import { voiceRecording as recordingURL } from '../../shared/recordings'
 import { sleep } from '../../shared/storage'
 import { englishSettings } from './progress'
@@ -92,10 +93,13 @@ export async function sayMeaning(w: Word) {
 }
 
 /** 첫소리 /b/ — 녹음(etp_b)·파일(phonics/b.mp3)이 있으면 그 소리, 없으면 false (대표 낱말로 대신 읽기) */
-export const hasPhonicsSound = (l: string) => !!recordingURL('etp_' + l) || manifest.phonics.includes(l)
+/* 14차 C-3 (형 방): 글자 소리 26개 파일은 예전 목소리라 끝에 「어」가 붙음 → 낱소리만 따로 들려주지 않고 낱말로 (「B… bear」).
+   엄마·아빠가 녹음해 둔 소리가 있으면 그것을 먼저 */
+const oldPhonics = (l: string) => ROOM !== 'hyeong' && manifest.phonics.includes(l)
+export const hasPhonicsSound = (l: string) => !!recordingURL('etp_' + l) || oldPhonics(l)
 export async function sayPhonics(l: string) {
   if (recordingURL('etp_' + l)) return say('etp_' + l)
-  if (manifest.phonics.includes(l)) { await playFile(`audio/en/phonics/${l}.mp3`); return }
+  if (oldPhonics(l)) { await playFile(`audio/en/phonics/${l}.mp3`); return }
   if (l.length > 1) { await sayEn(`${l}… ${plusHint(l) ?? ''}`); return }
   const t = trainLetter(l)
   await sayEn(`${l.toUpperCase()}… ${t.words[0]?.en ?? ''}`)

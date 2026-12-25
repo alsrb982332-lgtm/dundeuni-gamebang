@@ -17,6 +17,8 @@
 <html lang="ko">
 <head>
 <script>/* 18차 (2026-12-10): 형제별 방 — 이 게임의 저장 키를 게임방 방 키로 (window.parent.ddKey: dino.* → hyeong.dino.*, dundeuni:profile → dundeuni:hyeong:profile). 게임방 밖에서 열면 그대로 */
+/* 14차 C-2: 형 방은 기계 목소리(speechSynthesis)를 쓰지 않음 — 말은 모두 게임방 고급 목소리(ddSpeak), 파일이 없으면 조용히 */
+(function(){try{var P=window.parent;if(P&&P!==window&&P.ddRoom&&P.ddRoom()==='hyeong'&&P.ddNoTTS){Object.defineProperty(window,'speechSynthesis',{value:P.ddNoTTS,configurable:true});}}catch(e){}})();
 (function(){try{var P=window.parent;if(!P||P===window||!P.ddKey||!P.ddRoom||!P.ddRoom())return;var f=P.ddKey,S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;
 S.getItem=function(k){return g.call(this,f(String(k)))};S.setItem=function(k,v){return s.call(this,f(String(k)),v)};S.removeItem=function(k){return r.call(this,f(String(k)))};}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -3275,7 +3277,9 @@ function openDex(filter){
       (d.note?'<p class="note">※ '+d.note+'</p>':'')+
       (S.home[d.id]?'<div class="fam-photo">'+art(d.id,'color',null,'style="width:120px;transform:scaleX(-1)"')+art(d.id,'color',null,'style="width:64px"')+'<span>💛</span></div><p class="note">가족 사진: 엄마랑 다시 만났어요!</p>':'')+
       '<div class="bye-actions">'+(ddCryOk()?'<button class="wide" id="dxCry">🦖 울음소리</button>':'')+'<button class="wide go" id="dxSay">🔈 소개 듣기</button><button class="wide" id="dxBack">◀ 목록</button></div></div>';
-    const talk=()=>say(d.name+'. '+d.period+'에 살았어요. '+sayLen(d)+', '+humanRatio(d)+'. '+(d.feat||''));
+    /* 14차 D: 형 방은 한 조각씩 (4초 이하) — 누를 때마다 다음 조각: 이름 → 시대 → 몸길이 → 특징 문장들 */
+    const pieces=ART_ONLY?[d.name+'!',d.period+'에 살았어요.',sayLen(d)+'.',...String(d.feat||'').match(/[^.!?]+[.!?]*/g)||[]].map(s=>s.trim()).filter(Boolean):null;let pi=0;
+    const talk=()=>{if(pieces){say(pieces[pi%pieces.length]);pi++;return;}say(d.name+'. '+d.period+'에 살았어요. '+sayLen(d)+', '+humanRatio(d)+'. '+(d.feat||''));};
     $('#dxSay').addEventListener('click',talk);
     /* 16차: 울음소리 (몸 모양마다 상상한 소리 — 게임방 window.parent.ddCry). 처음 한 번은 「아무도 몰라요」 알려 줌 */
     const roar=async()=>{stopVoice();try{await window.parent.ddCry(d.tpl);}catch(e){} if(!cryTold){cryTold=true;say('진짜 공룡 소리는 아무도 몰라요. 과학자들이 상상한 소리예요!');}};
@@ -3476,7 +3480,7 @@ RENDER.food=()=>{
     $('#fInfo').innerHTML=infoCard(d,{compact:true,noFeat:true,noDiet:true});
     $('#fDots').innerHTML=dotsHTML(list.length,i);
     meet([d]);
-    say(introSpeech(d)+'. 무엇을 먹을까?');
+    say(ART_ONLY?d.name+'! 무엇을 먹을까?':introSpeech(d)+'. 무엇을 먹을까?'); /* 14차 D: 형 방은 짧게 (몸길이는 도감에서) */
   };
   const choose=(f,box)=>{
     const d=list[i];if(busy||!d) return;
@@ -3486,7 +3490,7 @@ RENDER.food=()=>{
       box.querySelector('.bin').insertAdjacentHTML('beforeend',art(d.id));
       curEl.innerHTML='';
       $('#fInfo').innerHTML=infoCard(d,{compact:true});
-      after(say('맞아! '+jo(d.name,'은','는')+' '+FOODBIN[f].say+' 먹어요. '+(d.feat||'')),700,()=>{
+      after(say(ART_ONLY?'맞았어! '+FOODBIN[f].say+' 먹어.':'맞아! '+jo(d.name,'은','는')+' '+FOODBIN[f].say+' 먹어요. '+(d.feat||'')),700,()=>{
         i++;
         if(i>=list.length){
           $('#fDots').innerHTML=dotsHTML(list.length,i);
@@ -3505,7 +3509,7 @@ RENDER.food=()=>{
     can:()=>!busy,
     onMove:(dx,dy,e)=>{curEl.style.transform='translate('+dx+'px,'+dy+'px) scale(.75)';const t=hitAt(e.clientX,e.clientY,boxes);boxes.forEach(b=>b.classList.toggle('hot',b===t));},
     onDrop:(dx,dy,e)=>{curEl.style.transform='';boxes.forEach(b=>b.classList.remove('hot'));const t=hitAt(e.clientX,e.clientY,boxes);if(t)choose(t.dataset.f,t);},
-    onTap:()=>{if(list[i])say(introSpeech(list[i]));}
+    onTap:()=>{if(list[i])say(ART_ONLY?list[i].name+'! 무엇을 먹을까?':introSpeech(list[i]));}
   });
   $('#fAsk').addEventListener('click',()=>{if(list[i])say(list[i].name+'! '+q());});
   show();
@@ -4574,14 +4578,14 @@ RENDER.pathplay=(id)=>{
     addStar(shiny?2:1);
     const pic='<div class="fam">'+art(baby.id,'color',null,'style="width:60%;transform:scaleX(-1)"')+art(baby.id,'color',null,'style="width:36%"')+'</div>';
     celebrate({pic,stars:shiny?2:1,title:fixed?'고치기 대장!':'엄마 만났다!',
-      sub:(fixed?'틀린 카드를 찾아서 고쳤어요! ':'')+'아기 '+jo(baby.name,'이','가')+' 엄마를 만났어요. 도감에 가족 사진을 붙였어요.'+(shiny?' 카드를 가장 적게 써서 반짝 별!':''),
+      sub:ART_ONLY?'아기 '+jo(baby.name,'이','가')+' 엄마를 만났어!':(fixed?'틀린 카드를 찾아서 고쳤어요! ':'')+'아기 '+jo(baby.name,'이','가')+' 엄마를 만났어요. 도감에 가족 사진을 붙였어요.'+(shiny?' 카드를 가장 적게 써서 반짝 별!':''),
       speech:(fixed?'고치기 대장! ':'엄마 만났다! ')+'아기 '+jo(baby.name,'이','가')+' 엄마를 만났어요.',delay:900,
       btns:[...(nextId?[{label:'다음 길 ▶',primary:true,fn:()=>go('pathplay',nextId)}]:[]),{label:'🗺️ 길 고르기',primary:!nextId,fn:()=>go('stages')},{label:'↺ 다시',fn:()=>go('pathplay',id)}]});
   }
   drawPal();drawActs();drawProg();
   later(()=>{layout();resetBoard();},30);
   const onR=()=>layout();addEventListener('resize',onR);cleanups.push(()=>removeEventListener('resize',onR));
-  const intro=isTrace?('엄마 공룡이 울면서 아기를 찾고 있어! 아기 '+jo(baby.name,'을','를')+' 손가락으로 끌어서 엄마한테 데려다줘!'+(mz.traps.length?' 맛있는 간식도 냠냠 먹고 가자!':'')+(mz.eggs.length?' 알도 주워 가자!':'')):
+  const intro=isTrace&&ART_ONLY?'아기를 찾아 줘!':isTrace?('엄마 공룡이 울면서 아기를 찾고 있어! 아기 '+jo(baby.name,'을','를')+' 손가락으로 끌어서 엄마한테 데려다줘!'+(mz.traps.length?' 맛있는 간식도 냠냠 먹고 가자!':'')+(mz.eggs.length?' 알도 주워 가자!':'')):
     (stg.mode==='fix'?'카드 하나가 틀렸대! 출발해 보고 틀린 카드를 찾아서 바꿔 줘.':'화살표 카드를 차례로 놓고 출발을 눌러 봐!')+(stg.rep?' 같은 화살표를 또 누르면 두 번, 세 번 반복 카드가 돼!':'');
   $('#pAsk').addEventListener('click',()=>say(intro));
   later(()=>say(intro),350);

@@ -11,6 +11,8 @@
 <html lang="ko">
 <head>
 <script>/* 18차 (2026-12-10): 형제별 방 — 이 게임의 저장 키를 게임방 방 키로 (window.parent.ddKey: dino.* → hyeong.dino.*, dundeuni:profile → dundeuni:hyeong:profile). 게임방 밖에서 열면 그대로 */
+/* 14차 C-2: 형 방은 기계 목소리(speechSynthesis)를 쓰지 않음 — 말은 모두 게임방 고급 목소리(ddSpeak), 파일이 없으면 조용히 */
+(function(){try{var P=window.parent;if(P&&P!==window&&P.ddRoom&&P.ddRoom()==='hyeong'&&P.ddNoTTS){Object.defineProperty(window,'speechSynthesis',{value:P.ddNoTTS,configurable:true});}}catch(e){}})();
 (function(){try{var P=window.parent;if(!P||P===window||!P.ddKey||!P.ddRoom||!P.ddRoom())return;var f=P.ddKey,S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;
 S.getItem=function(k){return g.call(this,f(String(k)))};S.setItem=function(k,v){return s.call(this,f(String(k)),v)};S.removeItem=function(k){return r.call(this,f(String(k)))};}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -625,6 +627,7 @@ addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(fitArgs&
 /* ---------- 블록 친구 말풍선 ---------- */
 let bubbleT=null;
 /* 18차-B: 내 얼굴 친구 — 부모 설정에서 넣은 얼굴 사진이 있으면 친구 그림 대신 (사진은 기기 IndexedDB, 게임방이 window.parent.ddFace 로 줌) */
+const HY14=(()=>{try{return !!(window.parent&&window.parent.ddRoom&&window.parent.ddRoom()==='hyeong');}catch(e){return false;}})(); /* 14차: 형 방 */
 function ddFaceHTML(kidId,fallback){try{const r=(window.parent.ddRoom&&window.parent.ddRoom())||kidId;const u=window.parent.ddFace&&window.parent.ddFace(r);if(u)return '<img class="ddface" alt="" src="'+u+'">';}catch(e){}return fallback;}
 function ddSetBuddy(kidId,fallback){const b=document.getElementById('buddy');if(!b)return;b.innerHTML=ddFaceHTML(kidId,fallback);setTimeout(()=>{const h=ddFaceHTML(kidId,'');if(h&&!b.querySelector('.ddface'))b.innerHTML=h;},900);}
 function buddy(msg,kind){
@@ -851,7 +854,7 @@ function rCompare(){
       }else{
         wrong(t);
         $('#feedback').textContent='이쪽은 '+a+'개, 저쪽은 '+b+'개! 다시 골라 볼까요?';
-        speak('이쪽은 '+nat(a)+', 저쪽은 '+nat(b)+'. 다시 골라 볼까요?');
+        speak('이쪽은 '+nat(a)+', 저쪽은 '+nat(b)+(HY14?'.':'. 다시 골라 볼까요?')); /* 14차 D: 형 방은 짧게 */
       }
     });
     btns.push(t);bd.appendChild(t);

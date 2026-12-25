@@ -22,7 +22,10 @@ const ENUM = {
     A(introSpeech(d)+'. 무엇을 먹을까?');A(d.name+'. '+d.period+'에 살았어요. '+sayLen(d)+', '+humanRatio(d)+'. '+(d.feat||''));
     A(d.name+', '+sayLen(d));A(d.name+'!');A(d.name+',');A(d.name+'.');
     A(d.name+'보다 더 큰 공룡이 있어! 몸길이를 봐.');A(d.name+'보다 더 작은 공룡이 있어! 몸길이를 봐.');
-    for(const f of Object.keys(FOODBIN))A('맞아! '+jo(d.name,'은','는')+' '+FOODBIN[f].say+' 먹어요. '+(d.feat||''));
+    /* 14차 D-3: 실제로 나오는 조합만 (공룡이 먹는 것) */
+    if(FOODBIN[d.diet])A('맞아! '+jo(d.name,'은','는')+' '+FOODBIN[d.diet].say+' 먹어요. '+(d.feat||''));
+    A(d.name+'! 무엇을 먹을까?');A(d.name+'!');A(d.period+'에 살았어요.');A(sayLen(d)+'.');for(const s of (String(d.feat||'').match(/[^.!?]+[.!?]*/g)||[]))A(s.trim());
+    A('아기 '+jo(d.name,'이','가')+' 엄마를 만났어!');
     if(d.foot&&FOOTW[d.foot.t])A('맞아! '+d.name+' 발자국이야. '+FOOTW[d.foot.t]+'.');
     for(const Q of [...FEATQ,...FEATQ2]){try{if(Q.f(d))A('맞아! '+jo(d.name,'은','는')+' '+jo(Q.q,'이야','야')+'.');else A(jo(d.name,'은','는')+' 아니야. '+jo(Q.w,'을','를')+' 찾아 봐!')}catch(e){}}
     A('우와! '+jo(d.name,'이','가')+' 깨어났어요! '+(d.feat||''));

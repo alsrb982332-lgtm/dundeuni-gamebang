@@ -11,12 +11,16 @@ import { collectLines } from './collect-lines.mjs'
 const KEY_FILE = '.google-tts-key.txt'
 const OUT = 'public/audio/tts'
 const VOICES = { 'ko-KR': 'ko-KR-Chirp3-HD-Despina', 'en-US': 'en-US-Chirp3-HD-Sulafat' }
-/* 16차: 캐릭터 목소리 (괴물·공룡) — Chirp3 는 높낮이를 못 바꿔서 높낮이가 되는 Neural2 목소리로 (useVoice 의 toneOf) */
+/* 14차 C: 캐릭터 목소리 (괴물·공룡) — 예전 Neural2 + 높낮이 억지 조절(−6·+2·+7)은 로봇 같아서 없앰.
+   안내 목소리와 같은 Chirp3-HD 계열에서 높낮이를 바꾸지 않고 목소리만 고름 (2026-12-26, 후보 비교: --compare)
+   low = 큰 공룡·괴물(낮은 남자 Charon) · mid = 다정한(Puck) · high = 아기 공룡(밝은 여자 Leda) */
 const TONE_VOICES = {
-  'ko-KR': { low: { name: 'ko-KR-Neural2-C', pitch: -6, rate: 0.85 }, mid: { name: 'ko-KR-Neural2-C', pitch: 2, rate: 0.95 }, high: { name: 'ko-KR-Neural2-B', pitch: 7, rate: 1 } },
-  'en-US': { low: { name: 'en-US-Neural2-D', pitch: -6, rate: 0.85 }, mid: { name: 'en-US-Neural2-D', pitch: 2, rate: 0.95 }, high: { name: 'en-US-Neural2-F', pitch: 7, rate: 1 } },
+  'ko-KR': { low: { name: 'ko-KR-Chirp3-HD-Charon' }, mid: { name: 'ko-KR-Chirp3-HD-Puck' }, high: { name: 'ko-KR-Chirp3-HD-Leda' } },
+  'en-US': { low: { name: 'en-US-Chirp3-HD-Charon' }, mid: { name: 'en-US-Chirp3-HD-Puck' }, high: { name: 'en-US-Chirp3-HD-Leda' } },
 }
-/* 파일 만드는 방식이 바뀌면 올림 → 예전 파일을 모두 다시 만듦 (2: 첫 글자가 잘리던 문제 고침) */
+/* 14차 C-5: 무료 한도 지키기 — Chirp3-HD 는 한 달 100만 글자까지 무료. 한 번에 30만 글자를 넘기면 만들지 않고 멈춤 */
+const MAX_CHARS = 300000
+const COMPARE = { low: ['Charon', 'Algenib', 'Orus'], mid: ['Puck', 'Achird'], high: ['Leda', 'Zephyr'] }
 const FORMAT = 2
 const force = process.argv.includes('--force')
 
@@ -24,9 +28,27 @@ if (!fs.existsSync(KEY_FILE)) { console.error(`키 파일(${KEY_FILE})이 없어
 const key = fs.readFileSync(KEY_FILE, 'utf8').trim()
 fs.mkdirSync(OUT, { recursive: true })
 
+/* 14차 C-1: 후보 목소리 비교 파일 (부모 설정 「목소리 비교 듣기」) — 「안녕! 나랑 놀자」 한 문장씩 */
+if (process.argv.includes('--compare')) {
+  const dir = 'public/audio/compare'
+  fs.mkdirSync(dir, { recursive: true })
+  const list = []
+  for (const [tone, names] of Object.entries(COMPARE)) for (const n of names) {
+    const name = `ko-KR-Chirp3-HD-${n}`
+    const r = await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${key}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ input: { text: '안녕! 나랑 놀자.' }, voice: { languageCode: 'ko-KR', name }, audioConfig: { audioEncoding: 'MP3' } }) })
+    if (!r.ok) { console.error('실패', name, r.status); continue }
+    fs.writeFileSync(`${dir}/${n}.mp3`, Buffer.from((await r.json()).audioContent, 'base64'))
+    list.push({ tone, voice: n, chosen: TONE_VOICES['ko-KR'][tone].name === name })
+  }
+  fs.writeFileSync(`${dir}/list.json`, JSON.stringify(list))
+  console.log('비교 파일', list.length, '개')
+  process.exit(0)
+}
 const { items, textKey, toneKey } = await collectLines()
 const old = fs.existsSync(OUT + '/manifest.json') ? JSON.parse(fs.readFileSync(OUT + '/manifest.json', 'utf8')) : null
-const sameVoices = old && old.format === FORMAT && JSON.stringify(old.voices) === JSON.stringify(VOICES) && JSON.stringify(old.tones) === JSON.stringify(TONE_VOICES)
+/* 14차: 안내 목소리와 캐릭터 목소리를 따로 비교 (캐릭터 목소리만 바뀌면 그 파일만 다시) */
+const sameBase = old && old.format === FORMAT && JSON.stringify(old.voices) === JSON.stringify(VOICES)
+const sameTones = old && old.format === FORMAT && JSON.stringify(old.tones) === JSON.stringify(TONE_VOICES)
 const files = {}
 const todo = []
 for (const it of items) {
@@ -36,17 +58,27 @@ for (const it of items) {
   if (!spoken || !/[\p{L}\p{N}]/u.test(spoken)) continue
   const name = crypto.createHash('sha1').update(tk).digest('hex').slice(0, 16) + '.mp3'
   files[tk] = name
-  if (!force && sameVoices && fs.existsSync(`${OUT}/${name}`)) continue
+  if (!force && (it.tone ? sameTones : sameBase) && fs.existsSync(`${OUT}/${name}`)) continue
   todo.push({ tk, spoken, lang, name, tone: it.tone })
 }
-console.log(`문장 ${Object.keys(files).length}개 · 새로 만들 것 ${todo.length}개`)
+const chars = todo.reduce((a, t) => a + t.spoken.length, 0)
+console.log(`문장 ${Object.keys(files).length}개 · 새로 만들 것 ${todo.length}개 · 글자 ${chars.toLocaleString()}자 (한 번 한도 ${MAX_CHARS.toLocaleString()}자)`)
+if (chars > MAX_CHARS) { console.error('글자 수가 한도를 넘어서 만들지 않아요 (무료 한도 지키기). 문장을 줄이거나 나눠서 만들어 주세요.'); process.exit(2) }
+if (process.argv.includes('--dry')) process.exit(0)
+/* 이번 달 만든 글자 수 기록 (이 PC 에만 — .voice-usage.json, 저장소 제외) */
+const USAGE = '.voice-usage.json'
+const month = new Date().toISOString().slice(0, 7)
+const usage = fs.existsSync(USAGE) ? JSON.parse(fs.readFileSync(USAGE, 'utf8')) : {}
+usage[month] = (usage[month] ?? 0) + chars
+fs.writeFileSync(USAGE, JSON.stringify(usage, null, 1))
+console.log(`이번 달(${month}) 이 PC 에서 만든 글자: ${usage[month].toLocaleString()}자`)
 
 async function synth(t) {
   for (let tries = 0; tries < 5; tries++) {
     const r = await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${key}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(t.tone
-        ? { input: { text: t.spoken }, voice: { languageCode: t.lang, name: TONE_VOICES[t.lang][t.tone].name }, audioConfig: { audioEncoding: 'MP3', pitch: TONE_VOICES[t.lang][t.tone].pitch, speakingRate: TONE_VOICES[t.lang][t.tone].rate } }
+        ? { input: { text: t.spoken }, voice: { languageCode: t.lang, name: TONE_VOICES[t.lang][t.tone].name }, audioConfig: { audioEncoding: 'MP3' } }
         : { input: { text: t.spoken }, voice: { languageCode: t.lang, name: VOICES[t.lang] }, audioConfig: { audioEncoding: 'MP3' } }),
     })
     if (r.ok) { const j = await r.json(); fs.writeFileSync(`${OUT}/${t.name}`, Buffer.from(j.audioContent, 'base64')); return true }

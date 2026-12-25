@@ -10,6 +10,23 @@ import { cacheAllVoices, TTS_CACHE as CACHE } from '../shared/voiceCache'
 const RESUME = 'dd-tts-resume'
 const inParent = () => typeof location !== 'undefined' && location.hash.startsWith('#/parent')
 
+/* 14차 C-1: 괴물·공룡 목소리 후보 비교 듣기 (「안녕! 나랑 놀자.」) — public/audio/compare (scripts/make-voices.mjs --compare) */
+const TONE_NAME: Record<string, string> = { low: '큰 공룡·괴물', mid: '다정한 친구', high: '아기 공룡' }
+function VoiceCompare() {
+  const [list, setList] = useState<{ tone: string; voice: string; chosen: boolean }[]>([])
+  useEffect(() => { fetch(import.meta.env.BASE_URL + 'audio/compare/list.json').then((r) => (r.ok ? r.json() : [])).then(setList).catch(() => {}) }, [])
+  if (!list.length) return null
+  const play = (v: string) => { unlockAudio(); void new Audio(import.meta.env.BASE_URL + 'audio/compare/' + v + '.mp3').play().catch(() => {}) } /* effects-ok: 부모 설정 비교 듣기 */
+  return (
+    <>
+      <p className="note"><b>목소리 비교 듣기</b> — 괴물·공룡 목소리 후보예요. ✅ 가 지금 쓰는 목소리 (높낮이를 바꾸지 않은 자연스러운 목소리).</p>
+      <div className="name-row" style={{ flexWrap: 'wrap' }}>
+        {list.map((x) => <Tap key={x.tone + x.voice} className="toolbtn" onTap={() => play(x.voice)}>{x.chosen ? '✅ ' : '🔈 '}{TONE_NAME[x.tone] ?? x.tone} · {x.voice}</Tap>)}
+      </div>
+    </>
+  )
+}
+
 export function PremadePanel() {
   const [total, setTotal] = useState(premadeFiles().length)
   const [have, setHave] = useState<number | null>(null)
@@ -55,6 +72,7 @@ export function PremadePanel() {
           <div style={{ height: '100%', width: pct + '%', background: '#7bc67e', transition: 'width .3s' }} />
         </div>
       )}
+      <VoiceCompare />
       {busy && <p className="note">아이가 놀이로 들어가면 잠깐 멈췄다가, 부모 설정에 다시 오면 이어서 받아요.</p>}
       {busy == null && have != null && have < total && <p className="note">비행기 모드에서도 다 나오게 하려면 와이파이에서 「소리 모두 받아 두기」를 한 번 눌러 주세요 (약 290MB).</p>}
     </>

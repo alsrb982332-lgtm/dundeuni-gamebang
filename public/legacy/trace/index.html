@@ -25,6 +25,8 @@
 <html lang="ko">
 <head>
 <script>/* 18차 (2026-12-10): 형제별 방 — 이 게임의 저장 키를 게임방 방 키로 (window.parent.ddKey: dino.* → hyeong.dino.*, dundeuni:profile → dundeuni:hyeong:profile). 게임방 밖에서 열면 그대로 */
+/* 14차 C-2: 형 방은 기계 목소리(speechSynthesis)를 쓰지 않음 — 말은 모두 게임방 고급 목소리(ddSpeak), 파일이 없으면 조용히 */
+(function(){try{var P=window.parent;if(P&&P!==window&&P.ddRoom&&P.ddRoom()==='hyeong'&&P.ddNoTTS){Object.defineProperty(window,'speechSynthesis',{value:P.ddNoTTS,configurable:true});}}catch(e){}})();
 (function(){try{var P=window.parent;if(!P||P===window||!P.ddKey||!P.ddRoom||!P.ddRoom())return;var f=P.ddKey,S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;
 S.getItem=function(k){return g.call(this,f(String(k)))};S.setItem=function(k,v){return s.call(this,f(String(k)),v)};S.removeItem=function(k){return r.call(this,f(String(k)))};}catch(e){}})();</script>
 <meta charset="utf-8">

@@ -264,21 +264,22 @@ export async function collectLines() {
   const server = await createServer({ configFile: false, esbuild: { jsx: 'automatic' }, define: { __APP_VERSION__: '"0"', __BUILD_DATE__: '"0"' }, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true, include: [] } })
   try {
     const out = new Map()
-    const add = (text, lang, tone) => { if (!text || /\{[^}]*\}/.test(text)) return; const k = lang + '|' + (tone ?? '') + '|' + text; if (!out.has(k)) out.set(k, tone ? { text, lang, tone } : { text, lang }) }
+    const add = (text, lang, tone, src) => { if (!text || /\{[^}]*\}/.test(text)) return; const k = lang + '|' + (tone ?? '') + '|' + text; if (!out.has(k)) out.set(k, tone ? { text, lang, tone, src } : { text, lang, src }) }
     V = await server.ssrLoadModule('/src/shared/useVoice.ts')
     for (const [f, g] of BASE_LINES) V.registerLines((await server.ssrLoadModule(f)).default, g)
     for (const m of MODULES) await server.ssrLoadModule(m)
     V.setVoiceVars({ 형: '형', 동생: '동생', 이름: '형' })
     const lines = V.allLines()
-    for (const [k, t] of Object.entries(lines)) add(V.fill(t), V.langOf(k))
+    const groupOf = new Map(V.voiceGroups().flatMap(([g, ks]) => ks.map(([k]) => [k, g])))
+    for (const [k, t] of Object.entries(lines)) add(V.fill(t), V.langOf(k), undefined, 'line:' + (groupOf.get(k) ?? '') + ':' + k)
     /* 19차: 동생 방은 {이름} 자리가 「동생」 (useVoice 의 defaultVars 와 같게) */
     V.setVoiceVars({ 형: '형', 동생: '동생', 이름: '동생' })
     for (const [k, t] of Object.entries(lines)) if (t.includes('{이름')) add(V.fill(t), V.langOf(k))
     V.setVoiceVars({ 형: '형', 동생: '동생', 이름: '형' })
     const extra = await extraLines((f) => server.ssrLoadModule(f))
-    for (const [t, l, tone] of extra) add(t, l, tone)
+    for (const [t, l, tone, src] of extra) add(t, l, tone, src ?? 'extra')
     /* 19차: 1단계 복사본이 조립하는 문장 (scripts/collect-legacy.mjs 가 게임 데이터로 만들어 둔 것) */
-    if (fs.existsSync('scripts/legacy-lines.json')) for (const it of JSON.parse(fs.readFileSync('scripts/legacy-lines.json', 'utf8'))) add(it.text, it.lang)
+    if (fs.existsSync('scripts/legacy-lines.json')) for (const it of JSON.parse(fs.readFileSync('scripts/legacy-lines.json', 'utf8'))) add(it.text, it.lang, undefined, 'legacy:' + (it.game ?? it.src ?? ''))
     /* 1단계 복사본: 문자열 안의 한국어 문장 (따옴표·백틱 안, 변수 끼워 넣기 없는 것) */
     for (const f of ['public/legacy/dino/index.html', 'public/legacy/trace/index.html', 'public/legacy/blocks/index.html', 'public/legacy/dino/rescue.json']) {
       const s = fs.readFileSync(f, 'utf8')
@@ -286,7 +287,7 @@ export async function collectLines() {
         const t = m[2]
         if (!/[가-힣]/.test(t) || /\$\{|[{}=;]|https?:/.test(t)) continue
         if (!/[!?.~]$/.test(t.trim())) continue /* 말하는 문장(끝맺음이 있는 것)만 */
-        add(t.trim(), 'ko-KR')
+        add(t.trim(), 'ko-KR', undefined, 'html:' + f.split('/')[2])
       }
     }
     return { items: [...out.values()], textKey: V.textKey, toneKey: V.toneKey }

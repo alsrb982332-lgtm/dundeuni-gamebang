@@ -36,6 +36,9 @@ while IFS= read -r f; do
     # 13차 D(2026-12-25): scripts/make-phonics.mjs 가 구글 음성으로 만든 알파벳 글자 소리 26개만 허용 (이름 = 글자 하나). 엄마·아빠 녹음은 기기에만 저장
     public/audio/en/phonics/[a-z].mp3)
       continue ;;
+    # 14차 C(2026-12-26): make-voices --compare 가 구글 음성으로 만든 목소리 비교 파일만 허용 (이름 = 구글 목소리 이름, 「안녕! 나랑 놀자.」 한 문장)
+    public/audio/compare/[A-Z][a-z]*.mp3)
+      continue ;;
     *.jpg|*.JPG|*.jpeg|*.JPEG|*.heic|*.HEIC|*.mp3|*.m4a|*.wav|*.ogg|*.webm|*.aac|*.mp4|*.mov)
       echo "❌ 사진·녹음 파일: $f"; fail=1; continue ;;
   esac

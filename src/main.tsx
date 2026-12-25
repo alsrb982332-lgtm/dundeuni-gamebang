@@ -9,12 +9,14 @@ import { settingsStore } from './shared/settings'
 import { setArtStyle, dundunSVG } from './shared/art/svg'
 import { setRestyle, watchRestyle } from './shared/art/restyle'
 import { ROOM } from './shared/room'
+import { installNoTTS } from './shared/noTTS'
 import { k } from './shared/storage'
 
 /* 4차: 「누가 놀까」 고르기 없앰 · 18차: 방이 아이를 정함 (형 방 = 형, 동생 방 = 동생 모드) — 방 안에서는 바꿀 수 없음 */
 if (profileStore.get().who !== ROOM) profileStore.patch({ who: ROOM })
 /* 14차: 방마다 다른 겉모양(형 방 새 그림·화면)을 CSS 에서 고를 수 있게 */
 if (ROOM) document.documentElement.dataset.room = ROOM
+if (ROOM === 'hyeong') installNoTTS() /* 14차 C-2: 기계 목소리 0 */
 import App from './App'
 import { installNoZoom } from './kids-mode/noZoom'
 import { installAutoFullscreen } from './kids-mode/device'
