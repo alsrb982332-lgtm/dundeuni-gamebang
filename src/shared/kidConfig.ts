@@ -33,11 +33,33 @@ export type CoachCfg = {
   /** 이 횟수만큼 틀리면 정답을 살짝 반짝임 */
   glowAt: number
 }
+/** 마음일기 녹화 (형 방 수정의뢰서 요청 13) */
+export type DiaryCfg = {
+  /** true = 단계를 하나씩 확실히 끝내는 녹화 (셋·둘·하나 → 빨간 불 → 다 말했어 버튼) */
+  strict: boolean
+  /** 질문 하나 최대 녹화 (초) */
+  maxSec: number
+  /** 말을 시작한 뒤 이만큼 조용하면 끝 (ms) */
+  silenceMs: number
+  /** 「다 말했어」 버튼이 눌리기까지 (ms) — 실수로 바로 끝내지 않게 */
+  doneAfterMs: number
+  /** 말을 안 하면 이만큼마다 마음이가 손짓 응원 (ms, 소리 없음) */
+  cheerMs: number
+  /** 질문이 끝나고 「셋, 둘, 하나」 전 쉼 (ms) */
+  preMs: number
+  /** 끝난 뒤 녹화를 멈추기 전 여유 (ms) */
+  tailMs: number
+  /** 「다시 찍을래」 최대 횟수 (한 질문에) */
+  retakes: number
+  /** 남은 공간이 이것보다 적으면 부모 화면에 알림 (GB) */
+  lowSpaceGB: number
+}
 export type KidConfig = {
   /** 학습 단계 (8장 커리큘럼: 1~4) */
   stage: 1 | 2 | 3 | 4
   trace: { name: NameTraceCfg }
   coach: CoachCfg
+  diary: DiaryCfg
 }
 
 export const KID_CONFIG: Record<RoomId, KidConfig> = {
@@ -45,11 +67,13 @@ export const KID_CONFIG: Record<RoomId, KidConfig> = {
     stage: 2,
     trace: { name: { strict: true, startTol: 7, tol: 8, fill: 0.9, look: 3, failDemo: 3, widen: 1.3, layout: 'spec' } },
     coach: { idleMs: 8000, idleMax: 2, removeAt: 2, glowAt: 3 },
+    diary: { strict: true, maxSec: 60, silenceMs: 4000, doneAfterMs: 2000, cheerMs: 10000, preMs: 300, tailMs: 500, retakes: 2, lowSpaceGB: 1 },
   },
   dong: {
     stage: 1,
     trace: { name: { strict: false, startTol: 16, tol: 12, fill: 0.8, look: 12, failDemo: 3, widen: 1.3, layout: 'old' } },
     coach: { idleMs: 10000, idleMax: 2, removeAt: 2, glowAt: 2 },
+    diary: { strict: false, maxSec: 10, silenceMs: 2500, doneAfterMs: 2000, cheerMs: 10000, preMs: 300, tailMs: 500, retakes: 1, lowSpaceGB: 1 },
   },
 }
 

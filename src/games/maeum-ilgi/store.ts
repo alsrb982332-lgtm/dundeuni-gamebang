@@ -54,7 +54,10 @@ const tx = async <T,>(store: string, mode: IDBTransactionMode, fn: (s: IDBObject
   })
 }
 const room = () => ROOM ?? 'hyeong'
-export async function saveClip(c: Omit<Clip, 'room'>) { await tx('clips', 'readwrite', (s) => { s.put({ ...c, room: room() }) }) }
+let persistAsked = false
+/** 23차: 영상이 브라우저 정리로 지워지지 않게 「오래 보관」을 한 번 요청 (앱은 영상을 저절로 지우지 않음) */
+const askPersist = () => { if (persistAsked) return; persistAsked = true; void navigator.storage?.persist?.().catch(() => undefined) }
+export async function saveClip(c: Omit<Clip, 'room'>) { askPersist(); await tx('clips', 'readwrite', (s) => { s.put({ ...c, room: room() }) }) }
 export async function clipsOf(day: string): Promise<Clip[]> {
   try { return ((await tx<Clip[]>('clips', 'readonly', (s) => s.index('day').getAll([room(), day]))) ?? []).sort((a, b) => a.at - b.at) } catch { return [] }
 }

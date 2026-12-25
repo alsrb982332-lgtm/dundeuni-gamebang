@@ -77,3 +77,16 @@ export function installTapGuard(doc: Document) {
     if (el && tooSoon(el as object)) { e.stopImmediatePropagation(); e.preventDefault() }
   }, true)
 }
+
+/* ---------- 녹화 중 조용히 (마음일기 — 앱 소리가 영상에 섞이지 않게) ---------- */
+let quiet = false
+const quietHooks = new Set<(on: boolean) => void>()
+/** 지금 녹화 중이라 앱 소리(목소리·효과음·연주)를 모두 끈 상태인지 */
+export const isQuiet = () => quiet
+export const onQuiet = (f: (on: boolean) => void) => { quietHooks.add(f); return () => quietHooks.delete(f) }
+export function setQuiet(on: boolean) {
+  if (quiet === on) return
+  quiet = on
+  if (on) afterVoice = null
+  quietHooks.forEach((f) => f(on))
+}

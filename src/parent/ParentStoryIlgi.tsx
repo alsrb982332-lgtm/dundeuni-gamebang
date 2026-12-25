@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Tap } from '../shared/Tap'
+import { kidConfig } from '../shared/kidConfig'
 import { ilgiStore, allClips, deleteClip, getClip } from '../games/maeum-ilgi/store'
 import { fetchWeather, MOODS, PLACES } from '../games/maeum-ilgi/logic'
 import { storyStore, patchBook, removeBook, ageOfRoom } from '../games/storybook/progress'
@@ -18,10 +19,11 @@ export function Ilgi() {
   const [clips, setClips] = useState<{ id: string; day: string; q: string; ms: number; size: number; mime: string }[]>([])
   const [est, setEst] = useState('')
   const [wxMsg, setWxMsg] = useState('')
+  const [freeGB, setFreeGB] = useState<number | null>(null)
   const reload = () => void allClips().then((l) => setClips(l as never))
   useEffect(() => {
     reload()
-    void navigator.storage?.estimate?.().then((e) => setEst(`${((e.usage ?? 0) / 1048576).toFixed(0)}MB / ${((e.quota ?? 0) / 1073741824).toFixed(1)}GB`)).catch(() => undefined)
+    void navigator.storage?.estimate?.().then((e) => { setFreeGB(((e.quota ?? 0) - (e.usage ?? 0)) / 1073741824); return e }).then((e) => setEst(`${((e.usage ?? 0) / 1048576).toFixed(0)}MB / ${((e.quota ?? 0) / 1073741824).toFixed(1)}GB`)).catch(() => undefined)
   }, [])
   const months = [...new Set(clips.map((x) => x.day.slice(0, 7)))].sort().reverse()
   const total = clips.reduce((s, x) => s + x.size, 0)
@@ -70,6 +72,7 @@ export function Ilgi() {
       <h3>요술 거울 녹화</h3>
       <div className="seg">{([[1, '영상'], [0, '소리만']] as const).map(([v, l]) => <Tap key={v} aria-pressed={c.video === (v === 1)} onTap={() => put({ video: v === 1 })}>{l}</Tap>)}</div>
       <div className="seg">{[10, 15, 20].map((s) => <Tap key={s} aria-pressed={(c.maxSec ?? (ageOfRoom() === 3 ? 10 : 15)) === s} onTap={() => put({ maxSec: s })}>최대 {s}초</Tap>)}</div>
+      {freeGB !== null && freeGB < kidConfig().diary.lowSpaceGB && <p className="note" role="alert">⚠️ 태블릿에 남은 공간이 {freeGB.toFixed(1)}GB 밖에 없어요. 영상을 내려받은 뒤 아래 「정리」로 지워 주세요. (앱은 영상을 저절로 지우지 않아요)</p>}
       <p className="note">영상은 이 태블릿에만 저장돼요 (인터넷·기록 백업 파일에 안 들어감). 지금 영상 {clips.length}개 · {(total / 1048576).toFixed(1)}MB{est && ` · 앱 전체 ${est}`}</p>
       {months.map((m) => (
         <div key={m} className="name-row">

@@ -12,7 +12,9 @@ import {
   ATTN, BRIDGE, COMFORT, fetchWeather, freshWx, HELP, MOODS, MOODS_FOR, NIGHT, pickFresh, planGreeting, planQuestions, QUIET, REACT, REACT_MOOD,
   show, STICKER, STREAK7, THANKS, voice, WX_TOMORROW, type Attn, type Line, type MoodId,
 } from './logic'
-import { clipsOf, ilgiStore, kid, markUsed, maxSec, patchDay, saveClip, saveThumb, streak, thumbOf, today, type Clip, type DayRec } from './store'
+import { kidConfig } from '../../shared/kidConfig'
+import { setQuiet } from '../../shared/audioBus'
+import { clipsOf, deleteClip, ilgiStore, kid, markUsed, maxSec, patchDay, saveClip, saveThumb, streak, thumbOf, today, type Clip, type DayRec } from './store'
 import { useMirror, VOICE_RMS } from './useMirror'
 import { Maeumi, type Pose } from './Maeumi'
 import VOICE from './voice.json'
@@ -63,7 +65,7 @@ function Home({ onTalk, onCal }: { onTalk: () => void; onCal: () => void }) {
 }
 
 /* ---------- 대화 ---------- */
-type Phase = 'hello' | 'mood' | 'attn' | 'ask' | 'rec' | 'react' | 'bye'
+type Phase = 'hello' | 'mood' | 'attn' | 'ask' | 'count' | 'rec' | 'preview' | 'react' | 'bye'
 function Talk({ onDone }: { onDone: () => void }) {
   const s = useSettings()
   const name = nameOf(s, kid())
@@ -76,6 +78,15 @@ function Talk({ onDone }: { onDone: () => void }) {
   const [attn, setAttn] = useState<Attn['act'] | ''>('')
   const [lvl, setLvl] = useState(0)
   const [sticker, setSticker] = useState(false)
+  /* 23차 (형 방 요청 13): 단계별 녹화 — 셋·둘·하나 / 빨간 불 / 다 말했어 / 다시 찍을래 */
+  const strictRec = kidConfig().diary.strict
+  const [count, setCount] = useState(0)
+  const [recOn, setRecOn] = useState(false)
+  const [doneOk, setDoneOk] = useState(false)
+  const [cheer, setCheer] = useState(false)
+  const [preview, setPreview] = useState('')
+  const doneTap = useRef(false)
+  const curQ = useRef('')
   const waiter = useRef<((v: string) => void) | null>(null)
   const wait = () => new Promise<string>((r) => { waiter.current = r })
   const poke = (v: string) => { const f = waiter.current; waiter.current = null; f?.(v) }
@@ -91,6 +102,83 @@ function Talk({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     let gone = false
     const sleepMs = (ms: number) => new Promise((r) => setTimeout(r, ms))
+    /* 녹화 중에 나가면(집 버튼·앱 닫힘) 그때까지 찍은 것 저장 */
+    mirrorRef.current.lost.current = (r) => {
+      const id = 'c' + Date.now().toString(36), d = today()
+      void saveClip({ id, day: d, q: curQ.current, blob: r.blob, ms: r.ms, at: Date.now(), mime: r.mime }).then(() => {
+        const cur = ilgiStore.get().days[d]
+        patchDay(d, { clips: [...(cur?.clips ?? []), id], qs: [...(cur?.qs ?? []), { id: 'cut', t: curQ.current, clip: id }] })
+      }).catch(() => undefined)
+    }
+    /** 23차: 질문 하나 녹화 — 단계를 하나씩 확실히 끝내고 넘어감 (숫자는 kidConfig().diary) */
+    const recStrict = async (q: { t: string }, day: string, thumb: { done: boolean }): Promise<{ clipId?: string; started: boolean } | null> => {
+      const D = kidConfig().diary
+      const M = () => mirrorRef.current
+      setPhase('count')
+      await M().ready() /* ① 카메라·마이크 준비 (미리보기가 보임) */
+      for (let retake = 0; ; retake++) {
+        /* ② 질문 목소리가 실제로 끝남 → ③ 0.3초 → 셋, 둘, 하나 */
+        while (isSpeaking()) { if (gone) return null; await sleepMs(50) }
+        await sleepMs(D.preMs); if (gone) return null
+        setPhase('count'); setPose('talk')
+        for (const [n, t] of [[3, '셋!'], [2, '둘!'], [1, '하나!']] as const) { setCount(n); await sayText(t); if (gone) return null }
+        while (isSpeaking()) { if (gone) return null; await sleepMs(30) }
+        setCount(0); setPose('listen')
+        /* ④ 앱 소리를 모두 끄고 녹화 → 「실제로 시작됨」 신호 뒤에 빨간 불 */
+        curQ.current = q.t
+        setQuiet(true)
+        const ok = M().canRecord() ? await M().startAsync() : false
+        if (gone) { setQuiet(false); return null }
+        doneTap.current = false
+        setPhase('rec'); setRecOn(ok); setDoneOk(false)
+        const t0 = performance.now()
+        let voiced = 0, started = false, last = 0, lastCheer = 0
+        /* ⑤ 다 말했어(2초 뒤부터) · 말한 뒤 4초 조용 · 60초 */
+        while (!gone) {
+          await sleepMs(100)
+          const now = performance.now() - t0
+          if (now >= D.doneAfterMs) setDoneOk(true)
+          const l = M().level()
+          setLvl(l)
+          if (l > VOICE_RMS) { voiced += 100; last = now; if (voiced >= 300) started = true }
+          if (!thumb.done && started && M().state === 'video') { thumb.done = true; void M().snapshot().then((b) => b && saveThumb(day, b)) }
+          if (doneTap.current && now >= D.doneAfterMs) break
+          if (started && now - last > D.silenceMs) break
+          if (now > D.maxSec * 1000) break
+          if (document.hidden) break /* 전화·화면 꺼짐 → 지금까지 저장 */
+          if (!started && now - lastCheer >= D.cheerMs) {
+            /* 아직 말을 안 했으면 끊지 않고 손짓으로 응원 (소리 없음) */
+            lastCheer = now; setCheer(true); setPose('clap')
+            setTimeout(() => { if (alive()) { setCheer(false); setPose('listen') } }, 2200)
+          }
+        }
+        setLvl(0); setDoneOk(false)
+        /* ⑥ 0.5초 여유 → 녹화 종료 → 저장 완료 */
+        if (!gone) await sleepMs(D.tailMs)
+        if (gone) return null /* 나가면 lost 가 저장 */
+        const res = ok ? await M().stop() : null
+        setRecOn(false); setQuiet(false); setCheer(false)
+        if (gone) return null
+        let clipId: string | undefined
+        if (res && res.blob.size > 0 && started) {
+          clipId = 'c' + Date.now().toString(36)
+          await saveClip({ id: clipId, day, q: q.t, blob: res.blob, ms: res.ms, at: Date.now(), mime: res.mime }).catch(() => { clipId = undefined })
+        }
+        /* 찍은 것 미리 보기: 다시 찍을래 / 좋아! */
+        if (clipId && res && retake < D.retakes && !document.hidden) {
+          setPhase('preview')
+          await talk('잘 나왔는지 볼까?', 'talk')
+          if (gone) return null
+          const url = URL.createObjectURL(res.blob)
+          setPreview(url)
+          const pick = await wait()
+          setPreview(''); URL.revokeObjectURL(url)
+          if (gone) return null
+          if (pick === 'again') { await deleteClip(clipId).catch(() => undefined); await talk('좋아! 다시 해 보자!', 'clap'); continue }
+        }
+        return { clipId, started }
+      }
+    }
     void (async () => {
       const day = today()
       const used = { ...ilgiStore.get().used }
@@ -108,15 +196,16 @@ function Talk({ onDone }: { onDone: () => void }) {
       ilgiStore.patch({ met: true, ...(firstSnow ? { snowYear: year } : {}) })
       /* 기분 카드 */
       setPhase('mood')
+      const moodP = wait() /* 23차: 묻는 말이 끝나기 전에 눌러도 받음 */
       await talk('오늘 하루 기분이 어땠어? 골라 줄래?')
-      const mood = (await wait()) as MoodId
+      const mood = (await moodP) as MoodId
       if (gone) return
       const m = MOODS.find((x) => x.id === mood)!
       patchDay(day, { mood })
       await talk(m.say, SAD_POSE(mood))
       /* 질문들 */
       const qs = planQuestions(kid(), mood, used, day, wx?.today ?? null)
-      let thumbDone = !!(await thumbOf(day))
+      const thumb = { done: !!(await thumbOf(day)) }
       for (let qi = 0; qi < qs.length; qi++) {
         if (gone) return
         const q = qs[qi]
@@ -141,34 +230,40 @@ function Talk({ onDone }: { onDone: () => void }) {
         await talk(q.t)
         if (gone) return
         /* 녹화 (요술 거울) */
-        setPhase('rec'); setPose('listen')
-        const M = mirrorRef.current
-        const recording = M.start()
-        const t0 = performance.now()
-        let voiced = 0, started = false, last = 0, helped = false, stopped = false
-        const tapStop = wait().then(() => { stopped = true })
-        void tapStop
-        while (!stopped && !gone) {
-          await sleepMs(100)
-          const now = performance.now() - t0
-          const speakingNow = isSpeaking()
-          const l = speakingNow ? 0 : M.level()
-          setLvl(l)
-          if (l > VOICE_RMS) { voiced += 100; last = now; if (voiced >= 300) started = true }
-          if (!thumbDone && started && M.state === 'video') { thumbDone = true; void M.snapshot().then((b) => b && saveThumb(day, b)) }
-          if (started && now - last > 2500 && !speakingNow) break
-          if (now > maxSec() * 1000) break
-          if (!started && !helped && now > 4000) { helped = true; void talk(take(HELP).t, 'listen').then(() => setPose('listen')) }
-          if (!started && helped && now > 4000 + 7000) break
+        let clipId: string | undefined, started = false
+        if (strictRec) {
+          const r = await recStrict(q, day, thumb)
+          if (gone || !r) return
+          clipId = r.clipId; started = r.started
+        } else { /* 동생 방: 예전 녹화 그대로 */
+          setPhase('rec'); setPose('listen')
+          const M = mirrorRef.current
+          const recording = M.start()
+          const t0 = performance.now()
+          let voiced = 0, last = 0, helped = false, stopped = false
+          const tapStop = wait().then(() => { stopped = true })
+          void tapStop
+          while (!stopped && !gone) {
+            await sleepMs(100)
+            const now = performance.now() - t0
+            const speakingNow = isSpeaking()
+            const l = speakingNow ? 0 : M.level()
+            setLvl(l)
+            if (l > VOICE_RMS) { voiced += 100; last = now; if (voiced >= 300) started = true }
+            if (!thumb.done && started && M.state === 'video') { thumb.done = true; void M.snapshot().then((b) => b && saveThumb(day, b)) }
+            if (started && now - last > 2500 && !speakingNow) break
+            if (now > maxSec() * 1000) break
+            if (!started && !helped && now > 4000) { helped = true; void talk(take(HELP).t, 'listen').then(() => setPose('listen')) }
+            if (!started && helped && now > 4000 + 7000) break
         }
         waiter.current = null
         setLvl(0)
         const res = recording ? await M.stop() : null
         if (gone) return
-        let clipId: string | undefined
         if (res && started && res.blob.size > 0) {
           clipId = 'c' + Date.now().toString(36)
           await saveClip({ id: clipId, day, q: q.t, blob: res.blob, ms: res.ms, at: Date.now(), mime: res.mime }).catch(() => { clipId = undefined })
+        }
         }
         const cur = ilgiStore.get().days[day]
         patchDay(day, { qs: [...(cur?.qs ?? []), { id: q.id, t: q.t, clip: clipId }], clips: clipId ? [...(cur?.clips ?? []), clipId] : cur?.clips ?? [] })
@@ -196,7 +291,7 @@ function Talk({ onDone }: { onDone: () => void }) {
       setPose('sleep'); await sleepMs(1500)
       if (!gone) onDone()
     })()
-    return () => { gone = true; stopVoice() }
+    return () => { gone = true; stopVoice(); setQuiet(false) }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const moods = MOODS.filter((m) => MOODS_FOR[kid()].includes(m.id))
@@ -204,16 +299,40 @@ function Talk({ onDone }: { onDone: () => void }) {
     <div className={css.talk}>
       <div className={css.stars} aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, top: `${(i * 23) % 40}%`, animationDelay: `${-i * 0.4}s` }} />)}</div>
       {/* 요술 거울 */}
-      <Tap className={css.mirror + (attn ? ' ' + css.mirrorShine : '') + (phase === 'rec' ? ' ' + css.mirrorRec : '')} aria-label="요술 거울" onTap={() => poke('tap')}>
+      <Tap className={css.mirror + (attn ? ' ' + css.mirrorShine : '') + (phase === 'rec' ? ' ' + css.mirrorRec : '') + (recOn ? ' ' + css.mirrorOn : '')} aria-label="요술 거울" onTap={() => { if (phase === 'attn' || (phase === 'rec' && !strictRec)) poke('tap') }}>
         {mirror.state === 'video' ? <video ref={mirror.attach} className={css.mirrorVid} muted playsInline autoPlay /> : <span className={css.mirrorEmpty}>✨</span>}
         {attn === 'star' && <span className={css.starDrop} aria-hidden="true">⭐</span>}
+        {strictRec && (phase === 'count' || phase === 'rec') && mirror.state === 'video' && <span className={css.faceFrame} aria-hidden="true" />}
+        {count > 0 && <span key={count} className={css.countNum} aria-hidden="true">{count}</span>}
       </Tap>
+      {strictRec && phase === 'rec' && (
+        <div className={css.recPanel}>
+          <span className={css.recTag + (recOn ? ' ' + css.recTagOn : '')}><i aria-hidden="true" />{recOn ? '지금 말해요' : '마음이가 듣고 있어요'}</span>
+          <span className={css.meter} aria-hidden="true"><b style={{ transform: `scaleX(${Math.min(1, lvl * 8)})` }} /></span>
+        </div>
+      )}
+      {cheer && <span className={css.cheerHand} aria-hidden="true">👋</span>}
       {/* 마음이 */}
       <Tap className={css.dinoBox} aria-label="마음이" onTap={() => { if (phase === 'rec' || phase === 'attn') poke('tap'); else sfx.pop() }}>
         <Maeumi pose={pose} level={lvl} className={css.dino + (attn === 'hide' ? ' ' + css.peek : '')} />
       </Tap>
-      {phase === 'rec' && <div className={css.listenDots} aria-label="마음이가 듣고 있어요"><i /><i /><i /></div>}
-      {bubble && phase !== 'mood' && <div className={css.bubble}>{bubble}</div>}
+      {phase === 'rec' && !strictRec && <div className={css.listenDots} aria-label="마음이가 듣고 있어요"><i /><i /><i /></div>}
+      {bubble && phase !== 'mood' && phase !== 'rec' && phase !== 'preview' && <div className={css.bubble}>{bubble}</div>}
+      {strictRec && phase === 'rec' && (
+        <div className={css.recBottom}>
+          <p className={css.recQ}>{bubble}</p>
+          <Tap className={css.doneBtn} disabled={!doneOk} onTap={() => { doneTap.current = true }}>✅ 다 말했어</Tap>
+        </div>
+      )}
+      {phase === 'preview' && (
+        <div className={css.previewBox}>
+          {preview ? <video key={preview} src={preview} className={css.previewVid + (mirror.state === 'video' ? '' : ' ' + css.audioOnly)} autoPlay playsInline /> : <div className={css.previewVid} />}
+          <div className={css.previewBtns}>
+            <Tap className={css.midBtn} disabled={!preview} onTap={() => { stopVoice(); poke('again') }}>🔄 다시 찍을래</Tap>
+            <Tap className={css.bigBtn} disabled={!preview} onTap={() => { stopVoice(); poke('ok') }}>👍 좋아!</Tap>
+          </div>
+        </div>
+      )}
       {phase === 'mood' && (
         <div className={css.moods + (moods.length > 4 ? ' ' + css.moods6 : '')}>
           {moods.map((m) => (

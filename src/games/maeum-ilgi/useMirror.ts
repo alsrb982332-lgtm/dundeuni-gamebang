@@ -23,6 +23,8 @@ export function useMirror(wantVideo: boolean) {
   const mr = useRef<MediaRecorder | null>(null)
   const chunks = useRef<Blob[]>([])
   const t0 = useRef(0)
+  /** 23차: 녹화 중에 화면을 나가 버렸을 때 그때까지 찍은 것을 받을 곳 */
+  const lost = useRef<((r: { blob: Blob; ms: number; mime: string }) => void) | null>(null)
 
   useEffect(() => {
     let gone = false
@@ -32,7 +34,7 @@ export function useMirror(wantVideo: boolean) {
         let s: MediaStream
         let v = wantVideo
         try {
-          s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: v ? { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } : false })
+          s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: v ? { facingMode: 'user', width: { ideal: 640, max: 1280 }, height: { ideal: 480, max: 720 } } : false })
         } catch {
           v = false
           s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
@@ -53,7 +55,13 @@ export function useMirror(wantVideo: boolean) {
     })()
     return () => {
       gone = true
-      try { mr.current?.stop() } catch { /* 없음 */ }
+      const rec = mr.current
+      if (rec && rec.state !== 'inactive') {
+        /* 23차: 나가도 그때까지의 영상은 저장 (lost 로 넘김) */
+        rec.onstop = () => { const mime = rec.mimeType || 'video/webm'; const blob = new Blob(chunks.current, { type: mime }); if (blob.size) lost.current?.({ blob, ms: performance.now() - t0.current, mime }) }
+        try { rec.stop() } catch { /* 없음 */ }
+      }
+      mr.current = null
       stream.current?.getTracks().forEach((t) => t.stop())
       void ac.current?.close().catch(() => undefined)
     }
@@ -94,6 +102,34 @@ export function useMirror(wantVideo: boolean) {
     rec.onstop = () => { const mime = rec.mimeType || 'video/webm'; res({ blob: new Blob(chunks.current, { type: mime }), ms: performance.now() - t0.current, mime }); mr.current = null }
     try { rec.stop() } catch { res(null) }
   })
+  /** 23차: 카메라·마이크 준비 완료 (미리보기가 실제로 보일 때까지, 최대 6초) */
+  const ready = async () => {
+    for (let i = 0; i < 60; i++) {
+      if (state === 'off' || state === 'audio') return state !== 'off'
+      if (state === 'video' && stream.current && (video.current?.videoWidth ?? 0) > 0) return true
+      await new Promise((r) => setTimeout(r, 100))
+    }
+    return !!stream.current
+  }
+  /** 23차: 녹화가 「실제로」 시작된 뒤에 풀림 (onstart). 못 하면 false */
+  const startAsync = () => new Promise<boolean>((res) => {
+    const s = stream.current
+    if (!s || state === 'off') return res(false)
+    const mime = pickMime(state === 'video')
+    try {
+      const rec = new MediaRecorder(s, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: 900_000, audioBitsPerSecond: 64_000 })
+      chunks.current = []
+      rec.ondataavailable = (e) => { if (e.data.size) chunks.current.push(e.data) }
+      let done = false
+      const fin = (ok: boolean) => { if (!done) { done = true; res(ok) } }
+      rec.onstart = () => { t0.current = performance.now(); fin(true) }
+      rec.onerror = () => fin(false)
+      mr.current = rec
+      rec.start(500) /* 0.5초마다 조각 — 중간에 끊겨도 그때까지는 남음 */
+      setTimeout(() => fin(rec.state === 'recording'), 2000)
+    } catch { res(false) }
+  })
+  const recording = () => mr.current?.state === 'recording'
   /** 거울 화면 한 장 → 작은 JPEG (달력 썸네일) */
   const snapshot = () => new Promise<Blob | null>((res) => {
     const v = video.current
@@ -106,5 +142,5 @@ export function useMirror(wantVideo: boolean) {
     g.drawImage(v, 0, 0, c.width, c.height)
     c.toBlob((b) => res(b), 'image/jpeg', 0.7)
   })
-  return { state, attach, level, start, stop, snapshot, canRecord }
+  return { state, attach, level, start, stop, snapshot, canRecord, ready, startAsync, recording, lost }
 }

@@ -1,5 +1,6 @@
 import { isSpeaking, premadeURL, textKey, trackFx } from './useVoice'
 import { settingsStore } from './settings'
+import { isQuiet } from './audioBus'
 
 /* 16차 (2026-12-08, 부모 요청 「효과음도 음성 AI 로 할 수 있는 건」): 목소리 효과음
    - 큰 축하 때 「와아~!」「야호!」 같은 짧은 환호 (고급 목소리 파일 — npm run voices 가 만듦)
@@ -20,6 +21,7 @@ let busy = false
 let last = ''
 
 export async function voiceFx(kind: VoiceFx, volume = 0.6) {
+  if (isQuiet()) return /* 녹화 중 */
   if (busy || settingsStore.get().cheerVoice === false) return
   const list = VOICE_FX[kind]
   let text: string = list[Math.floor(Math.random() * list.length)]

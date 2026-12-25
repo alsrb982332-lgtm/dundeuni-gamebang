@@ -1,7 +1,7 @@
 import { recordingURL, voiceRecording } from './recordings'
 import { noteHeard } from './heard'
 import { AUDIO } from './audioConfig'
-import { dropAfterVoice, fromPress, isStrictAudio, onPointer, setVoiceActive, sfxWait } from './audioBus'
+import { dropAfterVoice, fromPress, isQuiet, isStrictAudio, onPointer, onQuiet, setVoiceActive, sfxWait } from './audioBus'
 
 /* 게임방 공통 목소리 안내
    0순위 (2026-12-08): 구글 고급 목소리로 미리 만든 파일 (public/audio/tts — PC 에서 npm run voices, 문장 이름표 textKey 로 찾음)
@@ -492,6 +492,7 @@ async function start(job: Job, gap = 0) {
   setVoiceActive(false)
 }
 function submit(sig: string, run: () => Promise<void>): Promise<void> {
+  if (isQuiet()) return Promise.resolve() /* 녹화 중엔 말하지 않음 */
   /* 같은 말이 나오는 중이거나 기다리는 중이면 또 틀지 않음 */
   for (const j of [cur, pendG, pendP]) if (j && j.sig === sig) return j.promise
   if (cur) {
@@ -508,6 +509,7 @@ if (typeof window !== 'undefined') {
   if (isStrictAudio()) {
     /* 화면(주소)이 바뀌면 앞 화면 소리 정리 · 앱이 뒤로 가면 끄기 */
     window.addEventListener('hashchange', () => hardStop(true))
+    onQuiet((on) => { if (on) hardStop(false) })
     document.addEventListener('visibilitychange', () => { if (document.hidden) hardStop(false) })
   }
 }

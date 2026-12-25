@@ -202,6 +202,8 @@ async function extraLines(load) {
   for (const th of SB.THEMES) for (const w of th.words) out.push([w.en[0].toUpperCase() + w.en.slice(1) + '!', 'en-US'])
   const MI = await load('/src/games/maeum-ilgi/logic.ts')
   for (const t of MI.voiceTexts()) out.push([t, 'ko-KR'])
+  /* 2026-12-25: 마음일기 단계별 녹화 (셋·둘·하나는 낱말 파일 있음) */
+  for (const t of ['오늘 하루 기분이 어땠어? 골라 줄래?', '잘 나왔는지 볼까?', '좋아! 다시 해 보자!', '셋!', '둘!', '하나!']) KO(t)
   /* 19차 (2026-12-21): 빈칸({count}·{색}·{누구}·{L}·{때})이 있는 등록 문장 — 놀 때 채우는 값으로 모두 */
   {
     const all = V.allLines()

@@ -2,7 +2,7 @@
    앱개선 개발서 A-3 (2026-12-06): AudioContext 는 게임방 전체에서 「하나」 (1단계 복사본 게임도 window.ddTone 으로 같이 씀),
    동시에 울리는 소리 마디는 최대 MAX_VOICES 개 (넘으면 그 소리는 건너뜀), 잡음 소리 재료는 소리를 깨울 때 미리 만들어 둠 */
 import { AUDIO } from './audioConfig'
-import { isStrictAudio, markSfx, onVoice, voiceActive, whenVoiceEnds } from './audioBus'
+import { isQuiet, isStrictAudio, markSfx, onQuiet, onVoice, voiceActive, whenVoiceEnds } from './audioBus'
 const MAX_VOICES = 10
 let ends: number[] = []
 /** 이 시각(when)에 소리 마디 하나를 더 낼 수 있나 */
@@ -170,6 +170,7 @@ const SFX_MS: Record<SfxName, number> = {
   bubble: 550, nyam: 520, sseuk: 440, click: 100, quack: 320, tong: 140, crayon: 90, stamp: 120, swish: 600, beep: 340,
 }
 function gated(name: string, ms: number, seqAfterVoice: boolean, play: () => void, cap?: number) {
+  if (isQuiet()) return /* 녹화 중엔 아무 소리도 안 냄 */
   if (!isStrictAudio()) return play()
   if (voiceActive()) { if (seqAfterVoice) whenVoiceEnds(() => { play(); markSfx(ms, cap) }); return }
   play()
@@ -184,6 +185,8 @@ if (typeof window !== 'undefined') {
     if (!isStrictAudio() || !ac || !master) return
     try { master.gain.setTargetAtTime(volume * (on ? AUDIO.DUCK : 1), ac.currentTime, 0.05) } catch { /* 무시 */ }
   })
+  /* 녹화 중엔 연주 중인 소리까지 0 */
+  onQuiet((on) => { if (!ac || !master) return; try { master.gain.setTargetAtTime(on ? 0 : volume, ac.currentTime, 0.03) } catch { /* 무시 */ } })
   /* 앱이 뒤로 갔다 돌아오면 소리 장치를 다시 깨움 */
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ac && ac.state !== 'running') void ac.resume().catch(() => {}) })
 }
@@ -198,6 +201,7 @@ export function playMelody(notes: (number | 0)[], beat = 0.32, v = 0.07) {
 /* 1단계 복사본(iframe) 게임의 삑·띵 소리도 게임방의 AudioContext 하나로 */
 declare global { interface Window { ddTone?: (f: number, d?: number, type?: OscillatorType, v?: number, when?: number) => boolean } }
 if (typeof window !== 'undefined') window.ddTone = (f, d, type, v, when) => {
+  if (isQuiet()) return false
   /* 형 방: 목소리가 나오는 중이면 복사본의 삑·띵은 건너뜀 */
   if (isStrictAudio() && voiceActive()) return true
   tone(f, d, type, v, when)
