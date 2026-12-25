@@ -82,7 +82,7 @@ export const SCREENS = [
   ['공룡나라 지도', '/play/dino'],
   ['공룡나라 먹이', '/play/dino', inFrame(`querySelectorAll('.tile')[0].click()`)], ['공룡나라 도와주기', '/play/dino', inFrame(`querySelectorAll('.tile')[4].click()`)],
   ['따라 쓰기', '/play/trace', inFrame(`querySelector('.go-start').click()`)], ['블록 놀이', '/play/blocks', inFrame(`querySelector('#games button').click()`)],
-  ['누구 소리일까', '/play/sound-quiz'], ['도화지', '/play/sangsang-dohwaji'], ['괴물 그림판', '/play/monster-maker'], ['퍼즐', '/play/puzzle'],
+  ['누구 소리일까', '/play/sound-quiz'], ['도화지', '/play/sangsang-dohwaji'], ['괴물 연구소', '/play/monster-maker'], ['퍼즐', '/play/puzzle'],
   ['마음 날씨', '/play/maeum-nalssi'], ['습관 놀이', '/play/banjjak-habits'], ['댄스파티', '/play/dance-party'],
 ]
 let okScr = 0
@@ -151,7 +151,7 @@ const half = Math.ceil(SCREENS.length / 2)
 await Promise.all([
   acts(),
   screens(SCREENS.slice(0, half)), screens(SCREENS.slice(half)),
-  taps([['괴물 그림판 괴물', ['상상 놀이', '괴물 그림판'], A('monster')], ['습관 놀이 든든이', ['습관 놀이', '반짝반짝'], A('dundun')]]),
+  taps([['괴물 연구소 괴물', ['상상 놀이', '괴물 연구소'], A('monster')], ['습관 놀이 든든이', ['습관 놀이', '반짝반짝'], A('dundun')]]),
   taps([['마음일기 마음이', ['마음일기'], A('maeumi')], ['공룡나라 든든이', ['공룡나라'], '#buddy', true], ['도와주기 뒤 도감 공룡', ['공룡나라'], '.dx-in', true, `const d=document.querySelector('iframe').contentDocument;d.querySelectorAll('.tile')[0].click();setTimeout(()=>{d.querySelector('#dexBtn').click();d.querySelector('.dex.got').click()},300)`]]),
 ])
 console.log(`3. 움직이는 캐릭터가 있는 화면 ${okScr}/${SCREENS.length}`)

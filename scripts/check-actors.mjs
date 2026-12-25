@@ -73,7 +73,7 @@ if (mode === 'perf') {
   }
   const BIGCARD = press(`x.getBoundingClientRect().width>130&&x.getBoundingClientRect().height>110&&x.getBoundingClientRect().top>150`)
   await Promise.all([one('수·생각 문제', '/play/num-think', BIGCARD), one('마음일기', '/play/maeum-ilgi'), one('공룡나라', '/play/dino')])
-  await Promise.all([one('습관 놀이', '/play/banjjak-habits'), one('한글 마을', '/play/hangul-town', press(`x.innerText.includes('표현말')`)), one('괴물 그림판', '/play/monster-maker')])
+  await Promise.all([one('습관 놀이', '/play/banjjak-habits'), one('한글 마을', '/play/hangul-town', press(`x.innerText.includes('표현말')`)), one('괴물 연구소', '/play/monster-maker')])
 }
 srv.close()
 console.log(bad ? `✗ 캐릭터 ${mode} 검사 — ${bad}곳 확인` : `✓ 캐릭터 ${mode} 검사 통과`)

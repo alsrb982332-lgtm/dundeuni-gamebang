@@ -4,13 +4,9 @@
 import { HYEONG_SCREENS, openBrowser, serveDist, SETUP, sleep } from './lib/browse.mjs'
 
 const srv = await serveDist()
-const b = await openBrowser()
 const room = srv.url + 'hyeong/'
-await b.send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.__ddAudio=[]' })
-await b.go(room + '#/main', 3000)
-await b.ev(SETUP)
 const INSTR = '1'
-const STEP = ['/play/num-think', '/play/english-town']
+const STEP = ['/play/num-think', '/play/english-town', '/play/monster-maker']
 const BIG = `(()=>{const r=[...document.querySelectorAll('button')].map(e=>e.getBoundingClientRect()).find(r=>r.width>150&&r.height>120);return r?[r.x+r.width/2,r.y+r.height/2]:null})()`
 const EMPTY = `(()=>{const HIT='button,[role=button],a,input,label,select,textarea,img,svg,canvas,video,[onclick],[tabindex],[draggable=true]';
 const busy=(d,x,y)=>{const e=d.elementFromPoint(x,y);if(!e)return true;if(e.tagName==='IFRAME'){try{const r=e.getBoundingClientRect();return busy(e.contentDocument,x-r.x,y-r.y)}catch{return true}}
@@ -25,7 +21,14 @@ const analyse = (log) => {
 }
 const rows = []
 let bad = 0
-for (const scr of HYEONG_SCREENS.filter((s) => s !== '/mydino')) {
+const LIST = HYEONG_SCREENS.filter((s) => s !== '/mydino')
+/* 16차: 창 4개가 화면을 나눠 맡음 (한 창에 하나씩 — 재는 방법은 그대로) */
+const lane = async (n) => {
+const b = await openBrowser()
+await b.send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.__ddAudio=[]' })
+await b.go(room + '#/main', 3000)
+await b.ev(SETUP)
+for (const scr of LIST.filter((_, i) => i % 4 === n)) {
   await b.go(room + '#' + scr, 2800)
   await b.ev(INSTR)
   /* ① 빈 곳(화면 가운데 위 배경)을 10번 — 안내가 끝까지 나오는지 */
@@ -71,8 +74,12 @@ for (const scr of HYEONG_SCREENS.filter((s) => s !== '/mydino')) {
   rows.push({ 화면: scr, 목소리수: log.filter(([k]) => k === 'vs').length, 겹침: overlap ? '있음' : '0', '듣기→소리(ms)': lat ?? '-', '빈곳 끊김': !spot ? '빈 곳 없음' : cut ? `${cut}번` : '0', 결과: ok ? '통과' : '확인' })
   process.stdout.write('.')
 }
+b.close()
+}
+await Promise.all([0, 1, 2, 3].map(lane))
+rows.sort((a, c) => LIST.indexOf(a.화면) - LIST.indexOf(c.화면))
 console.log()
 console.table(rows)
-b.close(); srv.close()
+srv.close()
 console.log(bad ? `❌ check:audio — ${bad}개 화면 확인 필요` : '✅ check:audio 통과 (겹침 0 · 듣기→소리 0.15초 이하)')
 process.exit(bad ? 1 : 0)

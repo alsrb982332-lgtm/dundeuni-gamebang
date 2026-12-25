@@ -18,6 +18,7 @@
     "check:audio": "node scripts/check-audio.mjs && node scripts/check-actors.mjs audio",
     "check:motion": "node scripts/check-motion.mjs",
     "check:perf": "node scripts/check-perf.mjs && node scripts/check-actors.mjs perf",
+    "check:monster": "node scripts/check-monster.mjs",
     "check:art": "node scripts/check-art.mjs"
   },
   "dependencies": {

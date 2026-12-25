@@ -1,6 +1,7 @@
 import { createStore, todayKey } from '../../shared/storage'
 import { monsterStore, sharedMonsters } from '../monster-maker/progress'
 import { monsterInfo, parseId, pushMonster } from '../monster-maker/logic'
+import { nowLimit } from './offline'
 import { autoName, FIRST, fromOld, isRecipeId, ownedOf, parseRecipe, PARTS, recipeId, SLOTS, starterOf, type Owned, type Recipe, type Slot } from './recipe'
 
 /* 형 방 괴물 연구소 저장 (dundeuni:hyeong:monsterlab)
@@ -22,13 +23,19 @@ type Store = {
 export const labStore = createStore<Store>('monsterlab', { version: 1, got: {}, all: false, album: [], moved: false, rounds: 0, orders: 0, act: { day: '', n: 0 } })
 export const ALBUM_MAX = 60
 
-export const owned = (s = labStore.get()): Owned => ownedOf(s.got, s.all)
+/** 가진 부품. 인터넷이 없으면 그중 받아 둔 그림이 있는 것만 (받아 둔 것과 겹치는 게 모자라면 받아 둔 것 그대로) */
+export function owned(s = labStore.get()): Owned {
+  const o = ownedOf(s.got, s.all), lim = nowLimit()
+  if (!lim) return o
+  return Object.fromEntries(SLOTS.map((k) => { const x = o[k].filter((id) => lim[k].includes(id)); return [k, x.length >= (k === 'color' ? 1 : 2) ? x : lim[k]] })) as Owned
+}
 export function gain(slot: Slot, id: string) {
   labStore.set((s) => ({ ...s, got: { ...s.got, [slot]: [...new Set([...(s.got[slot] ?? []), id])] } }))
 }
 /** 선물 상자: 아직 없는 부품 하나 (부위가 골고루) */
-export function pickGift(o: Owned = owned(), rnd: () => number = Math.random): { slot: Slot; id: string } | null {
-  const left = SLOTS.filter((s) => s !== 'color').map((s) => ({ s, ids: PARTS[s].map((p) => p.id).filter((id) => !o[s].includes(id)) })).filter((x) => x.ids.length)
+export function pickGift(o: Owned = ownedOf(labStore.get().got, labStore.get().all), rnd: () => number = Math.random): { slot: Slot; id: string } | null {
+  const lim = nowLimit()
+  const left = SLOTS.filter((s) => s !== 'color').map((s) => ({ s, ids: PARTS[s].map((p) => p.id).filter((id) => !o[s].includes(id) && (!lim || lim[s].includes(id))) })).filter((x) => x.ids.length)
   if (!left.length) return null
   const most = Math.min(...left.map((x) => o[x.s].length - starterOf(x.s).length))
   const pool = left.filter((x) => o[x.s].length - starterOf(x.s).length === most)

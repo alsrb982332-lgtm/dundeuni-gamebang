@@ -8,11 +8,13 @@ import pkg from './package.json' with { type: 'json' }
 const REPO = 'dundeuni-gamebang'
 
 
-export default defineConfig(({ command, isPreview }) => ({
+export default defineConfig(({ command, isPreview, mode }) => ({
   base: command === 'build' || isPreview ? `/${REPO}/` : '/',
   server: { host: true },
   /* 오래된 태블릿 브라우저(크롬 80·사파리 13.1 무렵)에서도 돌도록 최신 문법을 낮춰서 빌드 */
   build: {
+    /* 16차: check:monster 는 점검 화면이 든 빌드를 따로 만듦 (public 은 복사하지 않고 그대로 씀) */
+    ...(mode === 'check' ? { outDir: 'node_modules/.cache/check-dist', copyPublicDir: false } : {}),
     target: ['es2019', 'chrome79', 'safari13', 'edge79', 'firefox78'],
     /* 18차: 형제별 방 — 입구 3개 (방 고르기 · 형 방 · 동생 방), 화면 코드는 같이 씀 */
     rollupOptions: { input: { main: 'index.html', hyeong: 'hyeong/index.html', dong: 'dong/index.html', art: 'art-preview.html' } },
@@ -25,6 +27,7 @@ export default defineConfig(({ command, isPreview }) => ({
     react(),
     /* PWA: 홈 화면에 추가 → 주소창 없이 전체 화면, 비행기 모드에서도 6개 게임 모두 실행 */
     VitePWA({
+      disable: mode === 'check',
       registerType: 'prompt', // 새 버전은 게임방 메인에서만 적용 (kids-mode/UpdateWatcher.tsx)
       injectRegister: false,
       /* 18차: 매니페스트는 방마다 따로 (public/manifest*.webmanifest — 입구 HTML 이 링크함, 아이콘 BG 는 방 고르기용) */

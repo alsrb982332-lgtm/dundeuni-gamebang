@@ -16,7 +16,7 @@ const BROWSERS = [
 ].filter(Boolean)
 
 /** dist/ 를 /dundeuni-gamebang/ 아래로 서비스 (vite base 와 같게) */
-export function serveDist(root = 'dist', base = '/dundeuni-gamebang/') {
+export function serveDist(root = 'dist', base = '/dundeuni-gamebang/', extra = '') {
   const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.txt': 'text/plain', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.wasm': 'application/wasm' }
   const reqs = []
   const srv = http.createServer((q, s) => {
@@ -27,6 +27,7 @@ export function serveDist(root = 'dist', base = '/dundeuni-gamebang/') {
     if (u.endsWith('__blank.html')) { s.writeHead(200, { 'Content-Type': 'text/html' }); return s.end('<!doctype html><title>-</title>') }
     let f = path.join(root, u)
     if (!u || u.endsWith('/')) f = path.join(f, 'index.html')
+    if (extra && !fs.existsSync(f)) f = path.join(extra, u)
     if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end() }
     s.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' })
     fs.createReadStream(f).pipe(s)

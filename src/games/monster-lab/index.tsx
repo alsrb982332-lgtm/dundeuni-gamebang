@@ -1,3 +1,4 @@
+/* effects-ok-file: 화면만 넘김 — 축하는 Show 의 useComplete 가 함 */
 import { useEffect, useMemo, useState } from 'react'
 import type { GameProps } from '../registry'
 import { Tap } from '../../shared/Tap'
@@ -14,7 +15,8 @@ import { Show } from './Show'
 import { Orders } from './OrderGame'
 import { Album } from './Album'
 import { MonsterView } from './MonsterView'
-import { randomRecipe } from './recipe'
+import { checkNet, labNet, nowLimit } from './offline'
+import { randomRecipe, SLOTS } from './recipe'
 import { addMonster, latest, moveOldDex, owned, sendMonster, type Mon } from './store'
 import VOICE from './voice.json'
 import css from './lab.module.css'
@@ -60,17 +62,25 @@ export default function MonsterLab(_: GameProps) {
 
 function Lab({ onOpen }: { onOpen: (id: 'free' | 'orders' | 'album') => void }) {
   const last = useMemo(latest, [])
+  const [net, setNet] = useState(labNet())
+  const look = () => checkNet().then(() => setNet(labNet()))
+  useEffect(() => { void look(); const f = () => void look(); window.addEventListener('offline', f); window.addEventListener('online', f); return () => { window.removeEventListener('offline', f); window.removeEventListener('online', f) } }, [])
+  const lim = nowLimit()
+  const drawable = net === 'on' || (!!lim && SLOTS.every((s) => !last?.r[s] || lim[s].includes(last.r[s]!)))
+  /* 인터넷이 없으면 받아 둔 부품만 (들어올 때 한 번 확인해 둠 — 누를 때는 기다리지 않음) */
+  const open = (id: 'free' | 'orders') => (labNet() === 'empty' ? sfx.boing() : onOpen(id))
   useEffect(() => { const t = setTimeout(() => void say('ml_hi'), 350); return () => clearTimeout(t) }, [])
   return (
     <div className={css.lab}>
       <SceneBg scene="field" />
       <h1 className={css.title}>괴물 연구소</h1>
       <div className={css.hero}>
-        {last ? <MonsterView recipe={last.r} react hello className={css.mon} label="최근 괴물" /> : <Actor who="monster" play="wave" className={css.heroClay} />}
+        {last && drawable ? <MonsterView recipe={last.r} react hello className={css.mon} label="최근 괴물" /> : <Actor who="monster" play="wave" className={css.heroClay} />}
       </div>
       <div className={css.doors}>
-        <Tap className={css.door + ' ' + css.d1} onTap={() => onOpen('free')}><Pic e="🧪" className={css.doorPic} /><span>마음대로 만들기</span></Tap>
-        <Tap className={css.door + ' ' + css.d2} onTap={() => onOpen('orders')}><Actor who="chick" onTap="none" mouth={false} className={css.doorPic} /><span>손님 주문</span></Tap>
+        {net === 'empty' && <p className={css.netNote}>괴물 그림을 아직 못 받았어요. 인터넷이 될 때 한 번 열어 주세요.</p>}
+        <Tap className={css.door + ' ' + css.d1} onTap={() => open('free')}><Pic e="🧪" className={css.doorPic} /><span>마음대로 만들기</span></Tap>
+        <Tap className={css.door + ' ' + css.d2} onTap={() => open('orders')}><Actor who="chick" onTap="none" mouth={false} className={css.doorPic} /><span>손님 주문</span></Tap>
         <Tap className={css.door + ' ' + css.d3} onTap={() => onOpen('album')}><Pic e="📖" className={css.doorPic} /><span>내 괴물들</span></Tap>
       </div>
     </div>

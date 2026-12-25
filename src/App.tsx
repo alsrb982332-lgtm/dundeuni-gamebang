@@ -52,7 +52,7 @@ function VoiceSync() {
 }
 
 /* 개발용 점검 페이지 (/dev/monsters · /dev/worlds · /dev/stickers) — npm run dev 에서만, 배포 빌드에서는 빠짐 */
-const DevPages = import.meta.env.DEV ? lazy(() => import('./dev/DevPages')) : null
+const DevPages = import.meta.env.DEV || import.meta.env.MODE === 'check' /* npm run check:monster 용 빌드 (배포본에는 안 들어감) */ ? lazy(() => import('./dev/DevPages')) : null
 
 export default function App() {
   /* 18차: 예전 주소(방이 없는 입구) = 방 고르기만 */

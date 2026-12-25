@@ -9,9 +9,10 @@ import { SceneView } from '../games/sangsang-dohwaji/Canvas'
 import { StickerArt } from '../games/sangsang-dohwaji/StickerArt'
 
 const LabPages = lazy(() => import('./LabPages'))
+const ActPage = lazy(() => import('./ActPage'))
 /* 개발용 점검 페이지 (npm run dev 에서만 — 배포 빌드에는 들어가지 않음)
    /dev/monsters  괴물이 어색하지 않게 붙는지 (부품마다 한 번 이상 나오는 견본 40마리)
-   /dev/lab       16차 형 방 괴물 — 무작위 100마리 · /dev/lab-<몸> 그 몸에 모든 부품
+   /dev/lab       16차 형 방 괴물 — 무작위 100마리 · /dev/lab-<몸> 그 몸에 모든 부품 · /dev/lab-act-<놀이> 만든 뒤 놀이 하나
    /dev/worlds    상상도화지 나라 72가지
    /dev/stickers  스티커 전체 */
 const wrap = { position: 'absolute', inset: 0, overflow: 'auto', padding: 16, touchAction: 'pan-y', background: '#fff' } as const
@@ -35,6 +36,7 @@ function sampleScene(): Scene {
 
 export default function DevPages() {
   const { page } = useParams()
+  if (page?.startsWith('lab-act-')) return <Suspense fallback={null}><ActPage act={page.slice(8)} /></Suspense>
   if (page?.startsWith('lab')) return <Suspense fallback={null}><LabPages body={page.slice(4)} /></Suspense>
   if (page === 'scene') return <div style={wrap}><SceneView scene={sampleScene()} ctx={{}} moving /></div>
   if (page === 'deco') return (

@@ -4,6 +4,7 @@ import * as R from './recipe'
 import * as O from './orders'
 import * as A from './after'
 import { allLines } from './lines'
+import { limitOf } from './offline'
 import { addMonster, ALBUM_MAX, labStore, moveOldDex, pickGift, recipeOfSent, sentName, trimAlbum, type Mon } from './store'
 import { monsterStore } from '../monster-maker/progress'
 import { parseId, comboId, allCombos } from '../monster-maker/logic'
@@ -130,6 +131,25 @@ describe('만든 뒤 한 가지', () => {
     }
     expect(A.joinJamo('ㅂ', 'ㅗ')).toBe('보')
   })
+})
+
+it('비행기 모드: 받아 둔 그림만으로 주문이 모두 풀림', () => {
+  const rnd = rng(33)
+  expect(limitOf(new Set())).toBeNull()
+  for (let k = 0; k < 20; k++) {
+    /* 파랑은 거의 다, 빨강은 다, 노랑은 반만 받아 둔 상태 */
+    const have = new Set([...R.filesOfColor('red'), ...R.filesOfColor('blue').filter(() => rnd() > 0.03), ...R.filesOfColor('yellow').filter(() => rnd() > 0.5)])
+    const o = limitOf(have)!
+    expect(o.color).toContain('red'); expect(o.color).not.toContain('yellow')
+    for (let i = 0; i < 40; i++) {
+      const s = R.randomRecipe(o, rnd), ord = O.makeOrder(((i % 4) + 1) as 1 | 2 | 3 | 4, s, o, O.randPick(rnd), rnd), done = O.solve(s, ord, o)
+      expect(done).toBeTruthy()
+      for (const r of [s, done!]) for (const f of R.filesOf(r)) expect(have.has(f), f).toBe(true)
+    }
+    /* 한 색뿐이고 몇 개만 받은 때 */
+    const few = limitOf(new Set(R.filesOfColor('green').filter(() => rnd() > 0.3)))
+    if (few) for (let i = 0; i < 20; i++) { const s = R.randomRecipe(few, rnd), ord = O.makeOrder(4, s, few, O.randPick(rnd), rnd); expect(O.solve(s, ord, few)).toBeTruthy(); A.clueSet(few, rnd); A.turnSet(few, 3, rnd) }
+  }
 })
 
 it('말 조각은 모두 만들 목록에 있음', () => {

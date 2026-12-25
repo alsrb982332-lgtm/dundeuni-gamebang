@@ -1,3 +1,4 @@
+/* effects-ok-file: 화면만 넘김 — 축하는 Show 의 useComplete 가 함 */
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Tap } from '../../shared/Tap'
 import { ListenButton } from '../../shared/ListenButton'
@@ -12,6 +13,7 @@ import { loadLook, loadPart } from './draw'
 import { filesOfColor, mixOf, nameSay, PAINTS, partOf, randomRecipe, SLOTS, SLOT_NAME, type Recipe, type Slot } from './recipe'
 import { allFit, answers, fits, orderText, slotsOf, solve, type Order } from './orders'
 import { gain, labStore, owned } from './store'
+import { nowLimit } from './offline'
 import css from './lab.module.css'
 
 /* C: 만드는 화면 — 처음부터 다 된 괴물이 서 있고, 몸을 직접 누르거나 아래 그림 버튼으로 부위를 골라 바꿈
@@ -147,7 +149,7 @@ export function Maker({ start, order, ask, onDone, children }: Props) {
     setBusy(true); stopVoice(); onDone(r, miss.current)
   }
 
-  const cards = few && !mix ? few : [...own[slot], ...(slot === 'color' && own.color.length < 8 ? [MIX] : [])]
+  const cards = few && !mix ? few : [...own[slot], ...(slot === 'color' && !nowLimit() && own.color.length < 8 ? [MIX] : [])]
   const pages = Math.ceil(cards.length / 4), pg = Math.min(page, pages - 1)
   return (
     <div className={css.make}>

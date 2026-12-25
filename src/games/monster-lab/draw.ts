@@ -1,4 +1,5 @@
 import { CLAY } from '../../shared/art/clay'
+import { noteFail } from './offline'
 import { fileOf, filesOf, layers, partOf, recipeId, SPRITES, UNIT, VIEW, type Recipe, type Slot } from './recipe'
 
 /* 괴물 그리기 — 캔버스 하나에 부품 그림을 겹쳐 찍기만 함 (16_조합예시.html 의 draw 를 옮김. 필터·부품마다 DOM 없음)
@@ -15,7 +16,7 @@ export function loadPart(file: string): Img {
   const e: Img = { im, ok: false, at: Date.now(), p: Promise.resolve(false) }
   e.p = new Promise<boolean>((res) => {
     im.onload = () => { const ok = () => { e.ok = true; res(true) }; if (typeof im.decode === 'function') im.decode().then(ok, ok); else ok() }
-    im.onerror = () => { imgs.delete(file); res(false) }
+    im.onerror = () => { imgs.delete(file); noteFail(); res(false) }
   })
   im.src = partURL(file)
   imgs.set(file, e)
