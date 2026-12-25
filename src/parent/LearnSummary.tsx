@@ -2,7 +2,8 @@ import { Tap } from '../shared/Tap'
 import { todayKey } from '../shared/storage'
 import { currentStage, dueWords, learnStore, STAGE_TABLE } from '../shared/learnWords'
 import { kidConfig } from '../shared/kidConfig'
-import { AREA_NAME, AREAS, areaStage, learnState, placed, setParentStage } from '../shared/learn/engine'
+import { AREA_NAME, AREAS, areaStage, currentSkills, learnState, placed, setParentStage, skillById, weekSummary } from '../shared/learn/engine'
+import TIPS from './tips.json'
 
 /* 23차 (형 방 수정의뢰서 8장): 부모 화면 「배움 기록」 — 오늘 한 것 · 잘한 것 · 자주 틀린 낱말 · 학습 단계 */
 const SRC: Record<string, string> = { dohwaji: '상상도화지', alpha: '알파벳 몬스터', storybook: '동화책' }
@@ -18,6 +19,10 @@ export function LearnSummary() {
   const due = dueWords(day)
   const stage = currentStage()
   const row = STAGE_TABLE.find((s) => s.stage === stage)
+  const weekAgo = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10)
+  const tipArea = AREAS[new Date().getDate() % AREAS.length]
+  const tipSkill = currentSkills(tipArea, ls)[0] ?? currentSkills('ko', ls)[0]
+  const tip = tipSkill ? (TIPS.tips as Record<string, string>)[tipSkill.id] : undefined
   return (
     <div className="stack">
       <p className="note">오늘 만난 영어 낱말 {today.length}개 (새 낱말 {fresh.length}/{kidConfig().learn.newWordsPerDay}) · 모은 낱말 모두 {all.length}개</p>
@@ -26,16 +31,25 @@ export function LearnSummary() {
       {missed.length > 0 && <p className="note">🔁 자주 헷갈린 낱말: {missed.map(([w, x]) => `${w}(${x.miss})`).join(', ')}</p>}
       {due.length > 0 && <p className="note">📅 오늘 다시 볼 낱말 (틀린 다음 날·3일·7일): {due.join(', ')}</p>}
       <p className="note">학습 단계 — 영역마다 따로 (「자동」은 시작 놀이와 해낸 정도로 정해짐, 개월 수는 대략): {row && `${row.age}`}</p>
-      {AREAS.map((a) => (
+      {/* 13차 G: 오늘 집에서 한마디 (지금 배우는 기술에서, 날마다 다른 영역) */}
+      {tip && <p className="note" style={{ background: '#FFF6DC', padding: '10px 14px', borderRadius: 14 }}>💬 <b>오늘 집에서 이렇게 말해 보세요</b> — {tip}</p>}
+      {AREAS.map((a) => {
+        const w = weekSummary(a)
+        const fresh = (w.newDone.length ? w.newDone : w.learning).slice(0, 3)
+        const again = [...new Set(Object.values(ls.items).filter((it) => it.miss > 0 && skillById(it.skill)?.area === a && (it.due || it.last >= weekAgo)).map((it) => skillById(it.skill)!.name))].slice(0, 3)
+        return (
         <div key={a} className="stack">
           <p className="note"><b>{AREA_NAME[a]}</b> 지금 {areaStage(a, ls)}단계{ls.parent[a] ? ' (어른이 정함)' : placed(a, ls) ? ' (자동)' : ' (시작 놀이 전 — 기본값)'}</p>
+          <p className="note">{w.newDone.length ? '🌱 이번 주 새로 해낸 것' : '🌱 지금 배우는 것'}: {fresh.join(' · ') || '아직 없어요'}</p>
+          <p className="note">🔁 다시 볼 것: {again.join(' · ') || '없어요'}</p>
           <div className="seg">
             {([0, 1, 2, 3, 4] as const).map((s) => (
               <Tap key={s} aria-pressed={ls.parent[a] === s} onTap={() => setParentStage(a, s)}>{s === 0 ? '자동' : `${s}단계`}</Tap>
             ))}
           </div>
         </div>
-      ))}
+        )
+      })}
     </div>
   )
 }
