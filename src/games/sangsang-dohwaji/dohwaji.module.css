@@ -274,3 +274,25 @@
   .wallPic { width: min(30vw, 46vh * 1.6, 380px) }
 }
 @keyframes stripInSide { from { opacity: 0; transform: translateX(16px) } }
+
+/* 23차 (형 방 요청 11): 움직이기 모드가 아니면 스티커 자체 움직임 멈춤 (붙일 때 반짝임은 그대로) */
+.still [class] { animation-play-state: paused }
+.still .hl, .still .hl * { animation-play-state: running }
+
+/* 23차 (형 방 요청 11): 꽉 참 · 영어 미션 · 단어 앨범 */
+.fullGlow { background: #FFF3C4; box-shadow: var(--sh-2), 0 0 0 6px #FFCB2F, 0 0 26px 8px rgba(255, 203, 47, .7) }
+.topBtn.on { background: #FFF3C4; box-shadow: var(--sh-2), inset 0 0 0 4px #FFCB2F }
+.missionBubble { padding: 6px; gap: 6px; max-width: 86%; z-index: 2 }
+.missionMain { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; background: none; border: 0; padding: 4px 8px; text-align: left; min-height: 96px }
+.missionEn { font-family: 'Jua', system-ui, sans-serif; font-size: clamp(20px, 2.6vw, 28px); color: #2E3350; line-height: 1.2 }
+.missionRel { align-self: center; font-size: 34px; font-weight: normal; color: #6A3FB5 }
+.missionX { width: 64px; height: 64px; min-height: 64px; border-radius: 50%; background: #F1F0F7; font-size: 26px; color: #6b6880; flex: 0 0 auto }
+.album { position: fixed; inset: 0; z-index: 30; background: rgba(250, 248, 240, .98); display: flex; flex-direction: column; padding: calc(16px + env(safe-area-inset-top, 0px)) 18px 18px calc(var(--home-space, 80px) + 10px) }
+.albumHead { display: flex; align-items: center; justify-content: space-between; font-family: 'Jua', system-ui, sans-serif; font-size: 34px; color: #2E3350; margin-bottom: 12px }
+.albumHead small { font-size: 24px; color: #8a86a0; margin-left: 8px }
+.albumGrid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; align-content: start }
+.albumCard { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 26px; background: #fff; box-shadow: var(--sh-2); min-height: 150px }
+.albumCard svg { width: 96px; height: 96px }
+.albumCard b { font-family: 'Jua', system-ui, sans-serif; font-weight: normal; font-size: 26px; color: #6A3FB5 }
+.albumCard small { font-size: 18px; color: #6b6880 }
+.albumEmpty { font-size: 26px; color: #6b6880; text-align: center; margin-top: 20vh }

@@ -202,6 +202,23 @@ async function extraLines(load) {
   for (const th of SB.THEMES) for (const w of th.words) out.push([w.en[0].toUpperCase() + w.en.slice(1) + '!', 'en-US'])
   const MI = await load('/src/games/maeum-ilgi/logic.ts')
   for (const t of MI.voiceTexts()) out.push([t, 'ko-KR'])
+  /* 2026-12-25: 상상도화지 영어 (톡톡 단어·세어 보기·내 그림 이야기·미션) */
+  {
+    const DE = await load('/src/games/sangsang-dohwaji/english.ts')
+    const ST = JSON.parse(fs.readFileSync('src/games/sangsang-dohwaji/data/stickers.json', 'utf8'))
+    const fillName = (t) => t.replace('{형}', '형').replace('{동생}', '동생')
+    const nm = (id) => fillName(ST.stickers.find((x) => x.id === id)?.name ?? '')
+    for (const st of ST.stickers) {
+      const w = DE.enOf(st.id)
+      if (!w) continue
+      out.push([w + ',', 'en-US']); KO(fillName(st.name) + '!')
+      out.push(['I see ' + DE.article(w) + '.', 'en-US'])
+      for (let n = 2; n <= 5; n++) { const cl = DE.countLines(st.id, n); if (cl) { out.push([cl[0], 'en-US']); out.push([cl[1], 'en-US']) } }
+    }
+    const jo = (w, t) => { const c = w.charCodeAt(w.length - 1) - 0xac00; const has = c >= 0 && c <= 11171 && c % 28 > 0; const P = { 을: ['을', '를'], 이: ['이', '가'] }[t]; return w + (P ? (has ? P[0] : P[1]) : t) }
+    for (const ms of DE.MISSIONS) { out.push([DE.missionEn(ms), 'en-US']); KO(DE.missionKo(ms, nm, jo)) }
+    out.push(['Great job!', 'en-US']); KO('잘했어!')
+  }
   /* 2026-12-25: 마음일기 단계별 녹화 (셋·둘·하나는 낱말 파일 있음) */
   for (const t of ['오늘 하루 기분이 어땠어? 골라 줄래?', '잘 나왔는지 볼까?', '좋아! 다시 해 보자!', '셋!', '둘!', '하나!']) KO(t)
   /* 19차 (2026-12-21): 빈칸({count}·{색}·{누구}·{L}·{때})이 있는 등록 문장 — 놀 때 채우는 값으로 모두 */

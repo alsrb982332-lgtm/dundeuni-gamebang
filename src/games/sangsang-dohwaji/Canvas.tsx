@@ -1,7 +1,8 @@
-import { forwardRef, memo, useRef, useState, type CSSProperties, type PointerEvent as RPE, type ReactNode, type SVGProps } from 'react'
+import { forwardRef, memo, useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPE, type ReactNode, type SVGProps } from 'react'
 import { addPoint, depthSort, eraseAt, H, SIZES, specialOf, stickerById, W, type Ink, type Placed, type Scene } from './logic'
 import { AmbientFx, Background, SpecialFx, WeatherFx, WorldDefs } from './WorldArt'
 import { StickerArt, type ArtCtx } from './StickerArt'
+import { kidConfig } from '../../shared/kidConfig'
 import css from './dohwaji.module.css'
 
 /* 도화지: 1600 × 1000 논리 좌표를 화면 크기에 맞춰 확대·축소 (기기가 달라도 그림이 같게 보임)
@@ -24,11 +25,47 @@ const linePath = (p: number[]) => {
   return d
 }
 
+/* 23차 (형 방 요청 11): 손으로 그린 선을 한 장의 그림(PNG)으로 합쳐서 그림 — 선이 많아져도 도화지가 무거워지지 않게
+   (지우개·되돌리기는 선 데이터 그대로 쓰고, 화면에만 한 장으로 그림. 그리는 동안의 선은 따로 SVG) */
+const RAINBOW = ['#F26B6B', '#F7A541', '#F2D43C', '#5FC46B', '#4F94E8', '#9A6AE0']
+const inkCache = new WeakMap<Ink[], string>()
+function rasterLines(ink: Ink[]): string {
+  const hit = inkCache.get(ink)
+  if (hit !== undefined) return hit
+  const cv = document.createElement('canvas')
+  cv.width = W; cv.height = H
+  const g = cv.getContext('2d')
+  if (!g) return ''
+  g.lineCap = 'round'; g.lineJoin = 'round'; g.globalAlpha = 0.92
+  const rb = g.createLinearGradient(0, 0, W, 0)
+  RAINBOW.forEach((col, i) => rb.addColorStop(i / (RAINBOW.length - 1), col))
+  for (const k of ink) {
+    if (k.t !== 'line' || k.p.length < 2) continue
+    g.strokeStyle = k.c === 'rainbow' ? rb : k.c
+    g.lineWidth = INK_W[k.w]
+    g.beginPath(); g.moveTo(k.p[0], k.p[1])
+    if (k.p.length === 2) g.lineTo(k.p[0] + 0.1, k.p[1])
+    for (let i = 2; i < k.p.length; i += 2) g.lineTo(k.p[i], k.p[i + 1])
+    g.stroke()
+  }
+  const url = cv.toDataURL('image/png')
+  inkCache.set(ink, url)
+  return url
+}
 export const InkLayer = memo(function InkLayer({ ink }: { ink: Ink[] }) {
+  const merge = kidConfig().dohwaji.mergeInk && ink.some((k) => k.t === 'line')
+  const [img, setImg] = useState<{ ink: Ink[]; url: string } | null>(null)
+  useEffect(() => {
+    if (!merge) return
+    const id = requestAnimationFrame(() => setImg({ ink, url: rasterLines(ink) }))
+    return () => cancelAnimationFrame(id)
+  }, [ink, merge])
+  const ready = merge && img?.ink === ink && !!img.url
   return (
     <g>
+      {ready && <image href={img.url} x="0" y="0" width={W} height={H} />}
       {ink.map((k, i) => k.t === 'line'
-        ? <path key={i} d={linePath(k.p)} fill="none" stroke={k.c === 'rainbow' ? 'url(#dhRainbow)' : k.c} strokeWidth={INK_W[k.w]} strokeLinecap="round" strokeLinejoin="round" opacity=".92" />
+        ? (ready ? null : <path key={i} d={linePath(k.p)} fill="none" stroke={k.c === 'rainbow' ? 'url(#dhRainbow)' : k.c} strokeWidth={INK_W[k.w]} strokeLinecap="round" strokeLinejoin="round" opacity=".92" />)
         : <path key={i} d={STAMPS[k.k] ?? STAMPS.star} transform={`translate(${k.x} ${k.y}) scale(1.6)`} fill={k.c === 'rainbow' ? '#F7A541' : k.c} stroke="#3B3651" strokeWidth="2.5" strokeLinejoin="round" />)}
     </g>
   )
@@ -75,7 +112,7 @@ export const SceneView = forwardRef<SVGSVGElement, {
       <AmbientFx w={w} special={sp?.fx ?? null} weather={scene.weather} layer="back" />
       <InkLayer ink={scene.ink} />
       {live}
-      <StickerLayer list={scene.stickers} ctx={full} moving={moving} sel={sel} hl={hl} names={names} />
+      <g className={!moving && kidConfig().dohwaji.pauseIdle ? css.still : undefined}><StickerLayer list={scene.stickers} ctx={full} moving={moving} sel={sel} hl={hl} names={names} /></g>
       <AmbientFx w={w} special={sp?.fx ?? null} weather={scene.weather} layer="front" />
       <WeatherFx weather={scene.weather} w={w} />
     </svg>

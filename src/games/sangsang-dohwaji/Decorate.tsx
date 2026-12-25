@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPE } from 'react'
 import { Tap } from '../../shared/Tap'
 import { Dundeuni } from '../../shared/Dundeuni'
-import { josa, say } from '../../shared/useVoice'
+import { josa, say, speakParts, stopVoice } from '../../shared/useVoice'
+import { kidConfig } from '../../shared/kidConfig'
+import { learnStore, seeWord } from '../../shared/learnWords'
+import { cap, countLines, enOf, EN, MISSIONS, missionDone, missionEn, missionKo, REL_ICON, storyLines, type Mission } from './english'
 import { playSfx, sfx } from '../../shared/sfx'
 import { celebrate } from '../../shared/fx'
 import { useAlive } from '../../shared/useAlive'
@@ -45,6 +48,33 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, mons
   const [clearArmed, setClearArmed] = useState(false)
   const [drag, setDrag] = useState<{ def: StickerDef; m?: SentMonster; x: number; y: number } | null>(null)
   const boardBox = useRef<HTMLDivElement>(null)
+  /* 23차 (형 방 요청 11): 꽉 참 · 영어 */
+  const DC = kidConfig().dohwaji
+  const ENG = DC.english
+  const maxItems = Math.min(MAX_STICKERS, DC.maxItems)
+  const [fullGlow, setFullGlow] = useState(false)
+  const [mission, setMission] = useState<Mission | null>(null)
+  const [album, setAlbum] = useState(false)
+  const storyOn = useRef(false)
+  const nameOf = (id: string) => names[id] ?? stickerById(id)?.name ?? ''
+  /** 톡톡 단어: 「cat, 고양이!」 (오늘 새 낱말 자리가 없으면 아는 낱말만) */
+  const sayWord = (id: string, ko: string) => {
+    const w = enOf(id)
+    if (!ENG || !w || !seeWord(w, 'dohwaji')) return false
+    /* 가족 스티커는 실제 이름 대신 {형}{동생} 그대로 → 목소리는 「형」「동생」 (실명은 글자로만) */
+    const k = id.startsWith('fam-') ? stickerById(id)?.name ?? ko : ko
+    void speakParts([[w + ',', 'en-US'], [k + '!', 'ko-KR']], 'sangsang-dohwaji')
+    return true
+  }
+  const sayMission = (ms: Mission) => void speakParts([[missionEn(ms), 'en-US'], [missionKo(ms, nameOf, josa), 'ko-KR']], 'sangsang-dohwaji')
+  const newMission = () => {
+    const ok = MISSIONS.filter((ms) => [ms.m, ms.a].every((id) => !id || drawerList(stickerById(id)?.drawer ?? '', mode, off).some((d) => d.id === id)) && !missionDone(ms, scene))
+    if (!ok.length) return
+    const ms = ok[Math.floor(Math.random() * ok.length)]
+    if (ms.a && !scene.stickers.some((x) => x.id === ms.a)) { const def = stickerById(ms.a); if (def) add(def, undefined, undefined, true) }
+    setMission(ms); setDrawer(stickerById(ms.m)?.drawer ?? drawer); setTool('hand'); if (moving) setMoving(false)
+    sayMission(ms)
+  }
 
   const drawers = STICKER_DATA.drawers.filter((d) => rules.drawers.includes(d.id) && !drawersOff.includes(d.id) && (d.id !== 'monster' || monsters.length) && (d.id !== 'myfish' || myFish.length))
 
@@ -54,6 +84,11 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, mons
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const commit = (next: Scene) => { setHist((h) => pushUndo(h, scene)); setScene(next) }
+  useEffect(() => {
+    if (!mission || !missionDone(mission, scene)) return
+    setMission(null); celebrate('stars', { big: false })
+    void speakParts([['Great job!', 'en-US'], ['잘했어!', 'ko-KR']], 'sangsang-dohwaji')
+  }, [scene]) // eslint-disable-line react-hooks/exhaustive-deps
   const undo = () => {
     if (!hist.length) return sfx.hmm()
     setScene(hist[hist.length - 1]); setHist((h) => h.slice(0, -1)); setSel(null); sfx.whoosh(); void say('dh_undo')
@@ -86,8 +121,12 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, mons
   }
 
   /* 스티커 붙이기: at 이 없으면 자동 자리 잡기 (탭), 있으면 놓은 곳 (끌기) */
-  const add = (def: StickerDef, m?: SentMonster, at?: { x: number; y: number }) => {
-    if (scene.stickers.filter((s) => !stickerById(s.id)?.hidden).length >= MAX_STICKERS) { sfx.hmm(); void say('dh_full'); return }
+  const add = (def: StickerDef, m?: SentMonster, at?: { x: number; y: number }, quiet = false) => {
+    if (scene.stickers.filter((s) => !stickerById(s.id)?.hidden).length >= maxItems) {
+      sfx.hmm()
+      if (DC.maxItems < MAX_STICKERS) { void say('dh_full2'); setFullGlow(true); setTimeout(() => alive() && setFullGlow(false), 4000) } else void say('dh_full')
+      return
+    }
     let u = nextU(scene)
     const list: Placed[] = [...scene.stickers]
     let pos: { x: number; y: number }
@@ -109,6 +148,11 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, mons
     sfx.boing()
     const name = m ? monsterName(m.id) : names[def.id] ?? def.name
     const joke = at ? placeJoke(def, at.y, scene.world) : null
+    if (quiet) return
+    const same = list.filter((s) => s.id === def.id).length
+    const cl = ENG && !m ? countLines(def.id, same) : null
+    if (cl && seeWord(enOf(def.id), 'dohwaji')) { void speakParts([[cl[0], 'en-US'], [cl[1], 'en-US']], 'sangsang-dohwaji'); checkAsk(def.id); return }
+    if (!m && !joke && sayWord(def.id, name)) { checkAsk(def.id); return }
     if (joke === 'sky-car') void say('dh_sky_car')
     else if (def.siren) void say('dh_add', { text: `${name} 출동!` })
     else if (def.drawer === 'animal' || def.person || m) void say('dh_add', { text: `${josa(name, '이')} 왔어!` })
@@ -210,7 +254,16 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, mons
         <Tap className={css.topBtn} aria-label="나라 바꾸기" onTap={() => { sfx.pop(); setPanel(panel === 'world' ? 'none' : 'world') }}>🌍</Tap>
         {rules.weather && <Tap className={css.topBtn} aria-label="날씨" onTap={() => { sfx.pop(); setPanel(panel === 'weather' ? 'none' : 'weather') }}>{{ clear: '☀️', rain: '🌧️', snow: '❄️', wind: '🌬️', rainbow: '🌈' }[scene.weather]}</Tap>}
         <Tap className={css.topBtn + ' ' + css.moveBtn + (moving ? ' ' + css.on : '')} aria-label="움직여라" onTap={toggleMove}>{moving ? '⏸️' : '▶️'}</Tap>
-        <Tap className={'big-btn ' + css.doneBtn} onTap={() => { setMoving(false); onDone(scene) }}>다 그렸어!</Tap>
+        {ENG && <Tap className={css.topBtn + (mission ? ' ' + css.on : '')} aria-label="영어 미션" onTap={() => { sfx.pop(); if (mission) sayMission(mission); else newMission() }}>🎯</Tap>}
+        {ENG && <Tap className={css.topBtn} aria-label="단어 앨범" onTap={() => { sfx.pop(); setAlbum(true) }}>📒</Tap>}
+        <Tap className={'big-btn ' + css.doneBtn} onTap={() => {
+          setMoving(false)
+          /* 내 그림 이야기: 「I see a cat. I see a tree.」 들려준 뒤 (한 번 더 누르면 바로) */
+          const lines = ENG && !storyOn.current ? storyLines(scene) : []
+          if (!lines.length) { stopVoice(); onDone(scene); return }
+          storyOn.current = true
+          void speakParts(lines.map((t) => [t, 'en-US'] as [string, string]), 'sangsang-dohwaji')?.then(() => { if (alive() && storyOn.current) onDone(scene) })
+        }}>다 그렸어!</Tap>
       </div>
 
       {panel === 'weather' && (
@@ -223,7 +276,7 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, mons
 
       <div className={css.boardBox} ref={boardBox}>
         <Board scene={scene} ctx={ctx} names={names} tool={tool} color={color} width={width} stamp={stamp}
-          canDrag={rules.drag} moving={moving} sel={sel} hl={hl} onSel={(u) => { if (u != null) sfx.pop(); setSel(u) }}
+          canDrag={rules.drag} moving={moving} sel={sel} hl={hl} onSel={(u) => { if (u != null) { sfx.pop(); const p = scene.stickers.find((x) => x.u === u); if (p && !p.m && u !== sel) sayWord(p.id, nameOf(p.id)) } setSel(u) }}
           onTapSticker={moving ? tapMoving : undefined}
           onCommit={(n) => { commit(n); if (tool === 'crayon') sfx.crayon(); if (tool === 'stamp') sfx.stamp() }}
           onDropSticker={(u, x, y) => {
@@ -242,6 +295,18 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, mons
             <span className={css.askDots}>{asks.map((_, i) => <i key={i} className={i < ask ? css.on : ''} />)}</span>
           </Tap>
         )}
+        {mission && !showAsk && (
+          <div className={css.askBubble + ' ' + css.missionBubble}>
+            <Tap className={css.missionMain} aria-label="미션 다시 듣기" onTap={() => sayMission(mission)}>
+              <span className={css.missionEn} lang="en">🎯 {missionEn(mission)}</span>
+              <span className={css.askPics}>
+                <svg viewBox="-30 -20 260 230"><StickerArt id={mission.m} ctx={cardCtx} /></svg>
+                {mission.n ? <b className={css.missionRel}>× {mission.n}</b> : <><b className={css.missionRel}>{REL_ICON[mission.r!]}</b><svg viewBox="-30 -20 260 230"><StickerArt id={mission.a!} ctx={cardCtx} /></svg></>}
+              </span>
+            </Tap>
+            <Tap className={css.missionX} aria-label="미션 그만" onTap={() => { stopVoice(); setMission(null) }}>✖</Tap>
+          </div>
+        )}
         {finale === 'ribbon' && (
           <Tap className={css.ribbon} aria-label="리본 자르기" onTap={() => { sfx.click(); finish(project!) }}>
             <span>🎀</span><span className={css.scissors}>✂️</span>
@@ -254,7 +319,7 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, mons
           <Tap key={t} className={css.tool + (tool === t && !moving ? ' ' + css.toolOn : '')} aria-label={nm} onTap={() => pickTool(t)}>{ic}</Tap>
         ))}
         <Tap className={css.tool + ' ' + css.undo} aria-label="되돌리기" onTap={undo}>↶</Tap>
-        <Tap className={css.tool + (clearArmed ? ' ' + css.armed : '')} aria-label="새 도화지" onTap={clearAll}>🧹</Tap>
+        <Tap className={css.tool + (clearArmed ? ' ' + css.armed : '') + (fullGlow ? ' ' + css.fullGlow : '')} aria-label="새 도화지" onTap={clearAll}>🧹</Tap>
       </div>
 
       {(tool === 'crayon' || tool === 'stamp') && !moving && (
@@ -295,6 +360,7 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, mons
       </div>
 
       {drag && <span className={css.dragGhost} style={{ left: drag.x, top: drag.y }}><svg viewBox="-30 -20 260 230"><StickerArt id={drag.m ? 'monster' : drag.def.id} ctx={drag.m ? { ...cardCtx, monster: drag.m } : cardCtx} /></svg></span>}
+      {album && <Album ctx={cardCtx} nameOf={nameOf} onClose={() => { stopVoice(); setAlbum(false) }} />}
       {panel === 'world' && <WorldPicker overlay value={scene.world} mode={mode} level={level} onPick={setWorld} onClose={() => setPanel('none')} scene={scene} ctx={ctx} />}
     </div>
   )
@@ -313,6 +379,27 @@ function SelButtons({ p, resize, onEdit }: { p: Placed; resize: boolean; onEdit:
       {resize && <Tap className={css.selBtn} aria-label="작게" disabled={p.s <= 0} onTap={() => { sfx.pop(); onEdit((s) => ({ ...s, s: Math.max(0, s.s - 1) as 0 | 1 | 2 })) }}>➖</Tap>}
       {resize && <Tap className={css.selBtn} aria-label="뒤집기" onTap={() => { sfx.whoosh(); onEdit((s) => ({ ...s, f: !s.f })) }}>↔️</Tap>}
       <Tap className={css.selBtn} aria-label="버리기" onTap={() => { sfx.whoosh(); onEdit(() => null) }}>🗑️</Tap>
+    </div>
+  )
+}
+
+/* 23차: 단어 앨범 — 상상도화지에서 만난 영어 낱말 카드 (누르면 「cat, 고양이!」) */
+const ID_OF: Record<string, string> = Object.fromEntries(Object.entries(EN).reverse().map(([id, w]) => [w, id]))
+function Album({ ctx, nameOf, onClose }: { ctx: ArtCtx; nameOf: (id: string) => string; onClose: () => void }) {
+  const words = Object.entries(learnStore.get().words).filter(([w, r]) => r.src.includes('dohwaji') && ID_OF[w]).sort((a, b) => a[1].first.localeCompare(b[1].first))
+  return (
+    <div className={css.album}>
+      <div className={css.albumHead}><b>📒 단어 앨범 <small>{words.length}</small></b><Tap className={css.topBtn} aria-label="닫기" onTap={onClose}>✖</Tap></div>
+      {words.length === 0 ? <p className={css.albumEmpty}>그림을 붙이면 영어 낱말 카드가 여기에 모여요!</p> : (
+        <div className={css.albumGrid}>
+          {words.map(([w]) => (
+            <Tap key={w} className={css.albumCard} aria-label={w} onTap={() => void speakParts([[w + ',', 'en-US'], [(ID_OF[w].startsWith('fam-') ? stickerById(ID_OF[w])?.name ?? '' : nameOf(ID_OF[w])) + '!', 'ko-KR']], 'sangsang-dohwaji')}>
+              <svg viewBox="-30 -20 260 230"><StickerArt id={ID_OF[w]} ctx={ctx} /></svg>
+              <b lang="en">{cap(w)}</b><small>{nameOf(ID_OF[w])}</small>
+            </Tap>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

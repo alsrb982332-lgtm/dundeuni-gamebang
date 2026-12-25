@@ -54,12 +54,27 @@ export type DiaryCfg = {
   /** 남은 공간이 이것보다 적으면 부모 화면에 알림 (GB) */
   lowSpaceGB: number
 }
+/** 상상도화지 (요청 11) */
+export type DohwajiCfg = {
+  /** 도화지에 올릴 수 있는 그림 수 (실기기에서 버벅이지 않는 수로 조정) */
+  maxItems: number
+  /** 손으로 그린 선을 한 장의 그림으로 합쳐 그리기 */
+  mergeInk: boolean
+  /** 움직이기 모드가 아닐 때 스티커 자체 움직임 멈춤 */
+  pauseIdle: boolean
+  /** 영어 배우기 (톡톡 단어·미션·세어 보기·내 그림 이야기·단어 앨범) */
+  english: boolean
+}
+/** 하루 새 영어 낱말 수 (요청 12 — 여러 놀이에서 다시 나오게) */
+export type LearnCfg = { newWordsPerDay: number }
 export type KidConfig = {
   /** 학습 단계 (8장 커리큘럼: 1~4) */
   stage: 1 | 2 | 3 | 4
   trace: { name: NameTraceCfg }
   coach: CoachCfg
   diary: DiaryCfg
+  dohwaji: DohwajiCfg
+  learn: LearnCfg
 }
 
 export const KID_CONFIG: Record<RoomId, KidConfig> = {
@@ -68,12 +83,16 @@ export const KID_CONFIG: Record<RoomId, KidConfig> = {
     trace: { name: { strict: true, startTol: 7, tol: 8, fill: 0.9, look: 3, failDemo: 3, widen: 1.3, layout: 'spec' } },
     coach: { idleMs: 8000, idleMax: 2, removeAt: 2, glowAt: 3 },
     diary: { strict: true, maxSec: 60, silenceMs: 4000, doneAfterMs: 2000, cheerMs: 10000, preMs: 300, tailMs: 500, retakes: 2, lowSpaceGB: 1 },
+    dohwaji: { maxItems: 20, mergeInk: true, pauseIdle: true, english: true },
+    learn: { newWordsPerDay: 4 },
   },
   dong: {
     stage: 1,
     trace: { name: { strict: false, startTol: 16, tol: 12, fill: 0.8, look: 12, failDemo: 3, widen: 1.3, layout: 'old' } },
     coach: { idleMs: 10000, idleMax: 2, removeAt: 2, glowAt: 2 },
     diary: { strict: false, maxSec: 10, silenceMs: 2500, doneAfterMs: 2000, cheerMs: 10000, preMs: 300, tailMs: 500, retakes: 1, lowSpaceGB: 1 },
+    dohwaji: { maxItems: 60, mergeInk: false, pauseIdle: false, english: false },
+    learn: { newWordsPerDay: 3 },
   },
 }
 
