@@ -92,6 +92,17 @@ describe('소리 관리자 (형 방)', () => {
     expect(heard()).toEqual(['g1.mp3', 'p3.mp3'])
     expect(maxPlaying).toBe(1)
   })
+  it('기다리는 안내는 누른 음성에 밀려나지 않음 (안내 먼저)', async () => {
+    await sleep(500)
+    const g = V.sayText('안내 하나.')
+    await sleep(20)
+    void V.sayText('안내 둘.')
+    press(); void V.sayText('지읒!')
+    await g
+    await sleep(800)
+    expect(heard()).toEqual(['g1.mp3', 'g2.mp3', 'p1.mp3'])
+    expect(maxPlaying).toBe(1)
+  })
   it('화면을 나가면(stopVoice) 기다리던 말도 버림', async () => {
     void V.sayText('안내 하나.')
     await sleep(20)
@@ -100,7 +111,7 @@ describe('소리 관리자 (형 방)', () => {
     await sleep(500)
     expect(heard()).toEqual(['g1.mp3'])
   })
-  it('새 안내는 앞 안내를 이어받음 (두 목소리가 동시에 나오지 않음)', async () => {
+  it('말하는 중에 온 안내는 끝난 뒤에 (두 목소리가 동시에 나오지 않음)', async () => {
     await sleep(500) /* 누른 때 기록이 지나가게 */
     void V.sayText('안내 하나.')
     await sleep(30)

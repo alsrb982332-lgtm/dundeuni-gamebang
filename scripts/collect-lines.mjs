@@ -181,6 +181,17 @@ async function extraLines(load) {
   const SB = await load('/src/games/storybook/logic.ts')
   for (const t of SB.voiceTexts()) out.push([t, 'ko-KR'])
   for (const t of Object.values(SB.STEP_ASK)) out.push([t, 'ko-KR']) /* 2026-12-25: 고르기 질문 */
+  /* 23차 (2026-12-25): 따라 쓰기 숫자 심화 — 세는 말 1~50 (「열, 스물, 스물하나 … 스물셋!」)·「이십삼이 더 많아!」 */
+  {
+    const NT = ['', '열', '스물', '서른', '마흔', '쉰'], NO = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉']
+    const SN = (n) => { const d = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'], t = Math.floor(n / 10), o = n % 10; return (t ? (t === 1 ? '' : d[t]) + '십' : '') + d[o] }
+    for (let n = 1; n <= 50; n++) { const w = NT[Math.floor(n / 10)] + NO[n % 10]; KO(w + ','); KO(w + '!'); KO(SN(n) + ','); KO(SN(n) + '!'); KO(SN(n) + (V.hasBatchim(SN(n)) ? '이' : '가') + ' 더 많아!') }
+  }
+  /* 23차: 이름편 — 글자 하나씩 읽기 (이름은 코드에 없음 → 자주 쓰는 한글 2,350자 모두, 이름이 드러나지 않게) */
+  {
+    const dec = new TextDecoder('euc-kr')
+    for (let a = 0xB0; a <= 0xC8; a++) for (let b = 0xA1; b <= 0xFE; b++) { const c = dec.decode(new Uint8Array([a, b])); if (/^[가-힣]$/.test(c)) KO(c) }
+  }
   /* 2026-12-25: 블록 복사본 「누가 더 많을까요? 눌러 보세요.」 (문장 단위로 찾음) */
   for (const t of ['누가 더 많을까요?', '누가 더 적을까요?', '눌러 보세요.']) KO(t)
   for (const th of SB.THEMES) for (const w of th.words) out.push([w.en[0].toUpperCase() + w.en.slice(1) + '!', 'en-US'])

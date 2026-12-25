@@ -420,7 +420,7 @@ export function speakParts(parts: [string, string][], game = ''): Promise<void> 
 }
 /* ======================================================================
    소리 관리자 — 형 방 목소리 규칙 (2026-12-25 수정의뢰서 요청 0 · 숫자는 audioConfig.ts)
-   - 안내 음성(누르지 않았는데 나온 말): 한 번에 하나. 새 안내가 오면 앞 안내를 이어받음. 화면 터치로는 끊기지 않음
+   - 안내 음성(누르지 않았는데 나온 말): 한 번에 하나. 말하는 중에 새 안내가 오면 끝난 뒤에 (기다리는 안내는 마지막 1개, 누른 음성보다 먼저). 터치로는 끊기지 않음
    - 누른 음성(누르고 바로 나온 말 — 스피커·단어 카드·다시 듣기·정답 칭찬): 같은 말이 나오는 중이면 무시,
      다른 말이 나오는 중이면 끝난 뒤에 (대기는 마지막에 누른 1개만)
    - 기기(기계) 목소리는 쓰지 않음. 다음 말은 실제 끝 신호를 받고 0.25초 뒤 (끝 신호가 없으면 파일 길이 + 1초)
@@ -430,7 +430,8 @@ export function speakParts(parts: [string, string][], game = ''): Promise<void> 
    ====================================================================== */
 type Job = { sig: string; run: () => Promise<void>; done: () => void; promise: Promise<void> }
 let cur: Job | null = null
-let pend: Job | null = null
+let pendG: Job | null = null /* 기다리는 안내 음성 */
+let pendP: Job | null = null /* 기다리는 누른 음성 */
 let blocked = false
 let waitingTouch: Job | null = null
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
@@ -459,11 +460,14 @@ function hardStop(fade: boolean, keep = false) {
   finishCurrent = null
   f?.()
   const c = cur
-  const p = pend
+  const g = pendG
+  const p = pendP
   cur = null
-  pend = null
+  pendG = null
+  pendP = null
   waitingTouch = null
   c?.done()
+  g?.done()
   p?.done()
   if (!keep) { dropAfterVoice(); setVoiceActive(false) }
 }
@@ -475,23 +479,25 @@ async function start(job: Job, gap = 0) {
   if (w > 0) await wait(w)
   if (cur !== job) return job.done()
   blocked = false
+  /* 17차와 같이: 말이 시작되면 「와아~!」 같은 환호 목소리는 멈춤 */
+  if (fxClip) { try { fxClip.pause() } catch { /* 무시 */ } fxClip = null }
   try { await job.run() } catch { /* 무시 */ }
   if (cur !== job) return job.done() /* 다른 안내가 이어받았거나 화면을 나감 */
   if (blocked) waitingTouch = mkJob(job.sig, job.run)
   job.done()
-  const next = pend
-  pend = null
+  const next = pendG ?? pendP
+  if (next === pendG) pendG = null; else pendP = null
   if (next) { void start(next, AUDIO.GAP_MS); return }
   cur = null
   setVoiceActive(false)
 }
 function submit(sig: string, run: () => Promise<void>): Promise<void> {
-  if (fromPress()) {
-    if (cur && cur.sig === sig) return cur.promise
-    if (pend && pend.sig === sig) return pend.promise
-    if (cur) { pend?.done(); pend = mkJob(sig, run); return pend.promise }
-  } else if (cur) {
-    hardStop(false, true)
+  /* 같은 말이 나오는 중이거나 기다리는 중이면 또 틀지 않음 */
+  for (const j of [cur, pendG, pendP]) if (j && j.sig === sig) return j.promise
+  if (cur) {
+    const job = mkJob(sig, run)
+    if (fromPress()) { pendP?.done(); pendP = job } else { pendG?.done(); pendG = job }
+    return job.promise
   }
   const job = mkJob(sig, run)
   void start(job)
