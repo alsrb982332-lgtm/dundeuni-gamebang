@@ -1,8 +1,8 @@
 import { forwardRef } from 'react'
 import css from './alpha.module.css'
-import { Cheek, Eye, Gloss } from '../../shared/art/parts'
 
-/* 알파벳 몬스터 「냠냠이」 (오리지널 SVG) — 둥근 연두 몸 + 보라 뿔, 큰 입 (끌어다 놓는 목표가 잘 보이게)
+/* 23차: 얼굴 여드름(몸의 둥근 점 4개 — 새 그림체에서 볼록 공처럼 보이던 것)을 없애고 눈·볼을 예전 모습으로
+   알파벳 몬스터 「냠냠이」 (오리지널 SVG) — 둥근 연두 몸 + 보라 뿔, 큰 입 (끌어다 놓는 목표가 잘 보이게)
    mood: idle 숨쉬기 · hungry 배 문지르기 · open 입 크게 · expect 눈 커지고 침 · chew 냠냠 + 하트 · yuck 퉤 · full 배부름 춤 · clap 박수 · tilt 갸웃
    mouthRef: 입 판정용 투명 상자 (화면에서는 1.5배로 넓혀서 씀) */
 export type Mood = 'idle' | 'hungry' | 'open' | 'expect' | 'chew' | 'yuck' | 'full' | 'clap' | 'tilt'
@@ -25,7 +25,6 @@ export const Muncher = forwardRef<SVGRectElement, { mood: Mood; className?: stri
         {/* 몸 */}
         <ellipse cx="150" cy="172" rx="122" ry="110" fill="#B6E3A0" stroke={O} strokeWidth="5" />
         <g className={css.belly}><ellipse cx="150" cy="226" rx="70" ry="44" fill="#E4F6D8" /></g>
-        {[[70, 140], [232, 128], [86, 230], [220, 236]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="7" fill="#9CD486" />)}
         {/* 눈 */}
         <g className={css.eyes}>
           {mood === 'yuck' ? (
@@ -33,13 +32,15 @@ export const Muncher = forwardRef<SVGRectElement, { mood: Mood; className?: stri
           ) : (
             [110, 190].map((x) => (
               <g key={x} className={css.eye}>
-                <Eye cx={x} cy={114} r={mood === 'expect' ? 23 : 19} />
+                <circle cx={x} cy="112" r="27" fill="#fff" stroke={O} strokeWidth="4" />
+                <circle cx={x + 3} cy="116" r={mood === 'expect' ? 15 : 12} fill={O} />
+                <circle cx={x + 8} cy="110" r="4.5" fill="#fff" />
               </g>
             ))
           )}
         </g>
-        <Cheek cx={70} cy={162} rx={20} /><Cheek cx={230} cy={162} rx={20} />
-        <Gloss x={86} y={92} w={30} h={12} />
+        <ellipse cx="72" cy="160" rx="14" ry="9" fill="#FF9EB5" opacity=".55" />
+        <ellipse cx="228" cy="160" rx="14" ry="9" fill="#FF9EB5" opacity=".55" />
         {/* 입 */}
         {open ? (
           <g>

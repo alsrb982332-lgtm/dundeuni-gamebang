@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type PointerEvent as RPE, type ReactNode } from 'react'
 import type { GameProps } from '../registry'
 import { Tap } from '../../shared/Tap'
-import { registerLines, say, stopVoice } from '../../shared/useVoice'
+import { isSpeaking, premadeURL, registerLines, say, stopVoice, textKey } from '../../shared/useVoice'
+import { kidConfig } from '../../shared/kidConfig'
 import { sfx, unlockAudio } from '../../shared/sfx'
 import { celebrate } from '../../shared/fx'
 import { sleep } from '../../shared/storage'
@@ -127,6 +128,50 @@ function Replay({ onTap }: { onTap: () => void }) {
   return <Tap className={css.replay} aria-label="다시 듣기" onTap={onTap}>🔊</Tap>
 }
 
+/* 23차 (형 방 수정의뢰서 요청 10): 틀렸을 때·가만히 있을 때 도와주기 — 숫자는 kidConfig().coach
+   1번 틀림 「음~ 다시 들어 봐!」+ 요청 / 2번 요청 + 보기 하나 줄임 / 3번 요청 + 정답 반짝 / 8초 가만히 → 요청 (최대 2번) */
+function useCoach(ask: () => Promise<unknown>, busy: { current: boolean }, key: string) {
+  const alive = useAlive()
+  const [wrong, setWrong] = useState(0)
+  const last = useRef(Date.now())
+  const idleN = useRef(0)
+  const askRef = useRef(ask); askRef.current = ask
+  useEffect(() => { setWrong(0); idleN.current = 0; last.current = Date.now() }, [key])
+  useEffect(() => {
+    const touch = () => { last.current = Date.now() }
+    window.addEventListener('pointerdown', touch, true)
+    const t = setInterval(() => {
+      const c = kidConfig().coach
+      if (busy.current || isSpeaking()) { last.current = Date.now(); return }
+      if (idleN.current >= c.idleMax || Date.now() - last.current < c.idleMs) return
+      idleN.current++; last.current = Date.now()
+      void askRef.current()
+    }, 500)
+    return () => { clearInterval(t); window.removeEventListener('pointerdown', touch, true) }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  /** 틀린 말이 끝난 뒤 부름 → 몇 번째인지 돌려줌 */
+  const missed = async () => {
+    const n = wrong + 1
+    setWrong(n)
+    if (n === 1) {
+      const t = (VOICE as Record<string, string>).am_again
+      await say(premadeURL(textKey(t)) ? 'am_again' : 'am_again2')
+      if (!alive()) return n
+    }
+    await askRef.current()
+    return n
+  }
+  const c = kidConfig().coach
+  return { wrong, missed, cut: wrong >= c.removeAt, glow: wrong >= c.glowAt }
+}
+/** 보기 하나 줄이기: 정답이 아닌 것 중 하나 (문제마다 같은 것) */
+const cutOne = (opts: Word[], target: (w: Word) => boolean) => opts.filter((w) => !target(w)).sort((a, b) => id(a).localeCompare(id(b)))[0]
+/** 찾을 글자·낱말 말풍선 (화면에 계속) */
+function Target({ text }: { text: string }) {
+  return text ? <span className={css.target} lang="en" aria-hidden="true"><b key={text}>{text}</b></span> : null
+}
+const letterOf = (l: string) => l.toUpperCase() + ' ' + l.toLowerCase()
+
 /* ---------- ① 먹이 주기 ---------- */
 type FeedQ = Round & { ask: string; hi: Hi }
 /** 묻기: 글자로(「B 로 시작하는 것」 3가지) 또는 낱말로(「바나나 주세요」 2가지), 보기 6개 */
@@ -142,7 +187,6 @@ function Feed({ onDone }: { onDone: () => void }) {
   const [eaten, setEaten] = useState<string[]>([])
   const [mood, setMood] = useState<Mood>('hungry')
   const [gone, setGone] = useState<string | null>(null)
-  const [wrongN, setWrongN] = useState(0)
   const [spit, setSpit] = useState<string | null>(null)
   const [drag, setDrag] = useState<{ id: string; dx: number; dy: number } | null>(null)
   const [cap, speak] = useSpeak()
@@ -151,6 +195,7 @@ function Feed({ onDone }: { onDone: () => void }) {
   const start = useRef<{ id: string; x: number; y: number; cx: number; cy: number; pid: number; moved: boolean } | null>(null)
 
   const ask = (r: FeedQ) => speak(r.ask, r.hi)
+  const coach = useCoach(() => ask(round), busy, id(round.target) + round.ask)
   useEffect(() => {
     void (async () => {
       await speak(vkey('hungry', rndOf(vcount('hungry')))); if (!alive()) return
@@ -180,16 +225,15 @@ function Feed({ onDone }: { onDone: () => void }) {
       await sleep(300); if (!alive()) return
       const r = feedQ(recent.current)
       recent.current = [...recent.current, r.target.l].slice(-4)
-      setRound(r); setGone(null); setWrongN(0); setMood('open')
+      setRound(r); setGone(null); setMood('open')
       busy.current = false
       await ask(r)
     } else {
       setMood('yuck'); setSpit(id(w)); sfx.boing()
-      setWrongN((n) => n + 1)
       await speak('am_yuck_' + id(w), { words: [w.w] }); if (!alive()) return
       setSpit(null); setMood('open')
       busy.current = false
-      await speak(vkey('tryAgain', rndOf(vcount('tryAgain'))))
+      await coach.missed()
     }
   }
 
@@ -230,14 +274,17 @@ function Feed({ onDone }: { onDone: () => void }) {
       <Gauge items={eaten} />
       <Replay onTap={() => { if (!busy.current) void ask(round) }} />
       <Caption cap={cap} />
-      <div className={css.stage}><Muncher ref={mouth} mood={mood} className={css.bigMon} /></div>
+      <div className={css.stage}>
+        <Tap className={css.monTap} aria-label="다시 듣기" onTap={() => { if (!busy.current) void ask(round) }}><Muncher ref={mouth} mood={mood} className={css.bigMon} /></Tap>
+        <Target text={round.hi.letter ? letterOf(round.target.l) : round.target.w} />
+      </div>
       <div className={css.foods}>
-        {round.options.map((w) => {
+        {round.options.filter((w) => !(coach.cut && w === cutOne(round.options, (x) => x.l === round.target.l))).map((w) => {
           const k = id(w)
           const d = drag?.id === k ? drag : null
           return (
             <button key={k} type="button" aria-label={w.w}
-              className={[css.food, d && css.dragging, gone === k && css.gone, spit === k && css.spit, wrongN >= 2 && w.l === round.target.l && gone !== k && css.hint].filter(Boolean).join(' ')}
+              className={[css.food, d && css.dragging, gone === k && css.gone, spit === k && css.spit, coach.glow && w.l === round.target.l && gone !== k && css.hint].filter(Boolean).join(' ')}
               style={d ? { transform: `translate(${d.dx}px, ${d.dy}px) scale(1.12)` } : undefined}
               onPointerDown={(e) => down(e, w)} onPointerMove={move} onPointerUp={(e) => up(e, w)}
               onPointerCancel={() => { start.current = null; setDrag(null) }}>
@@ -274,6 +321,7 @@ function Find({ onDone }: { onDone: () => void }) {
   const busy = useRef(false)
 
   const ask = (r: FindQ) => speak(r.ask, r.hi)
+  const coach = useCoach(() => ask(round), busy, id(round.target) + round.ask)
   useEffect(() => { const t = setTimeout(() => void ask(round), 300); return () => clearTimeout(t) }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const pick = async (w: Word) => {
@@ -300,21 +348,26 @@ function Find({ onDone }: { onDone: () => void }) {
       setShake({ k: id(w), n: Date.now() }); setMood('tilt'); sfx.hmm()
       await speak('am_no_' + id(w), { words: [w.w] }); if (!alive()) return
       setMood('idle')
+      await coach.missed()
     }
   }
+  const cut = coach.cut ? cutOne(round.options, (x) => x.l === round.target.l) : null
 
   return (
     <div className={css.play}>
       <Gauge items={found} />
       <Replay onTap={() => { if (!busy.current) void ask(round) }} />
       <Caption cap={cap} />
-      <div className={css.findTop}><Muncher mood={mood} className={css.smallMon} /></div>
+      <div className={css.findTop}>
+        <Tap className={css.monTap} aria-label="다시 듣기" onTap={() => { if (!busy.current) void ask(round) }}><Muncher mood={mood} className={css.smallMon} /></Tap>
+        <Target text={round.hi.words?.[0] === round.target.w ? round.target.w : letterOf(round.target.l)} />
+      </div>
       <div className={css.cards + (round.options.length > 4 ? ' ' + css.cards6 : '')}>
-        {round.options.map((w) => {
+        {round.options.filter((w) => w !== cut).map((w) => {
           const k = id(w)
           return (
             <Tap key={k + (shake?.k === k ? shake.n : '')} aria-label={w.w}
-              className={[css.card, shake?.k === k && css.shake, right === k && css.right].filter(Boolean).join(' ')}
+              className={[css.card, shake?.k === k && css.shake, right === k && css.right, coach.glow && w.l === round.target.l && right !== k && css.hint].filter(Boolean).join(' ')}
               onTap={() => void pick(w)}>
               <span className={css.pic}>{w.e}</span>
               <Label w={w} />
@@ -349,6 +402,7 @@ function Talk({ onDone }: { onDone: () => void }) {
   const busy = useRef(false)
 
   const ask = (t: TalkQ) => speak(t.scene.ask, hiOf(t.scene))
+  const coach = useCoach(() => ask(q), busy, q.scene.id)
   useEffect(() => { const t = setTimeout(() => void ask(q), 300); return () => clearTimeout(t) }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const pick = async (w: Word) => {
@@ -372,8 +426,11 @@ function Talk({ onDone }: { onDone: () => void }) {
       setShake({ k: id(w), n: Date.now() }); setMood('tilt'); sfx.hmm()
       await speak('am_no_' + id(w), { words: [w.w] }); if (!alive()) return
       setMood('idle')
+      await coach.missed()
     }
   }
+  const isT = (x: Word) => id(x) === q.scene.target
+  const cut = coach.cut && q.scene.kind === 'pick' ? cutOne(q.options, isT) : null
 
   return (
     <div className={css.play}>
@@ -381,15 +438,16 @@ function Talk({ onDone }: { onDone: () => void }) {
       <Replay onTap={() => { if (!busy.current) void ask(q) }} />
       <Caption cap={cap} />
       <div className={css.findTop + (q.scene.guest ? ' ' + css.withGuest : '')}>
-        <Muncher mood={mood} className={css.smallMon} />
+        <Tap className={css.monTap} aria-label="다시 듣기" onTap={() => { if (!busy.current) void ask(q) }}><Muncher mood={mood} className={css.smallMon} /></Tap>
+        {q.scene.kind === 'pick' && q.scene.target && <Target text={item(q.scene.target).w} />}
         {q.scene.guest && <span key={q.scene.id} className={css.guest} aria-hidden="true">{q.scene.guest}</span>}
       </div>
       <div className={css.cards}>
-        {q.options.map((w) => {
+        {q.options.filter((w) => w !== cut).map((w) => {
           const k = id(w)
           return (
             <Tap key={k + (shake?.k === k ? shake.n : '')} aria-label={w.w}
-              className={[css.card, shake?.k === k && css.shake, right === k && css.right].filter(Boolean).join(' ')}
+              className={[css.card, shake?.k === k && css.shake, right === k && css.right, coach.glow && q.scene.kind === 'pick' && isT(w) && right !== k && css.hint].filter(Boolean).join(' ')}
               onTap={() => void pick(w)}>
               <span className={css.pic}>{w.e}</span>
               <Label w={w} first={false} />

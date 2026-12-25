@@ -22,20 +22,34 @@ export type NameTraceCfg = {
   /** 한글 글자꼴 배치: spec = 의뢰서 표(네모 칸 100×100), old = 예전 */
   layout: 'spec' | 'old'
 }
+/** 틀렸을 때·가만히 있을 때 도와주기 (알파벳 몬스터 등 고르기 놀이) */
+export type CoachCfg = {
+  /** 이만큼 가만히 있으면 요청을 다시 말함 (ms) */
+  idleMs: number
+  /** 가만히 있을 때 다시 말하기 최대 횟수 (한 문제에) */
+  idleMax: number
+  /** 이 횟수만큼 틀리면 보기 하나를 줄임 */
+  removeAt: number
+  /** 이 횟수만큼 틀리면 정답을 살짝 반짝임 */
+  glowAt: number
+}
 export type KidConfig = {
   /** 학습 단계 (8장 커리큘럼: 1~4) */
   stage: 1 | 2 | 3 | 4
   trace: { name: NameTraceCfg }
+  coach: CoachCfg
 }
 
 export const KID_CONFIG: Record<RoomId, KidConfig> = {
   hyeong: {
     stage: 2,
     trace: { name: { strict: true, startTol: 7, tol: 8, fill: 0.9, look: 3, failDemo: 3, widen: 1.3, layout: 'spec' } },
+    coach: { idleMs: 8000, idleMax: 2, removeAt: 2, glowAt: 3 },
   },
   dong: {
     stage: 1,
     trace: { name: { strict: false, startTol: 16, tol: 12, fill: 0.8, look: 12, failDemo: 3, widen: 1.3, layout: 'old' } },
+    coach: { idleMs: 10000, idleMax: 2, removeAt: 2, glowAt: 2 },
   },
 }
 

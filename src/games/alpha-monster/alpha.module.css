@@ -104,6 +104,20 @@
 }
 
 /* 21차: 가로로 눕힌 태블릿 — 몬스터는 왼쪽 크게, 말풍선·보기 카드는 오른쪽 */
+/* ---------- 23차 (형 방 요청 10): 몬스터 누르면 다시 말함 · 찾을 글자 말풍선 · 정답 반짝 ---------- */
+.stage, .findTop { position: relative }
+.monTap { display: flex; align-items: center; justify-content: center; height: 100%; width: 100%; padding: 0; border: 0; background: none; min-height: 0; -webkit-tap-highlight-color: transparent }
+.monTap:global(.pressing) { transform: scale(.97) }
+.withGuest .monTap { width: auto; max-width: 72% }
+.target { position: absolute; left: 0; top: 4%; z-index: 2; pointer-events: none; padding: 8px 20px; border-radius: 26px; background: #FFFBEA; box-shadow: var(--sh-2), inset 0 0 0 4px #F5D77A;
+  font-family: 'Jua', system-ui, sans-serif; font-size: clamp(34px, 5vh, 56px); line-height: 1.1; color: #6A3FB5; letter-spacing: .04em; white-space: nowrap }
+.target::after { content: ''; position: absolute; right: -12px; bottom: 14px; border: 12px solid transparent; border-right: 0; border-left-color: #FFFBEA }
+.target b { display: inline-block; font-weight: normal; animation: tgIn .45s cubic-bezier(.3,1.6,.5,1) }
+@keyframes tgIn { from { transform: scale(.4); opacity: 0 } }
+.hint { box-shadow: var(--sh-2), 0 0 0 6px #FFE38A, 0 0 30px 6px rgba(255, 213, 74, .75) }
+.findTop .target { left: auto; right: calc(100% + 6px) }
+@media (prefers-reduced-motion: reduce) { .target b { animation: none } }
+
 @media (orientation: landscape) {
   .menu { flex-direction: row; flex-wrap: wrap; gap: clamp(20px, 3vw, 44px) }
   .menuMon { width: min(40vw, 62vh, 460px) }
@@ -120,6 +134,7 @@
   .stage { grid-area: mon; height: 100%; align-self: stretch }
   .bigMon { max-height: none; max-width: 100% }
   .findTop { grid-area: mon; height: auto; width: min(100%, 62vh); align-self: center }
+  .findTop .target { right: auto; left: 0; top: -2% }
   .withGuest { width: 100%; height: min(100%, 60vh); justify-content: center }
   .withGuest .smallMon { height: 100%; width: auto; max-width: 72% }
   .foods { grid-area: opts; align-self: center }
