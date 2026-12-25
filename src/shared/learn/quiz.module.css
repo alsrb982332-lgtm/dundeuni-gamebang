@@ -1,0 +1,40 @@
+/* 13번: 학습 놀이 공통 고르기 판 (src/shared/learn/Quiz.tsx) — 세로 기준, 가로는 끝의 @media */
+.quiz { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 2vh, 22px); padding: calc(78px + env(safe-area-inset-top, 0px)) clamp(16px, 4vw, 40px) clamp(16px, 3vh, 32px); overflow: hidden }
+.head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center; min-height: 56px }
+.dots { display: inline-flex; gap: 8px }
+.dots i { width: 16px; height: 16px; border-radius: 50%; background: #E8E1D4 }
+.dots i.on { background: #8CCB7E }
+.dots i.now { background: #F2B84B; transform: scale(1.25) }
+.again { width: 76px; height: 76px; border-radius: 50%; font-size: 34px; background: #fff; box-shadow: var(--sh-1); border: 0 }
+.top { flex: 0 1 auto; display: flex; align-items: center; justify-content: center; min-height: 0; max-height: 36vh; width: 100% }
+.choices { flex: 1 1 auto; min-height: 0; width: min(100%, 860px); display: grid; grid-template-columns: repeat(var(--cols, 2), 1fr); gap: clamp(12px, 2vw, 22px); align-content: center }
+.opt {
+  position: relative; min-height: 120px; border: 0; border-radius: 28px; background: #fff; box-shadow: var(--sh-2), inset 0 0 0 4px #EFE7D8;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px; transition: transform .2s, opacity .3s, box-shadow .3s;
+}
+.opt:active { transform: scale(.96) }
+.pic { font-size: clamp(56px, 9vh, 104px); line-height: 1.05; display: flex; align-items: center; justify-content: center }
+.pic svg { width: clamp(80px, 13vh, 150px); height: auto }
+.lab { font-size: clamp(26px, 3.8vh, 40px); color: var(--ink, #3B3651); word-break: keep-all; text-align: center }
+.textOpts .lab { font-size: clamp(40px, 6.4vh, 70px) }
+.dim { opacity: .35; animation: wob .4s ease }
+.glow { box-shadow: var(--sh-2), inset 0 0 0 6px #FFD66B, 0 0 0 8px rgba(255, 214, 107, .45); animation: breathe 1.4s ease-in-out infinite }
+.right { box-shadow: var(--sh-2), inset 0 0 0 6px #8CCB7E; transform: scale(1.05) }
+
+.finish { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px }
+.finPic { width: min(56vw, 32vh, 300px); aspect-ratio: 5/4 }
+.finText { font-size: clamp(36px, 6vh, 58px); margin: 0; color: #E0803A }
+.finRow { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center }
+
+@keyframes wob { 25% { transform: translateX(-8px) } 75% { transform: translateX(8px) } }
+@keyframes breathe { 50% { transform: scale(1.04) } }
+@media (prefers-reduced-motion: reduce) { .glow, .dim { animation: none } }
+
+@media (orientation: landscape) {
+  .quiz { flex-direction: row; flex-wrap: wrap; align-content: center; padding-top: calc(70px + env(safe-area-inset-top, 0px)) }
+  .head { width: 100%; min-height: 48px }
+  .top { flex: 1 1 38%; max-height: none; height: calc(100% - 70px) }
+  .top:empty { display: none }
+  .choices { flex: 1 1 52%; height: calc(100% - 70px) }
+  .pic { font-size: clamp(48px, 11vh, 96px) }
+}

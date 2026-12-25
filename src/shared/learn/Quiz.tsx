@@ -1,0 +1,151 @@
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Tap } from '../Tap'
+import { Dundeuni } from '../Dundeuni'
+import { say, stopVoice } from '../useVoice'
+import { sfx } from '../sfx'
+import { useComplete } from '../useComplete'
+import { useAlive } from '../useAlive'
+import { kidConfig } from '../kidConfig'
+import { pick } from '../storage'
+import { recordAnswer } from './engine'
+import css from './quiz.module.css'
+
+/* 13번: 학습 놀이 공통 고르기 판 (한글 마을 · 수·생각 놀이터 · 스펠링 가게 · 오늘의 학습)
+   - 문제마다 ask(말) → 보기 누르기. 틀려도 벌 없음: 살짝 흔들리고 흐려짐 + 「다시 골라 볼까?」, coach.glowAt 번 틀리면 답이 반짝
+   - 가만히 있으면 coach.idleMs 마다 다시 물어봄 (coach.idleMax 번까지)
+   - 맞히면 학습 엔진에 recordAnswer({ skill, item, firstTry }) → after() → 다음 문제
+   - 다 하면 「다 했다!」 + 한 번 더 / 돌아가기 (다음 판은 저절로 시작하지 않음) */
+
+export type Opt = { id: string; pic?: ReactNode; label?: string; style?: CSSProperties }
+export type Q = {
+  skill: string
+  item: string
+  ask: () => unknown
+  opts: Opt[]
+  /** 정답 (함수면 여러 답을 모두 받아 줌) */
+  ans: string | ((id: string) => boolean)
+  /** 문제 위 그림·글자 */
+  top?: ReactNode
+  /** 맞힌 뒤 (보여 주기·더 말하기) — 끝나면 다음 문제 */
+  after?: (picked: string) => unknown
+  /** 기록하지 않음 (정답 없는 질문) */
+  noRecord?: boolean
+  cols?: number
+  /** 보기 글자를 크게 (글자 카드) */
+  text?: boolean
+}
+export type Result = { item: string; skill: string; firstTry: boolean }
+
+export function Choices({ opts, onPick, dim, glow, done, cols, text }: { opts: Opt[]; onPick: (id: string, el: HTMLElement | null) => void; dim?: Set<string>; glow?: string; done?: string; cols?: number; text?: boolean }) {
+  return (
+    <div className={css.choices + (text ? ' ' + css.textOpts : '')} style={{ ['--cols' as string]: cols ?? Math.min(opts.length, opts.length === 4 ? 2 : 3) }}>
+      {opts.map((o) => (
+        <Tap key={o.id} className={[css.opt, dim?.has(o.id) && css.dim, glow === o.id && css.glow, done === o.id && css.right].filter(Boolean).join(' ')}
+          style={o.style} aria-label={o.label ?? o.id} onTap={(e) => onPick(o.id, (e?.currentTarget as HTMLElement) ?? null)}>
+          {o.pic != null && <span className={css.pic}>{o.pic}</span>}
+          {o.label && <span className={css.lab}>{o.label}</span>}
+        </Tap>
+      ))}
+    </div>
+  )
+}
+
+export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'lq_done' }: { qs: Q[]; game: string; onDone?: (r: Result[]) => void; onExit: () => void; onAgain?: () => void; title?: ReactNode; doneSay?: string }) {
+  const alive = useAlive()
+  const complete = useComplete()
+  const cfg = kidConfig().coach
+  const [i, setI] = useState(0)
+  const [dim, setDim] = useState<Set<string>>(new Set())
+  const [glow, setGlow] = useState<string>()
+  const [right, setRight] = useState<string>()
+  const [fin, setFin] = useState(false)
+  const miss = useRef(0)
+  const busy = useRef(false)
+  const res = useRef<Result[]>([])
+  const idle = useRef({ t: 0, n: 0 })
+  const q = qs[i]
+  const isAns = (id: string) => (typeof q.ans === 'function' ? q.ans(id) : q.ans === id)
+
+  useEffect(() => {
+    if (!q) return
+    miss.current = 0; busy.current = false; setDim(new Set()); setGlow(undefined); setRight(undefined)
+    const t = setTimeout(() => void q.ask(), 350)
+    idle.current = { t: Date.now(), n: 0 }
+    return () => clearTimeout(t)
+  }, [i]) // eslint-disable-line react-hooks/exhaustive-deps
+  /* 가만히 있으면 다시 물어봄 */
+  useEffect(() => {
+    if (fin) return
+    const t = setInterval(() => {
+      if (busy.current || !q) return
+      if (Date.now() - idle.current.t > cfg.idleMs + 2500 && idle.current.n < cfg.idleMax) { idle.current = { t: Date.now(), n: idle.current.n + 1 }; void q.ask() }
+    }, 700)
+    return () => clearInterval(t)
+  }, [i, fin]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const onPick = async (id: string, el: HTMLElement | null) => {
+    if (busy.current || dim.has(id)) return
+    idle.current.t = Date.now()
+    if (!isAns(id)) {
+      miss.current++
+      sfx.boing()
+      setDim((d) => new Set(d).add(id))
+      if (miss.current >= cfg.glowAt) setGlow(q.opts.find((o) => isAns(o.id))?.id)
+      void say('lq_again')
+      return
+    }
+    busy.current = true
+    setRight(id); sfx.ding()
+    const first = miss.current === 0
+    if (!q.noRecord) recordAnswer({ skill: q.skill, item: q.item, firstTry: first, game })
+    res.current.push({ item: q.item, skill: q.skill, firstTry: first })
+    stopVoice()
+    complete({ type: 'sparkle', origin: el, big: false, sound: false })
+    if (q.after) await q.after(id)
+    else await say(pick(['lq_ok1', 'lq_ok2', 'lq_ok3']))
+    if (!alive()) return
+    await new Promise((r) => setTimeout(r, 450))
+    if (!alive()) return
+    if (i + 1 >= qs.length) {
+      setFin(true)
+      onDone?.(res.current)
+      complete({ type: 'confetti', big: true, sound: 'clap', say: () => say(doneSay) })
+    } else setI(i + 1)
+  }
+
+  if (fin) return <Finish onAgain={onAgain} onExit={onExit} />
+  if (!q) return null
+  return (
+    <div className={css.quiz}>
+      <div className={css.head}>
+        {title}
+        <span className={css.dots} aria-label={`${qs.length}문제 중 ${i + 1}번째`}>{qs.map((_, k) => <i key={k} className={k < i ? css.on : k === i ? css.now : ''} />)}</span>
+        <Tap className={css.again} aria-label="다시 듣기" onTap={() => { idle.current.t = Date.now(); void q.ask() }}>🔊</Tap>
+      </div>
+      {q.top && <div className={css.top}>{q.top}</div>}
+      <Choices opts={q.opts} onPick={onPick} dim={dim} glow={glow} done={right} cols={q.cols} text={q.text} />
+    </div>
+  )
+}
+
+export function Finish({ onAgain, onExit, text = '다 했다!' }: { onAgain?: () => void; onExit: () => void; text?: string }) {
+  return (
+    <div className={css.finish}>
+      <Dundeuni face="cheer" className={css.finPic} />
+      <p className={css.finText}>{text}</p>
+      <div className={css.finRow}>
+        {onAgain && <Tap className="big-btn" onTap={onAgain}>🔁 한 번 더</Tap>}
+        <Tap className="big-btn soft" onTap={onExit}>⬅️ 돌아가기</Tap>
+      </div>
+    </div>
+  )
+}
+
+/** 보기 섞기 (정답 + 오답 k 개) */
+export function optsOf<T>(ans: T, others: T[], k: number, rnd = Math.random): T[] {
+  const pool = others.filter((o) => o !== ans)
+  const out: T[] = [ans]
+  while (out.length < k + 1 && pool.length) out.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0])
+  for (let a = out.length - 1; a > 0; a--) { const b = Math.floor(rnd() * (a + 1)); [out[a], out[b]] = [out[b], out[a]] }
+  return out
+}

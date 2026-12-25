@@ -1,0 +1,189 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Tap } from '../../shared/Tap'
+import { Finish } from '../../shared/learn/Quiz'
+import { mastered, nextItems, recordAnswer } from '../../shared/learn/engine'
+import { say, sayText, stopVoice } from '../../shared/useVoice'
+import { sfx } from '../../shared/sfx'
+import { useAlive } from '../../shared/useAlive'
+import { useComplete } from '../../shared/useComplete'
+import { kidConfig } from '../../shared/kidConfig'
+import { shuffle, sleep } from '../../shared/storage'
+import { BASIC_CONS, BRIDGE, join, ROWS } from './data'
+import { T } from './lines'
+import { htStore } from './store'
+import css from './hangul.module.css'
+
+/* 13번 B 한글 마을 — 만드는 집 2채
+   3. 글자 공장: ㄱ + ㅏ → 가. 자음 블록 → 모음 블록을 넣으면 합쳐짐. 같은 줄은 앞 글자만 바꿔 가→나→다
+      순서 ㅏ 줄 → ㅓ → ㅗ → ㅜ → ㅡ → ㅣ (그 줄 기술을 해내면 다음 줄), 새 판 3번 하면 섞어서 복습 1번
+   4. 받침 다리: 고 + ㅁ → 곰. 받침을 아래에 끼우면 다리 판자가 하나씩 놓이고, 4개면 친구가 건너감
+      받침 순서 ㅁ·ㅇ·ㄱ → ㄴ·ㅂ → ㄹ·ㅅ */
+
+const pickOthers = <T,>(all: T[], ans: T, k: number) => shuffle(all.filter((x) => x !== ans)).slice(0, k)
+
+function useCoachMiss() {
+  const cfg = kidConfig().coach
+  const [glow, setGlow] = useState('')
+  const miss = useRef(0)
+  return { glow, miss, reset: () => { miss.current = 0; setGlow('') }, wrong: (ans: string) => { miss.current++; sfx.boing(); void say('lq_again'); if (miss.current >= cfg.glowAt) setGlow(ans) } }
+}
+
+/* ---------- 3. 글자 공장 ---------- */
+type Syl = { c: string; v: string; skill: string }
+export function Factory({ onExit }: { onExit: () => void }) {
+  const [n, setN] = useState(0)
+  return <FactoryRound key={n} onExit={onExit} onAgain={() => setN(n + 1)} />
+}
+function FactoryRound({ onExit, onAgain }: { onExit: () => void; onAgain: () => void }) {
+  const alive = useAlive()
+  const complete = useComplete()
+  const coach = useCoachMiss()
+  const plan = useMemo(() => {
+    const s = htStore.get()
+    const ri = ROWS.findIndex((r) => !mastered(r.skill))
+    const row = ri < 0 ? ROWS.length - 1 : ri
+    const review = s.factory % 4 === 3 && row > 0
+    if (review) return { review, list: shuffle(ROWS.slice(0, row + 1).flatMap((r) => BASIC_CONS.map((c) => ({ c, v: r.v, skill: r.skill })))).slice(0, 5) }
+    const newRounds = s.factory - Math.floor(s.factory / 4)
+    const chunk = newRounds % 3
+    const cons = BASIC_CONS.slice(chunk * 5, chunk * 5 + 5)
+    return { review, list: cons.map((c) => ({ c, v: ROWS[row].v, skill: ROWS[row].skill })) as Syl[] }
+  }, [])
+  const [i, setI] = useState(0)
+  const [phase, setPhase] = useState<'cons' | 'vow' | 'merged'>('cons')
+  const [slotC, setSlotC] = useState('')
+  const [slotV, setSlotV] = useState('')
+  const [fin, setFin] = useState(false)
+  const t = plan.list[i]
+  const keepV = i > 0 && plan.list[i - 1].v === t?.v
+  const consOpts = useMemo(() => (t ? shuffle([t.c, ...pickOthers(BASIC_CONS, t.c, 2)]) : []), [i]) // eslint-disable-line react-hooks/exhaustive-deps
+  const vowOpts = useMemo(() => (t ? shuffle([t.v, ...pickOthers(ROWS.map((r) => r.v), t.v, 2)]) : []), [i]) // eslint-disable-line react-hooks/exhaustive-deps
+  const syl = t ? join(t.c, t.v) : ''
+
+  useEffect(() => {
+    if (!t) return
+    coach.reset(); setPhase('cons'); setSlotC(''); setSlotV(keepV ? t.v : '')
+    const tm = setTimeout(async () => {
+      if (i === 0) await say(plan.review ? 'ht_f_review' : 'ht_f_make')
+      else if (keepV) await say('ht_f_change')
+      await sayText(T.syl(syl))
+    }, 300)
+    return () => clearTimeout(tm)
+  }, [i]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const merge = async (c: string, v: string) => {
+    setPhase('merged'); sfx.pop(); stopVoice()
+    recordAnswer({ skill: t.skill, item: join(c, v), firstTry: coach.miss.current === 0, game: 'ht-factory' })
+    await sleep(350)
+    await sayText(T.syl(syl))
+    await sleep(500)
+    if (!alive()) return
+    if (i + 1 >= plan.list.length) {
+      htStore.set((s) => ({ ...s, factory: s.factory + 1 }))
+      setFin(true); complete({ type: 'stars', big: true, sound: 'clap', say: () => say('lq_done') })
+    } else setI(i + 1)
+  }
+  const tapC = (c: string) => {
+    if (phase !== 'cons') return
+    if (c !== t.c) return coach.wrong(t.c)
+    sfx.click(); setSlotC(c); coach.reset()
+    if (keepV) { void merge(c, t.v); return }
+    setPhase('vow'); void say('ht_f_vow')
+  }
+  const tapV = (v: string) => {
+    if (phase !== 'vow') return
+    if (v !== t.v) return coach.wrong(t.v)
+    sfx.click(); setSlotV(v); void merge(t.c, v)
+  }
+  if (fin) return <Finish onAgain={onAgain} onExit={onExit} />
+  return (
+    <div className={css.build}>
+      <div className={css.bHead}>
+        <span className={css.qTitle}>🏭 글자 공장</span>
+        <span className={css.dotsRow}>{plan.list.map((_, k) => <i key={k} className={k < i ? css.on : k === i ? css.now : ''} />)}</span>
+        <Tap className={css.again} aria-label="다시 듣기" onTap={() => void sayText(T.syl(syl))}>🔊</Tap>
+      </div>
+      <div className={css.line}>
+        <span className={css.mold} aria-label={'만들 글자 ' + syl}>{syl}</span>
+        <span className={css.arrow}>⬅</span>
+        {phase === 'merged'
+          ? <span className={css.made}>{syl}</span>
+          : <span className={css.slots}><span className={css.slot + ' ' + css.cTile + (slotC ? ' ' + css.filled : '')}>{slotC}</span><b>+</b><span className={css.slot + ' ' + css.vTile + (slotV ? ' ' + css.filled : '')}>{slotV}</span></span>}
+      </div>
+      <div className={css.tray}>
+        <div className={css.trayRow} aria-label="자음 블록">{consOpts.map((c) => <Tap key={c} className={[css.block, css.cTile, phase !== 'cons' && css.off, coach.glow === c && css.glow].filter(Boolean).join(' ')} onTap={() => tapC(c)}>{c}</Tap>)}</div>
+        {!keepV && <div className={css.trayRow} aria-label="모음 블록">{vowOpts.map((v) => <Tap key={v} className={[css.block, css.vTile, phase !== 'vow' && css.off, coach.glow === v && css.glow].filter(Boolean).join(' ')} onTap={() => tapV(v)}>{v}</Tap>)}</div>}
+      </div>
+    </div>
+  )
+}
+
+/* ---------- 4. 받침 다리 ---------- */
+export function Bridge({ onExit }: { onExit: () => void }) {
+  const [n, setN] = useState(0)
+  return <BridgeRound key={n} onExit={onExit} onAgain={() => setN(n + 1)} />
+}
+const ALL_JONG = ['ㅁ', 'ㅇ', 'ㄱ', 'ㄴ', 'ㅂ', 'ㄹ', 'ㅅ']
+function BridgeRound({ onExit, onAgain }: { onExit: () => void; onAgain: () => void }) {
+  const alive = useAlive()
+  const complete = useComplete()
+  const coach = useCoachMiss()
+  const list = useMemo(() => {
+    const gi = BRIDGE.groups.findIndex((g) => g.some((j) => !mastered(BRIDGE.skill[j])))
+    const allowed = BRIDGE.groups.slice(0, (gi < 0 ? BRIDGE.groups.length - 1 : gi) + 1).flat()
+    const pool = BRIDGE.words.filter((w) => allowed.includes(w.jong)).map((w) => ({ skill: BRIDGE.skill[w.jong], item: w.w }))
+    return nextItems('ko', 4, { pool, game: 'ht-bridge' }).map((c) => BRIDGE.words.find((w) => w.w === c.item)!)
+  }, [])
+  const [i, setI] = useState(0)
+  const [put, setPut] = useState(false)
+  const [walk, setWalk] = useState(false)
+  const [fin, setFin] = useState(false)
+  const t = list[i]
+  const opts = useMemo(() => (t ? shuffle([t.jong, ...pickOthers(ALL_JONG, t.jong, 2)]) : []), [i]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!t) return
+    coach.reset(); setPut(false)
+    const tm = setTimeout(async () => { await sayText(T.word(t.w)); if (i === 0) await say('ht_b_ask') }, 300)
+    return () => clearTimeout(tm)
+  }, [i]) // eslint-disable-line react-hooks/exhaustive-deps
+  const tap = async (j: string) => {
+    if (put) return
+    if (j !== t.jong) return coach.wrong(t.jong)
+    setPut(true); sfx.thunk(); stopVoice()
+    recordAnswer({ skill: BRIDGE.skill[t.jong], item: t.w, firstTry: coach.miss.current === 0, game: 'ht-bridge' })
+    await sleep(500)
+    await sayText(T.word(t.w))
+    await sleep(400)
+    if (!alive()) return
+    if (i + 1 >= list.length) {
+      htStore.set((s) => ({ ...s, bridge: s.bridge + 1 }))
+      setI(i + 1); setWalk(true); await say('ht_b_go'); await sleep(2200)
+      if (!alive()) return
+      setFin(true); complete({ type: 'confetti', big: true, sound: 'clap', say: () => say('lq_done') })
+    } else setI(i + 1)
+  }
+  if (fin) return <Finish onAgain={onAgain} onExit={onExit} />
+  return (
+    <div className={css.build}>
+      <div className={css.bHead}>
+        <span className={css.qTitle}>🌉 받침 다리</span>
+        {t && <Tap className={css.again} aria-label="다시 듣기" onTap={() => void sayText(T.word(t.w))}>🔊</Tap>}
+      </div>
+      <div className={css.river} aria-label={`다리 판자 ${Math.min(i, list.length)}개`}>
+        <span className={css.bank}>🌳</span>
+        <div className={css.planks}>{list.map((w, k) => <span key={k} className={css.plank + (k < i ? ' ' + css.laid : '')}>{k < i ? w.w : ''}</span>)}</div>
+        <span className={css.bank}>🏡</span>
+        <span className={css.walker + (walk ? ' ' + css.go : '')} aria-hidden>🐻</span>
+      </div>
+      {t && !walk && (
+        <>
+          <div className={css.line}>
+            <span className={css.wpic}><span className={css.emo}>{t.e}</span></span>
+            <span className={css.stack}><span className={css.made + ' ' + css.small}>{put ? t.w : t.base}</span>{!put && <span className={css.slot + ' ' + css.jTile}>?</span>}</span>
+          </div>
+          <div className={css.tray}><div className={css.trayRow} aria-label="받침 블록">{opts.map((j) => <Tap key={j} className={[css.block, css.jTile, put && css.off, coach.glow === j && css.glow].filter(Boolean).join(' ')} onTap={() => void tap(j)}>{j}</Tap>)}</div></div>
+        </>
+      )}
+    </div>
+  )
+}

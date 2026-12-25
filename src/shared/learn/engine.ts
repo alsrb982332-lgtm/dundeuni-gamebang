@@ -203,3 +203,14 @@ export function moveOld(words: Record<string, { first: string; last: string; n: 
 /* 1단계 복사본(공룡나라·따라 쓰기·블록)은 window.parent.ddLearn 으로 */
 declare global { interface Window { ddLearn?: { record: (a: Answer) => string | undefined; stage: (area: Area) => Stage; next: <T extends Cand>(area: Area, n: number, pool: T[], game?: string) => T[] } } }
 if (typeof window !== 'undefined') window.ddLearn = { record: (a) => recordAnswer(a), stage: (area) => areaStage(area), next: (area, n, pool, game) => nextItems(area, n, { pool, game }) }
+
+/** 하루 새로 소개하는 것 제한 (영역마다 kidConfig().learn.newWordsPerDay 개 — 3~5개)
+ *  pool 가운데 이미 만난 것은 모두, 처음 보는 것은 남은 자리만큼 pool 순서대로 (같은 날엔 같은 새 낱말) */
+export function withNewCap<T extends Cand>(area: Area, pool: T[], now = new Date(), cap = kidConfig().learn.newWordsPerDay): T[] {
+  const st = learnState.get(), day = todayKey(now)
+  const used = Object.entries(st.items).filter(([k, it]) => k.startsWith(area + ':') && it.first === day).length
+  const left = Math.max(0, cap - used)
+  const known = pool.filter((c) => st.items[itemKey(c.skill, c.item)])
+  const fresh = pool.filter((c) => !st.items[itemKey(c.skill, c.item)]).slice(0, left)
+  return [...known, ...fresh]
+}

@@ -1,0 +1,139 @@
+/* 13번 B 한글 마을 — 세로 기준, 가로는 끝의 @media (orientation: landscape) */
+.town { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#FFF8EC, #F4F9EE) }
+.mapBtn { position: absolute; z-index: 25; top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); width: 84px; height: 84px; border-radius: 50%; border: 0; background: #fff; box-shadow: var(--sh-2); font-size: 40px }
+
+.mapTop { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; padding: calc(16px + env(safe-area-inset-top, 0px)) 110px 6px }
+.title { margin: 0; font-size: clamp(36px, 5.4vh, 56px); color: #3B3651 }
+.week { padding: 6px 16px; border-radius: 999px; background: #fff; box-shadow: var(--sh-1); font-size: clamp(20px, 2.6vh, 26px) }
+
+.path { margin: 6px auto 4px; width: min(92vw, 760px); display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 30px; background: rgba(255, 255, 255, .8); box-shadow: var(--sh-1);
+  background-image: radial-gradient(circle, #E8D9B8 2.5px, transparent 3px); background-size: 22px 22px; background-position: 0 50% }
+.pathLabel { font-size: clamp(20px, 2.6vh, 26px); white-space: nowrap; background: #fff; padding: 4px 10px; border-radius: 14px }
+.step { position: relative; flex: 1; min-height: 96px; border: 0; border-radius: 24px; background: #fff; box-shadow: var(--sh-1), inset 0 0 0 3px #F2D9A6; display: flex; align-items: center; justify-content: center; gap: 4px }
+.step b { position: absolute; left: 8px; top: 6px; width: 28px; height: 28px; border-radius: 50%; background: #F2B84B; color: #fff; font-size: 18px; display: flex; align-items: center; justify-content: center }
+.stepArt { width: clamp(64px, 9vh, 90px); height: auto }
+.stepDone { box-shadow: var(--sh-1), inset 0 0 0 4px #8CCB7E }
+.star { position: absolute; right: 8px; top: 4px; font-size: 26px }
+
+.map { position: absolute; left: 0; right: 0; top: calc(var(--top, 210px) + env(safe-area-inset-top, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding: 6px clamp(14px, 3vw, 36px);
+  display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(4, 1fr); gap: clamp(10px, 1.6vh, 18px) }
+.house { position: relative; border: 0; border-radius: 30px; background: #fff; box-shadow: var(--sh-2), inset 0 0 0 4px color-mix(in srgb, var(--hc) 55%, #fff); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 120px; padding: 8px }
+.first { grid-column: span 2; flex-direction: row; gap: 18px }
+.houseArt { width: auto; height: min(72%, 150px); aspect-ratio: 1 }
+.houseName { font-size: clamp(24px, 3.2vh, 34px); color: #3B3651; word-break: keep-all; text-align: center }
+
+/* 고르기 판 안 */
+.qTitle { font-size: clamp(24px, 3.2vh, 32px); color: #3B3651; white-space: nowrap }
+.qTitle small { font-size: .7em; color: #8a84a0 }
+.wpic { display: inline-flex; flex-direction: column; align-items: center; gap: 4px }
+.wpic b { font-size: clamp(34px, 5.4vh, 60px); font-weight: normal; color: #3B3651 }
+.emo { font-size: clamp(80px, 14vh, 150px); line-height: 1 }
+.bigWord { font-size: clamp(64px, 11vh, 130px); color: #3B3651; background: #fff; padding: 6px 34px; border-radius: 30px; box-shadow: var(--sh-2), inset 0 0 0 5px #F2D9A6 }
+.last { font-style: normal; color: #E0803A; text-decoration: underline wavy #F2B84B 3px; text-underline-offset: 8px }
+
+.exprCard { position: absolute; inset: 0; z-index: 24; background: rgba(255, 248, 236, .97); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 90px 20px 24px; animation: fadeIn .3s ease }
+.exprPic { font-size: clamp(100px, 18vh, 180px); line-height: 1; animation: bob 2.4s ease-in-out infinite }
+.exprRow { display: flex; flex-direction: column; gap: 14px; width: min(92vw, 620px) }
+.exprBtn { min-height: 96px; border: 0; border-radius: 26px; background: #fff; box-shadow: var(--sh-2), inset 0 0 0 4px #F2D9A6; font-size: clamp(26px, 3.6vh, 38px); display: flex; align-items: center; justify-content: center; gap: 14px; color: #3B3651 }
+.mimBtn { box-shadow: var(--sh-2), inset 0 0 0 4px #9CCFDA }
+.exprIco { font-size: 1.1em }
+
+/* 만드는 집 (공장·다리·기차) */
+.build { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: clamp(12px, 2.2vh, 26px); padding: calc(18px + env(safe-area-inset-top, 0px)) clamp(16px, 4vw, 40px) calc(16px + env(safe-area-inset-bottom, 0px)) }
+.bHead { display: flex; align-items: center; gap: 14px; justify-content: center; min-height: 84px; padding: 0 100px; flex-wrap: wrap }
+.dotsRow { display: inline-flex; gap: 8px }
+.dotsRow i { width: 16px; height: 16px; border-radius: 50%; background: #E8E1D4 }
+.dotsRow i.on { background: #8CCB7E }
+.dotsRow i.now { background: #F2B84B; transform: scale(1.25) }
+.again { width: 76px; height: 76px; border-radius: 50%; font-size: 34px; background: #fff; box-shadow: var(--sh-1); border: 0 }
+.line { display: flex; align-items: center; justify-content: center; gap: clamp(14px, 3vw, 34px); flex: 1 1 auto; min-height: 0 }
+.mold { font-size: clamp(90px, 15vh, 170px); line-height: 1; color: #D8CFBE; border: 5px dashed #D8CFBE; border-radius: 30px; padding: 4px 22px }
+.arrow { font-size: 44px; color: #C9BCA6 }
+.slots { display: inline-flex; align-items: center; gap: 10px }
+.slots b { font-size: 46px; color: #8a84a0 }
+.slot { width: clamp(96px, 14vh, 150px); height: clamp(96px, 14vh, 150px); border-radius: 24px; border: 5px dashed #CFC6B5; display: inline-flex; align-items: center; justify-content: center; font-size: clamp(60px, 9vh, 100px); color: #fff; background: transparent }
+.filled { border-style: solid; animation: pop .35s ease }
+.made { font-size: clamp(100px, 17vh, 190px); line-height: 1; color: #3B3651; background: #fff; border-radius: 34px; padding: 10px 30px; box-shadow: var(--sh-2), inset 0 0 0 6px #FFD66B; animation: pop .45s ease }
+.made.small { font-size: clamp(80px, 13vh, 150px) }
+.stack { display: inline-flex; flex-direction: column; align-items: center; gap: 8px }
+.tray { display: flex; flex-direction: column; gap: 14px; width: min(100%, 760px) }
+.trayRow { display: flex; gap: clamp(12px, 2.4vw, 26px); justify-content: center }
+.block { width: clamp(104px, 15vh, 160px); height: clamp(104px, 15vh, 160px); border: 0; border-radius: 26px; font-size: clamp(60px, 9vh, 100px); color: #fff; box-shadow: var(--sh-2); display: flex; align-items: center; justify-content: center; transition: transform .2s, opacity .3s }
+.block:active { transform: scale(.94) }
+/* 자음 = 파란 네모 · 모음 = 주황 둥근 기둥 · 받침 = 초록 아래 넓적 (색만으로 구분하지 않게 모양도 다름) */
+.cTile { background: #6FA8E0; border-radius: 18px }
+.vTile { background: #F2A65A; border-radius: 999px 999px 26px 26px }
+.jTile { background: #7CC47F; border-radius: 26px 26px 50px 50px }
+.slot.cTile, .slot.vTile, .slot.jTile { background: transparent }
+.slot.cTile.filled { background: #6FA8E0 }
+.slot.vTile.filled { background: #F2A65A }
+.slot.jTile { width: clamp(90px, 13vh, 140px); height: clamp(60px, 8vh, 90px); font-size: 44px; color: #7CC47F }
+.off { opacity: .4; pointer-events: none }
+.glow { box-shadow: var(--sh-2), 0 0 0 8px rgba(255, 214, 107, .6); animation: breathe 1.4s ease-in-out infinite }
+
+.river { position: relative; width: min(100%, 820px); height: clamp(120px, 18vh, 190px); border-radius: 30px; background: linear-gradient(#BFE6FA, #8FD0F2); box-shadow: var(--sh-1); display: flex; align-items: center; justify-content: space-between; padding: 0 10px; overflow: hidden }
+.bank { font-size: clamp(54px, 8vh, 84px) }
+.planks { display: flex; gap: 6px; flex: 1; justify-content: center }
+.plank { width: clamp(64px, 10vw, 110px); height: clamp(54px, 8vh, 80px); border-radius: 12px; border: 4px dashed rgba(255, 255, 255, .8); display: flex; align-items: center; justify-content: center; font-size: clamp(28px, 4vh, 44px); color: #3B3651 }
+.laid { background: #E2B77E; border: 4px solid #A8744A; animation: pop .4s ease }
+.walker { position: absolute; left: 8%; bottom: 52%; font-size: 56px; opacity: 0; transition: left 2s linear, opacity .3s }
+.walker.go { opacity: 1; left: 82% }
+
+/* 문장 기차 */
+.scene { position: relative; width: min(100%, 820px); height: clamp(130px, 20vh, 220px); border-radius: 30px; background: #EEF6FB; box-shadow: var(--sh-1); overflow: hidden; transition: background .5s }
+.actor { position: absolute; left: 12%; bottom: 14%; font-size: clamp(70px, 11vh, 120px); line-height: 1 }
+.prop { font-size: .55em; margin-left: 4px }
+.placeE { position: absolute; right: 6%; top: 10%; font-size: 60px; opacity: .7 }
+.mv_hop { animation: hop .7s ease-in-out infinite alternate, across 3s linear forwards }
+.mv_walk { animation: across 3s linear forwards }
+.mv_sleep { animation: sway 2.4s ease-in-out infinite }
+.mv_wiggle { animation: wig .5s ease-in-out infinite }
+.mv_spin { animation: spin 1.6s linear infinite }
+.mv_munch { animation: munch .45s ease-in-out infinite }
+.mv_toss { animation: hop .6s ease-in-out infinite alternate }
+.mv_hug { animation: sway 1.2s ease-in-out infinite }
+.funny { filter: hue-rotate(40deg) }
+.trainRow { display: flex; align-items: flex-end; gap: 6px; width: min(100%, 860px); justify-content: center; transition: transform 1.6s ease-in }
+.depart { transform: translateX(110vw) }
+.engine { font-size: clamp(60px, 9vh, 96px) }
+.car { flex: 1; min-width: 0; min-height: 96px; border-radius: 18px; border: 4px dashed #CFC6B5; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: clamp(22px, 3vh, 32px); color: #3B3651; word-break: keep-all; text-align: center; padding: 4px }
+.car i, .wcard i { font-style: normal; font-size: 1.3em }
+.cardTray { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; width: min(100%, 860px); flex: 1 1 auto; align-content: center }
+.wcard { min-width: 150px; min-height: 96px; border: 0; border-radius: 22px; background: #fff; box-shadow: var(--sh-2); font-size: clamp(26px, 3.6vh, 36px); color: #3B3651; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 14px }
+/* 칸 종류: 색 + 위쪽 띠 무늬 (모양도 다르게) */
+.rS { box-shadow: var(--sh-2), inset 0 6px 0 #F28B82 !important }
+.rA { box-shadow: var(--sh-2), inset 0 6px 0 #C79BE8 !important; border-radius: 40px !important }
+.rO { box-shadow: var(--sh-2), inset 0 6px 0 #6FA8E0 !important }
+.rV { box-shadow: var(--sh-2), inset 0 6px 0 #7CC47F !important; border-radius: 22px 40px 40px 22px !important }
+.rP { box-shadow: var(--sh-2), inset 0 6px 0 #F2B84B !important }
+.car.rS, .car.rA, .car.rO, .car.rV, .car.rP { border-style: solid; border-color: transparent }
+.legend { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 0 }
+.legend span { padding: 4px 14px; border-radius: 14px; background: #fff; font-size: 20px }
+
+@keyframes pop { from { transform: scale(.5); opacity: 0 } }
+@keyframes breathe { 50% { transform: scale(1.05) } }
+@keyframes fadeIn { from { opacity: 0 } }
+@keyframes bob { 50% { transform: translateY(-10px) } }
+@keyframes hop { to { transform: translateY(-34px) } }
+@keyframes across { to { left: 70% } }
+@keyframes sway { 50% { transform: rotate(-8deg) } }
+@keyframes wig { 25% { transform: rotate(-10deg) } 75% { transform: rotate(10deg) } }
+@keyframes spin { to { transform: rotate(360deg) } }
+@keyframes munch { 50% { transform: scale(1.12, .9) } }
+@media (prefers-reduced-motion: reduce) { .mv_hop, .mv_walk, .mv_sleep, .mv_wiggle, .mv_spin, .mv_munch, .mv_toss, .mv_hug, .exprPic { animation: none } }
+
+@media (orientation: landscape) {
+  .map { --top: 190px; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr) }
+  .first { grid-column: span 1; flex-direction: column; gap: 2px }
+  .path { width: min(80vw, 820px) }
+  .step { min-height: 84px }
+  .build { flex-direction: row; flex-wrap: wrap; align-content: center; justify-content: center; padding-top: calc(10px + env(safe-area-inset-top, 0px)) }
+  .bHead { width: 100%; min-height: 76px }
+  .line { flex: 1 1 45% }
+  .tray { flex: 1 1 45%; width: auto }
+  .river { width: 100% ; height: clamp(100px, 18vh, 150px) }
+  .scene { flex: 1 1 100%; height: clamp(110px, 22vh, 170px) }
+  .trainRow { flex: 1 1 100% }
+  .exprCard { flex-direction: row; flex-wrap: wrap; padding-top: 90px }
+  .exprRow { width: min(56vw, 600px) }
+}

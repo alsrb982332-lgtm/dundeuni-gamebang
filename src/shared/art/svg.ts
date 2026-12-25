@@ -367,6 +367,15 @@ export const GAME_ART: Record<string, () => string> = {
     `<path d="M92 132 Q100 137 108 132" fill="none" ${st(2.5)}/>` +
     `<path d="M168 40 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3Z M34 46 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2Z" fill="#FFD34D"/>`,
   /* 12차: 든든 영어 마을 (ABC 지붕 집 + 글자 풍선 + 든든이) */
+  /* 13차 B: 한글 마을 — 기와 지붕 집 + 글자 블록 (ㄱ + ㅏ = 가) */
+  'hangul-town': () =>
+    `<path d="M0 136 Q60 122 110 132 T200 126 V160 H0 Z" fill="#F6DDB4"/>` +
+    `<rect x="96" y="72" width="78" height="62" rx="6" fill="#FFF6E0" ${st(3)}/><path d="M82 76 Q135 30 188 76 Q170 70 135 70 Q100 70 82 76 Z" fill="#F28B82" ${st(3)}/>` +
+    `<rect x="126" y="100" width="20" height="34" rx="9" fill="#C98F5B" ${st(2.5)}/><rect x="112" y="80" width="46" height="16" rx="4" fill="#fff" ${st(2)}/>` +
+    `<text x="135" y="93" font-size="13" text-anchor="middle" fill="${OUT}" font-family="Jua, sans-serif">한글</text>` +
+    `<rect x="14" y="30" width="34" height="34" rx="8" fill="#6FA8E0" ${st(3)}/><text x="31" y="57" font-size="26" text-anchor="middle" fill="#fff" font-family="Jua, sans-serif">ㄱ</text>` +
+    `<rect x="54" y="24" width="30" height="40" rx="15" fill="#F2A65A" ${st(3)}/><text x="69" y="53" font-size="26" text-anchor="middle" fill="#fff" font-family="Jua, sans-serif">ㅏ</text>` +
+    g(8, 74, 0.45, dundunSVG('happy', true)),
   'english-town': () =>
     `<path d="M0 136 Q60 120 110 132 T200 128 V160 H0 Z" fill="#BFE6C4"/>` +
     `<rect x="92" y="74" width="80" height="62" rx="6" fill="#FFF6E0" ${st(3)}/><path d="M84 78 L132 36 L180 78 Z" fill="#7CC9D8" ${st(3)}/>` +

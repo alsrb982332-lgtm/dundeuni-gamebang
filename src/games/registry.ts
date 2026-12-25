@@ -40,7 +40,9 @@ export type Game = LegacyGame | ModuleGame
 export const GAMES: Game[] = [
   { id: 'dino', name: '든든 공룡나라', color: '#5DBB6B', kind: 'legacy', src: 'legacy/dino/index.html' },
   /* 19차: 따라 쓰기는 두 방 모두 — 동생 방은 마음·습관 놀이 묶음 안에서 「📛 이름 쓰기」만 */
-  { id: 'trace', name: '따라 쓰기 놀이', color: '#5C9FDA', kind: 'legacy', src: 'legacy/trace/index.html', roomHost: { hyeong: null, dong: 'heart-hub' } },
+  { id: 'trace', name: '따라 쓰기 놀이', color: '#5C9FDA', kind: 'legacy', src: 'legacy/trace/index.html', roomHost: { hyeong: 'hangul-town', dong: 'heart-hub' } }, /* 13차: 형 방은 한글 마을 안 「쓰기 집」 */
+  /* 13차 B: 한글 마을 (형 방 메인) */
+  { id: 'hangul-town', name: '한글 마을', color: '#F2A65A', kind: 'module', component: lazy(() => import('./hangul-town')), rooms: ['hyeong'] },
   { id: 'blocks', name: '든든 블록 놀이', color: '#E58F3E', kind: 'legacy', src: 'legacy/blocks/index.html', rooms: ['hyeong'] },
   { id: 'english-town', name: '든든 영어 마을', color: '#4FB6C9', kind: 'module', component: lazy(() => import('./english-town')), rooms: ['hyeong'] },
   { id: 'hyeonga-rang', name: '상상 놀이', color: '#DE7BA8', kind: 'module', component: lazy(() => import('./hyeonga-rang')), art: 'sangsang-nori', wide: true, rooms: ['hyeong'] },
@@ -70,7 +72,7 @@ export const hostOf = (g: Game, room: RoomId | null = ROOM): string | undefined 
   room && g.roomHost && room in g.roomHost ? g.roomHost[room] ?? undefined : g.host
 /** 18차: 방마다 메인 카드 순서 */
 const ORDER: Record<RoomId, string[]> = {
-  hyeong: ['dino', 'trace', 'blocks', 'english-town', 'hyeonga-rang', 'heart-hub', 'storybook', 'maeum-ilgi'],
+  hyeong: ['dino', 'hangul-town', 'blocks', 'num-think', 'english-town', 'hyeonga-rang', 'heart-hub', 'storybook', 'maeum-ilgi'],
   dong: ['dino', 'sound-quiz', 'sangsang-dohwaji', 'puzzle', 'monster-maker', 'heart-hub', 'storybook', 'maeum-ilgi'],
 }
 export const mainGames = (room: RoomId | null = ROOM) => {

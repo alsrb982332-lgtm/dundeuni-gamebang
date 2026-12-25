@@ -1,0 +1,112 @@
+import { useMemo, useRef, useState } from 'react'
+import { QuizRun, optsOf, type Q } from '../../shared/learn/Quiz'
+import { areaStage, nextItems, withNewCap } from '../../shared/learn/engine'
+import { say, sayText, stopVoice } from '../../shared/useVoice'
+import { Tap } from '../../shared/Tap'
+import { shuffle } from '../../shared/storage'
+import { CHAIN, firstSound, nextWords, POND, WORDS, wordOf, wordsByWeek, type Word } from './data'
+import { T } from './lines'
+import css from './hangul.module.css'
+
+/* 13번 B 한글 마을 — 고르기로 하는 집 3채: 낱말 시장 · 표현말 놀이터 · 말놀이 연못 (공통 고르기 판 QuizRun) */
+
+const talk = async (...ps: (string | [string])[]) => { for (const p of ps) { if (Array.isArray(p)) await say(p[0]); else await sayText(p) } }
+const Pic = ({ w, label }: { w: Word; label?: boolean }) => <span className={css.wpic}><span className={css.emo}>{w.e}</span>{label && <b>{w.w}</b>}</span>
+/** 다른 그림의 낱말 k 개 (같은 주제 먼저) */
+function others(w: Word, k: number, ok: (x: Word) => boolean = () => true) {
+  const pool = WORDS.filter((x) => x.w !== w.w && x.e !== w.e && ok(x))
+  const same = shuffle(pool.filter((x) => x.theme === w.theme)), rest = shuffle(pool.filter((x) => x.theme !== w.theme))
+  return [...same, ...rest].slice(0, k)
+}
+const capPool = (skill: string) => withNewCap('ko', wordsByWeek().map((w) => ({ skill, item: w.w })))
+
+/* ---------- 1. 낱말 시장: 듣고 그림 고르기 → 글자 카드 짝짓기 → 그림 없이 글자만 보고 고르기 ---------- */
+export function Market({ onExit }: { onExit: () => void }) {
+  const [n, setN] = useState(0)
+  const qs = useMemo(() => {
+    const st = areaStage('ko')
+    const kinds = st <= 1 ? ['listen'] : st === 2 ? ['listen', 'card', 'read'] : ['card', 'read']
+    const picks = nextItems('ko', 6, { pool: [...capPool('ko.word.picture'), ...(st >= 2 ? capPool('ko.word.whole') : [])], game: 'ht-market' })
+    return picks.map((c, i): Q => {
+      const w = wordOf(c.item)!
+      const kind = c.skill === 'ko.word.picture' ? 'listen' : kinds[i % kinds.length] === 'listen' ? 'read' : kinds[i % kinds.length]
+      const opts = optsOf(w, others(w, 3), 3)
+      if (kind === 'card') return { skill: 'ko.word.whole', item: w.w, text: true, cols: 2, top: <Pic w={w} />, ask: () => talk(['ht_m_card']),
+        opts: optsOf(w, others(w, 2, (x) => x.w.length === w.w.length || x.w[0] !== w.w[0]), 2).map((x) => ({ id: x.w, label: x.w })), ans: w.w, after: () => talk(T.word(w.w)) }
+      if (kind === 'read') return { skill: 'ko.word.whole', item: w.w, top: <span className={css.bigWord}>{w.w}</span>, ask: () => talk(['ht_m_read']),
+        opts: opts.map((x) => ({ id: x.w, pic: x.e })), ans: w.w, after: () => talk(T.word(w.w)) }
+      return { skill: 'ko.word.picture', item: w.w, ask: () => talk(T.find(w.w)), opts: opts.map((x) => ({ id: x.w, pic: x.e, label: x.w })), ans: w.w, after: () => talk(T.word(w.w)) }
+    })
+  }, [n])
+  return <QuizRun key={n} qs={qs} game="ht-market" onExit={onExit} onAgain={() => setN(n + 1)} title={<span className={css.qTitle}>🧺 낱말 시장</span>} />
+}
+
+/* ---------- 2. 표현말 놀이터: 흉내말·꾸미는 말·문장을 듣고 그림 고르기 → 그 낱말의 표현 3개 눌러 보기 ---------- */
+export function Expr({ onExit }: { onExit: () => void }) {
+  const [n, setN] = useState(0)
+  const [card, setCard] = useState<Word | null>(null)
+  const done = useRef<() => void>(() => undefined)
+  const qs = useMemo(() => {
+    const picks = nextItems('ko', 4, { pool: [...capPool('ko.onomat'), ...capPool('ko.adj')], game: 'ht-expr' })
+    return picks.map((c, i): Q => {
+      const w = wordOf(c.item)!
+      const kind = (['mim', 'adj', 's'] as const)[(i + n) % 3]
+      const opts = optsOf(w, others(w, 2, (x) => x.mim !== w.mim && x.adj !== w.adj), 2)
+      const ask = kind === 'mim' ? () => talk(T.mim(w.mim), ['ht_e_who']) : kind === 'adj' ? () => talk(T.adjFind(w.adj)) : () => talk(T.s(w.s), ['ht_e_story'])
+      return { skill: kind === 'mim' ? 'ko.onomat' : 'ko.adj', item: w.w, ask, cols: 3, opts: opts.map((x) => ({ id: x.w, pic: x.e, label: x.w })), ans: w.w,
+        after: () => new Promise<void>((res) => { done.current = res; setCard(w); void talk(T.word(w.w), ['ht_e_more']) }) }
+    })
+  }, [n])
+  return (
+    <>
+      <QuizRun key={n} qs={qs} game="ht-expr" onExit={onExit} onAgain={() => setN(n + 1)} title={<span className={css.qTitle}>🎈 표현말 놀이터</span>} />
+      {card && (
+        <div className={css.exprCard} role="dialog" aria-label={card.w}>
+          <span className={css.exprPic}>{card.e}</span>
+          <div className={css.exprRow}>
+            <Tap className={css.exprBtn} onTap={() => { stopVoice(); void talk(T.adj(card.adj)) }}><span className={css.exprIco}>🎨</span>{card.adj}</Tap>
+            <Tap className={css.exprBtn + ' ' + css.mimBtn} onTap={() => { stopVoice(); void talk(T.mim(card.mim)) }}><span className={css.exprIco}>🔊</span>{card.mim}</Tap>
+            <Tap className={css.exprBtn} onTap={() => { stopVoice(); void talk(T.s(card.s)) }}><span className={css.exprIco}>🏃</span>{card.s}</Tap>
+          </div>
+          <Tap className="big-btn" onTap={() => { setCard(null); done.current() }}>다음 ▶</Tap>
+        </div>
+      )}
+    </>
+  )
+}
+
+/* ---------- 6. 말놀이 연못: 같은 첫소리 · 수수께끼 · 끝말잇기 · 반대말 ---------- */
+export function Pond({ onExit }: { onExit: () => void }) {
+  const [n, setN] = useState(0)
+  const qs = useMemo(() => {
+    const st = areaStage('ko')
+    const kinds = st <= 2 ? ['riddle', 'same', 'riddle', 'same', 'opp'] : ['same', 'riddle', 'chain', 'opp', 'chain']
+    const out: Q[] = []
+    const used = new Set<string>()
+    for (const k of shuffle(kinds)) {
+      if (k === 'riddle') {
+        const r = shuffle(POND.riddles).find((x) => !used.has(x.a))!; used.add(r.a)
+        const w = wordOf(r.a)!
+        out.push({ skill: 'ko.wordplay', item: 'riddle:' + r.a, ask: () => talk(r.q), cols: 3, opts: optsOf(w, others(w, 2), 2).map((x) => ({ id: x.w, pic: x.e, label: x.w })), ans: w.w, after: () => talk(T.word(w.w)) })
+      } else if (k === 'same') {
+        const w = shuffle(WORDS).find((x) => !used.has(x.w) && WORDS.some((y) => y.w !== x.w && firstSound(y.w) === firstSound(x.w)))!; used.add(w.w)
+        const a = shuffle(WORDS.filter((y) => y.w !== w.w && y.e !== w.e && firstSound(y.w) === firstSound(w.w)))[0]
+        const opts = optsOf(a, others(w, 6, (x) => firstSound(x.w) !== firstSound(w.w)), 2)
+        out.push({ skill: 'ko.wordplay', item: 'same:' + w.w, top: <Pic w={w} label />, ask: () => talk(T.word(w.w), ['ht_p_same']), cols: 3, opts: opts.map((x) => ({ id: x.w, pic: x.e, label: x.w })), ans: a.w, after: () => talk(T.word(a.w)) })
+      } else if (k === 'chain') {
+        const w = shuffle(CHAIN).find((x) => !used.has(x.w))!; used.add(w.w)
+        const a = shuffle(nextWords(w.w))[0]
+        const opts = optsOf(a, others(w, 6, (x) => x.w[0] !== w.w.at(-1)), 2)
+        out.push({ skill: 'ko.wordplay', item: 'chain:' + w.w, top: <span className={css.wpic}><span className={css.emo}>{w.e}</span><b>{w.w.slice(0, -1)}<em className={css.last}>{w.w.at(-1)}</em></b></span>, ask: () => talk(T.word(w.w), T.chainAsk(w.w)), cols: 3, opts: opts.map((x) => ({ id: x.w, pic: x.e, label: x.w })), ans: (id) => id[0] === w.w.at(-1), after: (id) => talk(T.word(id)) })
+      } else {
+        const pair = shuffle(POND.opposites).find((p) => !used.has(p[0][0]))!; used.add(pair[0][0])
+        const [a, b] = Math.random() < 0.5 ? pair : [pair[1], pair[0]]
+        const wrong = shuffle(POND.opposites.filter((p) => p !== pair).flat()).slice(0, 2)
+        out.push({ skill: 'ko.wordplay', item: 'opp:' + a[0], top: <span className={css.wpic}><span className={css.emo}>{a[1]}</span><b>{a[0]}</b></span>, ask: () => talk(T.opp(a[0])), cols: 3,
+          opts: shuffle([b, ...wrong]).map(([t, e]) => ({ id: t, pic: e, label: t })), ans: b[0], after: () => talk(T.word(b[0])) })
+      }
+    }
+    return out
+  }, [n])
+  return <QuizRun key={n} qs={qs} game="ht-pond" onExit={onExit} onAgain={() => setN(n + 1)} title={<span className={css.qTitle}>🐸 말놀이 연못</span>} />
+}
