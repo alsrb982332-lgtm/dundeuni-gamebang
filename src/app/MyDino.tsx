@@ -1,3 +1,4 @@
+import { eggURL, useClay } from '../shared/art/clay'
 import { useEffect, useRef, useState } from 'react'
 import { Tap } from '../shared/Tap'
 import { say, stopVoice } from '../shared/useVoice'
@@ -13,6 +14,8 @@ import css from './mydino.module.css'
    - 공룡 그림은 그림 파일만 (알·풀·꽃·나무·무지개는 소품) */
 
 export function EggArt({ className, crack = false }: { className?: string; crack?: boolean }) {
+  /* 14차 E-2: 형 방 알 = 점토 그림 (금 간 알은 흔들림으로) */
+  if (useClay()) return <img src={eggURL('green')} alt="" draggable={false} className={className} style={{ objectFit: 'contain', transform: crack ? 'rotate(-6deg)' : undefined }} />
   return (
     <svg viewBox="0 0 120 150" className={className} aria-hidden="true">
       <defs>

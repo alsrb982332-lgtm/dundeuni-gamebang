@@ -6,7 +6,8 @@ import { startFpsMeter } from './shared/effects/fps'
 import { startPerfLog } from './shared/effects/perf'
 import { profileStore } from './shared/useProfile'
 import { settingsStore } from './shared/settings'
-import { setArtStyle, dundunSVG } from './shared/art/svg'
+import { setArtStyle, dundunSVG, applyClayArt } from './shared/art/svg'
+import { installPics, loadPics } from './shared/art/pics'
 import { setRestyle, watchRestyle } from './shared/art/restyle'
 import { ROOM } from './shared/room'
 import { installNoTTS } from './shared/noTTS'
@@ -70,7 +71,10 @@ window.addEventListener('storage', (e) => {
 })
 
 /* 안내 음성·스티커 주기 같은 흐름이 두 번 실행되지 않도록 StrictMode 는 쓰지 않음 */
-createRoot(document.getElementById('root')!).render(<App />)
+const boot = () => createRoot(document.getElementById('root')!).render(<App />)
+/* 14차 E: 형 방은 그림 목록(Fluent 이모지 그림 index.json, 미리 받아 둔 작은 파일)을 읽은 뒤 시작 — 첫 화면부터 새 그림 */
+if (ROOM === 'hyeong') void Promise.race([loadPics(), new Promise((r) => setTimeout(r, 1500))]).then(() => { applyClayArt(); installPics(); boot() })
+else boot()
 startFpsMeter() /* ?fps=1 일 때만 화면 구석에 fps 표시 (점검용) */
 startPerfLog() /* 19차: ?perf=1 일 때만 50ms 넘는 긴 작업 기록 (점검용) */
 if (ROOM === 'hyeong') installAnimGovernor() /* 14차 A-3: 무한 반복 움직임 한 화면 3개까지 · 말하는 동안 배경 멈춤 */

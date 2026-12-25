@@ -4,6 +4,7 @@
 import { dundeuniInner, type DunFace, type DunStyle } from './characters/dundeuni'
 import { face2, friendNew, softenStroke } from './characters/friends'
 import { eyeStr } from './parts'
+import { CLAY, dunURL, friendURL, svgImage, svgPic, useClay, type ClayMood, type ClayPose } from './clay'
 
 export const OUT = '#3B3651'
 
@@ -113,7 +114,10 @@ const groundShadow = (cx: number, cy: number, rx: number) => `<ellipse cx="${cx}
 
 /* ---------- 든든이 (초록 아기 공룡) ---------- */
 const DUN = { b: '#7DD08A', d: '#5BB56B', l: '#EAF9E0', h: '#FFC93C' }
+/* 14차 E-2: 형 방 든든이 = 점토 그림 (기분 → 몸짓) */
+const CLAY_POSE: Record<Mood, ClayPose> = { neutral: 'stand', happy: 'stand', joy: 'hooray', sad: 'think', angry: 'think', scared: 'surprise', surprised: 'surprise', upset: 'think', sleepy: 'sleep' }
 export function dundunSVG(mood: Mood = 'neutral', wave = false, baby = false) {
+  if (useClay()) return svgImage(dunURL(wave ? 'wave' : CLAY_POSE[mood]), [0, 0, 200, 160], baby ? 0.12 : 0.02)
   if (ART !== 'old') /* 새 든든이(220×250)를 예전 자리(200×160) 가운데에 */
     return `<g transform="translate(${baby ? 34 : 30} ${baby ? 8 : 0}) scale(${baby ? 0.6 : 0.64})">${dundeuniInner({ style: ART, face: DUN_MOOD[mood] ?? 'happy', pose: wave ? 'wave' : 'stand', id: 'dg' + ++dseq, still: true, baby })}</g>`
   const p = DUN
@@ -189,7 +193,19 @@ function adultExtras(k: AdultKind, c: Col, o: string) {
   }
 }
 
+/* 14차 E-3: 형 방 친구 = 곰·토끼·병아리는 점토 그림, 고양이·강아지·어른은 Fluent 그림 (화난 얼굴처럼 점토에 없는 표정은 예전 그림) */
+const CLAY_MOOD: Partial<Record<Mood, ClayMood>> = { neutral: 'stand', happy: 'joy', joy: 'cheer', sad: 'sad', scared: 'surprise', surprised: 'surprise', sleepy: 'sleep' }
+const CLAY_KIND: Partial<Record<Kind, 'bear' | 'rabbit' | 'chick'>> = { bear: 'bear', bunny: 'rabbit', chick: 'chick' }
+const FLUENT_KIND: Partial<Record<Kind, string>> = { cat: '🐱', puppy: '🐶', mom: '👩', dad: '👨', teacher: '🧑‍🏫', grandpa: '👴', grandma: '👵' }
 export function friendSVG(kind: Kind, mood: Mood = 'neutral', color?: Col, wave = false) {
+  if (useClay()) {
+    const ck = CLAY_KIND[kind], cm = wave ? 'talk' : CLAY_MOOD[mood]
+    if (ck && cm) return svgImage(friendURL(ck, cm), [-6, -20, 132, 166], 0.02)
+    if (FLUENT_KIND[kind] && (mood === 'neutral' || mood === 'happy' || mood === 'joy')) return svgPic(FLUENT_KIND[kind]!, [-6, -20, 132, 166], 0.06)
+  }
+  return friendSVG0(kind, mood, color, wave)
+}
+function friendSVG0(kind: Kind, mood: Mood = 'neutral', color?: Col, wave = false) {
   const base: BaseKind = isAdult(kind) ? ADULT_BASE[kind] : kind
   const c = color || KIND_COLORS[kind]
   if (ART !== 'old') return friendNew(base, isAdult(kind) ? kind : null, c, mood, wave, ART === 'toy' ? 'toy' : 'jelly')
@@ -227,7 +243,12 @@ export type Weather = 'sun' | 'rain' | 'thunder' | 'fog' | 'rainbow' | 'cloud'
 const cloud = (f: string, dx = 0, dy = 0, s = 1) =>
   `<path transform="translate(${dx} ${dy}) scale(${s})" d="M26 72 Q10 72 11 58 Q12 45 27 46 Q29 29 48 29 Q63 29 67 42 Q81 38 87 51 Q95 54 93 63 Q91 72 80 72 Z" fill="${f}" ${st(3)}/>`
 
+const WEATHER_PIC: Record<Weather, string> = { sun: '☀️', rain: '🌧️', thunder: '⛈️', fog: '🌫️', rainbow: '🌈', cloud: '☁️' }
 export function weatherSVG(w: Weather) {
+  if (useClay()) return svgPic(WEATHER_PIC[w], [0, 0, 100, 100], 0.04) /* 14차 E-3: 형 방 날씨 = Fluent 그림 */
+  return weatherSVG0(w)
+}
+function weatherSVG0(w: Weather) {
   switch (w) {
     case 'sun':
       return (
@@ -451,4 +472,20 @@ export const GAME_ART: Record<string, () => string> = {
     g(18, 30, 1.05, CUSTOM_ICONS.toothbrush) + g(90, 40, 0.95, CUSTOM_ICONS.bubble) +
     `<path d="M160 22 l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6 Z" fill="#FFD84D" ${st(2.5)}/>` +
     `<path d="M40 18 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4 Z" fill="#FFD84D" ${st(2)}/>`,
+}
+
+/* 14차 E-3·E-5 (형 방): 코드로 그린 카드 그림 → 점토 그림(clay:파일) 또는 Fluent 그림(이모지)
+   「다리 놓기」는 금문교 대신 다리를 건너는 곰, 「왜 그럴까」 같은 뜻이 안 맞는 그림도 여기서 바로잡음 */
+const HY_GAME_ART: Record<string, string> = {
+  dino: 'clay:dino/050-happy.webp', trace: '✏️', blocks: '🧱', 'hangul-town': '🏡', 'num-think': '🔢', 'english-town': '🔤',
+  'hyeonga-rang': '🎨', 'sangsang-nori': '🎨', 'heart-hub': 'clay:friends/maeumi-joy.webp', storybook: '📖', 'maeum-ilgi': 'clay:friends/maeumi-sleep.webp',
+  'maeum-nalssi': '🌤️', 'banjjak-habits': '🪥', 'sound-quiz': '👂', 'sangsang-dohwaji': '🖍️', 'monster-maker': 'clay:friends/monster-joy.webp',
+  puzzle: '🧩', 'dance-party': '🪩', 'magic-mirror': '🪞', 'today-learn': '⭐',
+  'tg-bridge': 'clay:friends/bear-cheer.webp', 'tg-tower': '🏗️', 'tg-coloring': '🖍️', 'tg-moving': '📦',
+}
+const CUSTOM_PIC: Record<string, string> = { toothbrush: '🪥', bubble: '🫧', slide: '🛝' }
+export function applyClayArt() {
+  if (!useClay()) return
+  for (const [id, v] of Object.entries(HY_GAME_ART)) GAME_ART[id] = () => (v.startsWith('clay:') ? svgImage(CLAY + v.slice(5), [0, 0, 200, 160], 0.04) : svgPic(v, [0, 0, 200, 160], 0.06))
+  for (const [k, e] of Object.entries(CUSTOM_PIC)) CUSTOM_ICONS[k] = svgPic(e, [0, 0, 100, 100], 0.04)
 }

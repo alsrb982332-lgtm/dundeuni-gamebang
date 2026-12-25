@@ -14,11 +14,15 @@ export const ART_DINOS: { no: number; name: string }[] = [
   { no: 56, name: '카르노타우루스' }, { no: 14, name: '딜로포사우루스' }, { no: 103, name: '친타오사우루스' },
   { no: 94, name: '엘라스모사우루스' }, { no: 44, name: '이크티오사우루스' }, { no: 42, name: '람포린쿠스' },
   { no: 3, name: '코엘로피시스' }, { no: 2, name: '헤레라사우루스' }, { no: 9, name: '노토사우루스' },
+  /* 14차 E-2: 점토 그림으로 8마리 더 (모두 29마리) */
+  { no: 26, name: '브라키오사우루스' }, { no: 57, name: '스피노사우루스' }, { no: 60, name: '벨로키랍토르' }, { no: 77, name: '안킬로사우루스' },
+  { no: 80, name: '파키케팔로사우루스' }, { no: 92, name: '모사사우루스' }, { no: 46, name: '플레시오사우루스' }, { no: 23, name: '알로사우루스' },
 ]
 /** 처음에 알에서 고를 수 있는 세 친구 (아이에게 익숙한 공룡) */
 export const FIRST_PICKS = [50, 71, 20]
 
-export const dinoImg = (no: number) => `${import.meta.env.BASE_URL}legacy/dino/images/${String(no).padStart(3, '0')}.png`
+/* 14차 E-2: 형 방 = 점토 그림 (도감 번호 그대로라 내 공룡 기록이 이어짐) */
+export const dinoImg = (no: number, face: '' | 'happy' | 'sleep' = '') => `${import.meta.env.BASE_URL}art/clay/dino/${String(no).padStart(3, '0')}${face ? '-' + face : ''}.webp`
 export const dinoName = (no: number | null) => ART_DINOS.find((d) => d.no === no)?.name ?? ''
 
 /** 자라는 단계 (at = 모은 자람 수) — 크기만 커지고 소품이 하나씩 생김 */

@@ -1,0 +1,851 @@
+{
+ "note": "배경 투명 WebP. 모두 오른쪽을 봄. 이 앱용으로 새로 만든 그림(사용 조건 없음).",
+ "dundun": {
+  "stand": {
+   "file": "dundun/stand.webp",
+   "name": "서기",
+   "w": 421,
+   "h": 641
+  },
+  "wave": {
+   "file": "dundun/wave.webp",
+   "name": "인사",
+   "w": 454,
+   "h": 641
+  },
+  "hooray": {
+   "file": "dundun/hooray.webp",
+   "name": "만세",
+   "w": 506,
+   "h": 641
+  },
+  "point": {
+   "file": "dundun/point.webp",
+   "name": "가리키기",
+   "w": 478,
+   "h": 641
+  },
+  "listen": {
+   "file": "dundun/listen.webp",
+   "name": "듣기",
+   "w": 440,
+   "h": 641
+  },
+  "think": {
+   "file": "dundun/think.webp",
+   "name": "생각",
+   "w": 421,
+   "h": 641
+  },
+  "surprise": {
+   "file": "dundun/surprise.webp",
+   "name": "놀람",
+   "w": 506,
+   "h": 641
+  },
+  "cheer": {
+   "file": "dundun/cheer.webp",
+   "name": "응원",
+   "w": 426,
+   "h": 641
+  },
+  "sleep": {
+   "file": "dundun/sleep.webp",
+   "name": "졸림",
+   "w": 381,
+   "h": 645
+  },
+  "jump": {
+   "file": "dundun/jump.webp",
+   "name": "점프",
+   "w": 488,
+   "h": 642
+  },
+  "sit": {
+   "file": "dundun/sit.webp",
+   "name": "앉기",
+   "w": 450,
+   "h": 680
+  },
+  "clap": {
+   "file": "dundun/clap.webp",
+   "name": "박수",
+   "w": 394,
+   "h": 641
+  }
+ },
+ "friends": {
+  "bear-joy": {
+   "file": "friends/bear-joy.webp",
+   "name": "곰 기쁨",
+   "w": 474,
+   "h": 552
+  },
+  "bear-sad": {
+   "file": "friends/bear-sad.webp",
+   "name": "곰 슬픔",
+   "w": 381,
+   "h": 552
+  },
+  "bear-surprise": {
+   "file": "friends/bear-surprise.webp",
+   "name": "곰 놀람",
+   "w": 474,
+   "h": 552
+  },
+  "bear-talk": {
+   "file": "friends/bear-talk.webp",
+   "name": "곰 말하기",
+   "w": 426,
+   "h": 552
+  },
+  "bear-cheer": {
+   "file": "friends/bear-cheer.webp",
+   "name": "곰 응원",
+   "w": 385,
+   "h": 552
+  },
+  "bear-sleep": {
+   "file": "friends/bear-sleep.webp",
+   "name": "곰 잠",
+   "w": 381,
+   "h": 552
+  },
+  "bear-stand": {
+   "file": "friends/bear-stand.webp",
+   "name": "곰 서기",
+   "w": 381,
+   "h": 552
+  },
+  "rabbit-joy": {
+   "file": "friends/rabbit-joy.webp",
+   "name": "토끼 기쁨",
+   "w": 368,
+   "h": 562
+  },
+  "rabbit-sad": {
+   "file": "friends/rabbit-sad.webp",
+   "name": "토끼 슬픔",
+   "w": 458,
+   "h": 558
+  },
+  "rabbit-surprise": {
+   "file": "friends/rabbit-surprise.webp",
+   "name": "토끼 놀람",
+   "w": 368,
+   "h": 562
+  },
+  "rabbit-talk": {
+   "file": "friends/rabbit-talk.webp",
+   "name": "토끼 말하기",
+   "w": 332,
+   "h": 562
+  },
+  "rabbit-cheer": {
+   "file": "friends/rabbit-cheer.webp",
+   "name": "토끼 응원",
+   "w": 299,
+   "h": 562
+  },
+  "rabbit-sleep": {
+   "file": "friends/rabbit-sleep.webp",
+   "name": "토끼 잠",
+   "w": 458,
+   "h": 558
+  },
+  "rabbit-stand": {
+   "file": "friends/rabbit-stand.webp",
+   "name": "토끼 서기",
+   "w": 295,
+   "h": 562
+  },
+  "chick-joy": {
+   "file": "friends/chick-joy.webp",
+   "name": "병아리 기쁨",
+   "w": 564,
+   "h": 541
+  },
+  "chick-sad": {
+   "file": "friends/chick-sad.webp",
+   "name": "병아리 슬픔",
+   "w": 530,
+   "h": 541
+  },
+  "chick-surprise": {
+   "file": "friends/chick-surprise.webp",
+   "name": "병아리 놀람",
+   "w": 564,
+   "h": 541
+  },
+  "chick-talk": {
+   "file": "friends/chick-talk.webp",
+   "name": "병아리 말하기",
+   "w": 548,
+   "h": 541
+  },
+  "chick-cheer": {
+   "file": "friends/chick-cheer.webp",
+   "name": "병아리 응원",
+   "w": 548,
+   "h": 541
+  },
+  "chick-sleep": {
+   "file": "friends/chick-sleep.webp",
+   "name": "병아리 잠",
+   "w": 530,
+   "h": 541
+  },
+  "chick-stand": {
+   "file": "friends/chick-stand.webp",
+   "name": "병아리 서기",
+   "w": 530,
+   "h": 541
+  },
+  "monster-joy": {
+   "file": "friends/monster-joy.webp",
+   "name": "괴물 기쁨",
+   "w": 584,
+   "h": 543
+  },
+  "monster-sad": {
+   "file": "friends/monster-sad.webp",
+   "name": "괴물 슬픔",
+   "w": 534,
+   "h": 543
+  },
+  "monster-surprise": {
+   "file": "friends/monster-surprise.webp",
+   "name": "괴물 놀람",
+   "w": 584,
+   "h": 543
+  },
+  "monster-talk": {
+   "file": "friends/monster-talk.webp",
+   "name": "괴물 말하기",
+   "w": 564,
+   "h": 543
+  },
+  "monster-cheer": {
+   "file": "friends/monster-cheer.webp",
+   "name": "괴물 응원",
+   "w": 489,
+   "h": 543
+  },
+  "monster-sleep": {
+   "file": "friends/monster-sleep.webp",
+   "name": "괴물 잠",
+   "w": 534,
+   "h": 543
+  },
+  "monster-stand": {
+   "file": "friends/monster-stand.webp",
+   "name": "괴물 서기",
+   "w": 534,
+   "h": 543
+  },
+  "maeumi-joy": {
+   "file": "friends/maeumi-joy.webp",
+   "name": "마음이 기쁨",
+   "w": 402,
+   "h": 555
+  },
+  "maeumi-sad": {
+   "file": "friends/maeumi-sad.webp",
+   "name": "마음이 슬픔",
+   "w": 330,
+   "h": 555
+  },
+  "maeumi-surprise": {
+   "file": "friends/maeumi-surprise.webp",
+   "name": "마음이 놀람",
+   "w": 402,
+   "h": 555
+  },
+  "maeumi-talk": {
+   "file": "friends/maeumi-talk.webp",
+   "name": "마음이 말하기",
+   "w": 360,
+   "h": 555
+  },
+  "maeumi-cheer": {
+   "file": "friends/maeumi-cheer.webp",
+   "name": "마음이 응원",
+   "w": 338,
+   "h": 555
+  },
+  "maeumi-sleep": {
+   "file": "friends/maeumi-sleep.webp",
+   "name": "마음이 잠",
+   "w": 330,
+   "h": 555
+  },
+  "maeumi-stand": {
+   "file": "friends/maeumi-stand.webp",
+   "name": "마음이 서기",
+   "w": 330,
+   "h": 555
+  }
+ },
+ "dino": {
+  "002": {
+   "file": "dino/002.webp",
+   "name": "헤레라사우루스",
+   "w": 673,
+   "h": 459
+  },
+  "002-happy": {
+   "file": "dino/002-happy.webp",
+   "name": "헤레라사우루스",
+   "w": 673,
+   "h": 459
+  },
+  "002-sleep": {
+   "file": "dino/002-sleep.webp",
+   "name": "헤레라사우루스",
+   "w": 673,
+   "h": 459
+  },
+  "003": {
+   "file": "dino/003.webp",
+   "name": "코엘로피시스",
+   "w": 673,
+   "h": 520
+  },
+  "003-happy": {
+   "file": "dino/003-happy.webp",
+   "name": "코엘로피시스",
+   "w": 673,
+   "h": 520
+  },
+  "003-sleep": {
+   "file": "dino/003-sleep.webp",
+   "name": "코엘로피시스",
+   "w": 673,
+   "h": 520
+  },
+  "009": {
+   "file": "dino/009.webp",
+   "name": "노토사우루스",
+   "w": 674,
+   "h": 259
+  },
+  "009-happy": {
+   "file": "dino/009-happy.webp",
+   "name": "노토사우루스",
+   "w": 674,
+   "h": 259
+  },
+  "009-sleep": {
+   "file": "dino/009-sleep.webp",
+   "name": "노토사우루스",
+   "w": 674,
+   "h": 259
+  },
+  "014": {
+   "file": "dino/014.webp",
+   "name": "딜로포사우루스",
+   "w": 673,
+   "h": 507
+  },
+  "014-happy": {
+   "file": "dino/014-happy.webp",
+   "name": "딜로포사우루스",
+   "w": 673,
+   "h": 507
+  },
+  "014-sleep": {
+   "file": "dino/014-sleep.webp",
+   "name": "딜로포사우루스",
+   "w": 673,
+   "h": 507
+  },
+  "020": {
+   "file": "dino/020.webp",
+   "name": "스테고사우루스",
+   "w": 675,
+   "h": 459
+  },
+  "020-happy": {
+   "file": "dino/020-happy.webp",
+   "name": "스테고사우루스",
+   "w": 675,
+   "h": 459
+  },
+  "020-sleep": {
+   "file": "dino/020-sleep.webp",
+   "name": "스테고사우루스",
+   "w": 675,
+   "h": 459
+  },
+  "023": {
+   "file": "dino/023.webp",
+   "name": "알로사우루스",
+   "w": 672,
+   "h": 454
+  },
+  "023-happy": {
+   "file": "dino/023-happy.webp",
+   "name": "알로사우루스",
+   "w": 672,
+   "h": 454
+  },
+  "023-sleep": {
+   "file": "dino/023-sleep.webp",
+   "name": "알로사우루스",
+   "w": 672,
+   "h": 454
+  },
+  "026": {
+   "file": "dino/026.webp",
+   "name": "브라키오사우루스",
+   "w": 556,
+   "h": 653
+  },
+  "026-happy": {
+   "file": "dino/026-happy.webp",
+   "name": "브라키오사우루스",
+   "w": 556,
+   "h": 653
+  },
+  "026-sleep": {
+   "file": "dino/026-sleep.webp",
+   "name": "브라키오사우루스",
+   "w": 556,
+   "h": 653
+  },
+  "031": {
+   "file": "dino/031.webp",
+   "name": "마멘키사우루스",
+   "w": 624,
+   "h": 655
+  },
+  "031-happy": {
+   "file": "dino/031-happy.webp",
+   "name": "마멘키사우루스",
+   "w": 624,
+   "h": 655
+  },
+  "031-sleep": {
+   "file": "dino/031-sleep.webp",
+   "name": "마멘키사우루스",
+   "w": 624,
+   "h": 655
+  },
+  "042": {
+   "file": "dino/042.webp",
+   "name": "람포린쿠스",
+   "w": 683,
+   "h": 272
+  },
+  "042-happy": {
+   "file": "dino/042-happy.webp",
+   "name": "람포린쿠스",
+   "w": 683,
+   "h": 272
+  },
+  "042-sleep": {
+   "file": "dino/042-sleep.webp",
+   "name": "람포린쿠스",
+   "w": 683,
+   "h": 272
+  },
+  "044": {
+   "file": "dino/044.webp",
+   "name": "이크티오사우루스",
+   "w": 640,
+   "h": 316
+  },
+  "044-happy": {
+   "file": "dino/044-happy.webp",
+   "name": "이크티오사우루스",
+   "w": 640,
+   "h": 316
+  },
+  "044-sleep": {
+   "file": "dino/044-sleep.webp",
+   "name": "이크티오사우루스",
+   "w": 640,
+   "h": 316
+  },
+  "046": {
+   "file": "dino/046.webp",
+   "name": "플레시오사우루스",
+   "w": 670,
+   "h": 460
+  },
+  "046-happy": {
+   "file": "dino/046-happy.webp",
+   "name": "플레시오사우루스",
+   "w": 670,
+   "h": 460
+  },
+  "046-sleep": {
+   "file": "dino/046-sleep.webp",
+   "name": "플레시오사우루스",
+   "w": 670,
+   "h": 460
+  },
+  "050": {
+   "file": "dino/050.webp",
+   "name": "티라노사우루스",
+   "w": 672,
+   "h": 471
+  },
+  "050-happy": {
+   "file": "dino/050-happy.webp",
+   "name": "티라노사우루스",
+   "w": 672,
+   "h": 471
+  },
+  "050-sleep": {
+   "file": "dino/050-sleep.webp",
+   "name": "티라노사우루스",
+   "w": 672,
+   "h": 471
+  },
+  "056": {
+   "file": "dino/056.webp",
+   "name": "카르노타우루스",
+   "w": 673,
+   "h": 527
+  },
+  "056-happy": {
+   "file": "dino/056-happy.webp",
+   "name": "카르노타우루스",
+   "w": 673,
+   "h": 527
+  },
+  "056-sleep": {
+   "file": "dino/056-sleep.webp",
+   "name": "카르노타우루스",
+   "w": 673,
+   "h": 527
+  },
+  "057": {
+   "file": "dino/057.webp",
+   "name": "스피노사우루스",
+   "w": 668,
+   "h": 454
+  },
+  "057-happy": {
+   "file": "dino/057-happy.webp",
+   "name": "스피노사우루스",
+   "w": 668,
+   "h": 454
+  },
+  "057-sleep": {
+   "file": "dino/057-sleep.webp",
+   "name": "스피노사우루스",
+   "w": 668,
+   "h": 454
+  },
+  "060": {
+   "file": "dino/060.webp",
+   "name": "벨로키랍토르",
+   "w": 664,
+   "h": 461
+  },
+  "060-happy": {
+   "file": "dino/060-happy.webp",
+   "name": "벨로키랍토르",
+   "w": 664,
+   "h": 461
+  },
+  "060-sleep": {
+   "file": "dino/060-sleep.webp",
+   "name": "벨로키랍토르",
+   "w": 664,
+   "h": 461
+  },
+  "067": {
+   "file": "dino/067.webp",
+   "name": "갈리미무스",
+   "w": 679,
+   "h": 582
+  },
+  "067-happy": {
+   "file": "dino/067-happy.webp",
+   "name": "갈리미무스",
+   "w": 679,
+   "h": 582
+  },
+  "067-sleep": {
+   "file": "dino/067-sleep.webp",
+   "name": "갈리미무스",
+   "w": 679,
+   "h": 582
+  },
+  "071": {
+   "file": "dino/071.webp",
+   "name": "트리케라톱스",
+   "w": 680,
+   "h": 514
+  },
+  "071-happy": {
+   "file": "dino/071-happy.webp",
+   "name": "트리케라톱스",
+   "w": 680,
+   "h": 514
+  },
+  "071-sleep": {
+   "file": "dino/071-sleep.webp",
+   "name": "트리케라톱스",
+   "w": 680,
+   "h": 514
+  },
+  "077": {
+   "file": "dino/077.webp",
+   "name": "안킬로사우루스",
+   "w": 662,
+   "h": 311
+  },
+  "077-happy": {
+   "file": "dino/077-happy.webp",
+   "name": "안킬로사우루스",
+   "w": 662,
+   "h": 311
+  },
+  "077-sleep": {
+   "file": "dino/077-sleep.webp",
+   "name": "안킬로사우루스",
+   "w": 662,
+   "h": 311
+  },
+  "080": {
+   "file": "dino/080.webp",
+   "name": "파키케팔로사우루스",
+   "w": 677,
+   "h": 545
+  },
+  "080-happy": {
+   "file": "dino/080-happy.webp",
+   "name": "파키케팔로사우루스",
+   "w": 677,
+   "h": 545
+  },
+  "080-sleep": {
+   "file": "dino/080-sleep.webp",
+   "name": "파키케팔로사우루스",
+   "w": 677,
+   "h": 545
+  },
+  "081": {
+   "file": "dino/081.webp",
+   "name": "이구아노돈",
+   "w": 669,
+   "h": 492
+  },
+  "081-happy": {
+   "file": "dino/081-happy.webp",
+   "name": "이구아노돈",
+   "w": 669,
+   "h": 492
+  },
+  "081-sleep": {
+   "file": "dino/081-sleep.webp",
+   "name": "이구아노돈",
+   "w": 669,
+   "h": 492
+  },
+  "082": {
+   "file": "dino/082.webp",
+   "name": "파라사우롤로푸스",
+   "w": 669,
+   "h": 632
+  },
+  "082-happy": {
+   "file": "dino/082-happy.webp",
+   "name": "파라사우롤로푸스",
+   "w": 669,
+   "h": 632
+  },
+  "082-sleep": {
+   "file": "dino/082-sleep.webp",
+   "name": "파라사우롤로푸스",
+   "w": 669,
+   "h": 632
+  },
+  "085": {
+   "file": "dino/085.webp",
+   "name": "코리토사우루스",
+   "w": 669,
+   "h": 580
+  },
+  "085-happy": {
+   "file": "dino/085-happy.webp",
+   "name": "코리토사우루스",
+   "w": 669,
+   "h": 580
+  },
+  "085-sleep": {
+   "file": "dino/085-sleep.webp",
+   "name": "코리토사우루스",
+   "w": 669,
+   "h": 580
+  },
+  "092": {
+   "file": "dino/092.webp",
+   "name": "모사사우루스",
+   "w": 647,
+   "h": 294
+  },
+  "092-happy": {
+   "file": "dino/092-happy.webp",
+   "name": "모사사우루스",
+   "w": 647,
+   "h": 294
+  },
+  "092-sleep": {
+   "file": "dino/092-sleep.webp",
+   "name": "모사사우루스",
+   "w": 647,
+   "h": 294
+  },
+  "094": {
+   "file": "dino/094.webp",
+   "name": "엘라스모사우루스",
+   "w": 671,
+   "h": 449
+  },
+  "094-happy": {
+   "file": "dino/094-happy.webp",
+   "name": "엘라스모사우루스",
+   "w": 671,
+   "h": 449
+  },
+  "094-sleep": {
+   "file": "dino/094-sleep.webp",
+   "name": "엘라스모사우루스",
+   "w": 671,
+   "h": 449
+  },
+  "098": {
+   "file": "dino/098.webp",
+   "name": "프테라노돈",
+   "w": 683,
+   "h": 282
+  },
+  "098-happy": {
+   "file": "dino/098-happy.webp",
+   "name": "프테라노돈",
+   "w": 683,
+   "h": 282
+  },
+  "098-sleep": {
+   "file": "dino/098-sleep.webp",
+   "name": "프테라노돈",
+   "w": 683,
+   "h": 282
+  },
+  "101": {
+   "file": "dino/101.webp",
+   "name": "세이스모사우루스",
+   "w": 680,
+   "h": 375
+  },
+  "101-happy": {
+   "file": "dino/101-happy.webp",
+   "name": "세이스모사우루스",
+   "w": 680,
+   "h": 375
+  },
+  "101-sleep": {
+   "file": "dino/101-sleep.webp",
+   "name": "세이스모사우루스",
+   "w": 680,
+   "h": 375
+  },
+  "102": {
+   "file": "dino/102.webp",
+   "name": "에우오플로케팔루스",
+   "w": 662,
+   "h": 322
+  },
+  "102-happy": {
+   "file": "dino/102-happy.webp",
+   "name": "에우오플로케팔루스",
+   "w": 662,
+   "h": 322
+  },
+  "102-sleep": {
+   "file": "dino/102-sleep.webp",
+   "name": "에우오플로케팔루스",
+   "w": 662,
+   "h": 322
+  },
+  "103": {
+   "file": "dino/103.webp",
+   "name": "친타오사우루스",
+   "w": 669,
+   "h": 629
+  },
+  "103-happy": {
+   "file": "dino/103-happy.webp",
+   "name": "친타오사우루스",
+   "w": 669,
+   "h": 629
+  },
+  "103-sleep": {
+   "file": "dino/103-sleep.webp",
+   "name": "친타오사우루스",
+   "w": 669,
+   "h": 629
+  },
+  "104": {
+   "file": "dino/104.webp",
+   "name": "토로사우루스",
+   "w": 679,
+   "h": 647
+  },
+  "104-happy": {
+   "file": "dino/104-happy.webp",
+   "name": "토로사우루스",
+   "w": 679,
+   "h": 647
+  },
+  "104-sleep": {
+   "file": "dino/104-sleep.webp",
+   "name": "토로사우루스",
+   "w": 679,
+   "h": 647
+  }
+ },
+ "egg": {
+  "red": {
+   "file": "egg/red.webp",
+   "name": "빨강",
+   "w": 310,
+   "h": 396
+  },
+  "yellow": {
+   "file": "egg/yellow.webp",
+   "name": "노랑",
+   "w": 310,
+   "h": 396
+  },
+  "green": {
+   "file": "egg/green.webp",
+   "name": "초록",
+   "w": 310,
+   "h": 396
+  },
+  "blue": {
+   "file": "egg/blue.webp",
+   "name": "파랑",
+   "w": 310,
+   "h": 396
+  },
+  "purple": {
+   "file": "egg/purple.webp",
+   "name": "보라",
+   "w": 310,
+   "h": 396
+  },
+  "pink": {
+   "file": "egg/pink.webp",
+   "name": "분홍",
+   "w": 310,
+   "h": 396
+  }
+ }
+}

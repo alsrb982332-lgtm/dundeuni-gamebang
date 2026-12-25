@@ -35,16 +35,16 @@ describe('공룡 도와주기', () => {
     dong.forEach((f) => expect(f.action).toBe('feed'))
   })
 
-  it('13차 H: 형 방 친구는 8마리, 모두 그림 파일이 있는 공룡', () => {
+  it('14차: 형 방 친구는 12마리, 모두 점토 그림이 있는 공룡', () => {
     const html = fs.readFileSync(path.join(DIR, 'index.html'), 'utf8')
-    const nos = JSON.parse(html.match(/\[(2,3,9,[\d,]+)\]\.forEach\(no=>\{IMG\[no\]/)![0].split('.forEach')[0]) as number[]
+    const nos = JSON.parse(html.match(/const CLAY_DINO=(\[[\d,]+\])/)![1]) as number[]
     const names = new Set<string>()
     for (const n of nos) {
       const m = html.match(new RegExp('\\[' + String(n).padStart(3, '0') + '\\] ([^|]+)\\|'))
       if (m) names.add(m[1].trim())
     }
     const hy = FRIENDS.filter((f) => f.modes.includes('hyeong'))
-    expect(hy).toHaveLength(8)
+    expect(hy).toHaveLength(12)
     hy.forEach((f) => expect(names.has((f as unknown as { dino: string }).dino)).toBe(true))
   })
 

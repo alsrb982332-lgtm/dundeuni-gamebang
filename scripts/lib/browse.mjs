@@ -24,6 +24,7 @@ export function serveDist(root = 'dist', base = '/dundeuni-gamebang/') {
     reqs.push({ at: Date.now(), url: u })
     if (!u.startsWith(base)) { s.writeHead(404); return s.end() }
     u = u.slice(base.length)
+    if (u.endsWith('__blank.html')) { s.writeHead(200, { 'Content-Type': 'text/html' }); return s.end('<!doctype html><title>-</title>') }
     let f = path.join(root, u)
     if (!u || u.endsWith('/')) f = path.join(f, 'index.html')
     if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end() }

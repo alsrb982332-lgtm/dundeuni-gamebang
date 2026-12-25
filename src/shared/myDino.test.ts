@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import fs from 'node:fs'
+import { CLAY_DINOS } from './art/clay'
 import { ART_DINOS, FIRST_PICKS, grow, stageOf, STAGES, stepFrac, type MyDino } from './myDino'
 
 const S0: MyDino = { version: 1, xp: 0, no: 50, day: '', learnDay: '', dinoToday: 0, seen: 0 }
@@ -28,8 +30,10 @@ describe('13차 H 내 공룡 키우기', () => {
     expect(stepFrac(99)).toBe(1)
     expect(STAGES.map((x) => x.at)).toEqual([...STAGES.map((x) => x.at)].sort((a, b) => a - b))
   })
-  it('고를 수 있는 공룡은 모두 그림 파일이 있는 21마리 안', () => {
-    expect(ART_DINOS).toHaveLength(21)
+  it('14차: 고를 수 있는 공룡은 모두 점토 그림이 있는 29마리', () => {
+    expect(ART_DINOS).toHaveLength(29)
+    ART_DINOS.forEach((d) => expect(CLAY_DINOS).toContain(d.no))
+    ART_DINOS.forEach((d) => expect(fs.existsSync(`public/art/clay/dino/${String(d.no).padStart(3, '0')}.webp`)).toBe(true))
     FIRST_PICKS.forEach((n) => expect(ART_DINOS.some((d) => d.no === n)).toBe(true))
   })
 })
