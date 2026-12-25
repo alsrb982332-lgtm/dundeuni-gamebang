@@ -22,7 +22,7 @@ export const AUDIO = {
   /** 효과음이 끝날 때까지 목소리가 기다리는 최대 시간 (ms) */
   SFX_MAX_WAIT_MS: 900,
   /** 형 방: 와이파이에서 한가할 때 고급 목소리 파일을 미리 모두 받아 둠 (비행기 모드 대비) */
-  AUTO_CACHE_VOICES: true,
+  AUTO_CACHE_VOICES: false, /* 14차 A-1: 끔 — 노는 중에 뒤에서 받지 않음 */
   /** 앱이 켜지고 이만큼 지나서 미리 받기 시작 (ms) */
   AUTO_CACHE_DELAY_MS: 20000,
 } as const

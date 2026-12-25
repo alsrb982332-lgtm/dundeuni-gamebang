@@ -13,17 +13,19 @@ import { k } from './shared/storage'
 
 /* 4차: 「누가 놀까」 고르기 없앰 · 18차: 방이 아이를 정함 (형 방 = 형, 동생 방 = 동생 모드) — 방 안에서는 바꿀 수 없음 */
 if (profileStore.get().who !== ROOM) profileStore.patch({ who: ROOM })
+/* 14차: 방마다 다른 겉모양(형 방 새 그림·화면)을 CSS 에서 고를 수 있게 */
+if (ROOM) document.documentElement.dataset.room = ROOM
 import App from './App'
 import { installNoZoom } from './kids-mode/noZoom'
 import { installAutoFullscreen } from './kids-mode/device'
 import { loadPremade, registerLines } from './shared/useVoice'
 import { installTapGuard } from './shared/audioBus'
+import { installAnimGovernor } from './shared/animGovernor'
 import './shared/kidConfig' /* window.ddKidCfg — 아이(방)별 판정 기준 */
 import './shared/learnWords' /* 13차: 학습 엔진 (window.ddLearn) + 예전 낱말 기록 옮기기 */
 import { SP_WORDS, availableAt, curL } from './games/english-town/courses/spelling/spell'
 import { WORDS as HANGUL_WORDS, hasBatchim } from './games/hangul-town/data'
 import { areaStage } from './shared/learn/engine'
-import { autoCacheVoices } from './shared/voiceCache'
 import { loadRecordings } from './shared/recordings'
 import { stickerStore } from './shared/useStickers'
 import { rescueStore } from './parent/rescueSettings'
@@ -45,7 +47,7 @@ registerLines(BANJJAK_LINES, '반짝반짝 습관 놀이')
 void loadRecordings()
 void loadPremade() /* 구글 고급 목소리 파일 목록 */
 installTapGuard(document) /* 형 방: 누른 때 기록·연타 막기 (소리 관리자) */
-autoCacheVoices() /* 형 방: 고급 목소리 파일 미리 받기 (비행기 모드 대비) */
+/* 14차 A-1: 「켜고 20초 뒤 소리 파일 전부 받기」 없앰 (노는 중 렉 원인) — 부모 설정 「소리 모두 받아 두기」에서만 */
 /* 2026-12-08: 「쓰기 먼저」는 우선 꺼 둠 (이미 켜져 있던 태블릿도 한 번만 끔 — 부모 설정 맨 위에서 다시 켤 수 있음) */
 /* 19차 B: 그림체 (부모 설정 「든든이 그림체」) — 그림 함수들이 이 값을 보고 새 그림/예전 그림을 그림 */
 const applyArt = () => { const a = settingsStore.get().dunArt; setArtStyle(a); setRestyle(a !== 'old') }
@@ -69,6 +71,7 @@ window.addEventListener('storage', (e) => {
 createRoot(document.getElementById('root')!).render(<App />)
 startFpsMeter() /* ?fps=1 일 때만 화면 구석에 fps 표시 (점검용) */
 startPerfLog() /* 19차: ?perf=1 일 때만 50ms 넘는 긴 작업 기록 (점검용) */
+if (ROOM === 'hyeong') installAnimGovernor() /* 14차 A-3: 무한 반복 움직임 한 화면 3개까지 · 말하는 동안 배경 멈춤 */
 
 /* 13차 D: 따라 쓰기 복사본 심화편 영어 낱말 = 스펠링 가게 낱말 (배운 글자로 된 것 known) */
 ;(window as unknown as { ddSpellWords?: () => { w: string; e: string; known: boolean }[] }).ddSpellWords = () => { const k = new Set(availableAt(curL()).map((x) => x.w)); return SP_WORDS.map((x) => ({ w: x.w, e: x.pic, known: k.has(x.w) })) }

@@ -266,7 +266,7 @@ const originOf = (o: Origin) => {
 }
 
 /** 이펙트 띄우기 (소리 없음). 다음 프레임에 시작해서 완료 판정과 같은 프레임에 몰리지 않음 */
-export function burst(type: FxType = 'confetti', opts: { origin?: Origin; big?: boolean } = {}) {
+export function burst(type: FxType = 'confetti', opts: { origin?: Origin; big?: boolean; count?: number } = {}) {
   if (typeof document === 'undefined' || document.hidden) return
   ensure()
   pending++
@@ -274,7 +274,8 @@ export function burst(type: FxType = 'confetti', opts: { origin?: Origin; big?: 
     pending = Math.max(0, pending - 1)
     if (!cv) return
     const q = fxQuality()
-    const n = spawnCount(q, !!opts.big, parts.length)
+    /* 14차 A-3: 개수를 정해 주면 그만큼만 (전체 24개 넘지 않게) */
+    const n = opts.count != null ? Math.max(0, Math.min(opts.count, spawnCount(q, !!opts.big, parts.length), 24 - parts.length)) : spawnCount(q, !!opts.big, parts.length)
     if (n) {
       if (!parts.length) { runStart = performance.now(); runFrames = 0 }
       parts.push(...makeParticles(type, n, originOf(opts.origin), W, H, !!opts.big))

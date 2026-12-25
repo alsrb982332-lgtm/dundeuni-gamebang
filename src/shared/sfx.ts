@@ -56,6 +56,7 @@ export function unlockAudio() {
       s.start(0)
       unlocked = true
       setTimeout(() => warmNoise(c), 0) /* 박수 소리 재료를 미리 (축하 순간에 만들지 않게) */
+      if (isStrictAudio()) setTimeout(() => void prerenderAll(), 400) /* 14차 A-2: 효과음을 한 번 만들어 저장 */
     } catch { /* 무시 */ }
   }
   try {
@@ -67,11 +68,15 @@ export function unlockAudio() {
   } catch { /* 무시 */ }
 }
 
+/* 14차 A-2: 미리 만들기 — 렌더링할 때는 소리 재료를 OfflineAudioContext 로 보냄 (tgt) */
+type Tgt = { c: BaseAudioContext; out: AudioNode }
+let tgt: Tgt | null = null
+const dest = () => (tgt ? tgt.out : master!)
 function tone(f: number, d = 0.15, type: OscillatorType = 'sine', v = 0.14, when = 0, slideTo?: number) {
-  const c = ctx()
-  if (!c || volume <= 0) return
+  const c: BaseAudioContext | null = tgt ? tgt.c : ctx()
+  if (!c || (!tgt && volume <= 0)) return
   const t = c.currentTime + when
-  if (!voiceFree(c, t, t + d)) return
+  if (!tgt && !voiceFree(c as AudioContext, t, t + d)) return
   const o = c.createOscillator()
   const g = c.createGain()
   o.type = type
@@ -80,24 +85,24 @@ function tone(f: number, d = 0.15, type: OscillatorType = 'sine', v = 0.14, when
   g.gain.setValueAtTime(0.0001, t)
   g.gain.exponentialRampToValueAtTime(v, t + 0.012)
   g.gain.exponentialRampToValueAtTime(0.0001, t + d)
-  o.connect(g).connect(master!)
+  o.connect(g).connect(dest())
   o.start(t)
   o.stop(t + d + 0.03)
 }
 
 let noiseBuf: AudioBuffer | null = null
-function warmNoise(c: AudioContext) {
+function warmNoise(c: BaseAudioContext) {
   if (noiseBuf) return
   noiseBuf = c.createBuffer(1, c.sampleRate, c.sampleRate)
   const ch = noiseBuf.getChannelData(0)
   for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1
 }
 function noise(d = 0.1, v = 0.08, when = 0, freq = 2000, q = 1, type: BiquadFilterType = 'bandpass') {
-  const c = ctx()
-  if (!c || volume <= 0) return
+  const c: BaseAudioContext | null = tgt ? tgt.c : ctx()
+  if (!c || (!tgt && volume <= 0)) return
   warmNoise(c)
   const t = c.currentTime + when
-  if (!voiceFree(c, t, t + d)) return
+  if (!tgt && !voiceFree(c as AudioContext, t, t + d)) return
   const s = c.createBufferSource()
   s.buffer = noiseBuf
   const f = c.createBiquadFilter()
@@ -108,7 +113,7 @@ function noise(d = 0.1, v = 0.08, when = 0, freq = 2000, q = 1, type: BiquadFilt
   g.gain.setValueAtTime(0.0001, t)
   g.gain.exponentialRampToValueAtTime(v, t + 0.01)
   g.gain.exponentialRampToValueAtTime(0.0001, t + d)
-  s.connect(f).connect(g).connect(master!)
+  s.connect(f).connect(g).connect(dest())
   s.start(t, Math.random() * 0.5)
   s.stop(t + d + 0.03)
 }
@@ -176,9 +181,96 @@ function gated(name: string, ms: number, seqAfterVoice: boolean, play: () => voi
   play()
   markSfx(ms, cap)
 }
+const RAW: Record<string, () => void> = {}
 for (const k of Object.keys(sfx) as SfxName[]) {
   const raw = sfx[k]
-  ;(sfx as Record<string, () => void>)[k] = () => gated(k, SFX_MS[k] ?? 300, SEQ_SFX.has(k), raw)
+  RAW[k] = raw
+  /* 14차 A-2: 형 방은 미리 만든 소리(AudioBuffer)를 틀기만 함 — 아직 못 만들었으면 그때만 계산 */
+  ;(sfx as Record<string, () => void>)[k] = () => gated(k, SFX_MS[k] ?? 300, SEQ_SFX.has(k), () => { if (!playBuf(k)) raw() })
+}
+
+/* ---------- 14차 A-2: 효과음 미리 만들어 두기 (OfflineAudioContext → AudioBuffer) ----------
+   - 앱을 켜고 첫 터치 때 한 번 만들어 두고, 누르면 그 소리를 틀기만 함 (누른 뒤 0.05초 안)
+   - 효과음은 동시에 2개까지, 목소리의 절반 크기 이하
+   - 축하 소리는 박수·가락·반짝을 미리 섞은 한 덩어리: 작은 축하 0.6초 3가지 · 큰 축하 1.5초 4가지 */
+const bufs = new Map<string, AudioBuffer>()
+let playing = 0
+const SFX_GAIN = 0.9
+function playBuf(key: string, force = false): boolean {
+  const b = bufs.get(key)
+  const c = b && ctx()
+  if (!b || !c || !master) return false
+  if (volume <= 0) return true
+  if (playing >= 2 && !force) return true /* 동시에 2개까지 — 넘으면 건너뜀 */
+  try {
+    const s = c.createBufferSource()
+    s.buffer = b
+    const g = c.createGain()
+    g.gain.value = SFX_GAIN
+    s.connect(g).connect(master)
+    playing++
+    s.onended = () => { playing = Math.max(0, playing - 1) }
+    s.start()
+    return true
+  } catch { return false }
+}
+const SR = 22050
+async function render(key: string, dur: number, fn: () => void) {
+  if (bufs.has(key)) return
+  const W = window as unknown as { OfflineAudioContext?: typeof OfflineAudioContext; webkitOfflineAudioContext?: typeof OfflineAudioContext }
+  const OAC = W.OfflineAudioContext || W.webkitOfflineAudioContext
+  if (!OAC) return
+  const oc = new OAC(1, Math.ceil(SR * dur), SR)
+  const g = oc.createGain()
+  g.connect(oc.destination)
+  tgt = { c: oc, out: g }
+  try { fn() } finally { tgt = null }
+  try { bufs.set(key, await oc.startRendering()) } catch { /* 못 만들면 그때 계산 */ }
+}
+const clapAt = (w: number) => { noise(0.12, 0.25, w, 1800, 0.8); noise(0.08, 0.15, w + 0.02, 3000, 1) }
+const SMALL: number[][] = [[659, 784, 1046], [784, 988, 1175], [523, 784, 1046]]
+const BIG: [number | 0, number][][] = JINGLES_ALL()
+function JINGLES_ALL(): [number | 0, number][][] {
+  return [
+    [[523, 0.11], [659, 0.11], [784, 0.11], [0, 0.04], [1046, 0.36]],
+    [[784, 0.09], [880, 0.09], [988, 0.09], [1175, 0.09], [1568, 0.38]],
+    [[659, 0.12], [523, 0.12], [784, 0.12], [1046, 0.36]],
+    [[392, 0.1], [523, 0.1], [659, 0.1], [784, 0.4]],
+  ]
+}
+let prerendering = false
+async function prerenderAll() {
+  if (prerendering) return
+  prerendering = true
+  const idle = () => new Promise<void>((r) => ('requestIdleCallback' in window ? window.requestIdleCallback(() => r(), { timeout: 800 }) : setTimeout(r, 50)))
+  for (const k of Object.keys(RAW)) { await idle(); await render(k, Math.min(1.6, (SFX_MS[k as SfxName] ?? 300) / 1000 + 0.15), RAW[k]) }
+  for (let i = 0; i < SMALL.length; i++) {
+    await idle()
+    await render('cheer-s' + i, 0.6, () => { clapAt(0); clapAt(0.14); SMALL[i].forEach((f, k) => tone(f, 0.16, 'triangle', 0.08, 0.12 + k * 0.1)) })
+  }
+  for (let i = 0; i < BIG.length; i++) {
+    await idle()
+    await render('cheer-b' + i, 1.5, () => {
+      ;[0, 0.16, 0.32].forEach(clapAt)
+      let at = 0.2
+      for (const [f, d] of BIG[i]) { if (f) { tone(f, d * 1.6, 'triangle', 0.085, at); tone(f * 2, d, 'sine', 0.022, at) } at += d }
+      ;[1568, 1976, 2349].forEach((f, k) => tone(f, 0.16, 'sine', 0.03, at + k * 0.06))
+    })
+  }
+}
+let lastCheer = -1
+/** 14차 A-3: 축하 소리 한 덩어리 (형 방). 아직 못 만들었으면 false */
+export function cheerOnce(big: boolean): boolean {
+  if (isQuiet()) return true
+  const n = big ? BIG.length : SMALL.length
+  let i = Math.floor(Math.random() * n)
+  if (i === lastCheer) i = (i + 1) % n
+  lastCheer = i
+  const key = (big ? 'cheer-b' : 'cheer-s') + i
+  if (!bufs.has(key)) return false
+  const go = () => { playBuf(key, true); markSfx(big ? 1500 : 600, 1500) }
+  if (voiceActive()) whenVoiceEnds(go); else go()
+  return true
 }
 if (typeof window !== 'undefined') {
   onVoice((on) => {
@@ -214,11 +306,11 @@ if (typeof window !== 'undefined') window.ddTone = (f, d, type, v, when) => {
    글자로 읽는 울음소리(「음매~」)는 src/shared/critters.ts 가 고급 목소리로 같이 들려줌 */
 type Pt = [number, number] /* [초, 높이 Hz] */
 function voiced(pts: Pt[], o: { type?: OscillatorType; v?: number; when?: number; formant?: number; q?: number; vib?: number; vibHz?: number; filter?: BiquadFilterType } = {}) {
-  const c = ctx()
-  if (!c || volume <= 0 || !pts.length) return
+  const c: BaseAudioContext | null = tgt ? tgt.c : ctx()
+  if (!c || (!tgt && volume <= 0) || !pts.length) return
   const t = c.currentTime + (o.when ?? 0)
   const d = pts[pts.length - 1][0]
-  if (!voiceFree(c, t, t + d)) return
+  if (!tgt && !voiceFree(c as AudioContext, t, t + d)) return
   const osc = c.createOscillator()
   osc.type = o.type ?? 'sawtooth'
   osc.frequency.setValueAtTime(pts[0][1], t)
@@ -236,7 +328,7 @@ function voiced(pts: Pt[], o: { type?: OscillatorType; v?: number; when?: number
   g.gain.exponentialRampToValueAtTime(v, t + Math.min(0.06, d / 4))
   g.gain.setValueAtTime(v, t + d * 0.7)
   g.gain.exponentialRampToValueAtTime(0.0001, t + d)
-  osc.connect(f).connect(g).connect(master!)
+  osc.connect(f).connect(g).connect(dest())
   osc.start(t); osc.stop(t + d + 0.05)
 }
 /** 으르렁 (공룡·사자): 낮은 톱니파 + 거친 바람 소리 */

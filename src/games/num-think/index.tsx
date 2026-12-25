@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react'
 import type { GameProps } from '../registry'
 import { Tap } from '../../shared/Tap'
-import { registerLines, say, stopVoice } from '../../shared/useVoice'
+import { registerLines, goThenSay, say, stopVoice } from '../../shared/useVoice'
 import { sfx } from '../../shared/sfx'
 import { useAlive } from '../../shared/useAlive'
 import { noteUse } from '../../parent/usage'
@@ -49,11 +49,9 @@ export default function NumThink({ openGuest }: GameProps) {
   }, [cur])
   const open = async (id: Id | 'blocks') => {
     sfx.pop(); stopVoice()
-    await say(id === 'blocks' ? 'nt_blocks' : 'nt_' + id)
-    if (!alive()) return
-    if (id === 'blocks') { noteUse('num-think', 'blocks', '블록 놀이'); openGuest?.('blocks'); return }
+    if (id === 'blocks') { noteUse('num-think', 'blocks', '블록 놀이'); await goThenSay(() => { if (alive()) openGuest?.('blocks') }, 'nt_blocks'); return }
     noteUse('num-think', id, GAMES[id].name)
-    setCur(id)
+    await goThenSay(() => { if (alive()) setCur(id) }, 'nt_' + id)
   }
   if (cur) {
     const C = COMP[cur]

@@ -3,7 +3,7 @@ import { guestsOf } from '../../registry'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Tap } from '../../../shared/Tap'
 import { GameArt, StarSticker } from '../../../shared/art/Art'
-import { say, stopVoice } from '../../../shared/useVoice'
+import { goThenSay, say, stopVoice } from '../../../shared/useVoice'
 import { useAlive } from '../../../shared/useAlive'
 import { sfx } from '../../../shared/sfx'
 import type { GameId, Settings } from '../progress'
@@ -52,15 +52,13 @@ export function Select({ s, played, stars, guestsOff, onPick, onGuest, onEnd, on
     backToTogether = true
     sfx.pop()
     stopVoice()
-    await say('g_' + g)
-    if (alive()) onPick(g)
+    await goThenSay(() => { if (alive()) onPick(g) }, 'g_' + g)
   }
   const pickGuest = async (id: string, line: string) => {
     backToTogether = false
     sfx.pop()
     stopVoice()
-    await say('guest_' + id, { text: line })
-    if (alive()) onGuest?.(id)
+    await goThenSay(() => { if (alive()) onGuest?.(id) }, 'guest_' + id, { text: line })
   }
   return (
     <>

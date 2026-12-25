@@ -67,6 +67,8 @@ await Promise.all(Array.from({ length: 5 }, async () => {
 /* 더 이상 쓰지 않는 파일 지우기 */
 const keep = new Set(Object.values(files))
 for (const f of fs.readdirSync(OUT)) if (f.endsWith('.mp3') && !keep.has(f)) fs.unlinkSync(`${OUT}/${f}`)
+/* 14차 A-1: 앱은 이름 목록만 받음 (파일 이름 = sha1(이름표) 앞 16자리) */
+fs.writeFileSync(OUT + '/names.txt', [...keep].filter((f) => fs.existsSync(`${OUT}/${f}`)).map((f) => f.slice(0, 16)).sort().join(''))
 fs.writeFileSync(OUT + '/manifest.json', JSON.stringify({ version: 1, format: FORMAT, voices: VOICES, tones: TONE_VOICES, files }))
 const bytes = [...keep].reduce((a, f) => a + (fs.existsSync(`${OUT}/${f}`) ? fs.statSync(`${OUT}/${f}`).size : 0), 0)
 console.log(`끝: 파일 ${keep.size}개 · ${(bytes / 1048576).toFixed(1)}MB · 실패 ${fail}`)

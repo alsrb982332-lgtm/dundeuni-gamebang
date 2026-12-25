@@ -34,7 +34,7 @@ export default defineConfig(({ command, isPreview }) => ({
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,json,txt,mp3,webmanifest}'], // 12차: 영어 마을 녹음 파일(public/audio/en)도
         /* 2026-12-08: 고급 목소리 파일(약 3천 개)은 설치 때 다 받지 않고, 처음 들을 때 받아 저장 (부모 설정에서 한꺼번에 받기도) */
         /* 19차: 매직미러 얼굴 인식 엔진·모델(약 17MB)도 설치 때 받지 않고, 매직미러를 처음 열 때 받아 저장 (그 뒤엔 비행기 모드에서도) */
-        globIgnores: ['audio/tts/*.mp3', 'mediapipe/**', 'models/**'],
+        globIgnores: ['audio/tts/*.mp3', 'audio/tts/manifest.json', 'mediapipe/**', 'models/**'],
         runtimeCaching: [
           { urlPattern: /\/audio\/tts\/[0-9a-f]+\.mp3$/, handler: 'CacheFirst', options: { cacheName: 'dd-tts', cacheableResponse: { statuses: [200] } } },
           { urlPattern: /\/(mediapipe|models)\/[^/]+\.(js|wasm|task)$/, handler: 'CacheFirst', options: { cacheName: 'dd-mirror', cacheableResponse: { statuses: [200] } } },

@@ -1,5 +1,6 @@
 import { recordingURL, voiceRecording } from './recordings'
 import { noteHeard } from './heard'
+import { sha1hex } from './sha1'
 import { AUDIO } from './audioConfig'
 import { dropAfterVoice, fromPress, isQuiet, isStrictAudio, onPointer, onQuiet, setVoiceActive, sfxWait } from './audioBus'
 
@@ -23,17 +24,36 @@ export const isPremadeReady = () => premadeReady
 const TTS_DIR = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL ? import.meta.env.BASE_URL : '/') + 'audio/tts/'
 let premadeLoading: Promise<void> | null = null
 export function loadPremade() { return (premadeLoading ??= loadPremade0()) }
+/* 14차 A-1: 「있는 파일 이름」 목록(names.txt — 16자리씩 이어 붙인 글자)만 받고, 이름표 → 파일 이름은 sha1 로 계산
+   (예전 manifest.json 1.6MB 를 켤 때마다 받아 풀던 것 → 약 0.4MB 글자 하나). names.txt 가 없으면 예전 목록으로 */
+let names: Set<string> | null = null
 async function loadPremade0() {
+  try {
+    const r = await fetch(TTS_DIR + 'names.txt')
+    if (r.ok && typeof r.text === 'function') {
+      const t = (await r.text()).trim()
+      if (t && /^[0-9a-f]{32}/.test(t)) {
+        const set = new Set<string>()
+        for (let i = 0; i + 16 <= t.length; i += 16) set.add(t.slice(i, i + 16))
+        names = set
+        premadeReady = set.size > 0
+        return
+      }
+    }
+  } catch { /* 아래 예전 목록 */ }
   try {
     const r = await fetch(TTS_DIR + 'manifest.json')
     if (r.ok) premade = ((await r.json()) as { files?: Record<string, string> }).files ?? {}
     premadeReady = Object.keys(premade).length > 0
-  } catch { /* 오프라인 첫 실행: 기기 목소리 */ }
+  } catch { /* 오프라인 첫 실행 */ }
 }
 /** 이 문장(이름표 textKey)의 고급 목소리 파일 주소 */
-export const premadeURL = (tk: string) => (premade[tk] ? TTS_DIR + premade[tk] : undefined)
+export const premadeURL = (tk: string) => {
+  if (names) { const n = sha1hex(tk).slice(0, 16); return names.has(n) ? TTS_DIR + n + '.mp3' : undefined }
+  return premade[tk] ? TTS_DIR + premade[tk] : undefined
+}
 /** 부모 설정 「고급 목소리 모두 내려받기」용 */
-export const premadeFiles = () => Object.values(premade).map((f) => TTS_DIR + f)
+export const premadeFiles = () => (names ? [...names].map((n) => TTS_DIR + n + '.mp3') : Object.values(premade).map((f) => TTS_DIR + f))
 let volume = 1
 let vars: Record<string, string> = {}
 
@@ -334,6 +354,7 @@ function playPremade(u: string, text: string, tone: { pitch?: number; rate?: num
 /** 이름표(key)로 말하기. text 를 주면 등록된 문장 대신 그 문장을 읽음 (녹음은 같은 이름표로 찾음)
     pitch·rate: 읽어주기 목소리 높낮이·빠르기 (괴물 목소리 등, 기본 1.2 · 0.85) */
 export function say(key: string, opts?: { text?: string; vars?: Record<string, string>; pitch?: number; rate?: number; lang?: string }): Promise<void> {
+  if (prefetching) { notePrefetch(key, opts); return Promise.resolve() }
   if (isStrictAudio()) return sayStrict(key, opts)
   stopVoice()
   if (volume <= 0) return Promise.resolve()
@@ -354,6 +375,33 @@ export function say(key: string, opts?: { text?: string; vars?: Record<string, s
   if (premadeReady) { noteHeard(textKey(vtext, lang), clean(vtext), lang, gameNow()); return Promise.resolve() }
   if (custom || !(key in LINES)) noteHeard(tk, clean(text), lang, gameNow())
   return speakTTS(text, tone, lang)
+}
+
+/* ---------- 14차 A-1: 다음 문제 소리만 미리 받기 ----------
+   prefetchSay(() => 다음문제.ask()) — 그 안에서 부른 say 는 소리를 내지 않고 파일만 받아 둠 (한가할 때, 한 번에 몇 개만) */
+let prefetching = false
+function notePrefetch(key: string, opts?: { text?: string; vars?: Record<string, string>; pitch?: number; lang?: string }) {
+  const lang = opts?.lang ?? langOf(key)
+  const vtext = fillVoice(opts?.text ?? LINES[key] ?? key, opts?.vars)
+  const t = opts?.pitch !== undefined ? toneOf(opts.pitch) : undefined
+  for (const p of piecesOf(vtext, lang, t)) if (p.url && !blobs.has(p.url)) prefetchQ.add(p.url)
+}
+const prefetchQ = new Set<string>()
+let prefetchRunning = false
+export function prefetchSay(fn: () => unknown) {
+  if (!premadeReady || typeof window === 'undefined') return
+  prefetching = true
+  try { void fn() } catch { /* 무시 */ } finally { prefetching = false }
+  if (prefetchRunning || !prefetchQ.size) return
+  prefetchRunning = true
+  const idle = (f: () => void) => ('requestIdleCallback' in window ? window.requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 300))
+  const next = () => {
+    const u = prefetchQ.values().next().value as string | undefined
+    if (!u) { prefetchRunning = false; return }
+    prefetchQ.delete(u)
+    blobURL(u).catch(() => { /* 오프라인이면 다음에 */ }).finally(() => idle(next))
+  }
+  idle(next)
 }
 
 /* ---------- 문장 → 고급 목소리 마디 ---------- */
@@ -567,6 +615,14 @@ export function sayRecorded(key: string, text: string, lang = 'ko-KR') {
   stopVoice()
   const url = recordingURL(key)
   return url ? playURL(url, text, undefined, lang) : speakTTS(text, undefined, lang)
+}
+
+/** 14차 A-4: 누르면 바로 이동하고 놀이 이름은 이동하면서 읽음 (형 방).
+    동생 방은 예전대로 이름을 다 읽은 뒤 이동. go 안에서 화면이 살아 있는지(alive) 확인할 것 */
+export async function goThenSay(go: () => void, key: string, opts?: { text?: string; vars?: Record<string, string>; lang?: string }) {
+  if (!isStrictAudio()) { await say(key, opts); go(); return }
+  go()
+  setTimeout(() => void say(key, opts), 90) /* 주소가 바뀌며 앞 화면 소리를 정리한 뒤 */
 }
 
 /** 이름표 없이 문장 그대로 읽기 */

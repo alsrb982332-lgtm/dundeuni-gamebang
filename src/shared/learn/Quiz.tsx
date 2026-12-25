@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Tap } from '../Tap'
 import { Dundeuni } from '../Dundeuni'
-import { say, stopVoice } from '../useVoice'
+import { prefetchSay, say, stopVoice } from '../useVoice'
 import { sfx } from '../sfx'
 import { useComplete } from '../useComplete'
 import { useAlive } from '../useAlive'
@@ -73,6 +73,8 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
     if (!q) return
     miss.current = 0; busy.current = false; setDim(new Set()); setGlow(undefined); setRight(undefined)
     const t = setTimeout(() => void q.ask(), 350)
+    const nq = qs[i + 1]
+    if (nq) setTimeout(() => prefetchSay(() => nq.ask()), 1200) /* 14차 A-1: 다음 문제 소리만 미리 */
     idle.current = { t: Date.now(), n: 0 }
     return () => clearTimeout(t)
   }, [i]) // eslint-disable-line react-hooks/exhaustive-deps

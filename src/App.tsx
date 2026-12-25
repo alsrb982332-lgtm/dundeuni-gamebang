@@ -2,17 +2,20 @@ import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { HashRouter, Navigate, Route, Routes } from 'react-router'
 import { Start } from './app/Start'
 import { Main } from './app/Main'
-import { StickerBoard } from './app/StickerBoard'
-import { MyDino } from './app/MyDino'
+
 import { Play } from './app/Play'
 import { Sleepy } from './app/Sleepy'
-import { ParentHome } from './parent/ParentHome'
-import { PinGuide } from './parent/PinGuide'
+/* 14차 A-4: 첫 화면 코드를 가볍게 — 부모 설정·스티커판·내 공룡·화면 고정 안내는 열 때 받음 */
+const StickerBoard = lazy(() => import('./app/StickerBoard').then((m) => ({ default: m.StickerBoard })))
+const MyDino = lazy(() => import('./app/MyDino').then((m) => ({ default: m.MyDino })))
+const ParentHome = lazy(() => import('./parent/ParentHome').then((m) => ({ default: m.ParentHome })))
+const PinGuide = lazy(() => import('./parent/PinGuide').then((m) => ({ default: m.PinGuide })))
+const L = ({ children }: { children: ReactNode }) => <Suspense fallback={<div className="dd-wait" />}>{children}</Suspense>
 import { isParentOpen } from './parent/access'
 import { BackGuard } from './kids-mode/BackGuard'
 import { PlayClock } from './kids-mode/PlayClock'
 import { WritingClock } from './kids-mode/WritingClock'
-import { BedtimeWatch } from './kids-mode/BedtimeWatch'
+const BedtimeWatch = lazy(() => import('./kids-mode/BedtimeWatch').then((m) => ({ default: m.BedtimeWatch })))
 import { UpdateWatcher } from './kids-mode/UpdateWatcher'
 import { useSettings } from './shared/settings'
 import { profileStore, whoName } from './shared/useProfile'
@@ -67,19 +70,19 @@ export default function App() {
       <BackGuard />
       <PlayClock />
       <WritingClock />
-      {ROOM && <BedtimeWatch />}
+      {ROOM && <Suspense fallback={null}><BedtimeWatch /></Suspense>}
       <UpdateWatcher />
       <VoiceSync />
       <Routes>
         <Route path="/" element={<Start />} />
         <Route path="/who" element={<Navigate to="/main" replace />} />
         <Route path="/main" element={<Main />} />
-        <Route path="/stickers" element={<StickerBoard />} />
-        <Route path="/mydino" element={<MyDino />} />
+        <Route path="/stickers" element={<L><StickerBoard /></L>} />
+        <Route path="/mydino" element={<L><MyDino /></L>} />
         <Route path="/play/:id" element={<Play />} />
         <Route path="/sleep" element={<Sleepy />} />
-        <Route path="/pin" element={<PinGuide />} />
-        <Route path="/parent/*" element={<ParentOnly><ParentHome /></ParentOnly>} />
+        <Route path="/pin" element={<L><PinGuide /></L>} />
+        <Route path="/parent/*" element={<ParentOnly><L><ParentHome /></L></ParentOnly>} />
         {DevPages && <Route path="/dev/:page" element={<Suspense fallback={null}><DevPages /></Suspense>} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

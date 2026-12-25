@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react'
 import type { GameProps } from '../registry'
 import { Tap } from '../../shared/Tap'
-import { registerLines, say, stopVoice } from '../../shared/useVoice'
+import { registerLines, goThenSay, say, stopVoice } from '../../shared/useVoice'
 import { sfx } from '../../shared/sfx'
 import { useAlive } from '../../shared/useAlive'
 import { areaStage } from '../../shared/learn/engine'
@@ -48,11 +48,9 @@ export default function HangulTown({ openGuest }: GameProps) {
   useEffect(() => { if (!house) { const t = setTimeout(() => void say('ht_hi'), 400); return () => clearTimeout(t) } }, [house])
   const open = async (h: HouseId) => {
     sfx.pop(); stopVoice()
-    await say('ht_h_' + h)
-    if (!alive()) return
     noteUse('hangul-town', h, HOUSES.find((x) => x.id === h)!.name)
-    if (h === 'write') { markHouse('write'); openGuest?.('trace'); return }
-    setHouse(h)
+    if (h === 'write') { markHouse('write'); await goThenSay(() => { if (alive()) openGuest?.('trace') }, 'ht_h_' + h); return }
+    await goThenSay(() => { if (alive()) setHouse(h) }, 'ht_h_' + h)
   }
   const back = () => { if (house) markHouse(house); stopVoice(); setHouse(null) }
   if (house) {

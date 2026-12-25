@@ -3,7 +3,7 @@ import { isBabyRoom } from '../../shared/room'
 import { guestsOf, type GameProps } from '../registry'
 import { useSettings } from '../../shared/settings'
 import { Tap } from '../../shared/Tap'
-import { registerLines, say, stopVoice } from '../../shared/useVoice'
+import { registerLines, goThenSay, say, stopVoice } from '../../shared/useVoice'
 import { sfx, unlockAudio } from '../../shared/sfx'
 import { celebrate } from '../../shared/fx'
 import { sleep } from '../../shared/storage'
@@ -75,7 +75,7 @@ function Menu({ onPick, onGuest }: { onPick: (m: Mode) => void; onGuest?: (id: s
         ))}
         {doors.map((g) => (
           <Tap key={g.id} className={css.menuBtn} style={{ ['--kc' as string]: g.color }} aria-label={g.name}
-            onTap={() => { sfx.pop(); stopVoice(); void say('game_' + g.id, { text: isBabyRoom() ? '아기 ' + g.name : g.name }).then(() => alive() && onGuest?.(g.id)) }}>
+            onTap={() => { sfx.pop(); stopVoice(); void goThenSay(() => { if (alive()) onGuest?.(g.id) }, 'game_' + g.id, { text: isBabyRoom() ? '아기 ' + g.name : g.name }) }}>
             <span className={css.menuPic} aria-hidden="true">{DOOR_PIC[g.id] ?? '✨'}</span>
             <b>{isBabyRoom() ? '아기 ' + g.name : g.name}</b>
           </Tap>
