@@ -309,15 +309,19 @@ let lastTick = 0
 let lastRank = 0
 function loop(now: number) {
   raf = 0
-  if (!cores.size) return
+  if (!cores.size && !tickers.size) return
   if (!document.hidden && now - lastTick >= 40) {
     lastTick = now
     const t = performance.now()
     for (const c of [...cores]) c.tick(t)
+    for (const f of [...tickers]) f(t)
     if (now - lastRank > 1000) { lastRank = now; rank() }
   }
   raf = requestAnimationFrame(loop)
 }
+/* 16차: 괴물(MonsterView 캔버스)도 이 시계 하나를 같이 씀 */
+const tickers = new Set<(now: number) => void>()
+export function addTicker(f: (now: number) => void) { tickers.add(f); startClock(); return () => { tickers.delete(f) } }
 function startClock() { if (!raf && typeof requestAnimationFrame === 'function') raf = requestAnimationFrame(loop) }
 
 /* ---------- 입 맞추기: 캐릭터가 말하면 그 캐릭터만, 아니면 화면의 든든이(없으면 마음이) ---------- */
@@ -326,6 +330,9 @@ let speaker: ActorCore | null = null
 /** 지금부터 나올 말은 이 캐릭터의 말 (null = 안내 목소리) */
 export function setSpeaker(c: ActorCore | null) { speaker = c; routeMouth() }
 export const getSpeaker = () => speaker
+/** 16차: 배우가 아닌 괴물(캔버스)이 말하는 중 — 든든이·마음이 입은 다물고 있음 */
+let outer = false
+export function setOuterSpeaker(on: boolean) { outer = on; routeMouth() }
 function guide(): ActorCore | null {
   let best: ActorCore | null = null
   for (const c of cores) {
@@ -335,7 +342,7 @@ function guide(): ActorCore | null {
   return best
 }
 function routeMouth() {
-  const who = playing ? speaker ?? guide() : null
+  const who = playing && !outer ? speaker ?? guide() : null
   for (const c of cores) c.mouth(c === who)
 }
 if (typeof window !== 'undefined') {

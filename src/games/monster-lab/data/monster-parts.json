@@ -1,0 +1,2380 @@
+{
+ "version": 2,
+ "unit": 180,
+ "order": [
+  "back",
+  "arm",
+  "head",
+  "foot:octo",
+  "body",
+  "deco",
+  "cheek",
+  "mouth",
+  "eye",
+  "foot"
+ ],
+ "anchors": {
+  "ball": {
+   "c": [
+    0.0,
+    1.1,
+    0.0
+   ],
+   "l": [
+    -0.56,
+    0.978,
+    -14.905
+   ],
+   "r": [
+    0.56,
+    0.978,
+    14.905
+   ],
+   "al": [
+    -1.212,
+    -0.12,
+    0.0
+   ],
+   "ar": [
+    1.207,
+    -0.12,
+    0.0
+   ],
+   "al*": [
+    -1.044,
+    -0.54,
+    0.0
+   ],
+   "ar*": [
+    1.039,
+    -0.54,
+    0.0
+   ],
+   "fl": [
+    -0.48,
+    -1.061,
+    0.0
+   ],
+   "fr": [
+    0.48,
+    -1.061,
+    0.0
+   ],
+   "fc": [
+    0.0,
+    -1.101,
+    0.0
+   ],
+   "bz": -1.161,
+   "wing": [
+    -1.028,
+    0.1,
+    1.022
+   ],
+   "tail": [
+    1.009,
+    -0.62
+   ],
+   "face": {
+    "eyeY": 0.3,
+    "mouthY": -0.24,
+    "scale": 1,
+    "decoY": -0.76,
+    "decoScale": 0.82
+   }
+  },
+  "square": {
+   "c": [
+    0.0,
+    1.061,
+    0.0
+   ],
+   "l": [
+    -0.62,
+    1.028,
+    -6.295
+   ],
+   "r": [
+    0.62,
+    1.028,
+    6.295
+   ],
+   "al": [
+    -1.14,
+    -0.12,
+    0.0
+   ],
+   "ar": [
+    1.134,
+    -0.12,
+    0.0
+   ],
+   "al*": [
+    -1.078,
+    -0.54,
+    0.0
+   ],
+   "ar*": [
+    1.072,
+    -0.54,
+    0.0
+   ],
+   "fl": [
+    -0.58,
+    -1.05,
+    0.0
+   ],
+   "fr": [
+    0.58,
+    -1.05,
+    0.0
+   ],
+   "fc": [
+    0.0,
+    -1.09,
+    0.0
+   ],
+   "bz": -1.15,
+   "wing": [
+    -0.95,
+    0.1,
+    0.944
+   ],
+   "tail": [
+    1.076,
+    -0.62
+   ],
+   "face": {
+    "eyeY": 0.34,
+    "mouthY": -0.22,
+    "scale": 1,
+    "decoY": -0.78,
+    "decoScale": 0.95
+   }
+  },
+  "tri": {
+   "c": [
+    0.0,
+    1.278,
+    0.0
+   ],
+   "l": [
+    -0.4,
+    1.122,
+    -27.315
+   ],
+   "r": [
+    0.4,
+    1.117,
+    27.315
+   ],
+   "al": [
+    -1.334,
+    -0.35,
+    0.0
+   ],
+   "ar": [
+    1.329,
+    -0.35,
+    0.0
+   ],
+   "al*": [
+    -1.289,
+    -0.77,
+    0.0
+   ],
+   "ar*": [
+    1.283,
+    -0.77,
+    0.0
+   ],
+   "fl": [
+    -0.6,
+    -1.211,
+    0.0
+   ],
+   "fr": [
+    0.6,
+    -1.211,
+    0.0
+   ],
+   "fc": [
+    0.0,
+    -1.251,
+    0.0
+   ],
+   "bz": -1.311,
+   "wing": [
+    -0.906,
+    0.1,
+    0.9
+   ],
+   "tail": [
+    1.331,
+    -0.62
+   ],
+   "face": {
+    "eyeY": 0.12,
+    "mouthY": -0.38,
+    "scale": 0.88,
+    "decoY": -0.86,
+    "decoScale": 0.9
+   }
+  },
+  "star": {
+   "c": [
+    0.0,
+    1.368,
+    0.0
+   ],
+   "l": [
+    -0.42,
+    0.972,
+    -32.273
+   ],
+   "r": [
+    0.42,
+    0.972,
+    31.705
+   ],
+   "al": [
+    -1.046,
+    -0.28,
+    0.0
+   ],
+   "ar": [
+    1.057,
+    -0.28,
+    0.0
+   ],
+   "al*": [
+    -0.911,
+    -0.7,
+    0.0
+   ],
+   "ar*": [
+    0.906,
+    -0.7,
+    0.0
+   ],
+   "fl": [
+    -0.62,
+    -1.194,
+    0.0
+   ],
+   "fr": [
+    0.62,
+    -1.194,
+    0.0
+   ],
+   "fc": [
+    0.0,
+    -1.234,
+    0.0
+   ],
+   "bz": -1.294,
+   "wing": [
+    -1.111,
+    0.1,
+    1.111
+   ],
+   "tail": [
+    0.931,
+    -0.62
+   ],
+   "face": {
+    "eyeY": 0.18,
+    "mouthY": -0.3,
+    "scale": 0.86,
+    "decoY": -0.74,
+    "decoScale": 0.7
+   }
+  },
+  "heart": {
+   "c": [
+    0.0,
+    0.894,
+    0.0
+   ],
+   "l": [
+    -0.58,
+    1.061,
+    -0.796
+   ],
+   "r": [
+    0.58,
+    1.061,
+    1.59
+   ],
+   "al": [
+    -1.234,
+    0.05,
+    0.0
+   ],
+   "ar": [
+    1.229,
+    0.05,
+    0.0
+   ],
+   "al*": [
+    -0.911,
+    -0.37,
+    0.0
+   ],
+   "ar*": [
+    0.906,
+    -0.37,
+    0.0
+   ],
+   "fl": [
+    -0.4,
+    -1.217,
+    0.0
+   ],
+   "fr": [
+    0.4,
+    -1.217,
+    0.0
+   ],
+   "fc": [
+    0.0,
+    -1.257,
+    0.0
+   ],
+   "bz": -1.317,
+   "wing": [
+    -1.067,
+    0.1,
+    1.061
+   ],
+   "tail": [
+    0.97,
+    -0.3
+   ],
+   "face": {
+    "eyeY": 0.34,
+    "mouthY": -0.2,
+    "scale": 1,
+    "decoY": -0.7,
+    "decoScale": 0.6
+   }
+  },
+  "drop": {
+   "c": [
+    0.0,
+    1.241,
+    -8.0
+   ],
+   "l": [
+    -0.5,
+    0.806,
+    -29.504
+   ],
+   "r": [
+    0.5,
+    0.828,
+    35.835
+   ],
+   "al": [
+    -1.101,
+    -0.3,
+    0.0
+   ],
+   "ar": [
+    1.09,
+    -0.3,
+    0.0
+   ],
+   "al*": [
+    -0.961,
+    -0.72,
+    0.0
+   ],
+   "ar*": [
+    0.956,
+    -0.72,
+    0.0
+   ],
+   "fl": [
+    -0.48,
+    -1.261,
+    0.0
+   ],
+   "fr": [
+    0.48,
+    -1.261,
+    0.0
+   ],
+   "fc": [
+    0.0,
+    -1.301,
+    0.0
+   ],
+   "bz": -1.361,
+   "wing": [
+    -0.856,
+    0.1,
+    0.85
+   ],
+   "tail": [
+    1.014,
+    -0.62
+   ],
+   "face": {
+    "eyeY": 0.12,
+    "mouthY": -0.42,
+    "scale": 0.95,
+    "decoY": -0.94,
+    "decoScale": 0.78
+   }
+  },
+  "egg": {
+   "c": [
+    0.0,
+    1.239,
+    0.0
+   ],
+   "l": [
+    -0.5,
+    1.094,
+    -19.77
+   ],
+   "r": [
+    0.5,
+    1.089,
+    19.77
+   ],
+   "al": [
+    -1.079,
+    -0.25,
+    0.0
+   ],
+   "ar": [
+    1.073,
+    -0.25,
+    0.0
+   ],
+   "al*": [
+    -0.972,
+    -0.67,
+    0.0
+   ],
+   "ar*": [
+    0.967,
+    -0.67,
+    0.0
+   ],
+   "fl": [
+    -0.48,
+    -1.272,
+    0.0
+   ],
+   "fr": [
+    0.48,
+    -1.272,
+    0.0
+   ],
+   "fc": [
+    0.0,
+    -1.312,
+    0.0
+   ],
+   "bz": -1.372,
+   "wing": [
+    -0.828,
+    0.1,
+    0.822
+   ],
+   "tail": [
+    1.003,
+    -0.62
+   ],
+   "face": {
+    "eyeY": 0.42,
+    "mouthY": -0.12,
+    "scale": 0.92,
+    "decoY": -0.8,
+    "decoScale": 0.95
+   }
+  },
+  "cloud": {
+   "c": [
+    0.0,
+    1.25,
+    0.0
+   ],
+   "l": [
+    -0.52,
+    1.039,
+    1.59
+   ],
+   "r": [
+    0.52,
+    1.294,
+    9.314
+   ],
+   "al": [
+    -1.373,
+    -0.12,
+    0.0
+   ],
+   "ar": [
+    1.373,
+    -0.12,
+    0.0
+   ],
+   "al*": [
+    -1.311,
+    -0.54,
+    0.0
+   ],
+   "ar*": [
+    1.294,
+    -0.54,
+    0.0
+   ],
+   "fl": [
+    -0.48,
+    -1.111,
+    0.0
+   ],
+   "fr": [
+    0.48,
+    -1.111,
+    0.0
+   ],
+   "fc": [
+    0.0,
+    -1.151,
+    0.0
+   ],
+   "bz": -1.211,
+   "wing": [
+    -1.072,
+    0.1,
+    1.078
+   ],
+   "tail": [
+    1.276,
+    -0.62
+   ],
+   "face": {
+    "eyeY": 0.28,
+    "mouthY": -0.26,
+    "scale": 1,
+    "decoY": -0.78,
+    "decoScale": 0.85
+   }
+  },
+  "peanut": {
+   "c": [
+    0.0,
+    1.3,
+    0.0
+   ],
+   "l": [
+    -0.5,
+    1.183,
+    -16.193
+   ],
+   "r": [
+    0.5,
+    1.183,
+    16.193
+   ],
+   "al": [
+    -1.057,
+    -0.45,
+    0.0
+   ],
+   "ar": [
+    1.051,
+    -0.45,
+    0.0
+   ],
+   "al*": [
+    -0.917,
+    -0.87,
+    0.0
+   ],
+   "ar*": [
+    0.911,
+    -0.87,
+    0.0
+   ],
+   "fl": [
+    -0.48,
+    -1.239,
+    0.0
+   ],
+   "fr": [
+    0.48,
+    -1.239,
+    0.0
+   ],
+   "fc": [
+    0.0,
+    -1.279,
+    0.0
+   ],
+   "bz": -1.339,
+   "wing": [
+    -0.661,
+    0.1,
+    0.656
+   ],
+   "tail": [
+    1.026,
+    -0.62
+   ],
+   "face": {
+    "eyeY": 0.6,
+    "mouthY": 0.08,
+    "scale": 0.88,
+    "decoY": -0.62,
+    "decoScale": 1
+   }
+  },
+  "fluff": {
+   "c": [
+    0.0,
+    1.206,
+    0.0
+   ],
+   "l": [
+    -0.56,
+    1.139,
+    2.383
+   ],
+   "r": [
+    0.56,
+    1.111,
+    12.888
+   ],
+   "al": [
+    -1.268,
+    -0.12,
+    0.0
+   ],
+   "ar": [
+    1.184,
+    -0.12,
+    0.0
+   ],
+   "al*": [
+    -1.094,
+    -0.54,
+    0.0
+   ],
+   "ar*": [
+    1.0,
+    -0.54,
+    0.0
+   ],
+   "fl": [
+    -0.48,
+    -1.139,
+    0.0
+   ],
+   "fr": [
+    0.48,
+    -1.139,
+    0.0
+   ],
+   "fc": [
+    0.0,
+    -1.179,
+    0.0
+   ],
+   "bz": -1.239,
+   "wing": [
+    -1.011,
+    0.1,
+    1.083
+   ],
+   "tail": [
+    1.031,
+    -0.62
+   ],
+   "face": {
+    "eyeY": 0.26,
+    "mouthY": -0.24,
+    "scale": 0.92,
+    "decoY": -0.72,
+    "decoScale": 0.75
+   }
+  }
+ },
+ "sprites": {
+  "angel_l": {
+   "w": 274,
+   "h": 210,
+   "px": 175,
+   "py": 130,
+   "color": false
+  },
+  "angel_r": {
+   "w": 274,
+   "h": 209,
+   "px": 99,
+   "py": 130,
+   "color": false
+  },
+  "ant_l": {
+   "w": 131,
+   "h": 238,
+   "px": 113,
+   "py": 170,
+   "color": false
+  },
+  "ant_r": {
+   "w": 131,
+   "h": 238,
+   "px": 18,
+   "py": 170,
+   "color": false
+  },
+  "antler_l": {
+   "w": 159,
+   "h": 250,
+   "px": 114,
+   "py": 172,
+   "color": false
+  },
+  "antler_r": {
+   "w": 159,
+   "h": 250,
+   "px": 45,
+   "py": 172,
+   "color": false
+  },
+  "ball": {
+   "w": 463,
+   "h": 434,
+   "px": 231,
+   "py": 217,
+   "color": true
+  },
+  "bat_l": {
+   "w": 307,
+   "h": 213,
+   "px": 195,
+   "py": 137,
+   "color": false
+  },
+  "bat_r": {
+   "w": 306,
+   "h": 212,
+   "px": 112,
+   "py": 136,
+   "color": false
+  },
+  "bear_l": {
+   "w": 139,
+   "h": 138,
+   "px": 73,
+   "py": 98,
+   "color": true
+  },
+  "bear_r": {
+   "w": 139,
+   "h": 139,
+   "px": 66,
+   "py": 98,
+   "color": true
+  },
+  "boot_l": {
+   "w": 140,
+   "h": 155,
+   "px": 76,
+   "py": 90,
+   "color": false
+  },
+  "boot_r": {
+   "w": 137,
+   "h": 155,
+   "px": 60,
+   "py": 90,
+   "color": false
+  },
+  "bunny_l": {
+   "w": 107,
+   "h": 319,
+   "px": 71,
+   "py": 220,
+   "color": true
+  },
+  "bunny_r": {
+   "w": 107,
+   "h": 319,
+   "px": 36,
+   "py": 220,
+   "color": true
+  },
+  "cape": {
+   "w": 537,
+   "h": 469,
+   "px": 268,
+   "py": 270,
+   "color": false
+  },
+  "cat_l": {
+   "w": 152,
+   "h": 183,
+   "px": 76,
+   "py": 121,
+   "color": true
+  },
+  "cat_r": {
+   "w": 152,
+   "h": 183,
+   "px": 76,
+   "py": 121,
+   "color": true
+  },
+  "claw_l": {
+   "w": 257,
+   "h": 211,
+   "px": 164,
+   "py": 163,
+   "color": true
+  },
+  "claw_r": {
+   "w": 257,
+   "h": 211,
+   "px": 93,
+   "py": 163,
+   "color": true
+  },
+  "cloud": {
+   "w": 528,
+   "h": 481,
+   "px": 264,
+   "py": 257,
+   "color": true
+  },
+  "cloudride": {
+   "w": 406,
+   "h": 162,
+   "px": 202,
+   "py": 82,
+   "color": false
+  },
+  "crest_c": {
+   "w": 110,
+   "h": 244,
+   "px": 55,
+   "py": 126,
+   "color": false
+  },
+  "crest_l": {
+   "w": 99,
+   "h": 195,
+   "px": 44,
+   "py": 91,
+   "color": false
+  },
+  "crest_r": {
+   "w": 99,
+   "h": 195,
+   "px": 55,
+   "py": 91,
+   "color": false
+  },
+  "crown": {
+   "w": 202,
+   "h": 276,
+   "px": 101,
+   "py": 147,
+   "color": false
+  },
+  "dino_l": {
+   "w": 142,
+   "h": 115,
+   "px": 73,
+   "py": 65,
+   "color": true
+  },
+  "dino_r": {
+   "w": 142,
+   "h": 115,
+   "px": 66,
+   "py": 65,
+   "color": true
+  },
+  "dinotail": {
+   "w": 319,
+   "h": 170,
+   "px": 149,
+   "py": 85,
+   "color": true
+  },
+  "drop": {
+   "w": 420,
+   "h": 517,
+   "px": 210,
+   "py": 262,
+   "color": true
+  },
+  "duck_l": {
+   "w": 145,
+   "h": 125,
+   "px": 76,
+   "py": 73,
+   "color": false
+  },
+  "duck_r": {
+   "w": 146,
+   "h": 125,
+   "px": 69,
+   "py": 73,
+   "color": false
+  },
+  "egg": {
+   "w": 412,
+   "h": 499,
+   "px": 206,
+   "py": 242,
+   "color": true
+  },
+  "eye_five": {
+   "w": 274,
+   "h": 164,
+   "px": 135,
+   "py": 85,
+   "color": false
+  },
+  "eye_five_z": {
+   "w": 274,
+   "h": 128,
+   "px": 135,
+   "py": 59,
+   "color": false
+  },
+  "eye_four": {
+   "w": 292,
+   "h": 165,
+   "px": 144,
+   "py": 88,
+   "color": false
+  },
+  "eye_four_z": {
+   "w": 290,
+   "h": 121,
+   "px": 143,
+   "py": 55,
+   "color": false
+  },
+  "eye_glasses": {
+   "w": 318,
+   "h": 174,
+   "px": 157,
+   "py": 80,
+   "color": false
+  },
+  "eye_glasses_z": {
+   "w": 318,
+   "h": 174,
+   "px": 157,
+   "py": 80,
+   "color": false
+  },
+  "eye_lash": {
+   "w": 306,
+   "h": 145,
+   "px": 151,
+   "py": 73,
+   "color": false
+  },
+  "eye_lash_z": {
+   "w": 254,
+   "h": 72,
+   "px": 125,
+   "py": 10,
+   "color": false
+  },
+  "eye_odd": {
+   "w": 259,
+   "h": 159,
+   "px": 135,
+   "py": 80,
+   "color": false
+  },
+  "eye_odd_z": {
+   "w": 251,
+   "h": 67,
+   "px": 127,
+   "py": 17,
+   "color": false
+  },
+  "eye_one": {
+   "w": 188,
+   "h": 188,
+   "px": 92,
+   "py": 87,
+   "color": false
+  },
+  "eye_one_z": {
+   "w": 166,
+   "h": 73,
+   "px": 81,
+   "py": 10,
+   "color": false
+  },
+  "eye_sleepy": {
+   "w": 268,
+   "h": 137,
+   "px": 132,
+   "py": 65,
+   "color": true
+  },
+  "eye_sleepy_z": {
+   "w": 258,
+   "h": 60,
+   "px": 127,
+   "py": 7,
+   "color": false
+  },
+  "eye_smile": {
+   "w": 262,
+   "h": 83,
+   "px": 129,
+   "py": 46,
+   "color": false
+  },
+  "eye_smile_z": {
+   "w": 260,
+   "h": 49,
+   "px": 128,
+   "py": 15,
+   "color": false
+  },
+  "eye_three": {
+   "w": 296,
+   "h": 150,
+   "px": 146,
+   "py": 78,
+   "color": false
+  },
+  "eye_three_z": {
+   "w": 290,
+   "h": 91,
+   "px": 143,
+   "py": 35,
+   "color": false
+  },
+  "eye_two": {
+   "w": 260,
+   "h": 130,
+   "px": 128,
+   "py": 58,
+   "color": false
+  },
+  "eye_two_z": {
+   "w": 250,
+   "h": 60,
+   "px": 123,
+   "py": 10,
+   "color": false
+  },
+  "fin_l": {
+   "w": 235,
+   "h": 154,
+   "px": 130,
+   "py": 60,
+   "color": true
+  },
+  "fin_r": {
+   "w": 235,
+   "h": 154,
+   "px": 105,
+   "py": 60,
+   "color": true
+  },
+  "flower": {
+   "w": 170,
+   "h": 248,
+   "px": 85,
+   "py": 181,
+   "color": false
+  },
+  "fluff": {
+   "w": 485,
+   "h": 480,
+   "px": 242,
+   "py": 249,
+   "color": true
+  },
+  "fly_l": {
+   "w": 269,
+   "h": 315,
+   "px": 193,
+   "py": 180,
+   "color": false
+  },
+  "fly_r": {
+   "w": 268,
+   "h": 315,
+   "px": 75,
+   "py": 180,
+   "color": false
+  },
+  "foot_l": {
+   "w": 125,
+   "h": 104,
+   "px": 66,
+   "py": 56,
+   "color": true
+  },
+  "foot_r": {
+   "w": 125,
+   "h": 104,
+   "px": 59,
+   "py": 56,
+   "color": true
+  },
+  "foxtail": {
+   "w": 285,
+   "h": 273,
+   "px": 101,
+   "py": 204,
+   "color": false
+  },
+  "heart": {
+   "w": 492,
+   "h": 449,
+   "px": 246,
+   "py": 210,
+   "color": true
+  },
+  "horn_c": {
+   "w": 110,
+   "h": 248,
+   "px": 55,
+   "py": 130,
+   "color": false
+  },
+  "horn_l": {
+   "w": 119,
+   "h": 227,
+   "px": 66,
+   "py": 114,
+   "color": false
+  },
+  "horn_r": {
+   "w": 119,
+   "h": 226,
+   "px": 53,
+   "py": 114,
+   "color": false
+  },
+  "m_beak": {
+   "w": 126,
+   "h": 92,
+   "px": 61,
+   "py": 41,
+   "color": false
+  },
+  "m_cat": {
+   "w": 134,
+   "h": 77,
+   "px": 65,
+   "py": 38,
+   "color": false
+  },
+  "m_fang": {
+   "w": 150,
+   "h": 76,
+   "px": 73,
+   "py": 28,
+   "color": false
+  },
+  "m_grin": {
+   "w": 174,
+   "h": 84,
+   "px": 85,
+   "py": 35,
+   "color": false
+  },
+  "m_mus": {
+   "w": 180,
+   "h": 95,
+   "px": 88,
+   "py": 37,
+   "color": false
+  },
+  "m_o": {
+   "w": 82,
+   "h": 92,
+   "px": 39,
+   "py": 39,
+   "color": false
+  },
+  "m_pig": {
+   "w": 118,
+   "h": 121,
+   "px": 57,
+   "py": 53,
+   "color": false
+  },
+  "m_smile": {
+   "w": 146,
+   "h": 87,
+   "px": 71,
+   "py": 26,
+   "color": false
+  },
+  "m_teeth": {
+   "w": 146,
+   "h": 85,
+   "px": 71,
+   "py": 28,
+   "color": false
+  },
+  "m_tongue": {
+   "w": 150,
+   "h": 118,
+   "px": 73,
+   "py": 32,
+   "color": false
+  },
+  "mitt_l": {
+   "w": 229,
+   "h": 141,
+   "px": 136,
+   "py": 55,
+   "color": true
+  },
+  "mitt_r": {
+   "w": 229,
+   "h": 141,
+   "px": 93,
+   "py": 55,
+   "color": true
+  },
+  "octo": {
+   "w": 418,
+   "h": 204,
+   "px": 209,
+   "py": 125,
+   "color": true
+  },
+  "p_belly": {
+   "w": 280,
+   "h": 182,
+   "px": 138,
+   "py": 94,
+   "color": false
+  },
+  "p_button": {
+   "w": 64,
+   "h": 124,
+   "px": 30,
+   "py": 55,
+   "color": false
+  },
+  "p_dot3": {
+   "w": 206,
+   "h": 89,
+   "px": 101,
+   "py": 33,
+   "color": false
+  },
+  "p_dot5": {
+   "w": 238,
+   "h": 91,
+   "px": 117,
+   "py": 37,
+   "color": false
+  },
+  "p_heart": {
+   "w": 138,
+   "h": 123,
+   "px": 67,
+   "py": 57,
+   "color": false
+  },
+  "p_pocket": {
+   "w": 152,
+   "h": 109,
+   "px": 74,
+   "py": 48,
+   "color": false
+  },
+  "p_star": {
+   "w": 178,
+   "h": 171,
+   "px": 87,
+   "py": 85,
+   "color": false
+  },
+  "p_stripe": {
+   "w": 234,
+   "h": 113,
+   "px": 115,
+   "py": 49,
+   "color": false
+  },
+  "peanut": {
+   "w": 406,
+   "h": 503,
+   "px": 203,
+   "py": 253,
+   "color": true
+  },
+  "rocket_l": {
+   "w": 92,
+   "h": 308,
+   "px": 104,
+   "py": 144,
+   "color": false
+  },
+  "rocket_r": {
+   "w": 91,
+   "h": 308,
+   "px": -12,
+   "py": 143,
+   "color": false
+  },
+  "sprout": {
+   "w": 238,
+   "h": 221,
+   "px": 120,
+   "py": 152,
+   "color": false
+  },
+  "square": {
+   "w": 434,
+   "h": 420,
+   "px": 217,
+   "py": 210,
+   "color": true
+  },
+  "star": {
+   "w": 515,
+   "h": 496,
+   "px": 258,
+   "py": 258,
+   "color": true
+  },
+  "startail": {
+   "w": 304,
+   "h": 256,
+   "px": 89,
+   "py": 212,
+   "color": false
+  },
+  "stub_l": {
+   "w": 207,
+   "h": 137,
+   "px": 107,
+   "py": 51,
+   "color": true
+  },
+  "stub_r": {
+   "w": 207,
+   "h": 136,
+   "px": 100,
+   "py": 51,
+   "color": true
+  },
+  "tent_l": {
+   "w": 238,
+   "h": 158,
+   "px": 136,
+   "py": 86,
+   "color": true
+  },
+  "tent_r": {
+   "w": 239,
+   "h": 157,
+   "px": 102,
+   "py": 85,
+   "color": true
+  },
+  "tri": {
+   "w": 513,
+   "h": 488,
+   "px": 256,
+   "py": 249,
+   "color": true
+  },
+  "up_l": {
+   "w": 224,
+   "h": 177,
+   "px": 124,
+   "py": 118,
+   "color": true
+  },
+  "up_r": {
+   "w": 223,
+   "h": 177,
+   "px": 100,
+   "py": 118,
+   "color": true
+  },
+  "wand_r": {
+   "w": 264,
+   "h": 291,
+   "px": 98,
+   "py": 234,
+   "color": true
+  },
+  "wheel_l": {
+   "w": 134,
+   "h": 147,
+   "px": 66,
+   "py": 72,
+   "color": false
+  },
+  "wheel_r": {
+   "w": 134,
+   "h": 147,
+   "px": 66,
+   "py": 72,
+   "color": false
+  }
+ },
+ "parts": {
+  "body": [
+   {
+    "id": "ball",
+    "ko": "동그라미",
+    "adj": "동그란",
+    "en": "circle",
+    "shape": "동그라미",
+    "starter": true,
+    "sprites": [
+     "ball"
+    ]
+   },
+   {
+    "id": "square",
+    "ko": "네모",
+    "adj": "네모난",
+    "en": "square",
+    "shape": "네모",
+    "starter": true,
+    "sprites": [
+     "square"
+    ]
+   },
+   {
+    "id": "tri",
+    "ko": "세모",
+    "adj": "세모난",
+    "en": "triangle",
+    "shape": "세모",
+    "starter": true,
+    "sprites": [
+     "tri"
+    ]
+   },
+   {
+    "id": "star",
+    "ko": "별",
+    "adj": "별 모양",
+    "en": "star",
+    "shape": "별",
+    "starter": true,
+    "sprites": [
+     "star"
+    ]
+   },
+   {
+    "id": "heart",
+    "ko": "하트",
+    "adj": "하트 모양",
+    "en": "heart",
+    "shape": "하트",
+    "starter": false,
+    "sprites": [
+     "heart"
+    ]
+   },
+   {
+    "id": "drop",
+    "ko": "물방울",
+    "adj": "물방울 모양",
+    "en": "drop",
+    "starter": false,
+    "sprites": [
+     "drop"
+    ]
+   },
+   {
+    "id": "egg",
+    "ko": "달걀",
+    "adj": "달걀 모양",
+    "en": "egg",
+    "starter": false,
+    "sprites": [
+     "egg"
+    ]
+   },
+   {
+    "id": "cloud",
+    "ko": "구름",
+    "adj": "몽글몽글한",
+    "en": "cloud",
+    "starter": false,
+    "sprites": [
+     "cloud"
+    ]
+   },
+   {
+    "id": "peanut",
+    "ko": "땅콩",
+    "adj": "올록볼록한",
+    "en": "peanut",
+    "starter": false,
+    "sprites": [
+     "peanut"
+    ]
+   },
+   {
+    "id": "fluff",
+    "ko": "털뭉치",
+    "adj": "복슬복슬한",
+    "en": "fluffy ball",
+    "starter": false,
+    "sprites": [
+     "fluff"
+    ]
+   }
+  ],
+  "color": [
+   {
+    "id": "red",
+    "ko": "빨강",
+    "adj": "빨간",
+    "en": "red",
+    "mix": null,
+    "starter": true
+   },
+   {
+    "id": "yellow",
+    "ko": "노랑",
+    "adj": "노란",
+    "en": "yellow",
+    "mix": null,
+    "starter": true
+   },
+   {
+    "id": "blue",
+    "ko": "파랑",
+    "adj": "파란",
+    "en": "blue",
+    "mix": null,
+    "starter": true
+   },
+   {
+    "id": "orange",
+    "ko": "주황",
+    "adj": "주황색",
+    "en": "orange",
+    "mix": [
+     "red",
+     "yellow"
+    ],
+    "starter": true
+   },
+   {
+    "id": "green",
+    "ko": "초록",
+    "adj": "초록색",
+    "en": "green",
+    "mix": [
+     "yellow",
+     "blue"
+    ],
+    "starter": false
+   },
+   {
+    "id": "purple",
+    "ko": "보라",
+    "adj": "보라색",
+    "en": "purple",
+    "mix": [
+     "red",
+     "blue"
+    ],
+    "starter": false
+   },
+   {
+    "id": "pink",
+    "ko": "분홍",
+    "adj": "분홍색",
+    "en": "pink",
+    "mix": [
+     "red",
+     "white"
+    ],
+    "starter": false
+   },
+   {
+    "id": "sky",
+    "ko": "하늘",
+    "adj": "하늘색",
+    "en": "sky",
+    "mix": [
+     "blue",
+     "white"
+    ],
+    "starter": false
+   }
+  ],
+  "eye": [
+   {
+    "id": "one",
+    "ko": "눈 하나",
+    "adj": "커다란 눈 하나",
+    "en": "one eye",
+    "count": 1,
+    "starter": true,
+    "sprites": [
+     "eye_one"
+    ],
+    "blink": "eye_one_z"
+   },
+   {
+    "id": "two",
+    "ko": "눈 둘",
+    "adj": "동그란 눈 두 개",
+    "en": "two eyes",
+    "count": 2,
+    "starter": true,
+    "sprites": [
+     "eye_two"
+    ],
+    "blink": "eye_two_z"
+   },
+   {
+    "id": "three",
+    "ko": "눈 셋",
+    "adj": "눈 세 개",
+    "en": "three eyes",
+    "count": 3,
+    "starter": true,
+    "sprites": [
+     "eye_three"
+    ],
+    "blink": "eye_three_z"
+   },
+   {
+    "id": "four",
+    "ko": "눈 넷",
+    "adj": "눈 네 개",
+    "en": "four eyes",
+    "count": 4,
+    "starter": true,
+    "sprites": [
+     "eye_four"
+    ],
+    "blink": "eye_four_z"
+   },
+   {
+    "id": "five",
+    "ko": "눈 다섯",
+    "adj": "눈 다섯 개",
+    "en": "five eyes",
+    "count": 5,
+    "starter": false,
+    "sprites": [
+     "eye_five"
+    ],
+    "blink": "eye_five_z"
+   },
+   {
+    "id": "odd",
+    "ko": "짝짝이 눈",
+    "adj": "큰 눈과 작은 눈",
+    "en": "big and small eyes",
+    "count": 2,
+    "starter": false,
+    "sprites": [
+     "eye_odd"
+    ],
+    "blink": "eye_odd_z"
+   },
+   {
+    "id": "smile",
+    "ko": "웃는 눈",
+    "adj": "웃는 눈",
+    "en": "happy eyes",
+    "count": 2,
+    "starter": false,
+    "sprites": [
+     "eye_smile"
+    ],
+    "blink": "eye_smile_z"
+   },
+   {
+    "id": "sleepy",
+    "ko": "졸린 눈",
+    "adj": "졸린 눈",
+    "en": "sleepy eyes",
+    "count": 2,
+    "starter": false,
+    "sprites": [
+     "eye_sleepy"
+    ],
+    "blink": "eye_sleepy_z"
+   },
+   {
+    "id": "glasses",
+    "ko": "안경 눈",
+    "adj": "안경 쓴 눈",
+    "en": "glasses",
+    "count": 2,
+    "starter": false,
+    "sprites": [
+     "eye_glasses"
+    ],
+    "blink": "eye_glasses_z"
+   },
+   {
+    "id": "lash",
+    "ko": "속눈썹 눈",
+    "adj": "반짝이는 눈",
+    "en": "sparkly eyes",
+    "count": 2,
+    "starter": false,
+    "sprites": [
+     "eye_lash"
+    ],
+    "blink": "eye_lash_z"
+   }
+  ],
+  "mouth": [
+   {
+    "id": "smile",
+    "ko": "활짝 입",
+    "adj": "활짝 웃는 입",
+    "en": "big smile",
+    "starter": true,
+    "sprites": [
+     "m_smile"
+    ]
+   },
+   {
+    "id": "teeth",
+    "ko": "앞니 입",
+    "adj": "앞니가 두 개인 입",
+    "en": "two teeth",
+    "count": 2,
+    "starter": true,
+    "sprites": [
+     "m_teeth"
+    ]
+   },
+   {
+    "id": "fang",
+    "ko": "송곳니 입",
+    "adj": "뾰족한 송곳니",
+    "en": "fangs",
+    "count": 2,
+    "starter": true,
+    "sprites": [
+     "m_fang"
+    ]
+   },
+   {
+    "id": "tongue",
+    "ko": "메롱 입",
+    "adj": "혀를 내민 입",
+    "en": "tongue",
+    "starter": true,
+    "sprites": [
+     "m_tongue"
+    ]
+   },
+   {
+    "id": "o",
+    "ko": "동그란 입",
+    "adj": "동그란 입",
+    "en": "round mouth",
+    "starter": false,
+    "sprites": [
+     "m_o"
+    ]
+   },
+   {
+    "id": "cat",
+    "ko": "고양이 입",
+    "adj": "고양이 입",
+    "en": "cat mouth",
+    "starter": false,
+    "sprites": [
+     "m_cat"
+    ]
+   },
+   {
+    "id": "beak",
+    "ko": "부리",
+    "adj": "노란 부리",
+    "en": "beak",
+    "starter": false,
+    "sprites": [
+     "m_beak"
+    ]
+   },
+   {
+    "id": "grin",
+    "ko": "이빨 입",
+    "adj": "이가 가지런한 입",
+    "en": "teeth",
+    "count": 8,
+    "starter": false,
+    "sprites": [
+     "m_grin"
+    ]
+   },
+   {
+    "id": "pig",
+    "ko": "돼지 코",
+    "adj": "동그란 돼지 코",
+    "en": "pig nose",
+    "starter": false,
+    "sprites": [
+     "m_pig"
+    ]
+   },
+   {
+    "id": "mus",
+    "ko": "콧수염",
+    "adj": "멋진 콧수염",
+    "en": "mustache",
+    "starter": false,
+    "sprites": [
+     "m_mus"
+    ]
+   }
+  ],
+  "head": [
+   {
+    "id": "horn1",
+    "ko": "뿔 하나",
+    "adj": "뿔 한 개",
+    "en": "one horn",
+    "count": 1,
+    "tag": "horn",
+    "starter": true,
+    "sprites": [
+     "horn_c"
+    ]
+   },
+   {
+    "id": "horn2",
+    "ko": "뿔 둘",
+    "adj": "뿔 두 개",
+    "en": "two horns",
+    "count": 2,
+    "tag": "horn",
+    "starter": true,
+    "sprites": [
+     "horn_l",
+     "horn_r"
+    ]
+   },
+   {
+    "id": "horn3",
+    "ko": "뿔 셋",
+    "adj": "뿔 세 개",
+    "en": "three horns",
+    "count": 3,
+    "tag": "horn",
+    "starter": true,
+    "sprites": [
+     "horn_c",
+     "horn_l",
+     "horn_r"
+    ]
+   },
+   {
+    "id": "bunny",
+    "ko": "토끼 귀",
+    "adj": "기다란 귀",
+    "en": "bunny ears",
+    "count": 2,
+    "starter": true,
+    "sprites": [
+     "bunny_l",
+     "bunny_r"
+    ]
+   },
+   {
+    "id": "bear",
+    "ko": "곰 귀",
+    "adj": "동그란 귀",
+    "en": "bear ears",
+    "count": 2,
+    "starter": false,
+    "sprites": [
+     "bear_l",
+     "bear_r"
+    ]
+   },
+   {
+    "id": "cat",
+    "ko": "고양이 귀",
+    "adj": "뾰족한 귀",
+    "en": "cat ears",
+    "count": 2,
+    "starter": false,
+    "sprites": [
+     "cat_l",
+     "cat_r"
+    ]
+   },
+   {
+    "id": "ant",
+    "ko": "더듬이",
+    "adj": "노란 더듬이",
+    "en": "feelers",
+    "count": 2,
+    "starter": false,
+    "sprites": [
+     "ant_l",
+     "ant_r"
+    ]
+   },
+   {
+    "id": "sprout",
+    "ko": "새싹",
+    "adj": "초록 새싹",
+    "en": "sprout",
+    "starter": false,
+    "sprites": [
+     "sprout"
+    ]
+   },
+   {
+    "id": "crest",
+    "ko": "공룡 볏",
+    "adj": "뾰족한 볏",
+    "en": "spikes",
+    "count": 3,
+    "starter": false,
+    "sprites": [
+     "crest_c",
+     "crest_l",
+     "crest_r"
+    ]
+   },
+   {
+    "id": "crown",
+    "ko": "왕관",
+    "adj": "반짝이는 왕관",
+    "en": "crown",
+    "starter": false,
+    "sprites": [
+     "crown"
+    ]
+   },
+   {
+    "id": "antler",
+    "ko": "사슴뿔",
+    "adj": "나뭇가지 같은 뿔",
+    "en": "antlers",
+    "count": 2,
+    "starter": false,
+    "sprites": [
+     "antler_l",
+     "antler_r"
+    ]
+   },
+   {
+    "id": "flower",
+    "ko": "꽃",
+    "adj": "분홍 꽃",
+    "en": "flower",
+    "starter": false,
+    "sprites": [
+     "flower"
+    ]
+   }
+  ],
+  "arm": [
+   {
+    "id": "stub",
+    "ko": "통통 팔",
+    "adj": "통통한 팔",
+    "en": "short arms",
+    "count": 2,
+    "starter": true,
+    "sprites": [
+     "stub_l",
+     "stub_r"
+    ]
+   },
+   {
+    "id": "up",
+    "ko": "만세 팔",
+    "adj": "번쩍 든 팔",
+    "en": "arms up",
+    "count": 2,
+    "starter": true,
+    "sprites": [
+     "up_l",
+     "up_r"
+    ]
+   },
+   {
+    "id": "claw",
+    "ko": "집게",
+    "adj": "커다란 집게",
+    "en": "claws",
+    "count": 2,
+    "starter": true,
+    "sprites": [
+     "claw_l",
+     "claw_r"
+    ]
+   },
+   {
+    "id": "fin",
+    "ko": "지느러미",
+    "adj": "납작한 지느러미",
+    "en": "fins",
+    "count": 2,
+    "starter": true,
+    "sprites": [
+     "fin_l",
+     "fin_r"
+    ]
+   },
+   {
+    "id": "tent",
+    "ko": "문어 팔",
+    "adj": "꼬불꼬불한 팔",
+    "en": "curly arms",
+    "count": 2,
+    "starter": false,
+    "sprites": [
+     "tent_l",
+     "tent_r"
+    ]
+   },
+   {
+    "id": "mitt",
+    "ko": "장갑",
+    "adj": "빨간 장갑",
+    "en": "mittens",
+    "count": 2,
+    "starter": false,
+    "sprites": [
+     "mitt_l",
+     "mitt_r"
+    ]
+   },
+   {
+    "id": "wand",
+    "ko": "별 지팡이",
+    "adj": "별 지팡이",
+    "en": "star wand",
+    "count": 2,
+    "starter": false,
+    "sprites": [
+     "stub_l",
+     "wand_r"
+    ]
+   },
+   {
+    "id": "four",
+    "ko": "팔 넷",
+    "adj": "팔 네 개",
+    "en": "four arms",
+    "count": 4,
+    "starter": false,
+    "sprites": [
+     "up_l",
+     "up_r",
+     "stub_l*",
+     "stub_r*"
+    ]
+   }
+  ],
+  "foot": [
+   {
+    "id": "two",
+    "ko": "발 둘",
+    "adj": "동글동글한 발",
+    "en": "two feet",
+    "count": 2,
+    "starter": true,
+    "sprites": [
+     "foot_l",
+     "foot_r"
+    ]
+   },
+   {
+    "id": "three",
+    "ko": "발 셋",
+    "adj": "발 세 개",
+    "en": "three feet",
+    "count": 3,
+    "starter": true,
+    "sprites": [
+     "foot_l",
+     "foot_c",
+     "foot_r"
+    ]
+   },
+   {
+    "id": "dino",
+    "ko": "공룡 발",
+    "adj": "공룡 발",
+    "en": "dino feet",
+    "count": 2,
+    "starter": true,
+    "sprites": [
+     "dino_l",
+     "dino_r"
+    ]
+   },
+   {
+    "id": "duck",
+    "ko": "오리발",
+    "adj": "넓적한 오리발",
+    "en": "duck feet",
+    "count": 2,
+    "starter": true,
+    "sprites": [
+     "duck_l",
+     "duck_r"
+    ]
+   },
+   {
+    "id": "boot",
+    "ko": "장화",
+    "adj": "노란 장화",
+    "en": "boots",
+    "count": 2,
+    "starter": false,
+    "sprites": [
+     "boot_l",
+     "boot_r"
+    ]
+   },
+   {
+    "id": "wheel",
+    "ko": "바퀴",
+    "adj": "동그란 바퀴",
+    "en": "wheels",
+    "count": 2,
+    "starter": false,
+    "sprites": [
+     "wheel_l",
+     "wheel_r"
+    ]
+   },
+   {
+    "id": "octo",
+    "ko": "문어 다리",
+    "adj": "다리 네 개",
+    "en": "four legs",
+    "count": 4,
+    "starter": false,
+    "sprites": [
+     "octo"
+    ]
+   },
+   {
+    "id": "cloudride",
+    "ko": "구름",
+    "adj": "폭신한 구름",
+    "en": "cloud",
+    "starter": false,
+    "sprites": [
+     "cloudride"
+    ]
+   }
+  ],
+  "back": [
+   {
+    "id": "fly",
+    "ko": "나비 날개",
+    "adj": "알록달록한 날개",
+    "en": "butterfly wings",
+    "tag": "wing",
+    "count": 2,
+    "starter": true,
+    "sprites": [
+     "fly_l",
+     "fly_r"
+    ]
+   },
+   {
+    "id": "bat",
+    "ko": "박쥐 날개",
+    "adj": "보라색 날개",
+    "en": "bat wings",
+    "tag": "wing",
+    "count": 2,
+    "starter": true,
+    "sprites": [
+     "bat_l",
+     "bat_r"
+    ]
+   },
+   {
+    "id": "angel",
+    "ko": "깃털 날개",
+    "adj": "하얀 날개",
+    "en": "white wings",
+    "tag": "wing",
+    "count": 2,
+    "starter": true,
+    "sprites": [
+     "angel_l",
+     "angel_r"
+    ]
+   },
+   {
+    "id": "dinotail",
+    "ko": "공룡 꼬리",
+    "adj": "뾰족뾰족한 꼬리",
+    "en": "dino tail",
+    "tag": "tail",
+    "count": 1,
+    "starter": true,
+    "sprites": [
+     "dinotail"
+    ]
+   },
+   {
+    "id": "foxtail",
+    "ko": "여우 꼬리",
+    "adj": "복슬복슬한 꼬리",
+    "en": "fox tail",
+    "tag": "tail",
+    "count": 1,
+    "starter": false,
+    "sprites": [
+     "foxtail"
+    ]
+   },
+   {
+    "id": "startail",
+    "ko": "별 꼬리",
+    "adj": "반짝이는 꼬리",
+    "en": "star tail",
+    "tag": "tail",
+    "count": 1,
+    "starter": false,
+    "sprites": [
+     "startail"
+    ]
+   },
+   {
+    "id": "cape",
+    "ko": "망토",
+    "adj": "빨간 망토",
+    "en": "cape",
+    "starter": false,
+    "sprites": [
+     "cape"
+    ]
+   },
+   {
+    "id": "rocket",
+    "ko": "로켓",
+    "adj": "빠른 로켓",
+    "en": "rockets",
+    "count": 2,
+    "starter": false,
+    "sprites": [
+     "rocket_l",
+     "rocket_r"
+    ]
+   }
+  ],
+  "deco": [
+   {
+    "id": "belly",
+    "ko": "하얀 배",
+    "adj": "하얀 배",
+    "en": "white belly",
+    "starter": true,
+    "sprites": [
+     "p_belly"
+    ]
+   },
+   {
+    "id": "dot3",
+    "ko": "점 셋",
+    "adj": "점 세 개",
+    "en": "three dots",
+    "count": 3,
+    "starter": true,
+    "sprites": [
+     "p_dot3"
+    ]
+   },
+   {
+    "id": "dot5",
+    "ko": "점 다섯",
+    "adj": "점 다섯 개",
+    "en": "five dots",
+    "count": 5,
+    "starter": true,
+    "sprites": [
+     "p_dot5"
+    ]
+   },
+   {
+    "id": "stripe",
+    "ko": "줄무늬",
+    "adj": "줄 세 개",
+    "en": "stripes",
+    "count": 3,
+    "starter": true,
+    "sprites": [
+     "p_stripe"
+    ]
+   },
+   {
+    "id": "star",
+    "ko": "별 무늬",
+    "adj": "노란 별",
+    "en": "star",
+    "starter": false,
+    "sprites": [
+     "p_star"
+    ]
+   },
+   {
+    "id": "heart",
+    "ko": "하트 무늬",
+    "adj": "빨간 하트",
+    "en": "heart",
+    "starter": false,
+    "sprites": [
+     "p_heart"
+    ]
+   },
+   {
+    "id": "button",
+    "ko": "단추",
+    "adj": "단추 두 개",
+    "en": "buttons",
+    "count": 2,
+    "starter": false,
+    "sprites": [
+     "p_button"
+    ]
+   },
+   {
+    "id": "pocket",
+    "ko": "주머니",
+    "adj": "작은 주머니",
+    "en": "pocket",
+    "starter": false,
+    "sprites": [
+     "p_pocket"
+    ]
+   }
+  ]
+ }
+}

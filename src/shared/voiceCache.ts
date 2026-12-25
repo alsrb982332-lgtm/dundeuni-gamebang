@@ -7,12 +7,22 @@ import { isStrictAudio } from './audioBus'
    - 형 방(2026-12-25 수정의뢰서 요청 0): 앱이 켜지고 한가할 때 와이파이(데이터 절약 아님)면 조금씩 저절로 받음 */
 export const TTS_CACHE = 'dd-tts'
 
+/* 16차: 형 방 괴물 부품 그림도 「모두 받아 두기」에 같이 (약 1.9MB) */
+async function cacheMonster(stop?: () => boolean) {
+  if (!isStrictAudio()) return
+  const [{ allFiles }, { partURL }] = await Promise.all([import('../games/monster-lab/recipe'), import('../games/monster-lab/draw')])
+  try {
+    const c = await caches.open('dd-monster')
+    for (const f of allFiles()) { if (stop?.()) return; const u = partURL(f); if (!(await c.match(u))) { const r = await fetch(u); if (r.ok && !(await c.match(u))) await c.put(u, r) } }
+  } catch { /* 캐시를 못 쓰거나 오프라인 — 놀 때 받음 */ }
+}
 export async function cacheAllVoices(onProgress?: (st: { done: number; fail: number }) => void, workers = 6, stop?: () => boolean) {
   const list = premadeFiles()
   let c: Cache | null = null
   try { c = await caches.open(TTS_CACHE) } catch { /* 캐시를 못 쓰는 브라우저 */ }
   const st = { done: 0, fail: 0 }
   onProgress?.({ ...st })
+  await cacheMonster(stop)
   const queue = [...list]
   await Promise.all(Array.from({ length: workers }, async () => {
     for (let u = queue.shift(); u; u = queue.shift()) {

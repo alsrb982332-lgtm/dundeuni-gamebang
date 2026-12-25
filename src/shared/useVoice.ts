@@ -334,14 +334,15 @@ function stopNode(fadeMs: number) {
   voicePlay(false)
   audioLog('vx')
 }
-function playBufURL(c: AudioContext, url: string, speed: number): Promise<void> {
+const playBufURL = (c: AudioContext, url: string, speed: number) => playBuf(c, () => decodeURL(c, url), speed)
+function playBuf(c: AudioContext, load: () => Promise<AudioBuffer>, speed: number): Promise<void> {
   const my = seq
   return new Promise((res) => {
     let done = false
     const fin = () => { if (!done) { done = true; if (finishCurrent === fin) finishCurrent = null; res() } }
     finishCurrent = fin
     const ready = c.state === 'running' ? Promise.resolve() : Promise.race([c.resume().catch(() => {}), wait(300)])
-    Promise.all([decodeURL(c, url), ready]).then(([buf]) => {
+    Promise.all([load(), ready]).then(([buf]) => {
       if (done || my !== seq) return fin()
       if (c.state !== 'running') { blocked = true; return fin() } /* 첫 터치 전: 첫 터치 때 다시 */
       const s = c.createBufferSource()
@@ -685,6 +686,52 @@ function speakPartsStrict(parts: [string, string][], game: string): Promise<void
     }
   })
 }
+/* ---------- 16차 E-2: 조각을 이어서 한 문장처럼 (괴물 손님 주문·자기소개) ----------
+   조각마다 앞뒤 빈 소리를 잘라 0.08초 간격으로 이어 붙인 소리 하나를 만들어 틂 (목소리 통로는 그대로 하나) */
+const JOIN_GAP = 0.08
+const joined = new Map<string, AudioBuffer>()
+function bounds(b: AudioBuffer): [number, number] {
+  const d = b.getChannelData(0), pad = Math.round(b.sampleRate * 0.012)
+  let a = 0, z = d.length - 1
+  while (a < z && Math.abs(d[a]) < 0.012) a++
+  while (z > a && Math.abs(d[z]) < 0.012) z--
+  return [Math.max(0, a - pad), Math.min(d.length, z + pad * 3)]
+}
+export function joinBuffers(c: BaseAudioContext, bufs: AudioBuffer[]): AudioBuffer {
+  const cut = bufs.map(bounds), gap = Math.round(c.sampleRate * JOIN_GAP)
+  const out = c.createBuffer(1, Math.max(1, cut.reduce((n, [a, z]) => n + z - a, 0) + gap * (bufs.length - 1)), c.sampleRate)
+  const o = out.getChannelData(0)
+  let at = 0
+  bufs.forEach((b, i) => { const [a, z] = cut[i]; o.set(b.getChannelData(0).subarray(a, z), at); at += z - a + gap })
+  return out
+}
+export type SayPiece = { t: string; lang?: string; tone?: Tone }
+export function sayPieces(list: (string | SayPiece)[], base: { lang?: string; tone?: Tone } = {}): Promise<void> {
+  const ps = list.map((p) => ({ ...base, ...(typeof p === 'string' ? { t: p } : p) })).filter((p) => p.t.trim())
+  if (volume <= 0 || !ps.length) return Promise.resolve()
+  const lang = (p: SayPiece) => p.lang ?? 'ko-KR'
+  const find = () => ps.map((p) => ({ p, url: findURL(clean(p.t), lang(p), p.tone) }))
+  if (prefetching) { for (const x of find()) if (x.url && !blobs.has(x.url)) prefetchQ.add(x.url); return Promise.resolve() }
+  const sig = 'j|' + ps.map((p) => lang(p) + (p.tone ?? '') + clean(p.t)).join('|')
+  const run = async () => {
+    await loadPremade()
+    const got = find()
+    for (const x of got) if (!x.url) noteHeard(textKey(x.p.t, lang(x.p)), clean(x.p.t), lang(x.p), gameNow())
+    const urls = got.flatMap((x) => (x.url ? [x.url] : []))
+    if (!urls.length) return
+    const c = isStrictAudio() ? waCtx() : null
+    if (!c) return playPieces(got.map((x) => ({ t: x.p.t, url: x.url })), lang(ps[0]), 1)
+    await playBuf(c, async () => {
+      const k = urls.join('|')
+      let b = joined.get(k)
+      if (!b) { b = joinBuffers(c, await Promise.all(urls.map((u) => decodeURL(c, u)))); joined.set(k, b); if (joined.size > 20) joined.delete(joined.keys().next().value as string) }
+      return b
+    }, 1)
+  }
+  if (!isStrictAudio()) { stopVoice(); return run() }
+  return submit(sig, run)
+}
+
 /** 파일 하나를 소리 관리자 규칙대로 (영어 마을 녹음 파일). 파일이 없으면 false */
 export function sayURL(url: string, speed = 1): Promise<boolean> {
   let ok = true
