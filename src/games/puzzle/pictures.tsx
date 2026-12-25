@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client'
+import { warmMonsters } from '../monster-lab/SvgMonster'
 import { flushSync } from 'react-dom'
 import type { ReactNode } from 'react'
 import { Background, SpecialFx, WorldDefs } from '../sangsang-dohwaji/WorldArt'
@@ -70,13 +71,13 @@ function rasterize(key: string, node: ReactNode): string {
   cache.set(key, url)
   return url
 }
-export type Job = { key: string; node: () => ReactNode }
+export type Job = { key: string; node: () => ReactNode; ready?: () => Promise<unknown> }
 export const pictureJob = (p: Picture, avatars?: Record<'hyeong' | 'dong', AvatarPick>): Job => ({ key: p.id, node: () => <PictureArt p={p} avatars={avatars} /> })
-export const sceneJob = (id: string, scene: Scene, avatars?: Record<'hyeong' | 'dong', AvatarPick>): Job => ({ key: 'mine:' + id + ':' + (scene.done ?? 0), node: () => <SceneView scene={scene} ctx={{ avatars }} /> })
+export const sceneJob = (id: string, scene: Scene, avatars?: Record<'hyeong' | 'dong', AvatarPick>): Job => ({ key: 'mine:' + id + ':' + (scene.done ?? 0), node: () => <SceneView scene={scene} ctx={{ avatars }} />, ready: () => warmMonsters(scene.stickers.flatMap((s) => (s.m ? [s.m.id] : []))) /* 16차: 새 괴물 그림을 먼저 준비 */ })
 export const cachedUrl = (key: string) => cache.get(key)
 /** 화면을 그린 다음(렌더 밖에서) 아직 없는 그림 이미지를 만듦 */
 export function ensureUrls(jobs: Job[]): Promise<boolean> {
   const todo = jobs.filter((j) => !cache.has(j.key))
   if (!todo.length) return Promise.resolve(false)
-  return new Promise((res) => setTimeout(() => { for (const j of todo) { try { rasterize(j.key, j.node()) } catch { /* 이 그림만 건너뜀 */ } } res(true) }, 0))
+  return Promise.all(todo.map((j) => j.ready?.().catch(() => 0))).then(() => new Promise((res) => setTimeout(() => { for (const j of todo) { try { rasterize(j.key, j.node()) } catch { /* 이 그림만 건너뜀 */ } } res(true) }, 0)))
 }

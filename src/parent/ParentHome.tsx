@@ -307,7 +307,7 @@ function Settings() {
             </Row>
               </>)}
               {gtab === 'sangsang' && (<>
-            <Row title="상상 놀이 › 괴물 그림판">
+            <Row title={ROOM === 'hyeong' ? '상상 놀이 › 괴물 연구소' : '상상 놀이 › 괴물 그림판'}>
               <Suspense fallback={<p className="note">불러오는 중…</p>}><NewGamesSettings which="monster" /></Suspense>
             </Row>
             <Row title="상상 놀이 › 상상도화지">

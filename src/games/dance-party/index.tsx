@@ -5,6 +5,8 @@ import { Dundeuni } from '../../shared/Dundeuni'
 import { FaceBuddy } from '../../shared/FaceBuddy'
 import { cores } from '../../shared/actor/engine'
 import { Actor } from '../../shared/actor/Actor'
+import { MonsterView } from '../monster-lab/MonsterView'
+import { latest } from '../monster-lab/store'
 import { LiveFriend as Friend, TitleFriend } from '../../shared/actor/Live'
 import { useClay } from '../../shared/art/clay'
 import { registerLines, say, stopVoice } from '../../shared/useVoice'
@@ -231,12 +233,13 @@ function Stage({ song, mode, baby, together, onEnd, onQuit }: { song: Song; mode
   }
   const kid = roomKid()
   const clay = useClay()
+  const last = useMemo(() => (clay ? latest() : null), [clay]) /* 16차: 가장 최근에 만든 괴물 */
   const friends = LAYERS.filter((l) => layers.includes(l.id))
   const dancers: { key: string; el: ReactNode }[] = [
     { key: 'dun', el: <Dundeuni face={clay ? 'basic' : frozen ? 'surprise' : 'joy'} className={css.dun} /> },
     ...(together ? (['hyeong', 'dong'] as const).map((k) => ({ key: k, el: <FaceBuddy kid={k} mood="cheer" className={css.kid} /> }))
       : [{ key: kid, el: <FaceBuddy kid={kid} mood="cheer" className={css.kid} /> }]),
-    ...friends.map((f) => ({ key: f.id, el: clay && f.friend === 'cat' ? <Actor who="monster" className={css.kid} style={{ aspectRatio: '132 / 166' }} /> : <Friend kind={f.friend} mood="happy" className={css.kid} /> })),
+    ...friends.map((f) => ({ key: f.id, el: clay && f.friend === 'cat' ? last ? <MonsterView recipe={last.r} dance={frozen ? undefined : line + 1} className={css.kid} label="춤추는 괴물" /> : <Actor who="monster" className={css.kid} style={{ aspectRatio: '132 / 166' }} /> : <Friend kind={f.friend} mood="happy" className={css.kid} /> })),
   ].slice(0, clay ? 5 : 4)
   const mv = MOVES[move]
   const lyric = line >= 0 ? player.current?.tl.lines[line]?.text : ''

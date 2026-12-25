@@ -3,6 +3,8 @@ import { friendSVG, PALETTE, type Kind } from '../../shared/art/svg'
 import type { AvatarPick } from '../../shared/settings'
 import { Monster } from '../monster-maker/MonsterArt'
 import { parseId } from '../monster-maker/logic'
+import { SvgMonster } from '../monster-lab/SvgMonster'
+import { isRecipeId } from '../monster-lab/recipe'
 import { ToyFish } from './fishing/FishArt'
 import { fishById } from './fishing/logic'
 import { Cloud, O, TreeShape } from './WorldArt'
@@ -613,6 +615,7 @@ export function StickerArt({ id, ctx, names }: { id: string; ctx: ArtCtx; names?
   if (id.startsWith('fam-')) return <FamilyArt who={id.slice(4)} ctx={ctx} />
   if (id.startsWith('sea-')) { const f = fishById(id.slice(4)); return <g transform="translate(100 120) scale(.8)"><g className={css.swim}><ToyFish sp={f.id} color={f.colors[0]} /></g></g> }
   if (id === 'monster' && ctx.monster) {
+    if (isRecipeId(ctx.monster.id)) return <SvgMonster id={ctx.monster.id} x={-12} y={-6} size={224} /> /* 16차: 형 방 새 괴물 (이미 저장한 그림 속 옛 괴물은 그대로) */
     const p = parseId(ctx.monster.id)
     return p ? <Monster pick={p} color={ctx.monster.color} phase="still" x={100 - 73.5} y={0} width={147} height={200} /> : null
   }

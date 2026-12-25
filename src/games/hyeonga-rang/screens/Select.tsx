@@ -23,7 +23,7 @@ export const GUESTS: { id: string; name: string; pic: string; kc: string; line: 
   { id: 'banjjak-habits', name: '반짝반짝 습관 놀이', pic: '🧼', kc: '#9D7FDA', line: '반짝반짝 습관 놀이' },
   { id: 'sangsang-dohwaji', name: '상상도화지', pic: '🖍️', kc: '#5DBB6B', line: '상상도화지' },
   { id: 'puzzle', name: '쏙쏙 퍼즐', pic: '🧩', kc: '#DE7BA8', line: '쏙쏙 퍼즐' },
-  { id: 'monster-maker', name: '괴물 그림판', pic: '👾', kc: '#8E6CE0', line: '괴물 그림판' },
+  { id: 'monster-maker', name: '괴물 연구소', pic: '👾', kc: '#8E6CE0', line: '괴물 연구소!' },
   { id: 'alpha-monster', name: '알파벳 몬스터', pic: '🍽️', kc: '#8CC56F', line: '알파벳 몬스터' },
   { id: 'sound-quiz', name: '누구 소리일까?', pic: '👂', kc: '#E58F3E', line: '누구 소리일까?' },
   { id: 'dance-party', name: '든든 댄스파티', pic: '💃', kc: '#9D7FDA', line: '든든 댄스파티' },

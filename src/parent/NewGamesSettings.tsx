@@ -3,6 +3,9 @@ import { Tap } from '../shared/Tap'
 import { useSettings, nameOf } from '../shared/settings'
 import { PARTS, SLOTS, SLOT_NAME, allCombos, NAMES, levelOf as monsterLevel, MY_MONSTERS_MAX } from '../games/monster-maker/logic'
 import { monsterStore, setMonsterSettings, sharedMonsters, type KidKey } from '../games/monster-maker/progress'
+import { ALBUM_MAX, labStore, owned } from '../games/monster-lab/store'
+import { SLOTS as SLOT_LIST } from '../games/monster-lab/recipe'
+import { ROOM } from '../shared/room'
 import { levelOf as drawLevel, STICKER_DATA, WORLDS } from '../games/sangsang-dohwaji/logic'
 import { deletePicture, dohwajiStore, galleryOf, GALLERY_MAX, setDohwajiSettings, type Picture } from '../games/sangsang-dohwaji/progress'
 import { SceneView } from '../games/sangsang-dohwaji/Canvas'
@@ -21,7 +24,21 @@ function Seg<T extends string | number>({ value, options, onChange }: { value: T
 }
 const KIDS: KidKey[] = ['hyeong', 'dong', 'both']
 
-export function MonsterSettings() {
+/* 16차: 형 방 괴물 연구소 */
+function LabSettings() {
+  const st = labStore.use()
+  const n = SLOT_LIST.filter((x) => x !== 'color').reduce((a, x) => a + owned(st)[x].length, 0)
+  return (
+    <>
+      <div className="name-row">부품 모두 열기<Seg value={st.all ? 1 : 0} options={[[0, '선물로 하나씩'], [1, '모두 열기']]} onChange={(v) => labStore.patch({ all: v === 1 })} /></div>
+      <p className="note">처음에는 부위마다 부품 4개가 나오고, 「손님 주문」을 하나 해낼 때마다 새 부품이 하나 나와요. 「모두 열기」를 켜면 부품 74개와 색 8개를 바로 다 쓸 수 있어요 (끄면 받은 부품만 다시 나와요). 색은 물감을 섞어 한 번 만들면 다음부터 바로 고를 수 있어요.</p>
+      <p className="note">지금 쓸 수 있는 부품 {n}개 · 앨범에 괴물 {st.album.length}마리 (옮겨 온 옛 괴물 {st.album.filter((m) => m.old).length}마리) · 해낸 손님 주문 {st.orders}개 · 끝낸 판 {st.rounds}번</p>
+      <p className="note">앨범은 최근 {ALBUM_MAX}마리까지예요. 넘으면 오래된 것부터 정리하고, 하트를 누른 괴물과 옛 도감에서 옮겨 온 괴물은 남겨요. 주문이 어려워지는 정도는 「배움 기록」의 한글·수 단계를 따라가요.</p>
+    </>
+  )
+}
+export function MonsterSettings() { return ROOM === 'hyeong' ? <LabSettings /> : <OldMonsterSettings /> }
+function OldMonsterSettings() {
   const st = monsterStore.use()
   const sent = sharedMonsters.use().list
   const s = useSettings()

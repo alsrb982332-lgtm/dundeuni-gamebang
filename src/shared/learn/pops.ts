@@ -93,7 +93,6 @@ export const POP_KINDS: Record<string, string[]> = {
   dino: ['ordinal', 'share3', 'bigSmall'],
   'sangsang-dohwaji': ['ladder'],
   puzzle: ['position'],
-  'monster-maker': ['adj'],
   'sound-quiz': ['mim'],
   'dance-party': ['leftRight', 'clap3'],
   'maeum-nalssi': ['feelCause'],

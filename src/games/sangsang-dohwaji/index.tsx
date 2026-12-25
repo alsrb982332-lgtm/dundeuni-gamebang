@@ -13,6 +13,8 @@ import { sleep, todayKey } from '../../shared/storage'
 import { useAlive } from '../../shared/useAlive'
 import { monsterInfo } from '../monster-maker/logic'
 import { sharedMonsters } from '../monster-maker/progress'
+import { recipeOfSent, sentName } from '../monster-lab/store'
+import { recipeId } from '../monster-lab/recipe'
 import { countWord, makeQuiz, newScene, PROJECTS, rules, stickerById, storyOf, type Mode, type Project, type Quiz, type Scene, type World } from './logic'
 import { SceneView } from './Canvas'
 import { Decorate } from './Decorate'
@@ -46,7 +48,11 @@ export default function Sangsang({ onExit }: GameProps) {
   const app = useSettings()
   const st = dohwajiStore.use()
   const fishOn = fishingStore.use().settings.on !== false
-  const sent = sharedMonsters.use().list
+  const sentRaw = sharedMonsters.use().list
+  const lab = useClay()
+  /* 16차: 형 방은 예전에 보낸 괴물도 새 모습으로 */
+  const sent = useMemo(() => (lab ? sentRaw.flatMap((m) => { const r = recipeOfSent(m.id, m.color); return r ? [{ id: recipeId(r), at: m.at }] : [] }).filter((m, i, a) => a.findIndex((x) => x.id === m.id) === i) : sentRaw), [lab, sentRaw])
+  const mName = lab ? sentName : (id: string) => monsterInfo(id).name
   const kid = kidKey(who)
   const mode: Mode = who === 'dong' ? 'dong' : 'hyeong'
   const level = mode === 'dong' ? 1 : levelFor(kid)
@@ -55,7 +61,7 @@ export default function Sangsang({ onExit }: GameProps) {
   const monsters = monsterOn ? sent : []
   const names = useMemo(() => {
     const m: Record<string, string> = { 형: nm.hyeong, 동생: nm.dong, 'fam-hyeong': nm.hyeong, 'fam-dong': nm.dong }
-    for (const s of sent) m['monster:' + s.id] = monsterInfo(s.id).name
+    for (const s of sent) m['monster:' + s.id] = mName(s.id)
     return m
   }, [nm.hyeong, nm.dong, sent])
   const ctx = useMemo(() => ({ avatars }), [avatars])
@@ -103,7 +109,7 @@ export default function Sangsang({ onExit }: GameProps) {
       )}
       {screen.s === 'deco' && (
         <Decorate key={screen.n} start={screen.scene} mode={mode} level={level} rules={R} ctx={ctx} names={names}
-          monsters={monsters} monsterName={(id) => monsterInfo(id).name} myFish={fishOn ? seenFish(kid) : []} habitatOn={st.settings.habitat}
+          monsters={monsters} monsterName={mName} myFish={fishOn ? seenFish(kid) : []} habitatOn={st.settings.habitat}
           drawersOff={st.settings.drawersOff} off={st.settings.off} project={screen.project}
           onDone={(sc) => done(sc, screen.pid, screen.project)}
           onProjectDone={(p) => finishedProject(kid, p.id, p.badge, who)} />

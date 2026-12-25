@@ -12,6 +12,8 @@ import { cry, crySound, cryWord, saysEn, type Critter } from '../../shared/critt
 import { noteUse } from '../../parent/usage'
 import { voiceFx } from '../../shared/voiceFx'
 import { PartIcon } from '../monster-maker/MonsterArt'
+import { headRecipe } from '../monster-lab/SvgMonster'
+import { LookPic } from '../monster-lab/Cards'
 import { checkSeq, makeMemory, makeQuiz, meetKo, MEMORY_LENS, poolOf, rightEn, rightKo, wrongKo, type Mode } from './logic'
 import { Actor } from '../../shared/actor/Actor'
 import { TitleFriend } from '../../shared/actor/Live'
@@ -50,6 +52,8 @@ const DINO_WHO: Record<string, Who> = { trex: 'dino:50', longneck: 'dino:26', he
 function Pic({ c, on }: { c: Critter; on?: boolean }) {
   const clay = useClay()
   if (clay && c.kind === 'dino' && DINO_WHO[c.id]) return <Actor who={DINO_WHO[c.id]} play={on ? 'roar' : undefined} playKey={on ? 1 : 0} onTap="none" mouth={false} className={css.dinoAct} />
+  const mon = c.head ? headRecipe(c.head) : undefined
+  if (mon) return <span className={css.monPic}><LookPic look={mon} className={css.monCv} /></span> /* 16차: 형 방은 새 점토 괴물 */
   if (c.head) return <span className={css.monPic}><PartIcon slot="head" id={c.head} /></span>
   return <span className={css.emoji} aria-hidden="true">{c.pic}</span>
 }
