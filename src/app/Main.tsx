@@ -8,7 +8,7 @@ import { Tap } from '../shared/Tap'
 import { roomTitle, useSettings } from '../shared/settings'
 import { ROOM } from '../shared/room'
 import { stickerStore, readLegacyStars } from '../shared/useStickers'
-import { say } from '../shared/useVoice'
+import { say, stopVoice } from '../shared/useVoice'
 import { sfx } from '../shared/sfx'
 import { useAlive } from '../shared/useAlive'
 import { useGo } from '../kids-mode/BackGuard'
@@ -58,6 +58,7 @@ export function Main() {
     if (over) return go('/sleep')
     if (locked(id)) { sfx.hmm(); void say('write_locked', { vars: { count: kcount(left) } }); return }
     setBusy(id)
+    stopVoice() /* 23차: 다른 화면으로 가는 누름 — 앞 안내를 정리하고 바로 (소리 관리자가 기다리게 하지 않음) */
     await say('game_' + id)
     if (alive()) go('/play/' + id)
   }

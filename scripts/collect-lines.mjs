@@ -181,6 +181,11 @@ async function extraLines(load) {
   const SB = await load('/src/games/storybook/logic.ts')
   for (const t of SB.voiceTexts()) out.push([t, 'ko-KR'])
   for (const t of Object.values(SB.STEP_ASK)) out.push([t, 'ko-KR']) /* 2026-12-25: 고르기 질문 */
+  /* 23차: 영어 마을 알파벳 기차역 「W, watermelon!」 「수박은」 「watermelon!」 */
+  {
+    const TS = await load('/src/games/english-town/games/TrainStation.tsx'), LG = await load('/src/games/english-town/logic.ts')
+    for (const [l, id] of Object.entries(TS.STATION_WORDS)) { const x = TS.stationLine(l, LG.word(id)); out.push([x.en, 'en-US'], [x.en2, 'en-US']); KO(x.ko) }
+  }
   /* 23차 (2026-12-25): 따라 쓰기 숫자 심화 — 세는 말 1~50 (「열, 스물, 스물하나 … 스물셋!」)·「이십삼이 더 많아!」 */
   {
     const NT = ['', '열', '스물', '서른', '마흔', '쉰'], NO = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉']

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Card } from './BigButton'
 import { GameArt } from './art/Art'
-import { say } from './useVoice'
+import { say, stopVoice } from './useVoice'
 import { sfx } from './sfx'
 import { useAlive } from './useAlive'
 import { useSettings } from './settings'
@@ -21,6 +21,7 @@ export function HubScreen({ hostId, title, intro, openGuest }: { hostId: string;
   const open = async (id: string) => {
     if (busy) return
     sfx.pop(); setBusy(id)
+    stopVoice() /* 23차: 들어가는 누름 — 앞 안내 정리 */
     await say('game_' + id)
     if (alive()) openGuest?.(id)
     setBusy('')

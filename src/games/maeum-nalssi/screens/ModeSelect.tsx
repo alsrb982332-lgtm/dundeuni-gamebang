@@ -2,7 +2,7 @@ import { cx } from '../cx'
 import { useEffect } from 'react'
 import { Tap } from '../../../shared/Tap'
 import { Avatar } from '../../../shared/Avatar'
-import { say } from '../../../shared/useVoice'
+import { say, stopVoice } from '../../../shared/useVoice'
 import { useAlive } from '../../../shared/useAlive'
 import { sfx } from '../../../shared/sfx'
 import type { Mode } from './Game'
@@ -12,6 +12,7 @@ export function ModeSelect({ dong, hyeong, onPick, onHome }: { dong: string; hye
   useEffect(() => { say('who') }, [])
   const pickMode = async (m: Mode) => {
     sfx.pop()
+    stopVoice()
     await say(m === 'dong' ? 'mode_dong' : 'mode_hyeong')
     if (alive()) onPick(m)
   }

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState, type CSSProperties } from 'react'
 import { guestsOf } from '../registry'
 import { GameArt } from '../../shared/art/Art'
-import { say } from '../../shared/useVoice'
+import { say, stopVoice } from '../../shared/useVoice'
 import { ROOM } from '../../shared/room'
 import type { GameProps } from '../registry'
 import { Tap } from '../../shared/Tap'
@@ -116,6 +116,7 @@ function TownMap({ onPick, onGuest }: { onPick: (p: PlayId) => void; onGuest?: (
     unlockAudio(); sfx.pop()
     if (locked(p)) { void sayKo('et_locked'); return }
     setBusy(p)
+    stopVoice() /* 23차: 집에 들어가는 누름 — 앞 안내 정리 */
     await sayKo('et_' + p)
     if (alive()) onPick(p)
   }
@@ -145,7 +146,7 @@ function TownMap({ onPick, onGuest }: { onPick: (p: PlayId) => void; onGuest?: (
         {/* 18차: 알파벳 몬스터 집 (상상 놀이에서 이사 — 형 방) */}
         {!baby && onGuest && guestsOf('english-town').some((g) => g.id === 'alpha-monster') && (
           <Tap className={css.house + (busy ? ' ' + css.picked : '')} aria-label="알파벳 몬스터" style={{ '--roof': '#8CC56F', '--wall': '#F1FAE8' } as CSSProperties}
-            onTap={() => { if (busy || deco) return; unlockAudio(); sfx.pop(); void say('game_alpha-monster').then(() => { if (alive()) onGuest('alpha-monster') }) }}>
+            onTap={() => { if (busy || deco) return; unlockAudio(); sfx.pop(); stopVoice(); void say('game_alpha-monster').then(() => { if (alive()) onGuest('alpha-monster') }) }}>
             <svg viewBox="0 0 120 110" className={css.houseSvg} aria-hidden="true">
               <rect x="16" y="46" width="88" height="60" rx="8" fill="#F1FAE8" stroke="#3B3651" strokeWidth="4" />
               <path d="M6 52 L60 8 L114 52 Z" fill="#8CC56F" stroke="#3B3651" strokeWidth="4" strokeLinejoin="round" />

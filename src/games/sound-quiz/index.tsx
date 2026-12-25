@@ -67,7 +67,7 @@ function Menu({ onPick, onGuest }: { onPick: (m: Mode) => void; onGuest?: (id: s
       <div className={css.menu}>
         {MENU.filter((m) => !isBabyRoom() || m.mode === 'animal' || m.mode === 'choir').map((m) => ( /* 18차: 동생 방 = 동물 소리 · 합창단만 */
           <Tap key={m.mode} className={css.menuBtn} style={{ ['--kc' as string]: m.kc }} aria-label={NAMES[m.mode]}
-            onTap={() => { sfx.pop(); void say('sq_' + m.mode).then(() => alive() && onPick(m.mode)) }}>
+            onTap={() => { sfx.pop(); stopVoice(); void say('sq_' + m.mode).then(() => alive() && onPick(m.mode)) }}>
             <span className={css.menuPic} aria-hidden="true">{m.pic}</span>
             <b>{NAMES[m.mode]}</b>
             <small>{m.sub}</small>
@@ -75,7 +75,7 @@ function Menu({ onPick, onGuest }: { onPick: (m: Mode) => void; onGuest?: (id: s
         ))}
         {doors.map((g) => (
           <Tap key={g.id} className={css.menuBtn} style={{ ['--kc' as string]: g.color }} aria-label={g.name}
-            onTap={() => { sfx.pop(); void say('game_' + g.id, { text: isBabyRoom() ? '아기 ' + g.name : g.name }).then(() => alive() && onGuest?.(g.id)) }}>
+            onTap={() => { sfx.pop(); stopVoice(); void say('game_' + g.id, { text: isBabyRoom() ? '아기 ' + g.name : g.name }).then(() => alive() && onGuest?.(g.id)) }}>
             <span className={css.menuPic} aria-hidden="true">{DOOR_PIC[g.id] ?? '✨'}</span>
             <b>{isBabyRoom() ? '아기 ' + g.name : g.name}</b>
           </Tap>

@@ -3,7 +3,7 @@ import { guestsOf } from '../../registry'
 import { useEffect, type CSSProperties } from 'react'
 import { Tap } from '../../../shared/Tap'
 import { StarSticker } from '../../../shared/art/Art'
-import { say } from '../../../shared/useVoice'
+import { say, stopVoice } from '../../../shared/useVoice'
 import { useAlive } from '../../../shared/useAlive'
 import { sfx } from '../../../shared/sfx'
 import type { GameId, Settings } from '../progress'
@@ -44,11 +44,13 @@ export function Select({ s, played, stars, guestsOff, onPick, onGuest, onEnd, on
   useEffect(() => { say(played ? 'more' : 'pick_game') }, [played])
   const pickGame = async (g: GameId) => {
     sfx.pop()
+    stopVoice()
     await say('g_' + g)
     if (alive()) onPick(g)
   }
   const pickGuest = async (id: string, line: string) => {
     sfx.pop()
+    stopVoice()
     await say('guest_' + id, { text: line })
     if (alive()) onGuest?.(id)
   }

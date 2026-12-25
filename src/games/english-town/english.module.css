@@ -260,3 +260,35 @@
   .playHead { min-height: 70px; padding-top: 4px; padding-bottom: 4px; margin-top: calc(8px + env(safe-area-inset-top, 0px)) }
   .playHeadIc { width: 56px; height: 56px }
 }
+
+/* ---------- 23차 (2026-12-25): 알파벳 기차역 — 한 화면에 기차 5대 (요청 9) ---------- */
+.station { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(14px, 3vh, 30px); padding: 80px 12px 24px }
+.stationRow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(8px, 1.6vw, 18px); width: min(100%, 1100px) }
+.stTrain { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 120px; padding: 12px 8px 26px; border: 0; border-radius: 22px 22px 14px 14px;
+  background: linear-gradient(#7CC9D8, #5DB4C6); box-shadow: 0 6px 0 #3E8FA0, inset 0 0 0 3px rgba(255, 255, 255, .35); transition: transform .15s }
+.stTrain:nth-child(2) { background: linear-gradient(#F2B84B, #E5A230); box-shadow: 0 6px 0 #B97C1A, inset 0 0 0 3px rgba(255, 255, 255, .35) }
+.stTrain:nth-child(3) { background: linear-gradient(#F07C6C, #DE6656); box-shadow: 0 6px 0 #A94A3D, inset 0 0 0 3px rgba(255, 255, 255, .35) }
+.stTrain:nth-child(4) { background: linear-gradient(#8CC56F, #76B058); box-shadow: 0 6px 0 #4F8A35, inset 0 0 0 3px rgba(255, 255, 255, .35) }
+.stTrain:nth-child(5) { background: linear-gradient(#B79BE8, #9F82D6); box-shadow: 0 6px 0 #7258A8, inset 0 0 0 3px rgba(255, 255, 255, .35) }
+.stTrain:global(.pressing), .stLit { transform: translateY(-6px) scale(1.04) }
+.stLit { outline: 5px solid #FFE27A; outline-offset: 3px }
+.stLetter { font-size: clamp(34px, 5.4vh, 54px); line-height: 1; color: #fff; text-shadow: 0 3px 0 rgba(0, 0, 0, .18); font-family: Jua, sans-serif }
+.stLetter small { font-size: .62em; margin-left: 2px }
+.stCard { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; padding: 10px 4px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .06) }
+.stPic { font-size: clamp(40px, 7vh, 70px); line-height: 1.1 }
+.stEn { font-size: clamp(18px, 2.6vh, 26px); color: #2F4A7A }
+.stKo { font-size: clamp(16px, 2.3vh, 22px); color: #8A6D3B }
+.stWheels { position: absolute; left: 0; right: 0; bottom: -12px; display: flex; justify-content: space-around }
+.stWheels i { width: 26px; height: 26px; border-radius: 50%; background: #3B3651; box-shadow: inset 0 0 0 7px #3B3651, inset 0 0 0 11px #fff }
+.stNav { display: flex; align-items: center; gap: 18px }
+.stArrow { min-width: 96px; min-height: 96px; border: 0; border-radius: 50%; background: #fff; font-size: 34px; color: #3B3651; box-shadow: 0 5px 0 rgba(0, 0, 0, .12) }
+.stArrow:disabled { opacity: .35 }
+.stDots { display: flex; gap: 8px }
+.stDots i { width: 12px; height: 12px; border-radius: 50%; background: rgba(59, 54, 81, .2) }
+.stDots i.on { background: #3B3651 }
+.stGo { min-height: 96px }
+@media (max-width: 600px) { .stationRow { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+@media (orientation: landscape) {
+  .station { padding-top: 72px; gap: 14px }
+  .stTrain { padding-bottom: 22px }
+}

@@ -2,7 +2,7 @@ import { cx } from '../cx'
 import { useEffect } from 'react'
 import { Tap } from '../../../shared/Tap'
 import { Dundun, Friend, PALETTE } from '../../../shared/art/Art'
-import { say } from '../../../shared/useVoice'
+import { say, stopVoice } from '../../../shared/useVoice'
 import { useAlive } from '../../../shared/useAlive'
 import { sfx } from '../../../shared/sfx'
 import type { Role, Settings } from '../progress'
@@ -15,6 +15,7 @@ export function Players({ s, onPick, onHome }: { s: Settings; onPick: (bot: Role
   const dn = s.dongsaeng.trim() || '동생'
   const choose = async (bot: Role | null) => {
     sfx.pop()
+    stopVoice()
     await say(bot ? 'players_solo' : 'players_both')
     if (alive()) onPick(bot)
   }

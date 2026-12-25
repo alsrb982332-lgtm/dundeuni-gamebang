@@ -7,7 +7,7 @@ import { Dundun } from '../../../shared/art/Art'
 import { Avatar } from '../../../shared/Avatar'
 import { HabitSticker, StepIcon } from '../components/Habit'
 import { HABITS, THEMES, type Habit, type ThemeId } from '../data/habits'
-import { say } from '../../../shared/useVoice'
+import { say, stopVoice } from '../../../shared/useVoice'
 import { useAlive } from '../../../shared/useAlive'
 import { sfx } from '../../../shared/sfx'
 import { isOn, type Settings } from '../progress'
@@ -43,6 +43,7 @@ export function ModeSelect({ s, onPick, onHome }: { s: Settings; onPick: (m: Mod
   useEffect(() => { say('who') }, [])
   const choose = async (m: Mode) => {
     sfx.pop()
+    stopVoice()
     await say(m === 'dong' ? 'mode_dong' : 'mode_hyeong')
     if (alive()) onPick(m)
   }
@@ -80,6 +81,7 @@ export function HabitSelect({ s, done, onPick, onHome }: { s: Settings; done: st
   useEffect(() => { say('pick_habit') }, [])
   const choose = async (h: Habit) => {
     sfx.pop()
+    stopVoice()
     await say(`habit_${h.id}`, { text: h.name + '!' })
     if (alive()) onPick(h)
   }

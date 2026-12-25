@@ -10,6 +10,7 @@ import { Drag, Speaker, WordPic } from '../ui'
 import { poolFor, statsOf } from '../play'
 import type { PlayProps } from '../index'
 import css from '../english.module.css'
+import { TrainStation } from './TrainStation'
 
 /* 🚂 놀이 2: 알파벳 기차 칙칙폭폭 (Phonics Train)
    기차 칸의 글자(대문자+소문자 Bb)와 첫소리가 같은 그림을 끌어다 태우기 → 칸 3개를 채우면 출발 → 스티커
@@ -17,7 +18,15 @@ import css from '../english.module.css'
    첫소리(/b/)는 녹음이 있어야 정확함 — 없으면 「B… bear」처럼 대표 낱말로 대신 (voice.ts sayPhonics)
    틀린 그림: 「Cat. /k/ /k/ cat!」 하고 승강장으로 살살 돌아감 · 아기 모드: 글자 없이 눌러서 태우기만 */
 
-export default function Train({ who, onDone }: PlayProps) {
+/* 23차 (2026-12-25): 형 방은 먼저 알파벳 기차역(기차 5대) → 「기차에 태우기 놀이」 */
+export default function Train(props: PlayProps) {
+  const baby = props.who === 'dong'
+  const [go, setGo] = useState(baby)
+  const l = TRAIN_ORDER[kid(props.who === 'both' ? 'hyeong' : props.who).trainAt % TRAIN_ORDER.length]
+  return go ? <TrainPlay {...props} /> : <TrainStation start={l} onGo={() => setGo(true)} />
+}
+
+function TrainPlay({ who, onDone }: PlayProps) {
   const alive = useAlive()
   const k: KidId = who === 'both' ? 'hyeong' : who
   const baby = k === 'dong'
