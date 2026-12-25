@@ -376,6 +376,15 @@ export const GAME_ART: Record<string, () => string> = {
     `<rect x="14" y="30" width="34" height="34" rx="8" fill="#6FA8E0" ${st(3)}/><text x="31" y="57" font-size="26" text-anchor="middle" fill="#fff" font-family="Jua, sans-serif">ㄱ</text>` +
     `<rect x="54" y="24" width="30" height="40" rx="15" fill="#F2A65A" ${st(3)}/><text x="69" y="53" font-size="26" text-anchor="middle" fill="#fff" font-family="Jua, sans-serif">ㅏ</text>` +
     g(8, 74, 0.45, dundunSVG('happy', true)),
+  /* 13차 C: 수·생각 놀이터 — 열 칸 틀 + 숫자 블록 + 전구 + 든든이 */
+  'num-think': () =>
+    `<path d="M0 136 Q60 122 110 132 T200 126 V160 H0 Z" fill="#CFE2F6"/>` +
+    `<rect x="92" y="84" width="96" height="42" rx="8" fill="#fff" ${st(3)}/>` +
+    [0, 1, 2, 3, 4].map((k) => `<circle cx="${102 + k * 19}" cy="96" r="7" fill="#F28B82"/>` + (k < 3 ? `<circle cx="${102 + k * 19}" cy="115" r="7" fill="#6FA8E0"/>` : '')).join('') +
+    `<rect x="98" y="30" width="30" height="30" rx="7" fill="#7CC47F" ${st(3)}/><text x="113" y="53" font-size="22" text-anchor="middle" fill="#fff" font-family="Jua, sans-serif">3</text>` +
+    `<rect x="134" y="40" width="30" height="30" rx="7" fill="#F2B84B" ${st(3)}/><text x="149" y="63" font-size="22" text-anchor="middle" fill="#fff" font-family="Jua, sans-serif">+</text>` +
+    `<path d="M172 18 a14 14 0 1 1 0.1 0 Z" fill="#FFE27A" ${st(2.5)}/><rect x="166" y="44" width="12" height="8" rx="2" fill="#C9BCA6" ${st(2)}/>` +
+    g(6, 74, 0.5, dundunSVG('happy', true)),
   'english-town': () =>
     `<path d="M0 136 Q60 120 110 132 T200 128 V160 H0 Z" fill="#BFE6C4"/>` +
     `<rect x="92" y="74" width="80" height="62" rx="6" fill="#FFF6E0" ${st(3)}/><path d="M84 78 L132 36 L180 78 Z" fill="#7CC9D8" ${st(3)}/>` +

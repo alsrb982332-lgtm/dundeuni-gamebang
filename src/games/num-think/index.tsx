@@ -1,0 +1,96 @@
+import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react'
+import type { GameProps } from '../registry'
+import { Tap } from '../../shared/Tap'
+import { registerLines, say, stopVoice } from '../../shared/useVoice'
+import { sfx } from '../../shared/sfx'
+import { useAlive } from '../../shared/useAlive'
+import { noteUse } from '../../parent/usage'
+import { todayKey } from '../../shared/storage'
+import VOICE from './voice.json'
+import css from './numthink.module.css'
+
+/* 13번 의뢰서 C (2026-12-25): 「수·생각 놀이터」 — 형 방 메인 카드 (예전 「블록 놀이」 카드를 넓힘, 블록 놀이 5개는 안쪽 첫 칸)
+   수: 하나 더 하나 덜 · 열 칸 버스 · 몇 번째 줄 · 이야기 셈 · 재어 보기
+   생각: 끼리끼리 상자 · 규칙 목걸이 · 왜 그럴까 · 단서 탐정 · 다리 놓기 + 하루 하나 「오늘의 생각 질문」
+   문제는 학습 엔진의 수·생각 단계로 어려워지고, 맞힌 것은 recordAnswer 로 기록 (Quiz.tsx) */
+registerLines(VOICE, '수·생각 놀이터')
+
+const L = (name: string) => lazy(() => (name in NUM ? import('./Num') : import('./Think')).then((m) => ({ default: (m as unknown as Record<string, ComponentType>)[name] })))
+const NUM = { MoreLess: 1, Bus: 1, Ordinal: 1, Story: 1, Measure: 1 }
+type Id = 'more' | 'bus' | 'ord' | 'story' | 'measure' | 'sort' | 'pattern' | 'cause' | 'clue' | 'plan' | 'open'
+const GAMES: Record<Id, { comp: string; pic: string; name: string }> = {
+  more: { comp: 'MoreLess', pic: '🍪', name: '하나 더 하나 덜' },
+  bus: { comp: 'Bus', pic: '🚌', name: '열 칸 버스' },
+  ord: { comp: 'Ordinal', pic: '🚩', name: '몇 번째 줄' },
+  story: { comp: 'Story', pic: '🍎', name: '이야기 셈' },
+  measure: { comp: 'Measure', pic: '⚖️', name: '재어 보기' },
+  sort: { comp: 'Sort', pic: '📦', name: '끼리끼리 상자' },
+  pattern: { comp: 'Pattern', pic: '📿', name: '규칙 목걸이' },
+  cause: { comp: 'Cause', pic: '🤔', name: '왜 그럴까' },
+  clue: { comp: 'Clue', pic: '🔍', name: '단서 탐정' },
+  plan: { comp: 'Plan', pic: '🌉', name: '다리 놓기' },
+  open: { comp: 'OpenQ', pic: '💭', name: '오늘의 생각 질문' },
+}
+const COMP = Object.fromEntries(Object.entries(GAMES).map(([id, g]) => [id, L(g.comp)])) as unknown as Record<Id, ComponentType>
+const NUM_IDS: Id[] = ['more', 'bus', 'ord', 'story', 'measure']
+const THINK_IDS: Id[] = ['sort', 'pattern', 'cause', 'clue', 'plan']
+/** 요일마다 수(월·수·금)·생각(화·목·토) 번갈아 먼저 보여 줌 — 오늘의 학습과 같은 규칙 */
+export const mathDay = (d = new Date()) => d.getDay() % 2 === 1
+
+export default function NumThink({ openGuest }: GameProps) {
+  const alive = useAlive()
+  const [cur, setCur] = useState<Id | null>(null)
+  const [openDone, setOpenDone] = useState(false)
+  useEffect(() => { const f = () => { stopVoice(); setCur(null) }; window.addEventListener('nt:back', f); return () => window.removeEventListener('nt:back', f) }, [])
+  useEffect(() => {
+    if (cur) return
+    void import('./Think').then((m) => { const o = m.ntStore.get().open; setOpenDone(o.day === todayKey() && o.done) })
+    const t = setTimeout(() => void say('nt_hi'), 400); return () => clearTimeout(t)
+  }, [cur])
+  const open = async (id: Id | 'blocks') => {
+    sfx.pop(); stopVoice()
+    await say(id === 'blocks' ? 'nt_blocks' : 'nt_' + id)
+    if (!alive()) return
+    if (id === 'blocks') { noteUse('num-think', 'blocks', '블록 놀이'); openGuest?.('blocks'); return }
+    noteUse('num-think', id, GAMES[id].name)
+    setCur(id)
+  }
+  if (cur) {
+    const C = COMP[cur]
+    return (
+      <div className={css.room}>
+        <Tap className={css.homeBtn} aria-label="놀이터로" onTap={() => { stopVoice(); setCur(null) }}>🎪</Tap>
+        <Suspense fallback={null}><C /></Suspense>
+      </div>
+    )
+  }
+  const card = (id: Id) => (
+    <Tap key={id} className={css.card} onTap={() => void open(id)}>
+      <span className={css.cardPic}>{GAMES[id].pic}</span><span className={css.cardName}>{GAMES[id].name}</span>
+    </Tap>
+  )
+  const secNum = (
+    <section key="num" className={css.sec + ' ' + css.secNum} aria-label="수 놀이">
+      <h2>🔢 수 놀이</h2>
+      <div className={css.grid}>
+        <Tap className={css.card + ' ' + css.blocks} onTap={() => void open('blocks')}><span className={css.cardPic}>🧱</span><span className={css.cardName}>블록 놀이</span></Tap>
+        {NUM_IDS.map(card)}
+      </div>
+    </section>
+  )
+  const secThink = (
+    <section key="think" className={css.sec + ' ' + css.secThink} aria-label="생각 놀이">
+      <h2>💡 생각 놀이</h2>
+      <div className={css.grid}>
+        {THINK_IDS.map(card)}
+        <Tap className={css.card + ' ' + css.openCard + (openDone ? ' ' + css.openDone : '')} onTap={() => void open('open')}><span className={css.cardPic}>💭</span><span className={css.cardName}>오늘의 생각 질문</span>{openDone && <span className={css.star}>⭐</span>}</Tap>
+      </div>
+    </section>
+  )
+  return (
+    <div className={css.room}>
+      <h1 className={css.title}>수·생각 놀이터</h1>
+      <main className={css.secs}>{mathDay() ? [secNum, secThink] : [secThink, secNum]}</main>
+    </div>
+  )
+}

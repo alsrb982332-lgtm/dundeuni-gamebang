@@ -12,7 +12,10 @@ beforeEach(() => localStorage.clear())
 
 describe('게임 목록', () => {
   it('18차-B: 방마다 메인 카드 — 형 방 = 공룡나라·따라 쓰기·블록·영어 마을·상상 놀이·마음·습관 / 동생 방 = 쉬운 놀이 6개', () => {
-    expect(mainGames('hyeong').map((g) => g.id)).toEqual(['dino', 'trace', 'blocks', 'english-town', 'hyeonga-rang', 'heart-hub', 'storybook', 'maeum-ilgi'])
+    expect(mainGames('hyeong').map((g) => g.id)).toEqual(['dino', 'hangul-town', 'num-think', 'english-town', 'hyeonga-rang', 'heart-hub', 'storybook', 'maeum-ilgi'])
+    /* 13차: 따라 쓰기는 한글 마을 안, 블록 놀이는 수·생각 놀이터 안 */
+    expect(guestsOf('hangul-town', 'hyeong').map((g) => g.id)).toEqual(['trace'])
+    expect(guestsOf('num-think', 'hyeong').map((g) => g.id)).toEqual(['blocks'])
     expect(mainGames('dong').map((g) => g.id)).toEqual(['dino', 'sound-quiz', 'sangsang-dohwaji', 'puzzle', 'monster-maker', 'heart-hub', 'storybook', 'maeum-ilgi'])
     expect(GAMES.find((g) => g.id === 'hyeonga-rang')?.name).toBe('상상 놀이')
     for (const id of ['sangsang-dohwaji', 'puzzle', 'monster-maker', 'sound-quiz', 'dance-party']) expect(guestsOf('hyeonga-rang', 'hyeong').map((g) => g.id)).toContain(id)
