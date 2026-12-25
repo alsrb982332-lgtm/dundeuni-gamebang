@@ -19,6 +19,7 @@ import { installAutoFullscreen } from './kids-mode/device'
 import { loadPremade, registerLines } from './shared/useVoice'
 import { installTapGuard } from './shared/audioBus'
 import './shared/kidConfig' /* window.ddKidCfg — 아이(방)별 판정 기준 */
+import './shared/learnWords' /* 13차: 학습 엔진 (window.ddLearn) + 예전 낱말 기록 옮기기 */
 import { autoCacheVoices } from './shared/voiceCache'
 import { loadRecordings } from './shared/recordings'
 import { stickerStore } from './shared/useStickers'
@@ -51,6 +52,9 @@ watchRestyle(document) /* 19차 B 3단계: 옛 그림도 화면에 붙을 때 �
 if (!localStorage.getItem(k('writeFirstOff1'))) { settingsStore.patch({ writeFirst: false }); localStorage.setItem(k('writeFirstOff1'), '1') }
 /* 21차 (2026-12-22, 부모 요청): 형 방은 「쓰기 먼저」 다시 켬 — 하루 처음 5개, 다른 놀이 10분마다 다시 5개 (한 번만 켜고, 그 뒤엔 부모 설정을 따름) */
 if (ROOM === 'hyeong' && !localStorage.getItem(k('writeFirstOn2'))) { settingsStore.patch({ writeFirst: true, writeGoal: 5, writeEveryMin: 10 }); localStorage.setItem(k('writeFirstOn2'), '1') }
+
+/* 13차 A-2: 형 방 쓰기 미션 — 예전 「5개」 설정은 한 번만 새 기본값(이름 3번 · 10분 · 미션 3개)으로 */
+if (ROOM === 'hyeong' && !localStorage.getItem(k('mission13'))) { const s = settingsStore.get(); settingsStore.patch({ writeFirst: true, writeGoal: s.writeGoal === 5 ? 3 : s.writeGoal, writeEveryMin: s.writeEveryMin || 10, missionName: 3 }); localStorage.setItem(k('mission13'), '1') }
 
 /* 게임 화면(공룡나라 등) 안에서 바뀐 기록을 게임방에도 바로 반영 (같은 주소의 다른 창에서만 storage 이벤트가 옴) */
 window.addEventListener('storage', (e) => {

@@ -1,4 +1,4 @@
-import { Suspense, useEffect } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 import { gameById, hostOf, inRoom } from '../games/registry'
 import { LegacyFrame } from '../games/LegacyFrame'
@@ -10,6 +10,8 @@ import { isOver, playTimeStore } from '../parent/playtime'
 import { useWriteLeft, WriteBadge, WriteCall } from '../shared/WriteFirst'
 import { WRITE_GAME } from '../shared/writing'
 import { Companion } from '../shared/Companion'
+import { goMission, MissionCall, MissionStamps, MissionSuccess, useMissionGate } from '../shared/MissionUI'
+import { missionRoom } from '../shared/mission'
 import css from './app.module.css'
 
 /* 게임 화면: 공통 틀(GameShell) 안에 게임을 띄움 */
@@ -22,6 +24,15 @@ export function Play() {
   const over = isOver(playTimeStore.get(), s.dailyLimitMin)
   const { left } = useWriteLeft()
   const isWrite = game?.id === WRITE_GAME
+  /* 13차 A-2: 형 방 쓰기 미션 — 따라 쓰기·마음일기는 잠그지 않음 */
+  const mission = useMissionGate(game?.id ?? '', !game || isWrite || game.id === 'maeum-ilgi' || !missionRoom())
+  const [success, setSuccess] = useState<{ kind: 'name' | 'mix'; back?: string } | null>(null)
+  useEffect(() => {
+    if (!isWrite) return
+    const f = (e: Event) => setSuccess((e as CustomEvent).detail)
+    window.addEventListener('dd:missionDone', f)
+    return () => window.removeEventListener('dd:missionDone', f)
+  }, [isWrite])
 
   useEffect(() => {
     if (blocked) go('/main')
@@ -33,6 +44,7 @@ export function Play() {
   const home = () => { const h = hostOf(game); go(h ? '/play/' + h : '/main') }
   /* 쓰기 먼저: 쓰기가 남았으면 다른 놀이 대신 「쓰기 시간」 화면 → 따라 쓰기로 (8차) */
   if (left > 0 && !isWrite) return <WriteCall key="call" onGo={() => go('/play/' + WRITE_GAME)} />
+  if (mission) return <MissionCall key={'m' + mission} kind={mission} onGo={() => { goMission(mission, '/play/' + game.id); go('/play/' + WRITE_GAME) }} />
   return (
     <GameShell onHome={home} onTimeUp={() => go('/sleep')} color={game.color}>
       {game.kind === 'legacy' ? (
@@ -43,6 +55,8 @@ export function Play() {
         </Suspense>
       )}
       {isWrite && <WriteBadge onHome={home} />}
+      {isWrite && missionRoom() && <MissionStamps />}
+      {success && <MissionSuccess kind={success.kind} onDone={() => go(success.back ?? '/main')} />}
       <Companion />
     </GameShell>
   )

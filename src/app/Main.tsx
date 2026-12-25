@@ -17,6 +17,7 @@ import { ParentGate } from '../parent/ParentGate'
 import { unlockParent } from '../parent/access'
 import { kcount, useWriteLeft, WriteBanner } from '../shared/WriteFirst'
 import { WRITE_GAME } from '../shared/writing'
+import { missionStore, nameLeft, startName } from '../shared/mission'
 import css from './app.module.css'
 
 /* 게임방 메인: 게임 그림 카드 — 4차: 깔끔한 머리글 + 카드, 누가 놀까 버튼 없앰
@@ -31,7 +32,9 @@ export function Main() {
   const [busy, setBusy] = useState('')
   const over = isOver(pt, s.dailyLimitMin)
   const { left, goal, again } = useWriteLeft()
-  const locked = (id: string) => left > 0 && id !== WRITE_GAME
+  missionStore.use()
+  const nameL = nameLeft() /* 13차 A-2: 이름 쓰기 미션이 남았으면 따라 쓰기·마음일기만 */
+  const locked = (id: string) => (left > 0 && id !== WRITE_GAME) || (nameL > 0 && id !== WRITE_GAME && id !== 'maeum-ilgi')
   const list = MAIN_GAMES.filter((g) => !s.gamesOff.includes(g.id))
   /* 넓은 카드는 나머지 카드가 짝수일 때만 (홀수면 빈칸이 생겨서 보통 카드로) */
   const narrow = list.filter((g) => !g.wide).length
@@ -46,6 +49,7 @@ export function Main() {
   useEffect(() => {
     const t = setTimeout(async () => {
       if (over) return void say('sleepy')
+      if (nameL > 0) return void say('ms_name')
       if (left > 0) return void say(again || left < goal ? 'write_main_left' : 'write_main', { vars: { count: kcount(left) } })
       if (alive()) await say('main')
     }, 400)
@@ -56,6 +60,8 @@ export function Main() {
     if (busy) return
     sfx.pop()
     if (over) return go('/sleep')
+    if (nameL > 0 && locked(id)) { sfx.hmm(); void say('ms_name'); return }
+    if (id === WRITE_GAME && nameL > 0) startName()
     if (locked(id)) { sfx.hmm(); void say('write_locked', { vars: { count: kcount(left) } }); return }
     setBusy(id)
     stopVoice() /* 23차: 다른 화면으로 가는 누름 — 앞 안내를 정리하고 바로 (소리 관리자가 기다리게 하지 않음) */
@@ -78,6 +84,7 @@ export function Main() {
         </div>
       </header>
       {left > 0 && !over && <WriteBanner left={left} goal={goal} onTap={() => open(WRITE_GAME)} />}
+      {nameL > 0 && !over && <WriteBanner left={nameL} goal={nameL} label="📛 내 이름 쓰기 미션! 남은 번" onTap={() => open(WRITE_GAME)} />}
       <main className={css.grid + (five ? ' ' + css.gridWide : ROOM ? ' ' + css.gridRoom : list.length <= 4 ? ' ' + css.grid4 : '')} style={five ? ({ '--rows': narrow / 2 + 1 } as CSSProperties) : ROOM ? ({ '--rows': rows, '--lcols': lcols, '--lrows': Math.ceil(list.length / lcols) } as CSSProperties) : undefined}>
         {list.map((g) => (
           <Card
@@ -85,7 +92,7 @@ export function Main() {
             art={<GameArt id={g.art || g.id} />}
             label={g.name}
             dim={over || locked(g.id)}
-            glow={left > 0 && g.id === WRITE_GAME}
+            glow={(left > 0 || nameL > 0) && g.id === WRITE_GAME}
             badge={over || locked(g.id) ? '🔒' : undefined}
             className={[busy === g.id && css.picked, five && g.wide && css.wide].filter(Boolean).join(' ') || undefined}
             style={{ '--kc': g.color } as CSSProperties}

@@ -1,0 +1,205 @@
+import { createStore, todayKey } from '../storage'
+import { kidConfig } from '../kidConfig'
+import SKILLS from './skills.json'
+
+/* 13번 의뢰서 A (2026-12-25): 학습 엔진 — 모든 놀이가 같이 쓰는 기준 (방마다: dundeuni:<방>:learn)
+   - 놀이는 문제 하나를 끝낼 때 recordAnswer({ skill, item, firstTry, game })
+   - 문제를 고를 때 nextItems(area, n, { pool, game }) — 지금 배우는 것 60% · 복습 30% · 쉬운 것 10%
+   - 한 기술에서 최근 10문제 중 8개 이상 첫 시도에 맞히면 그 기술은 「해냄」 → 다음 기술이 열림
+     5개 이하면 「어려움」 → 앞 기술을 절반 섞음 (아이에게는 말하지 않음)
+   - 틀린 것은 1·3·7일 뒤 실제 놀이에 다시 나옴 (하루 최대 5개, 되도록 다른 놀이에서)
+   - 영역(한글·수·영어·생각) 단계는 따로 감: 부모가 정하면 그 값, 아니면 시작 놀이(placement) → 해낸 정도로 올라감 */
+
+export type Area = 'ko' | 'num' | 'en' | 'think'
+export const AREAS: Area[] = ['ko', 'num', 'en', 'think']
+export const AREA_NAME: Record<Area, string> = SKILLS.areas as Record<Area, string>
+export type Stage = 1 | 2 | 3 | 4
+export type Skill = { id: string; area: Area; stage: Stage; name: string; after?: string[] }
+export const SKILL_LIST = SKILLS.skills as Skill[]
+const BY_ID = new Map(SKILL_LIST.map((s) => [s.id, s]))
+export const skillById = (id: string) => BY_ID.get(id)
+export const areaOf = (skill: string): Area => (BY_ID.get(skill)?.area ?? (skill.split('.')[0] as Area))
+
+export type SkillRec = { recent: boolean[]; n: number; ok: number; first: string; last: string; done?: string }
+export type ItemRec = { skill: string; first: string; last: string; n: number; miss: number; due?: string; step?: number; games: string[] }
+export type DayLog = Partial<Record<Area, { n: number; ok: number }>>
+export type LearnState = {
+  version: 1
+  /** 부모가 정한 단계 (0 = 자동) */
+  parent: Record<Area, 0 | Stage>
+  /** 자동 단계 (시작 놀이 뒤 / 해낸 정도로 올라감) — 0 = 아직 시작 놀이 전 */
+  auto: Record<Area, 0 | Stage>
+  skills: Record<string, SkillRec>
+  /** 문제 하나 (영역:항목 — 예 en:cat, ko:사과, num:7) */
+  items: Record<string, ItemRec>
+  /** 오늘 복습으로 낸 것 (하루 최대 REVIEW_MAX) */
+  review: { day: string; shown: string[] }
+  log: Record<string, DayLog>
+  /** 옮겨 온 기록 (learnWords) */
+  moved?: boolean
+}
+
+export const REVIEW_DAYS = [1, 3, 7]
+export const REVIEW_MAX = 5
+export const WINDOW = 10
+export const PASS = 8
+export const WEAK = 5
+
+const blank = (): LearnState => ({ version: 1, parent: { ko: 0, num: 0, en: 0, think: 0 }, auto: { ko: 0, num: 0, en: 0, think: 0 }, skills: {}, items: {}, review: { day: '', shown: [] }, log: {} })
+export const learnState = createStore<LearnState>('learn', blank())
+
+const addDays = (day: string, n: number) => { const d = new Date(day + 'T12:00:00'); d.setDate(d.getDate() + n); return todayKey(d) }
+export const itemKey = (skill: string, item: string) => areaOf(skill) + ':' + item
+
+/* ---------- 단계 ---------- */
+/** 이 영역의 지금 단계 (부모 → 자동 → 아이별 기본) */
+export function areaStage(area: Area, st = learnState.get()): Stage {
+  return (st.parent[area] || st.auto[area] || kidConfig().stage) as Stage
+}
+export const placed = (area: Area, st = learnState.get()) => !!st.parent[area] || !!st.auto[area]
+export function setParentStage(area: Area, stage: 0 | Stage) { learnState.set((s) => ({ ...s, parent: { ...s.parent, [area]: stage } })) }
+/** 시작 놀이 5문제 결과 → 단계 (맞힌 문제의 단계로: 1단계 문제부터 차례로 냈다고 보고, 처음 틀린 곳 바로 앞 단계) */
+export function placeFrom(results: { stage: Stage; ok: boolean }[]): Stage {
+  let st: Stage = 1
+  for (const r of [...results].sort((a, b) => a.stage - b.stage)) { if (r.ok) st = Math.max(st, r.stage) as Stage; else break }
+  return st
+}
+export function setPlaced(area: Area, stage: Stage) { learnState.set((s) => ({ ...s, auto: { ...s.auto, [area]: stage } })) }
+
+/* ---------- 기술 상태 ---------- */
+export const mastered = (id: string, st = learnState.get()) => !!st.skills[id]?.done
+const okCount = (r?: SkillRec) => (r ? r.recent.filter(Boolean).length : 0)
+export const isWeak = (id: string, st = learnState.get()) => { const r = st.skills[id]; return !!r && r.recent.length >= WINDOW && okCount(r) <= WEAK }
+/** 열린 기술 (단계 안이고, 앞 기술 중 하나라도 해냈거나 앞 기술이 이 단계보다 낮은 단계에 없음) */
+export function isOpen(sk: Skill, st = learnState.get()) {
+  const stage = areaStage(sk.area, st)
+  if (sk.stage > stage) return false
+  if (sk.stage < stage || !sk.after?.length) return true
+  return sk.after.some((a) => { const p = BY_ID.get(a); return !p || p.stage < sk.stage || mastered(a, st) })
+}
+/** 지금 배우는 기술 (열렸고 아직 해내지 못한 것, 지금 단계 먼저) */
+export function currentSkills(area: Area, st = learnState.get()) {
+  const stage = areaStage(area, st)
+  return SKILL_LIST.filter((s) => s.area === area && isOpen(s, st) && !mastered(s.id, st)).sort((a, b) => Math.abs(stage - a.stage) - Math.abs(stage - b.stage) || a.stage - b.stage)
+}
+
+/* ---------- 기록 ---------- */
+export type Answer = { skill: string; item: string; firstTry: boolean; game: string }
+/** 문제 하나를 끝냈을 때 (첫 시도에 맞혔나) — 돌려주는 값: 새로 해낸 기술 id (없으면 undefined) */
+export function recordAnswer(a: Answer, now = new Date()): string | undefined {
+  const day = todayKey(now)
+  const area = areaOf(a.skill)
+  const key = itemKey(a.skill, a.item)
+  let newly: string | undefined
+  learnState.set((s) => {
+    const sr = s.skills[a.skill] ?? { recent: [], n: 0, ok: 0, first: day, last: day }
+    const recent = [...sr.recent, a.firstTry].slice(-WINDOW)
+    const done = sr.done || (recent.length >= WINDOW && recent.filter(Boolean).length >= PASS ? day : undefined)
+    if (done && !sr.done) newly = a.skill
+    const it = s.items[key] ?? { skill: a.skill, first: day, last: day, n: 0, miss: 0, games: [] }
+    let next: ItemRec = { ...it, skill: a.skill, last: day, n: it.n + 1, games: [...it.games.filter((g) => g !== a.game), a.game].slice(-4) }
+    if (!a.firstTry) next = { ...next, miss: it.miss + 1, step: 0, due: addDays(day, REVIEW_DAYS[0]) }
+    else if (it.due && it.due <= day) { const step = (it.step ?? 0) + 1; next = { ...next, step, due: step < REVIEW_DAYS.length ? addDays(day, REVIEW_DAYS[step]) : undefined } }
+    const lg = s.log[day] ?? {}
+    const la = lg[area] ?? { n: 0, ok: 0 }
+    const log = { ...s.log, [day]: { ...lg, [area]: { n: la.n + 1, ok: la.ok + (a.firstTry ? 1 : 0) } } }
+    /* 오래된 날 기록은 60일만 */
+    for (const d of Object.keys(log)) if (d < addDays(day, -60)) delete log[d]
+    let auto = s.auto
+    const st0 = { ...s, skills: { ...s.skills, [a.skill]: { ...sr, recent, n: sr.n + 1, ok: sr.ok + (a.firstTry ? 1 : 0), last: day, done } } }
+    /* 이 단계 기술의 2/3 이상을 해내면 다음 단계 (부모가 정했으면 그 값 그대로) */
+    if (newly && !s.parent[area]) {
+      const stage = areaStage(area, st0)
+      const here = SKILL_LIST.filter((k) => k.area === area && k.stage === stage)
+      if (stage < 4 && here.filter((k) => st0.skills[k.id]?.done).length >= Math.ceil((here.length * 2) / 3)) auto = { ...s.auto, [area]: (stage + 1) as Stage }
+    }
+    return { ...st0, auto, items: { ...s.items, [key]: next }, log }
+  })
+  return newly
+}
+
+/* ---------- 복습 ---------- */
+/** 오늘 다시 볼 것 (날짜가 된 것, 영역별) */
+export function dueItems(area?: Area, now = new Date(), st = learnState.get()) {
+  const day = todayKey(now)
+  return Object.entries(st.items).filter(([k, it]) => it.due && it.due <= day && (!area || k.startsWith(area + ':'))).map(([k, it]) => ({ key: k, ...it }))
+}
+/** 복습으로 낼 수 있나 (오늘 이미 낸 것은 다시, 새로는 하루 REVIEW_MAX 개까지) */
+function reviewRoom(key: string, now: Date, st: LearnState) {
+  const day = todayKey(now)
+  const shown = st.review.day === day ? st.review.shown : []
+  return shown.includes(key) || shown.length < REVIEW_MAX
+}
+function noteReview(keys: string[], now: Date) {
+  if (!keys.length) return
+  const day = todayKey(now)
+  learnState.set((s) => {
+    const shown = s.review.day === day ? s.review.shown : []
+    return { ...s, review: { day, shown: [...new Set([...shown, ...keys])].slice(0, REVIEW_MAX) } }
+  })
+}
+
+/* ---------- 문제 고르기 ---------- */
+export type Cand = { skill: string; item: string }
+const shuffled = <T,>(a: T[], rnd: () => number) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [b[i], b[j]] = [b[j], b[i]] } return b }
+/** 놀이가 낼 수 있는 문제(pool) 가운데 n 개 고르기 — 지금 배우는 것 60% · 복습 30% · 쉬운 것 10%
+ *  - 배우는 기술이 「어려움」이면 그 자리의 절반을 앞 기술(after)로
+ *  - 복습은 되도록 다른 놀이에서 틀렸던 것 먼저 (같은 낱말이 다른 놀이에서 나오게)
+ *  - pool 에 단계보다 높은 문제는 내지 않음 */
+export function nextItems<T extends Cand>(area: Area, n: number, opts: { pool: T[]; game?: string; now?: Date; rnd?: () => number; noReview?: boolean }): T[] {
+  const { pool, game = '', now = new Date(), rnd = Math.random } = opts
+  const st = learnState.get()
+  const stage = areaStage(area, st)
+  const ok = pool.filter((c) => (skillById(c.skill)?.stage ?? 1) <= stage)
+  const cur = new Set(currentSkills(area, st).map((s) => s.id))
+  const weakPrev = new Set([...cur].filter((id) => isWeak(id, st)).flatMap((id) => skillById(id)?.after ?? []))
+  const dueKeys = new Map(dueItems(area, now, st).map((d) => [d.key, d]))
+  const review = shuffled(ok.filter((c) => { const k = itemKey(c.skill, c.item); return dueKeys.has(k) && reviewRoom(k, now, st) }), rnd)
+    .sort((a, b) => Number(dueKeys.get(itemKey(a.skill, a.item))!.games.at(-1) === game) - Number(dueKeys.get(itemKey(b.skill, b.item))!.games.at(-1) === game))
+  const learning = shuffled(ok.filter((c) => cur.has(c.skill)), rnd)
+  const prev = shuffled(ok.filter((c) => weakPrev.has(c.skill)), rnd)
+  const easy = shuffled(ok.filter((c) => !cur.has(c.skill) && !weakPrev.has(c.skill)), rnd)
+  const out: T[] = []
+  const used = new Set<string>()
+  const take = (from: T[], k: number) => { for (const c of from) { if (k <= 0) break; const id = c.skill + '|' + c.item; if (used.has(id)) continue; used.add(id); out.push(c); k-- } }
+  const nRev = opts.noReview ? 0 : Math.min(review.length, Math.round(n * 0.3))
+  const nEasy = Math.round(n * 0.1)
+  const nCur = n - nRev - nEasy
+  take(review, nRev)
+  const revTaken = out.map((c) => itemKey(c.skill, c.item))
+  if (prev.length) { take(prev, Math.floor(nCur / 2)); take(learning, n - nEasy - out.length) } else take(learning, nCur)
+  take(easy, n - out.length)
+  /* 모자라면 아무거나 (같은 문제 두 번은 안 냄) */
+  take(shuffled(ok, rnd), n - out.length)
+  /* 단계에 맞는 문제가 하나도 없을 때만 가장 쉬운 단계 문제로 */
+  if (!out.length && pool.length) { const lo = Math.min(...pool.map((c) => skillById(c.skill)?.stage ?? 1)); take(shuffled(pool.filter((c) => (skillById(c.skill)?.stage ?? 1) === lo), rnd), n) }
+  noteReview(revTaken, now)
+  return shuffled(out, rnd)
+}
+
+/* ---------- 요약 (부모 화면) ---------- */
+export function weekSummary(area: Area, now = new Date(), st = learnState.get()) {
+  const since = addDays(todayKey(now), -6)
+  const newDone = SKILL_LIST.filter((s) => s.area === area && st.skills[s.id]?.done && st.skills[s.id].done! >= since).map((s) => s.name)
+  const again = Object.entries(st.items).filter(([k, it]) => k.startsWith(area + ':') && it.miss > 0 && (it.due || it.last >= since)).sort((a, b) => b[1].miss - a[1].miss).map(([k]) => k.slice(area.length + 1))
+  let n = 0, ok = 0
+  for (const [d, lg] of Object.entries(st.log)) if (d >= since) { n += lg[area]?.n ?? 0; ok += lg[area]?.ok ?? 0 }
+  return { stage: areaStage(area, st), newDone, again, n, ok, learning: currentSkills(area, st).slice(0, 3).map((s) => s.name) }
+}
+
+/* ---------- 예전 기록 옮기기 (learnWords → 여기) ---------- */
+export function moveOld(words: Record<string, { first: string; last: string; n: number; miss: number; due?: string; step?: number; src: string[] }>) {
+  if (learnState.get().moved) return
+  learnState.set((s) => {
+    const items = { ...s.items }
+    for (const [w, r] of Object.entries(words)) {
+      const key = 'en:' + w
+      if (!items[key]) items[key] = { skill: 'en.word.listen', first: r.first, last: r.last, n: r.n, miss: r.miss, due: r.due, step: r.step, games: r.src.slice(-4) }
+    }
+    return { ...s, items, moved: true }
+  })
+}
+
+/* 1단계 복사본(공룡나라·따라 쓰기·블록)은 window.parent.ddLearn 으로 */
+declare global { interface Window { ddLearn?: { record: (a: Answer) => string | undefined; stage: (area: Area) => Stage; next: <T extends Cand>(area: Area, n: number, pool: T[], game?: string) => T[] } } }
+if (typeof window !== 'undefined') window.ddLearn = { record: (a) => recordAnswer(a), stage: (area) => areaStage(area), next: (area, n, pool, game) => nextItems(area, n, { pool, game }) }

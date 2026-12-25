@@ -29,6 +29,8 @@ export type Settings = {
   writeFirst: boolean // 쓰기 먼저 (src/shared/writing.ts)
   writeGoal: number // 다른 놀이가 열리기까지 쓸 글자 수
   writeEveryMin: number // 다른 놀이를 이만큼(분) 하면 다시 쓰기
+  /** 13차: 쓰기 미션 (형 방) — 그날 처음 이름 쓰기 횟수 (writeGoal = 10분마다 미션 개수) */
+  missionName?: number
   /** 18차-B: 놀이 중 내 얼굴 친구가 칭찬해 주기 (src/shared/Companion.tsx) */
   buddyOn?: boolean
   /** 18차-B: 성까지 쓴 이름 — 따라 쓰기 「내 이름 쓰기」 (이 기기에만, 복사본이 localStorage 에서 직접 읽음) */
@@ -93,6 +95,7 @@ export const DEFAULT_SETTINGS: Settings = {
   writeFirst: false, /* 2026-12-08: 우선 꺼 둠 (부모 설정 맨 위에서 켜기) */
   writeGoal: 5,
   writeEveryMin: 10,
+  missionName: 3,
   buddyOn: true,
   fullNames: { hyeong: '', dong: '' },
   danceSafety: true,
@@ -105,7 +108,7 @@ export const DEFAULT_SETTINGS: Settings = {
 /* 18차: 형제별 방 — 설정을 둘로 나눠 저장 (화면 코드는 지금처럼 settingsStore 하나만 봄)
    - 기기 공통 dundeuni:settings : 아이 이름·아바타·목소리·소리 크기·축하 효과·화면 고정 안내 …
    - 방별 dundeuni:<방>:roomSettings : 하루 놀이 시간·쉬는 시간·켜고 끈 게임·쓰기 먼저 (처음엔 예전 설정값으로 시작) */
-export const ROOM_FIELDS = ['dailyLimitMin', 'restReminder', 'gamesOff', 'writeFirst', 'writeGoal', 'writeEveryMin'] as const
+export const ROOM_FIELDS = ['dailyLimitMin', 'restReminder', 'gamesOff', 'writeFirst', 'writeGoal', 'writeEveryMin', 'missionName'] as const
 type RoomField = (typeof ROOM_FIELDS)[number]
 type RoomPart = { version: 1 } & Pick<Settings, RoomField>
 const pickRoom = (v: Settings): Pick<Settings, RoomField> => Object.fromEntries(ROOM_FIELDS.map((f) => [f, v[f]])) as Pick<Settings, RoomField>

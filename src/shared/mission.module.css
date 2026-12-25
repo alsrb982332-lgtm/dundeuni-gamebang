@@ -1,0 +1,32 @@
+/* 13번 A-2: 쓰기 미션 (src/shared/MissionUI.tsx) */
+.call, .success {
+  position: absolute; inset: 0; z-index: 30; background: var(--paper);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 24px;
+  animation: fadeIn .35s ease;
+}
+.letter { position: relative; width: min(64vw, 38vh, 360px); aspect-ratio: 200/140; background: none; border: 0; padding: 0; animation: knock 1.6s ease-in-out infinite }
+.env { width: 100%; height: 100%; filter: drop-shadow(0 10px 16px rgba(120, 90, 30, .18)) }
+.flap { transform-origin: 100px 26px; transition: transform .5s ease }
+.opened { animation: none }
+.opened .flap { transform: scaleY(-1) }
+.pencil { position: absolute; left: 50%; top: 30%; font-size: clamp(40px, 7vh, 72px); transform: translate(-50%, 0) scale(.4); opacity: 0; transition: transform .5s .15s ease, opacity .3s .15s }
+.opened .pencil { opacity: 1; transform: translate(-50%, -70%) scale(1) }
+.callText, .successText { font-size: clamp(34px, 5.6vh, 54px); text-align: center; word-break: keep-all; margin: 0 }
+.successText { color: #E0803A }
+.successSub { font-size: clamp(24px, 3.4vh, 32px); margin: 0; color: var(--ink-soft, #6b6680) }
+.successPic { width: min(56vw, 32vh, 300px); aspect-ratio: 5/4 }
+.callBtn { background: #F2A65A !important; min-width: 280px }
+
+.bar {
+  position: absolute; z-index: 22; pointer-events: none; top: calc(8px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 12px; padding: 6px 18px; border-radius: 999px; background: rgba(255, 255, 255, .95); box-shadow: var(--sh-1);
+}
+.barText { font-size: 22px; white-space: nowrap }
+.stamps { display: inline-flex; gap: 8px }
+.stamps i { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-size: 20px; color: #fff; background: var(--chip, #f3efe6); box-shadow: inset 0 0 0 3px #E2D7C3 }
+.stamps i.on { background: #F28B82; box-shadow: inset 0 0 0 3px #D9655B; animation: stamp .4s ease both }
+
+@keyframes knock { 0%, 70%, 100% { transform: rotate(0) } 76% { transform: rotate(-5deg) } 82% { transform: rotate(5deg) } 88% { transform: rotate(-3deg) } }
+@keyframes stamp { from { transform: scale(1.8); opacity: 0 } }
+@keyframes fadeIn { from { opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .letter { animation: none } }

@@ -8,6 +8,7 @@
 <!-- 18차-B (2026-12-11): 「✏️ 내 이름 쓰기」 — 부모 설정의 성까지 쓴 이름(기기 localStorage dundeuni:settings fullNames)을 한 글자씩, 그다음 이름 전체를 따라 씀.
      연한 글씨 위를 덮어 쓰면 칠한 만큼 세어서 넘어감(획 데이터 없이 어떤 글자든). 이름은 소리로 읽지 않음. 친구 그림은 내 얼굴 친구(ddFace) -->
 <!-- 2차 개선 (2026-11-22, 게임방에서 이 복사본을 직접 고침 — build-legacy 로 덮어쓰지 않음): 위 메뉴 한 줄, 쓰는 칸 크게, 다 쓰면 위 메뉴도 흐리게, 큰 글자 뒤 작은 칸 3개 더 쓰기, 글자마다 낱말 4~5개 팝업, 숫자 딸기는 쓰는 칸 오른쪽 -->
+<!-- 13차 (2026-12-25): 쓰기 미션 — window.parent.ddMission() 이 있으면 고르기 없이 정해진 글자(이름 3번 / 한글·숫자·영어 3개)를 바로 열고 ddMissionDone() 으로 알림 -->
 <!-- 8차 (2026-12-03): 쓰기 먼저 — 글자를 다 쓰면 게임방(window.parent.ddWrote)에 알리고 「다른 놀이까지 N개 남았어」를 말해 줌 -->
 <!-- 5차 (2026-12-01): 상상도화지 입구는 상상 놀이로 옮김 -->
 <!-- 4차 (2026-11-30): 작은 칸 더 쓰기를 한 줄 3칸 → 2×2 네 칸(크게) / 성공하면 게임방 공통 축하 / 누가 할까요 고르기 없앰 -->
@@ -633,6 +634,7 @@ body.won .top,body.won .chips,body.won .ranges{opacity:.35;filter:grayscale(.35)
 .nm-board[hidden],.nm-bar[hidden]{display:none}
 .nm-stars{margin-top:10px;font-size:52px;letter-spacing:6px;text-align:center}.nm-stars i{font-style:normal;color:#E5DCCB}
 .go-name{display:flex;align-items:center;gap:10px;min-height:104px;padding:12px 36px;border-radius:999px;background:#fff;color:#4a3b2c;font-size:34px;box-shadow:0 8px 0 rgba(0,0,0,.12);border:4px solid var(--orange)}
+body.mission .seg.mode,body.mission .seg.play,body.mission #chips,body.mission #ranges,body.mission #nextBtn,body.mission #courseSeg,body.mission #nmAgain,body.mission #nmOther,body.mission #nmClose,body.mission #kidBtn,body.mission #byeBtn,body.mission #writeLeft,body.mission .wl-again{display:none!important} /* 13차: 쓰기 미션 */
 </style>
 </head>
 <body>
@@ -1196,6 +1198,7 @@ function sayPraise(c,extra){
 const KNUM=['영','한','두','세','네','다섯','여섯','일곱','여덟','아홉','열'];
 let writeMsg='';
 function reportWrote(){
+  if(MS){msDone();return '';} /* 13차: 쓰기 미션 */
   try{
     const r=window.parent!==window&&window.parent.ddWrote?window.parent.ddWrote():null;
     if(!r) return '';
@@ -1246,7 +1249,7 @@ const cur=()=>SETS[mode][idx];
    4차(2026-11-30): 한 줄 3칸은 너무 작아서 → 2×2 네 칸으로 크게 */
 let mini=-1,doneMini=[];
 const MINI_C=[[27,27],[73,27],[27,73],[73,73]],MINI_S=.4,MINI_N=MINI_C.length;
-const miniOn=()=>mode!=='num'&&course!=='adv';
+const miniOn=()=>mode!=='num'&&course!=='adv'&&!document.body.classList.contains('mission'); /* 13차: 쓰기 미션에서는 작은 칸 없이 */
 const toMini=(st,k)=>st.map(([x,y])=>[MINI_C[k][0]+(x-50)*MINI_S,MINI_C[k][1]+(y-50)*MINI_S]);
 const F=()=>(cur().f||1)*(mini>=0?.55:1);
 const TOL=()=>Math.max(6,({1:14,2:10,3:9}[level]||12)*F());
@@ -1357,7 +1360,7 @@ function complete(){
   $('#reward').innerHTML=rewardHTML(c);
   $('#panel').classList.add('won');
   const nc=m==='num'&&play==='write'&&ncData(c);
-  setTimeout(()=>{if(finished&&cur()===c&&play==='write')(m==='num'?openNumCard:openWordList)(c);},1700); /* 앱개선 B: 숫자는 숫자 친구 카드 */
+  setTimeout(()=>{if(finished&&cur()===c&&play==='write'&&!document.body.classList.contains('mission'))(m==='num'?openNumCard:openWordList)(c);},1700); /* 앱개선 B: 숫자는 숫자 친구 카드 */
   if(m==='num') $('#numSide')&&$('#numSide').classList.add('lit');
   fanfare();
   /* 앱개선 A: 별·기록 저장, 게임방에 「다 썼어요」 알리기는 한가할 때 → 칭찬 말은 그 뒤 (다 쓰고 0.45초 이후) */
@@ -2394,9 +2397,10 @@ function nmDraw(){
   const st=NW.P[NW.si];if(!st) return;
   /* 남은 길: 점선 + 화살표 */
   const rest=st.slice(NW.prog);
-  x.strokeStyle=C.gs||'#C9BCA6';x.lineWidth=Math.max(3,S*.012);x.setLineDash([S*.025,S*.025]);nmPath(x,rest);x.stroke();x.setLineDash([]);
+  /* 13차 A-2: 이름 쓰기 미션 — 1번째 점선+화살표 · 2번째 점선만 · 3번째 흐린 글자만 (NW.hintLv) */
+  if((NW.hintLv||0)<2){x.strokeStyle=C.gs||'#C9BCA6';x.lineWidth=Math.max(3,S*.012);x.setLineDash([S*.025,S*.025]);nmPath(x,rest);x.stroke();x.setLineDash([]);}
   x.fillStyle=C.gs||'#C9BCA6';
-  for(let j=14;j<rest.length-6;j+=22){
+  if((NW.hintLv||0)<1) for(let j=14;j<rest.length-6;j+=22){
     const a=nmU2P(rest[j-3]),b=nmU2P(rest[j+3]),ang=Math.atan2(b[1]-a[1],b[0]-a[0]),p=nmU2P(rest[j]),r=S*.03;
     x.save();x.translate(p[0],p[1]);x.rotate(ang);x.beginPath();x.moveTo(r,0);x.lineTo(-r*.7,r*.75);x.lineTo(-r*.7,-r*.75);x.closePath();x.fill();x.restore();
   }
@@ -2447,11 +2451,12 @@ function nmPick(){
   }));
 }
 function nmStart(x){
+  if(!MS) NW.hintLv=0;
   NW.word=x;NW.syl=[...x.w];NW.i=0;NW.keep=[];NW.stars=[];
   $('#nmPick').hidden=true;
   $('#nmFace').innerHTML=whoArt(x.who,104);
   nmShowSyl();
-  const intro=NW.syl.length>1?'한 글자씩 따라 써 보자! 초록 점에서 시작해!':'초록 점에서 시작해서 따라 써 보자!';
+  const intro=MS&&MS.done>0&&MS.kind==='name'?'한 번 더 써 보자!':NW.syl.length>1?'한 글자씩 따라 써 보자! 초록 점에서 시작해!':'초록 점에서 시작해서 따라 써 보자!';
   setTimeout(()=>speak(NSTRICT?[[intro,'ko-KR'],[NW.syl[0],'ko-KR']]:[[intro,'ko-KR']]),300);
 }
 function nmOpen(){
@@ -2567,7 +2572,44 @@ $('#byeBtn').addEventListener('click',()=>{
 });
 $('#byeBack').addEventListener('click',()=>{closeOverlay('#bye');});
 $('#byeHome').addEventListener('click',()=>{kset('usage',usage);showStart();});
-showStart();
+/* ---------- 13차 A-2 (2026-12-25): 쓰기 미션 (형 방) ----------
+   게임방 window.parent.ddMission() 이 미션을 주면 시작·고르기 화면 없이 정해진 글자를 바로 엶.
+   이름·한글(자모·낱말) = 이름 쓰기 칸(sylStrokes), 숫자·영어 소문자 = 기본 쓰기 칸 (작은 칸·낱말 팝업 없이)
+   하나 다 쓰면(reportWrote) window.parent.ddMissionDone() → 남았으면 다음 글자, 다 끝나면 게임방이 「미션 성공!」
+   쓰기 종류 고르기·다음 ▶·다른 이름·한 번 더·그만은 숨김(body.mission). 앱을 껐다 켜도 게임방이 쓴 만큼 기억함 */
+let MS=null;
+function msGet(){try{return window.parent!==window&&window.parent.ddMission?window.parent.ddMission():null;}catch(e){return null;}}
+function msRun(first){
+  MS=msGet();document.body.classList.toggle('mission',!!MS);
+  const it=MS&&MS.items[MS.done];
+  if(!it){MS=null;document.body.classList.remove('mission');return false;}
+  if(!kid) loadKid(KIDS[0]);
+  ['#album','#settings','#lock','#bye','#wordPop'].forEach(s=>{try{closeOverlay(s);}catch(e){}});
+  $('#start').hidden=true;
+  NW.hintLv=it.t==='name'?(it.hint||0):0;
+  if(it.t==='name'||it.t==='ko'){
+    $('#nameArea').hidden=false;
+    const go=()=>nmStart({w:it.v,who:it.t==='name'?(it.who||MY_ROLE):'word'});
+    try{document.fonts&&document.fonts.load(nmFontPx(80)).then(go,go);}catch(e){go();}
+  }else{
+    $('#nameArea').hidden=true;
+    if(course==='adv'){course='basic';}
+    play='write';
+    if(it.t==='num'){mode='num';idx=Math.max(0,Math.min(99,(+it.v)-1));}
+    else{mode='lower';idx=Math.max(0,'abcdefghijklmnopqrstuvwxyz'.indexOf(it.v));}
+    showCourseUI();renderSeg('.play','play','write');$('#findArea').hidden=true;$('#writeArea').hidden=false;
+    setChar(idx,false);
+    setTimeout(()=>speak(first?[['쓰기 미션! 이 글자를 써 보자.','ko-KR']].concat(nameParts(cur())):nameParts(cur())),300);
+  }
+  return true;
+}
+function msDone(){
+  let r=null;try{r=window.parent.ddMissionDone();}catch(e){}
+  if(!r||r.finished){MS=null;return r;}
+  setTimeout(()=>{if(MS)msRun(false);},2800);
+  return r;
+}
+if(!msRun(true)) showStart();
 })();
 </script>
 </body>

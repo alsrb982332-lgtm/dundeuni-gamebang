@@ -33,5 +33,10 @@
   "hub_heart": "마음 날씨랑 습관 놀이, 뭐 할까?",
   "hello_room": "반가워! 우리 같이 놀이하자!",
   "game_storybook": "내가 주인공 동화책",
-  "game_maeum-ilgi": "마음일기"
+  "game_maeum-ilgi": "마음일기",
+  "ms_name": "먼저 내 이름을 써 보자! 봉투를 열어 봐.",
+  "ms_knock": "똑똑! 쓰기 미션이 왔어! 봉투를 열어 봐.",
+  "ms_resume": "쓰기 미션을 마저 하자!",
+  "ms_ok_main": "미션 성공! 이제 놀러 가자!",
+  "ms_ok_back": "미션 성공! 하던 놀이로 돌아가자!"
 }

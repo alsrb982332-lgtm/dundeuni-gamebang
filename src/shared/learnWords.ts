@@ -1,5 +1,6 @@
 import { createStore, todayKey } from './storage'
 import { kidConfig } from './kidConfig'
+import { AREAS, learnState, moveOld, recordAnswer, setParentStage, type Stage } from './learn/engine'
 
 /* 23차 (형 방 수정의뢰서 요청 12·8장): 여러 놀이가 같이 쓰는 「배운 낱말」 기록 (방마다: dundeuni:<방>:learnWords)
    - 새 영어 낱말은 하루 kidConfig().learn.newWordsPerDay 개까지만 새로 소개 (이미 아는 낱말은 언제든)
@@ -35,7 +36,8 @@ export function seeWord(word: string, src: string) {
   return true
 }
 /** 맞혔다 / 틀렸다 — 틀리면 1·3·7일 뒤 다시 */
-export function markWord(word: string, ok: boolean) {
+export function markWord(word: string, ok: boolean, game = 'alpha') {
+  recordAnswer({ skill: 'en.word.listen', item: word, firstTry: ok, game }) /* 13차: 학습 엔진에도 (복습이 다른 놀이에서 나오게) */
   const day = todayKey()
   learnStore.set((r) => {
     const w = r.words[word] ?? { first: day, last: day, n: 1, miss: 0, src: [] }
@@ -60,3 +62,7 @@ export const STAGE_TABLE: { stage: number; age: string; ko: string; num: string;
   { stage: 3, age: '48~54개월', ko: '받침 없는 글자', num: '11~30, 10개 묶음', en: '첫소리 찾기', write: '자모 전체, 1~10, 대문자' },
   { stage: 4, age: '54~60개월', ko: '받침 글자, 짧은 문장', num: '31~50, 빠진 수, 1 더하기', en: '첫소리 심화, 짧은 문장 듣기', write: '이름 쓰기, 소문자' },
 ]
+
+/* 13차: 예전 기록을 학습 엔진으로 한 번 옮김 (낱말 → en:낱말, 부모가 정한 단계 → 네 영역 모두) */
+moveOld(learnStore.get().words)
+if (stageStore.get().stage && AREAS.every((a) => !learnState.get().parent[a])) { for (const a of AREAS) setParentStage(a, stageStore.get().stage as Stage); stageStore.patch({ stage: 0 }) }

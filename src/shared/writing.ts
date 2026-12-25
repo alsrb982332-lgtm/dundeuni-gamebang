@@ -1,5 +1,6 @@
 import { createStore, todayKey } from './storage'
 import type { Settings } from './settings'
+import { ROOM } from './room'
 
 /* 쓰기 먼저 (8차, 2026-12-03) — dundeuni:writing
    - 교육용 앱이라 쓰기가 먼저: 오늘 처음엔 따라 쓰기(한글·알파벳·숫자)를 goal 개(기본 5) 다 써야 다른 놀이가 열림
@@ -22,7 +23,8 @@ export const freshWriting = (day: string, goal: number): Writing => ({ version: 
 /** 날짜가 바뀌면 처음부터 */
 export const current = (w: Writing, goal: number, now = new Date()) => (w.day === todayKey(now) ? w : freshWriting(todayKey(now), goal))
 
-export const gateOn = (s: Pick<Settings, 'writeFirst' | 'gamesOff'>) => s.writeFirst && !s.gamesOff.includes(WRITE_GAME)
+/** 13차: 형 방은 「쓰기 미션」(src/shared/mission.ts)이 대신함 → 예전 쓰기 먼저는 동생 방(과 방 고르기 전)만 */
+export const gateOn = (s: Pick<Settings, 'writeFirst' | 'gamesOff'>) => s.writeFirst && !s.gamesOff.includes(WRITE_GAME) && ROOM !== 'hyeong'
 
 /** 글자 하나 다 씀 */
 export function wrote(w: Writing, goal: number, now = new Date()): Writing {

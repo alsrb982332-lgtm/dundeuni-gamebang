@@ -11,6 +11,7 @@ import { FaceBuddy } from '../shared/FaceBuddy'
 import { Tap } from '../shared/Tap'
 import { say } from '../shared/useVoice'
 import { AmbientSky } from '../shared/AmbientSky'
+import { nameLeft, startName } from '../shared/mission'
 import css from './app.module.css'
 
 
@@ -39,7 +40,8 @@ export function Start() {
         unlockAudio()
         requestAppFullscreen()
         sfx.pop()
-        go('/main')
+        /* 13차 A-2: 그날 처음엔 메인을 거치지 않고 내 이름 쓰기로 (형 방 쓰기 미션) */
+        if (nameLeft() > 0) { startName(); go('/play/trace') } else go('/main')
       }}>🎈 놀러 가기</BigButton>
       <FirstRunPrompt />
     </main>

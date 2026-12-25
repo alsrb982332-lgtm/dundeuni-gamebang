@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router'
 import { settingsStore } from '../shared/settings'
 import { gateOn, needLeft, tickOther, WRITE_GAME, writingStore, wrote } from '../shared/writing'
+import { missionRoom, tickOther as missionTick } from '../shared/mission'
 
 /* 쓰기 먼저: 다른 놀이 시간을 세고(따라 쓰기·메인 화면은 안 셈), 따라 쓰기에서 글자를 다 쓰면 받는 창구(window.ddWrote) */
 declare global { interface Window { ddWrote?: () => { left: number; opened: boolean; goal: number } | null; ddWriteLeft?: () => number } }
@@ -21,13 +22,15 @@ if (typeof window !== 'undefined') {
 export function WritingClock() {
   const { pathname } = useLocation()
   const m = pathname.match(/^\/play\/([^/]+)/)
-  const other = !!m && m[1] !== WRITE_GAME
+  /* 13차: 마음일기는 시간을 세지 않음 (쓰기 미션) */
+  const other = !!m && m[1] !== WRITE_GAME && m[1] !== 'maeum-ilgi'
   const ref = useRef(other)
   ref.current = other
 
   useEffect(() => {
     const t = setInterval(() => {
       if (!ref.current || document.visibilityState !== 'visible') return
+      if (missionRoom()) return missionTick()
       const s = settingsStore.get()
       if (!gateOn(s)) return
       writingStore.set((w) => tickOther(w, s.writeGoal, s.writeEveryMin))

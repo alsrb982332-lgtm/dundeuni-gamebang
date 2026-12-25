@@ -22,6 +22,8 @@ import { rescueStore } from './rescueSettings'
 import { PinGuide } from './PinGuide'
 import { UsagePanel } from './UsagePanel'
 import { LearnSummary } from './LearnSummary'
+import { MissionSettings } from './MissionSettings'
+import { missionRoom } from '../shared/mission'
 import { PremadePanel } from './PremadePanel'
 import { FaceSettings } from './FaceSettings'
 import { NameWordsSettings } from './NameWordsSettings'
@@ -178,18 +180,20 @@ function Settings() {
               <Seg value={s.restReminder ? 1 : 0} options={[[1, '켜기'], [0, '끄기']]} onChange={(v) => set({ restReminder: v === 1 })} />
               <p className="note">쉬지 않고 10분 놀면 「눈을 감고 쉬어 볼까?」 30초 쉬기 화면이 나와요.</p>
             </Row>
-            <Row title="✏️ 쓰기 먼저 (켜기 · 끄기)">
-              <Seg value={s.writeFirst ? 1 : 0} options={[[1, '켜기'], [0, '끄기']]} onChange={(v) => set({ writeFirst: v === 1 })} />
-              <h3>다른 놀이가 열리기까지 쓸 글자</h3>
-              <Seg value={s.writeGoal} options={[[3, '3개'], [5, '5개'], [7, '7개'], [10, '10개']]} onChange={(v) => { set({ writeGoal: v }); if (wr.need > v) writingStore.set({ ...wr, need: v }) }} />
-              <h3>다른 놀이를 이만큼 하면 다시 쓰기</h3>
-              <Seg value={s.writeEveryMin} options={[[10, '10분'], [15, '15분'], [20, '20분'], [30, '30분']]} onChange={(v) => set({ writeEveryMin: v })} />
-              <p className="note">
-                하루 처음에는 따라 쓰기(한글·알파벳·숫자)를 {s.writeGoal}개 써야 다른 놀이가 열려요. 다른 놀이를 {s.writeEveryMin}분 하면 다시 「쓰기 시간」 화면이 나오고 따라 쓰기로 가요.
-                오늘 쓴 글자 {wr.today}개 · {wr.need > 0 ? `지금 ${wr.need}개 남음` : `열림 (다른 놀이 ${Math.floor(wr.otherSec / 60)}분 함)`}.
-              </p>
-              {wr.need > 0 && <Tap className="toolbtn" onTap={() => writingStore.set({ ...wr, need: 0, otherSec: 0 })}>지금 바로 열어 주기</Tap>}
-            </Row>
+            {missionRoom() ? <MissionSettings /> : (
+              <Row title="✏️ 쓰기 먼저 (켜기 · 끄기)">
+                <Seg value={s.writeFirst ? 1 : 0} options={[[1, '켜기'], [0, '끄기']]} onChange={(v) => set({ writeFirst: v === 1 })} />
+                <h3>다른 놀이가 열리기까지 쓸 글자</h3>
+                <Seg value={s.writeGoal} options={[[3, '3개'], [5, '5개'], [7, '7개'], [10, '10개']]} onChange={(v) => { set({ writeGoal: v }); if (wr.need > v) writingStore.set({ ...wr, need: v }) }} />
+                <h3>다른 놀이를 이만큼 하면 다시 쓰기</h3>
+                <Seg value={s.writeEveryMin} options={[[10, '10분'], [15, '15분'], [20, '20분'], [30, '30분']]} onChange={(v) => set({ writeEveryMin: v })} />
+                <p className="note">
+                  하루 처음에는 따라 쓰기(한글·알파벳·숫자)를 {s.writeGoal}개 써야 다른 놀이가 열려요. 다른 놀이를 {s.writeEveryMin}분 하면 다시 「쓰기 시간」 화면이 나오고 따라 쓰기로 가요.
+                  오늘 쓴 글자 {wr.today}개 · {wr.need > 0 ? `지금 ${wr.need}개 남음` : `열림 (다른 놀이 ${Math.floor(wr.otherSec / 60)}분 함)`}.
+                </p>
+                {wr.need > 0 && <Tap className="toolbtn" onTap={() => writingStore.set({ ...wr, need: 0, otherSec: 0 })}>지금 바로 열어 주기</Tap>}
+              </Row>
+            )}
             <p className="note">잘 시간 알림은 「🎮 놀이별 › 마음일기」에 있어요.</p>
             </>)}
             {tab === 'sound' && (<>
