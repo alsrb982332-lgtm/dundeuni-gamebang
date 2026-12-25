@@ -22,6 +22,7 @@ import { Recorder } from './Recorder'
 import { rescueStore } from './rescueSettings'
 import { PinGuide } from './PinGuide'
 import { UsagePanel } from './UsagePanel'
+import { UpdatePanel } from './UpdatePanel'
 import { LearnSummary } from './LearnSummary'
 import { MissionSettings } from './MissionSettings'
 import { missionRoom } from '../shared/mission'
@@ -357,7 +358,7 @@ function Settings() {
             </Row>
             </>)}
 
-          <p className={css.version}>든든이 게임방 v{__APP_VERSION__} · {__BUILD_DATE__}</p>
+          <UpdatePanel />
         </div>
       </div>
     </div>

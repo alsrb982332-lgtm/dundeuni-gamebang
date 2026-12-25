@@ -40,6 +40,11 @@
           box.querySelector('pre').textContent = String(msg) + '\n\n' + navigator.userAgent
           document.body.appendChild(box)
         }
+        /* 17차: 새 화면은 왔는데 코드 파일을 받다가 끊김 → 저장해 둔 화면으로 한 번 (public/sw-nav.js 의 ?saved) */
+        window.addEventListener('error', function (e) {
+          var t = e.target
+          if (t && t.tagName === 'SCRIPT' && !/[?&]saved/.test(location.search)) location.replace(location.pathname + '?saved=1' + location.hash)
+        }, true)
         window.addEventListener('error', function (e) { show((e.message || '오류') + (e.filename ? '\n' + e.filename.split('/').pop() + ':' + e.lineno : '')) })
         window.addEventListener('unhandledrejection', function (e) { show('Promise: ' + (e.reason && (e.reason.message || e.reason))) })
         /* 스크립트가 아예 안 돌았을 때 (문법을 모르는 아주 오래된 브라우저) */
