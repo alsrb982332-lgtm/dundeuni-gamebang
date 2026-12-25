@@ -62,10 +62,10 @@ async function openNew(room) {
   void t.b.send('Page.navigate', { url: t.url + '/main' })
   const v = await t.ver('verB', 15000)
   /* 뒤에서 새 파일을 다 받아 자리 잡을 때까지 */
-  for (let i = 0; i < 60 && !/verB/.test(String(await t.b.ev(`sessionStorage.getItem('dd-updated')`))); i++) await sleep(500)
+  for (let i = 0; i < 60 && !(await t.b.ev('window.__ddSw')); i++) await sleep(500)
   await sleep(3000)
   line(v.first === 'verB', `${N[room]} 주소로 열기: 처음 보인 것 ${v.first} (${v.ms}ms)`)
-  line(t.loads() === 2 && (await t.kept()) === true, `${N[room]} 저절로 새로고침 ${t.loads() - 1}번 · 기록·녹음·소리 캐시 그대로`)
+  line(t.loads() <= 2 && (await t.kept()) === true, `${N[room]} 저절로 새로고침 ${t.loads() - 1}번 · 기록·녹음·소리 캐시 그대로`)
   t.s.st.off = true
   await t.b.go(t.url + '/main', 3500)
   line((await t.b.ev(VER)) === 'verB', `${N[room]} 인터넷을 끊고 열기: ${await t.b.ev(VER)}`)

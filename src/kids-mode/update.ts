@@ -69,6 +69,8 @@ export function checkUpdate(): Promise<void> {
     const v = await readLatest()
     if (!v) { if (state.phase === 'checking') put({ phase: 'offline', checkedAt: Date.now() }); return }
     void reg?.update().catch(() => {})
+    /* 화면이 이미 새 버전(인터넷에서 먼저 받은 것)이면 저장본이 뒤따라 바뀐 것뿐 — 새로고침할 까닭이 없음 */
+    if (v.id === NOW_VER.id) swNew = false
     if (swNew) put({ phase: 'ready', latest: v, checkedAt: Date.now() })
     else if (v.id === NOW_VER.id) { gettingSince = 0; put({ phase: 'same', latest: v, checkedAt: Date.now() }) }
     else { gettingSince ||= Date.now(); put({ phase: 'getting', latest: v, checkedAt: Date.now() }) }
@@ -98,8 +100,9 @@ export function startUpdates() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!had && !swNew && state.phase !== 'getting') return /* 처음 설치 — 이미 새 버전 화면 */
     swNew = true
-    put({ phase: 'ready' })
-    tryApply()
+    ;(window as unknown as { __ddSw?: number }).__ddSw = Date.now()
+    /* 지금 화면이 새 것인지 한 번 더 확인한 뒤에 (하던 확인이 있으면 끝나고) 바꿈. 확인을 못 하면 바꿈 */
+    void (busy ?? Promise.resolve()).then(() => checkUpdate()).then(() => { if (swNew) { put({ phase: 'ready' }); tryApply() } })
   })
   const go = () => {
     /* updateViaCache none: sw.js 와 sw-nav.js 를 브라우저 저장본이 아니라 늘 서버에서 비교 */
