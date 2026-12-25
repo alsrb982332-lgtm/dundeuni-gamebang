@@ -1,5 +1,6 @@
 import { createStore, flushStores, pick, todayKey } from './storage'
 import { ROOM } from './room'
+import { has } from './roomFeatures'
 import { nameWordDefaults, settingsStore, type Settings } from './settings'
 import { areaStage, nextItems, recordAnswer, type Area } from './learn/engine'
 import { ilgiStore } from '../games/maeum-ilgi/store'
@@ -33,7 +34,7 @@ export type MissionState = {
 const fresh = (day: string): MissionState => ({ version: 1, day, nameDone: 0, otherSec: 0, dueAt: 0, count: 0, cur: null })
 export const missionStore = createStore<MissionState>('mission', fresh(todayKey()))
 
-export const missionRoom = () => ROOM === 'hyeong'
+export const missionRoom = () => has('writeMission')
 export const missionOn = (s: Pick<Settings, 'writeFirst' | 'gamesOff'> = settingsStore.get()) => missionRoom() && s.writeFirst && !s.gamesOff.includes('trace')
 export const nameNeed = (s: Settings = settingsStore.get()) => s.missionName ?? 3
 export const mixCount = (s: Settings = settingsStore.get()) => s.writeGoal || 3

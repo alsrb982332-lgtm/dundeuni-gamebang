@@ -142,4 +142,4 @@
   .exprRow { width: min(56vw, 600px) }
 }
 /* 14차 F: 형 방은 오른쪽 위가 듣기 버튼 자리 → 마을 지도 버튼은 집 버튼 옆(왼쪽 위)으로 */
-:global(html[data-room=hyeong]) .mapBtn { right: auto; left: calc(124px + env(safe-area-inset-left, 0px)); top: calc(18px + env(safe-area-inset-top, 0px)); background: linear-gradient(#fff, #ffeccd); box-shadow: 0 8px 0 #e0b987, 0 12px 16px rgba(90, 60, 20, .22) }
+:global(html[data-ui=big]) .mapBtn { right: auto; left: calc(124px + env(safe-area-inset-left, 0px)); top: calc(18px + env(safe-area-inset-top, 0px)); background: linear-gradient(#fff, #ffeccd); box-shadow: 0 8px 0 #e0b987, 0 12px 16px rgba(90, 60, 20, .22) }

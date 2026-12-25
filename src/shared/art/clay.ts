@@ -1,11 +1,11 @@
 /* 14차 E-2: 든든이 점토 그림 (public/art/clay — 이 앱용으로 새로 만든 그림, 배경 투명 WebP, 모두 오른쪽을 봄)
-   형 방(ROOM === 'hyeong')만 씀. 동생 방은 예전 그림 그대로 */
-import { ROOM } from '../room'
+   17차: 두 방 모두 (roomFeatures.ts 의 clay) */
+import { has } from '../roomFeatures'
 import { picURL } from './pics'
 
 const BASE = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/'
 export const CLAY = BASE + 'art/clay/'
-export const useClay = () => ROOM === 'hyeong'
+export const useClay = () => has('clay')
 
 export type ClayPose = 'stand' | 'wave' | 'hooray' | 'point' | 'listen' | 'think' | 'surprise' | 'cheer' | 'sleep' | 'jump' | 'sit' | 'clap'
 export const dunURL = (p: ClayPose) => CLAY + 'dundun/' + p + '.webp'

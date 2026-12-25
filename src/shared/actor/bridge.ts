@@ -2,7 +2,7 @@ import { ActorCore, cores, quake, type CoreOpts, type Rest } from './engine'
 import { actorLine, actorSay, bindTap, hush, roarSound, setInnerScreen, startle, tapActor } from './react'
 import { habitat, sheetOf, type Act, type Who } from './moves'
 import { introOf, type LineKind } from './cast'
-import { ROOM } from '../room'
+import { has } from '../roomFeatures'
 
 /* 15차 B-5: 공룡나라 복사본(iframe)이 같은 배우를 쓰는 다리 — 형 방만
    const a = window.parent.ddActor(자리 요소, 'dino:50', { tap: true })  → { play, say, line, roar, rest, tap, destroy } / 그림이 없는 공룡이면 null
@@ -47,7 +47,7 @@ export function ddActor(place: HTMLElement, name: string, o: BridgeOpts = {}): B
   return api
 }
 declare global { interface Window { ddActor?: typeof ddActor; ddActorScreen?: (name: string) => void; ddActorHush?: () => void } }
-if (typeof window !== 'undefined' && ROOM === 'hyeong') {
+if (typeof window !== 'undefined' && has('actors')) {
   window.ddActor = ddActor
   window.ddActorScreen = setInnerScreen
   window.ddActorHush = hush

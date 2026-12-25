@@ -5,6 +5,7 @@ import { Friend, PALETTE } from '../shared/art/Art'
 import type { Kind } from '../shared/art/svg'
 import { DEFAULT_NAMES, settingsStore, useSettings, type ColorKey, type Role } from '../shared/settings'
 import { ROOM } from '../shared/room'
+import { has } from '../shared/roomFeatures'
 import { stickerStore } from '../shared/useStickers'
 import { profileStore } from '../shared/useProfile'
 import { enVoices, hasKoreanVoice, koVoices, sayRecorded, sayText } from '../shared/useVoice'
@@ -163,7 +164,7 @@ function Settings() {
                 )
               })}
             </Row>
-            {ROOM === 'hyeong' && <Row title="🦖 캐릭터 움직임">
+            {has('actors') && <Row title="🦖 캐릭터 움직임">
               <Seg value={s.motion ?? 'many'} options={[['many', '많이'], ['some', '조금'], ['off', '끄기']]} onChange={(v) => set({ motion: v })} />
               <p className="note">「조금」은 눈 깜빡임과 말하는 입만 움직여요. 태블릿의 「동작 줄이기」가 켜져 있으면 저절로 「조금」이에요. 캐릭터를 눌렀을 때 반응은 한 화면에서 두 번까지만 해요.</p>
             </Row>}

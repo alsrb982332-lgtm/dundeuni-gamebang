@@ -1,13 +1,13 @@
 /* 소리 관리자 — 목소리·효과음·배경 소리가 서로 알 수 있게 하는 작은 연결판 (형 방 수정의뢰서 2026-12-25, 요청 0)
    useVoice(목소리)와 sfx(효과음)가 둘 다 이 파일만 불러옴 (서로 부르지 않게)
-   - 엄격한 소리 규칙(strict)은 형 방만: AUDIO.strictAudioRooms
+   - 엄격한 소리 규칙(strict)은 roomFeatures.ts 의 strictAudio (17차: 두 방 모두)
    - 누른 때 기록 → 그 직후 나온 말은 「누른 음성」, 아니면 「안내 음성」
    - 목소리가 나오는 중인지 → 효과음은 건너뛰거나(짧은 터치음) 목소리 뒤로(정답음), 배경 소리는 줄임
    - 효과음이 울리는 중이면 → 목소리가 그 뒤에 시작 */
 import { AUDIO } from './audioConfig'
-import { ROOM } from './room'
+import { has } from './roomFeatures'
 
-let strict = !!ROOM && AUDIO.strictAudioRooms.includes(ROOM)
+let strict = has('strictAudio')
 export const isStrictAudio = () => strict
 /** 시험용 */
 export const setStrictAudio = (on: boolean) => { strict = on }

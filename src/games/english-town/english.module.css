@@ -293,8 +293,8 @@
   .stTrain { padding-bottom: 22px }
 }
 /* 14차 E-3 (형 방): 코드로 그린 집 모양 대신 크림색 카드 + Fluent 그림 (한글 마을과 같은 틀) */
-:global(html[data-room=hyeong]) .houseSvg { display: none }
-:global(html[data-room=hyeong]) .house { background: linear-gradient(#fffefb, #fff1d8); box-shadow: 0 10px 0 #e6b878, 0 18px 20px rgba(110, 70, 20, .2), inset 0 5px 0 #fff; justify-content: flex-end; padding-bottom: 12px }
-:global(html[data-room=hyeong]) .house:active { transform: translateY(6px) }
-:global(html[data-room=hyeong]) .houseIcon { position: static; transform: none; margin: 0 0 6px; width: clamp(70px, 9vh, 110px); height: clamp(70px, 9vh, 110px) }
-:global(html[data-room=hyeong]) .mapTop { min-height: 124px; padding-left: 124px; padding-top: 18px; box-sizing: border-box }
+:global(html[data-ui=big]) .houseSvg { display: none }
+:global(html[data-ui=big]) .house { background: linear-gradient(#fffefb, #fff1d8); box-shadow: 0 10px 0 #e6b878, 0 18px 20px rgba(110, 70, 20, .2), inset 0 5px 0 #fff; justify-content: flex-end; padding-bottom: 12px }
+:global(html[data-ui=big]) .house:active { transform: translateY(6px) }
+:global(html[data-ui=big]) .houseIcon { position: static; transform: none; margin: 0 0 6px; width: clamp(70px, 9vh, 110px); height: clamp(70px, 9vh, 110px) }
+:global(html[data-ui=big]) .mapTop { min-height: 124px; padding-left: 124px; padding-top: 18px; box-sizing: border-box }

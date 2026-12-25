@@ -1,4 +1,4 @@
-import { ROOM } from '../room'
+import { has } from '../roomFeatures'
 import { ddActor } from './bridge'
 import { motionLevel } from './engine'
 import { aspectOf, type Who } from './moves'
@@ -46,4 +46,4 @@ export function startGuests(box: () => HTMLElement | null, ok: () => boolean, o?
   return () => clearInterval(t)
 }
 declare global { interface Window { ddGuest?: typeof guestPass } }
-if (typeof window !== 'undefined' && ROOM === 'hyeong') window.ddGuest = guestPass
+if (typeof window !== 'undefined' && has('actors')) window.ddGuest = guestPass

@@ -10,6 +10,7 @@ import { setArtStyle, dundunSVG, applyClayArt } from './shared/art/svg'
 import { installPics, loadPics } from './shared/art/pics'
 import { setRestyle, watchRestyle } from './shared/art/restyle'
 import { ROOM } from './shared/room'
+import { has } from './shared/roomFeatures'
 import { installNoTTS } from './shared/noTTS'
 import { k } from './shared/storage'
 
@@ -17,7 +18,9 @@ import { k } from './shared/storage'
 if (profileStore.get().who !== ROOM) profileStore.patch({ who: ROOM })
 /* 14차: 방마다 다른 겉모양(형 방 새 그림·화면)을 CSS 에서 고를 수 있게 */
 if (ROOM) document.documentElement.dataset.room = ROOM
-if (ROOM === 'hyeong') installNoTTS() /* 14차 C-2: 기계 목소리 0 */
+if (has('bigUi')) document.documentElement.dataset.ui = 'big'
+if (ROOM === 'dong') document.documentElement.dataset.age = 'baby' /* 17차: 아기 방은 누르는 것을 더 크게 */
+if (has('noTTS')) installNoTTS() /* 14차 C-2: 기계 목소리 0 */
 import App from './App'
 import { installNoZoom } from './kids-mode/noZoom'
 import { installAutoFullscreen } from './kids-mode/device'
@@ -73,12 +76,12 @@ window.addEventListener('storage', (e) => {
 
 /* 안내 음성·스티커 주기 같은 흐름이 두 번 실행되지 않도록 StrictMode 는 쓰지 않음 */
 const boot = () => createRoot(document.getElementById('root')!).render(<App />)
-/* 14차 E: 형 방은 그림 목록(Fluent 이모지 그림 index.json, 미리 받아 둔 작은 파일)을 읽은 뒤 시작 — 첫 화면부터 새 그림 */
-if (ROOM === 'hyeong') void Promise.race([loadPics(), new Promise((r) => setTimeout(r, 1500))]).then(() => { applyClayArt(); installPics(); boot() })
+/* 14차 E · 17차 두 방: 그림 목록(Fluent 이모지 그림 index.json, 미리 받아 둔 작은 파일)을 읽은 뒤 시작 — 첫 화면부터 새 그림 */
+if (has('clay')) void Promise.race([loadPics(), new Promise((r) => setTimeout(r, 1500))]).then(() => { applyClayArt(); installPics(); boot() })
 else boot()
 startFpsMeter() /* ?fps=1 일 때만 화면 구석에 fps 표시 (점검용) */
 startPerfLog() /* 19차: ?perf=1 일 때만 50ms 넘는 긴 작업 기록 (점검용) */
-if (ROOM === 'hyeong') installAnimGovernor() /* 14차 A-3: 무한 반복 움직임 한 화면 3개까지 · 말하는 동안 배경 멈춤 */
+if (has('calm')) installAnimGovernor() /* 14차 A-3: 무한 반복 움직임 한 화면 3개까지 · 말하는 동안 배경 멈춤 */
 
 /* 13차 D: 따라 쓰기 복사본 심화편 영어 낱말 = 스펠링 가게 낱말 (배운 글자로 된 것 known) */
 ;(window as unknown as { ddSpellWords?: () => { w: string; e: string; known: boolean }[] }).ddSpellWords = () => { const k = new Set(availableAt(curL()).map((x) => x.w)); return SP_WORDS.map((x) => ({ w: x.w, e: x.pic, known: k.has(x.w) })) }

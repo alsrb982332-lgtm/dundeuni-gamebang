@@ -1,10 +1,7 @@
 /* 소리 관리자 숫자 모음 (형 방 수정의뢰서 2026-12-25, 요청 0)
-   소리 관련 기준 숫자는 모두 여기서만 바꿈. 지금은 형 방만 「엄격한 소리 규칙」을 씀 — strictAudioRooms */
-import type { RoomId } from './room'
+   소리 관련 기준 숫자는 모두 여기서만 바꿈. 「엄격한 소리 규칙」을 쓰는 방은 roomFeatures.ts */
 
 export const AUDIO = {
-  /** 엄격한 소리 규칙을 쓰는 방 (동생 방은 아직 예전 그대로) */
-  strictAudioRooms: ['hyeong'] as RoomId[],
   /** 목소리와 목소리 사이 쉼 (ms) — 0.2~0.3초 */
   GAP_MS: 250,
   /** 끝 신호가 안 올 때: 파일 길이 + 이만큼 뒤 다음으로 (ms) */

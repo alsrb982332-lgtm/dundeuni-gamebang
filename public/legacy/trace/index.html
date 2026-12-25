@@ -26,7 +26,7 @@
 <head>
 <script>/* 18차 (2026-12-10): 형제별 방 — 이 게임의 저장 키를 게임방 방 키로 (window.parent.ddKey: dino.* → hyeong.dino.*, dundeuni:profile → dundeuni:hyeong:profile). 게임방 밖에서 열면 그대로 */
 /* 14차 C-2: 형 방은 기계 목소리(speechSynthesis)를 쓰지 않음 — 말은 모두 게임방 고급 목소리(ddSpeak), 파일이 없으면 조용히 */
-(function(){try{var P=window.parent;if(P&&P!==window&&P.ddRoom&&P.ddRoom()==='hyeong'&&P.ddNoTTS){Object.defineProperty(window,'speechSynthesis',{value:P.ddNoTTS,configurable:true});}}catch(e){}})();
+(function(){try{var P=window.parent;if(P&&P!==window&&P.ddHas&&P.ddHas('noTTS')&&P.ddNoTTS){Object.defineProperty(window,'speechSynthesis',{value:P.ddNoTTS,configurable:true});}}catch(e){}})();
 (function(){try{var P=window.parent;if(!P||P===window||!P.ddKey||!P.ddRoom||!P.ddRoom())return;var f=P.ddKey,S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;
 S.getItem=function(k){return g.call(this,f(String(k)))};S.setItem=function(k,v){return s.call(this,f(String(k)),v)};S.removeItem=function(k){return r.call(this,f(String(k)))};}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -1099,7 +1099,7 @@ const RESET_ALL_LABEL='형, 동생 모두 처음부터';
 
 /* 원본 캐릭터: 바퀴 달린 동글이 로봇 → 13차 H: 게임방 안에서는 든든이 (window.parent.ddDundun) */
 function mascot(c,s){
-  try{const P=window.parent,d=P!==window&&P.ddDundun&&P.ddRoom&&P.ddRoom()==='hyeong'&&P.ddDundun(s); /* 형 방만 (13차는 동생 방을 바꾸지 않음) */if(d)return d;}catch(e){}
+  try{const P=window.parent,d=P!==window&&P.ddDundun&&P.ddHas&&P.ddHas('clay')&&P.ddDundun(s); /* 형 방만 (13차는 동생 방을 바꾸지 않음) */if(d)return d;}catch(e){}
   return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 120 120" aria-hidden="true">'+
   '<line x1="60" y1="10" x2="60" y2="24" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>'+
   '<circle cx="60" cy="9" r="7" fill="var(--green)"/>'+
@@ -1858,7 +1858,7 @@ let bubbleT=null;
 /* 18차-B: 내 얼굴 친구 — 부모 설정에서 넣은 얼굴 사진이 있으면 친구 그림 대신 (사진은 기기 IndexedDB, 게임방이 window.parent.ddFace 로 줌) */
 function ddFaceHTML(kidId,fallback){try{const r=(window.parent.ddRoom&&window.parent.ddRoom())||kidId;const u=window.parent.ddFace&&window.parent.ddFace(r);if(u)return '<img class="ddface" alt="" src="'+u+'">';}catch(e){}return fallback;}
 /* 15차: 형 방(얼굴 사진이 없을 때)은 움직이는 든든이 — 누르면 두 번까지 반응, 쓰는 동안에는 눈만 깜빡 */
-let BUD=null;const ddAct=()=>{const p=window.parent;try{return p!==window&&p.ddRoom&&p.ddRoom()==='hyeong'&&p.ddActor?p:null;}catch(e){return null;}};
+let BUD=null;const ddAct=()=>{const p=window.parent;try{return p!==window&&p.ddHas&&p.ddHas('actors')&&p.ddActor?p:null;}catch(e){return null;}};
 function ddSetBuddy(kidId,fallback){const b=document.getElementById('buddy');if(!b)return;const face=ddFaceHTML(kidId,'');
   if(!face&&ddAct()){try{ddAct().ddActorScreen('trace:'+Date.now());b.style.width='112px';BUD=ddAct().ddActor(b,'dundun',{tap:true,silent:false});}catch(e){BUD=null;}
     if(BUD){setTimeout(()=>{const h=ddFaceHTML(kidId,'');if(h&&BUD){BUD.destroy();BUD=null;b.innerHTML=h;}},900);return;}}

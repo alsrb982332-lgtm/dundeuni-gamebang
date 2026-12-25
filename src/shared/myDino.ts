@@ -1,5 +1,5 @@
 import { createStore, todayKey } from './storage'
-import { ROOM } from './room'
+import { has } from './roomFeatures'
 
 /* 13차 H: 내 공룡 키우기 (형 방) — 오늘의 학습과 공룡 놀이를 하면 자라는 공룡.
    줄어들거나 아프거나 슬퍼지는 일은 없음(안 들어와도 그대로). 숫자·점수는 아이 화면에 보이지 않음.
@@ -64,9 +64,9 @@ export function grow(s: MyDino, src: 'learn' | 'dino', now = new Date()): { s: M
   return { s: { ...base, dinoToday: base.dinoToday + 1, xp: base.xp + DINO_XP }, added: DINO_XP }
 }
 
-/** 형 방에서만 자람 */
+/** 17차: 두 방 모두 (기록은 방마다 따로) */
 export function growMyDino(src: 'learn' | 'dino') {
-  if (ROOM !== 'hyeong') return 0
+  if (!has('myDino')) return 0
   let added = 0
   myDinoStore.set((s) => { const r = grow(s, src); added = r.added; return r.s })
   return added

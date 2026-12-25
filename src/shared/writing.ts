@@ -24,7 +24,7 @@ export const freshWriting = (day: string, goal: number): Writing => ({ version: 
 export const current = (w: Writing, goal: number, now = new Date()) => (w.day === todayKey(now) ? w : freshWriting(todayKey(now), goal))
 
 /** 13차: 형 방은 「쓰기 미션」(src/shared/mission.ts)이 대신함 → 예전 쓰기 먼저는 동생 방(과 방 고르기 전)만 */
-export const gateOn = (s: Pick<Settings, 'writeFirst' | 'gamesOff'>) => s.writeFirst && !s.gamesOff.includes(WRITE_GAME) && ROOM !== 'hyeong'
+export const gateOn = (s: Pick<Settings, 'writeFirst' | 'gamesOff'>) => s.writeFirst && !s.gamesOff.includes(WRITE_GAME) && !ROOM /* 17차: 동생 방은 쓰기가 저절로 열리지 않음 */
 
 /** 글자 하나 다 씀 */
 export function wrote(w: Writing, goal: number, now = new Date()): Writing {
