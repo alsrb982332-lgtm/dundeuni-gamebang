@@ -15,6 +15,10 @@
   transform: translateY(140%); transition: transform 0.35s cubic-bezier(.3,1.4,.5,1);
 }
 .comp.on { transform: translateY(0); }
+/* 16차: 괴물 연구소 완성 화면에서는 아래쪽 버튼을 가리지 않게 조금 위에서 */
+:global(html[data-comp='high']) .comp { bottom: 350px; opacity: 0 }
+:global(html[data-comp='high']) .comp.on { opacity: 1 }
+@media (orientation: landscape) { :global(html[data-comp='high']) .comp { bottom: 200px } }
 .compBody { width: 110px; height: 134px; animation: fbHop 0.5s ease-in-out 2; }
 .bubble {
   margin-bottom: 96px; max-width: 220px;

@@ -167,7 +167,7 @@ export function makeOrderEn(stage: Stage, start: Recipe, o: Owned, rnd: () => nu
   return { level: stage, lang: 'en', conds: conds.filter(Boolean) }
 }
 /** 주문 단계: 한글·수 단계 가운데 낮은 쪽 (4단계는 생각도) */
-export const orderLevel = (): Stage => Math.min(areaStage('ko'), areaStage('num')) as Stage
+export const orderLevel = (): Stage => (globalThis as { __mlLevel?: Stage }).__mlLevel /* 점검용 */ ?? (Math.min(areaStage('ko'), areaStage('num')) as Stage)
 /** 한 판 4개: 첫 주문은 한 단계 쉽게 */
 export const levelAt = (i: number, lv: Stage): Stage => (i === 0 && lv > 1 ? lv - 1 : lv) as Stage
 /** 주문을 받을 때 서 있는 괴물 */

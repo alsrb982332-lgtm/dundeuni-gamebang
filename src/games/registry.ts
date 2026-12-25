@@ -37,6 +37,9 @@ export type Game = LegacyGame | ModuleGame
 /* 18차 (2026-12-11, 부모 요청 「아이마다 할 만한 게임만」 — 11번 의뢰서 B-2·B-3)
    형 방 메인: 공룡나라 · 따라 쓰기 · 블록 · 영어 마을(+ 알파벳 몬스터 집) · 상상 놀이(상상도화지·괴물 그림판·퍼즐·누구 소리일까? + 같이 놀이) · 마음·습관 놀이
    동생 방 메인: 아기 공룡나라 · 동물 소리 놀이 · 상상도화지 · 괴물 그림판 · 쏙쏙 퍼즐 · 마음·습관 놀이 (모두 동생 모드) */
+/* 한 lazy 안에서 import 두 개를 고르면 스타일 파일이 섞여 안 불러와짐 → 따로따로 */
+const MonsterLab = lazy(() => import('./monster-lab'))
+const MonsterMaker = lazy(() => import('./monster-maker'))
 export const GAMES: Game[] = [
   { id: 'dino', name: '든든 공룡나라', color: '#5DBB6B', kind: 'legacy', src: 'legacy/dino/index.html' },
   /* 19차: 따라 쓰기는 두 방 모두 — 동생 방은 마음·습관 놀이 묶음 안에서 「📛 이름 쓰기」만 */
@@ -59,7 +62,8 @@ export const GAMES: Game[] = [
   { id: 'banjjak-habits', name: '반짝반짝 습관 놀이', color: '#9D7FDA', kind: 'module', component: lazy(() => import('./banjjak-habits')), host: 'heart-hub' },
   { id: 'sound-quiz', name: '누구 소리일까?', color: '#E58F3E', kind: 'module', component: lazy(() => import('./sound-quiz')), host: 'hyeonga-rang', roomHost: { dong: null } },
   { id: 'sangsang-dohwaji', name: '상상도화지', color: '#5DBB6B', kind: 'module', component: lazy(() => import('./sangsang-dohwaji')), host: 'hyeonga-rang', roomHost: { dong: null } },
-  { id: 'monster-maker', name: '괴물 그림판', color: '#9D7FDA', kind: 'module', component: lazy(() => import('./monster-maker')), host: 'hyeonga-rang', roomHost: { dong: null } },
+  /* 16차: 형 방은 새로 만든 「괴물 연구소」(monster-lab — 점토 부품 74개), 동생 방은 예전 괴물 그림판 그대로. id 는 같이 씀(켜고 끄기·사용 기록) */
+  { id: 'monster-maker', name: ROOM === 'hyeong' ? '괴물 연구소' : '괴물 그림판', color: '#9D7FDA', kind: 'module', component: ROOM === 'hyeong' ? MonsterLab : MonsterMaker, host: 'hyeonga-rang', roomHost: { dong: null } },
   { id: 'puzzle', name: '쏙쏙 퍼즐', color: '#DE7BA8', kind: 'module', component: lazy(() => import('./puzzle')), host: 'hyeonga-rang', roomHost: { dong: null } },
   /* 19차: 든든 댄스파티 · 매직미러 — 형 방 상상 놀이 안 / 동생 방 동물 소리 놀이(누구 소리일까?) 안 (아기 버전, 위치는 roomHost 한 줄로 바꿈) */
   { id: 'dance-party', name: '든든 댄스파티', color: '#9D7FDA', kind: 'module', component: lazy(() => import('./dance-party')), host: 'hyeonga-rang', roomHost: { dong: 'sound-quiz' } },

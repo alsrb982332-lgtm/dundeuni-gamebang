@@ -19,7 +19,7 @@ export function loadPart(file: string): Img {
   })
   im.src = partURL(file)
   imgs.set(file, e)
-  if (imgs.size > 150) for (const [f, v] of imgs) { if (imgs.size <= 150 || Date.now() - v.at < 20000) break; imgs.delete(f) }
+  if (imgs.size > 150) for (const [f, v] of imgs) { if (imgs.size <= 150) break; if (Date.now() - v.at > 20000) imgs.delete(f) }
   return e
 }
 export const isReady = (r: Look) => filesOf(r).every((f) => imgs.get(f)?.ok)
@@ -52,6 +52,7 @@ export function drawLook(ctx: CanvasRenderingContext2D, size: number, m: Look, o
     }
     const s = SPRITES[l.n], e = imgs.get(fileOf(l.n, m.color))
     if (!s || !e?.ok) continue
+    e.at = Date.now() /* 지금 보이는 그림은 버리지 않음 */
     let a = l.a
     if (w) { if (l.t === 'ar') a -= 14 * w; if (l.t === 'wl') a += 9 * w; if (l.t === 'wr' || l.t === 'tail') a -= 9 * w }
     ctx.save(); ctx.translate(X, Y); if (a) ctx.rotate((a * Math.PI) / 180)
@@ -71,6 +72,9 @@ export function cardLook(slot: Slot, id: string, color: string): Look {
 
 /* ---------- 작은 그림 (앨범·상상도화지·댄스파티): 한 번 그려 저장해 두고 씀 ---------- */
 const thumbs = new Map<string, Promise<string>>()
+const done = new Map<string, string>()
+/** 벌써 만들어 둔 작은 그림 (없으면 빈 글자) */
+export const thumbNow = (r: Recipe, size = 240) => done.get(recipeId(r) + '@' + size) ?? ''
 const STORE = 'dd-monster-thumb'
 const keyURL = (k: string) => new URL('__monster/' + encodeURIComponent(k) + '.png', location.href.split('#')[0]).href
 const asURL = (b: Blob) => new Promise<string>((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result as string); f.onerror = rej; f.readAsDataURL(b) })
@@ -90,7 +94,8 @@ export function thumb(r: Recipe, size = 240): Promise<string> {
     return cv.toDataURL('image/png')
   })()
   thumbs.set(k, p)
-  if (thumbs.size > 90) thumbs.delete(thumbs.keys().next().value as string)
+  void p.then((u) => { if (thumbs.get(k) === p) done.set(k, u) })
+  if (thumbs.size > 90) { const o = thumbs.keys().next().value as string; thumbs.delete(o); done.delete(o) }
   return p
 }
 export const blinkOf = (id: string) => partOf('eye', id)?.blink

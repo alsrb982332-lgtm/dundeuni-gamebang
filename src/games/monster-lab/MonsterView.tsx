@@ -39,7 +39,7 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * Math.max(0, Math
 
 export function MonsterView({ recipe, ref, onSlot, react, hello, still, dance, className, style, label }: Props) {
   const cv = useRef<HTMLCanvasElement>(null)
-  const st = useRef({ r: recipe, shown: recipe, px: 0, dirty: true, blinkAt: 0, blinkEnd: 0, popAt: -1e9, popK: 0.1, helloAt: -1e9, helloDone: null as null | (() => void), mergeAt: -1e9, mergeDone: null as null | (() => void), mergeMid: null as null | (() => void), talk: false, mine: false, last: '' })
+  const st = useRef({ r: recipe, shown: recipe, px: 0, dirty: true, blinkAt: 0, blinkEnd: 0, popAt: -1e9, popK: 0.1, helloAt: -1e9, helloDone: null as null | (() => void), mergeAt: -1e9, mergeDone: null as null | (() => void), mergeMid: null as null | (() => void), talk: false, mine: false, wait: false, last: '' })
 
   useLayoutEffect(() => {
     const c = cv.current!, s = st.current
@@ -65,6 +65,8 @@ export function MonsterView({ recipe, ref, onSlot, react, hello, still, dance, c
       if (s.talk && Math.floor(now / 125) % 2) o.talk = true
       const key = JSON.stringify(o)
       if (key === s.last && !s.dirty) return
+      /* 그림이 덜 왔으면 반쪽 괴물을 보여 주지 않음 — 다 받은 뒤에 한꺼번에 */
+      if (!isReady(s.shown)) { if (!s.wait) { s.wait = true; void loadLook(s.shown).then((ok) => { s.dirty = true; if (ok) s.wait = false; else setTimeout(() => { s.wait = false }, 3000) }) } return }
       s.last = key; s.dirty = false
       drawLook(ctx, s.px, s.shown, o)
     }

@@ -1,0 +1,78 @@
+import { useEffect, useMemo, useState } from 'react'
+import type { GameProps } from '../registry'
+import { Tap } from '../../shared/Tap'
+import { SceneBg } from '../../shared/SceneBg'
+import { Actor } from '../../shared/actor/Actor'
+import { screenChanged } from '../../shared/actor/react'
+import { Pic } from '../../shared/art/Pic'
+import { goThenSay, registerLines, say, stopVoice } from '../../shared/useVoice'
+import { sfx, unlockAudio } from '../../shared/sfx'
+import { useSettings } from '../../shared/settings'
+import { noteUse } from '../../parent/usage'
+import { Maker } from './Maker'
+import { Show } from './Show'
+import { Orders } from './OrderGame'
+import { Album } from './Album'
+import { MonsterView } from './MonsterView'
+import { randomRecipe } from './recipe'
+import { addMonster, latest, moveOldDex, owned, sendMonster, type Mon } from './store'
+import VOICE from './voice.json'
+import css from './lab.module.css'
+
+/* 🧪 괴물 연구소 (형 방만) — 16번 의뢰서 (2026-12-26). 동생 방은 예전 「괴물 그림판」(../monster-maker) 그대로
+   첫 화면 큰 버튼 3개: 마음대로 만들기(문제 없음) · 손님 주문(배우는 놀이) · 내 괴물들(앨범) */
+registerLines(VOICE, '괴물 연구소')
+
+type Screen = { s: 'lab' } | { s: 'free'; n: number } | { s: 'born'; m: Mon } | { s: 'orders'; n: number } | { s: 'album' }
+
+export default function MonsterLab(_: GameProps) {
+  const app = useSettings()
+  const [scr, setScr] = useState<Screen>({ s: 'lab' })
+  const [sent, setSent] = useState('')
+  useMemo(moveOldDex, [])
+  const go = (n: Screen) => { stopVoice(); screenChanged(); setScr(n) }
+  const canSend = !app.gamesOff.includes('sangsang-dohwaji')
+  const back = <Tap className={css.back} aria-label="연구소로" onTap={() => { sfx.pop(); go({ s: 'lab' }) }}><Pic e="🧪" /></Tap>
+  const free = () => go({ s: 'free', n: Date.now() })
+
+  if (scr.s === 'free') return (
+    <div className={css.root}>
+      <Maker key={scr.n} start={randomRecipe(owned())} ask={() => say('ml_make')} onDone={(r) => go({ s: 'born', m: addMonster(r) })}>{back}</Maker>
+    </div>
+  )
+  if (scr.s === 'born') return (
+    <div className={css.root}>
+      <Show key={scr.m.id} recipe={scr.m.r} name={scr.m.name} born back={back}>
+        <Tap className="big-btn" onTap={() => { sfx.pop(); free() }}>✨ 또 만들기</Tap>
+        {canSend && <Tap className="big-btn soft" disabled={sent === scr.m.id} onTap={() => { sendMonster(scr.m); setSent(scr.m.id); sfx.sparkle(); void say('ml_sent') }}>{sent === scr.m.id ? '✔ 보냈어' : '🖼️ 도화지로'}</Tap>}
+        <Tap className="big-btn soft" onTap={() => { sfx.pop(); go({ s: 'album' }) }}>📖 앨범</Tap>
+      </Show>
+    </div>
+  )
+  if (scr.s === 'orders') return <div className={css.root}><Orders key={scr.n} back={back} onExit={() => go({ s: 'lab' })} /></div>
+  if (scr.s === 'album') return <div className={css.root}><Album back={back} canSend={canSend} onMake={free} /></div>
+  return <div className={css.root}><Lab onOpen={(id) => {
+    unlockAudio(); sfx.pop()
+    noteUse('monster-maker', id, { free: '마음대로 만들기', orders: '손님 주문', album: '내 괴물들' }[id])
+    void goThenSay(() => (id === 'free' ? free() : go(id === 'orders' ? { s: 'orders', n: Date.now() } : { s: 'album' })), { free: 'ml_free', orders: 'ml_order', album: 'ml_album' }[id])
+  }} /></div>
+}
+
+function Lab({ onOpen }: { onOpen: (id: 'free' | 'orders' | 'album') => void }) {
+  const last = useMemo(latest, [])
+  useEffect(() => { const t = setTimeout(() => void say('ml_hi'), 350); return () => clearTimeout(t) }, [])
+  return (
+    <div className={css.lab}>
+      <SceneBg scene="field" />
+      <h1 className={css.title}>괴물 연구소</h1>
+      <div className={css.hero}>
+        {last ? <MonsterView recipe={last.r} react hello className={css.mon} label="최근 괴물" /> : <Actor who="monster" play="wave" className={css.heroClay} />}
+      </div>
+      <div className={css.doors}>
+        <Tap className={css.door + ' ' + css.d1} onTap={() => onOpen('free')}><Pic e="🧪" className={css.doorPic} /><span>마음대로 만들기</span></Tap>
+        <Tap className={css.door + ' ' + css.d2} onTap={() => onOpen('orders')}><Actor who="chick" onTap="none" mouth={false} className={css.doorPic} /><span>손님 주문</span></Tap>
+        <Tap className={css.door + ' ' + css.d3} onTap={() => onOpen('album')}><Pic e="📖" className={css.doorPic} /><span>내 괴물들</span></Tap>
+      </div>
+    </div>
+  )
+}
