@@ -182,3 +182,26 @@
 @keyframes glowPulse { 50% { transform: translateY(-4px); opacity: .88 } } /* 앱개선 A: 그림자 대신 위치·투명도 (노란 테두리는 고정으로) */
 @keyframes fadeIn { from { opacity: 0 } }
 @keyframes bob { 50% { transform: translateY(-8px) rotate(2deg) } }
+
+/* 23차 (형 방 요청 12): 감정 영어 이름 · 표정 놀이 · 풍선 숨쉬기 */
+.lbEn { display: block; font-size: .62em; color: #6A6390; letter-spacing: .02em; font-family: 'Jua', system-ui, sans-serif }
+.extra { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 16px; padding: 20px 16px }
+.extraBack { position: absolute; right: 16px; top: 14px }
+.extraDots { display: flex; gap: 12px; margin: 0 }
+.extraDots i { width: 22px; height: 22px; border-radius: 50%; background: #E3E0EE }
+.extraDots i.on { background: #FFCB2F }
+.faceBig { width: min(50vw, 30vh, 320px); animation: faceIn .45s cubic-bezier(.3,1.5,.5,1) }
+@keyframes faceIn { from { transform: scale(.6); opacity: 0 } }
+.balloonBox { height: min(52vh, 70vw); display: flex; align-items: center; justify-content: center }
+.balloon { height: 100%; transform: scale(.55); transform-origin: 50% 80%; transition: transform 3s ease-in-out }
+.balloon.grow { transform: scale(1) }
+.balloon.shrink { transform: scale(.55) }
+.breathText { margin: 0; font-family: 'Jua', system-ui, sans-serif; font-size: clamp(34px, 5vh, 52px); color: #4a3b5c }
+.breathText b { display: inline-block; min-width: 1.2em; color: #E96A8D; font-weight: normal }
+@media (orientation: landscape) {
+  .extra { flex-direction: row; flex-wrap: wrap; align-content: center }
+  .faceBig { width: min(32vw, 52vh, 360px) }
+  .extra .cards.n3 { width: min(56vw, 760px) }
+  .balloonBox { height: 64vh }
+}
+@media (prefers-reduced-motion: reduce) { .faceBig { animation: none } }

@@ -20,6 +20,8 @@ export const EMOTIONS: Record<EmotionId, Emotion> = {
   surprised: { id: 'surprised', name: '놀라요', weather: 'rainbow', mood: 'surprised', bg: '#FFE4C8', deep: '#EE9F52', shape: '12px 40px' },
   upset: { id: 'upset', name: '속상해요', weather: 'cloud', mood: 'upset', bg: '#E7EAF0', deep: '#97A1B4', shape: '28px' },
 }
+/** 23차 (형 방 요청 12): 감정 영어 이름 */
+export const EMO_EN: Record<EmotionId, string> = { happy: 'happy', sad: 'sad', angry: 'angry', scared: 'scared', surprised: 'surprised', upset: 'upset' }
 export const DONG_EMOTIONS: EmotionId[] = ['happy', 'sad']
 export const ALL_EMOTIONS = Object.keys(EMOTIONS) as EmotionId[]
 

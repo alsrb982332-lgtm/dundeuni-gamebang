@@ -14,6 +14,7 @@ import { Game, type Mode } from './screens/Game'
 import { Finish } from './screens/Finish'
 import { Stickers } from './screens/Stickers'
 import { SettingsPanel } from './screens/SettingsPanel'
+import { Breathe, FaceQuiz } from './screens/Extras'
 import { css } from './cx'
 import VOICE from './data/voice.json'
 
@@ -28,6 +29,8 @@ type Screen =
   | { s: 'game'; mode: Mode; n: number }
   | { s: 'finish'; stars: number }
   | { s: 'stickers' }
+  | { s: 'face' }
+  | { s: 'breathe' }
 
 export default function MaeumNalssi({ onExit }: GameProps) {
   const settings = useMaeumSettings()
@@ -50,7 +53,7 @@ export default function MaeumNalssi({ onExit }: GameProps) {
   return (
     <div className={css.root}>
       {screen.s === 'start' && (
-        <Start total={mine.length} onStart={start} onStickers={() => { unlockAudio(); go({ s: 'stickers' }) }} onSettings={() => setPanel('gate')} />
+        <Start total={mine.length} onFace={() => { unlockAudio(); go({ s: 'face' }) }} onBreathe={() => { unlockAudio(); go({ s: 'breathe' }) }} onStart={start} onStickers={() => { unlockAudio(); go({ s: 'stickers' }) }} onSettings={() => setPanel('gate')} />
       )}
       {screen.s === 'mode' && (
         <ModeSelect dong={names.dong} hyeong={names.hyeong} onHome={() => go({ s: 'start' })} onPick={play} />
@@ -69,6 +72,8 @@ export default function MaeumNalssi({ onExit }: GameProps) {
         <Finish stars={screen.stars} today={today} onHome={onExit} onStickers={() => go({ s: 'stickers' })} />
       )}
       {screen.s === 'stickers' && <Stickers onBack={() => go({ s: 'start' })} />}
+      {screen.s === 'face' && <FaceQuiz onBack={() => go({ s: 'start' })} />}
+      {screen.s === 'breathe' && <Breathe onBack={() => go({ s: 'start' })} />}
       {panel === 'gate' && <ParentGate onPass={() => setPanel('settings')} onClose={() => setPanel('none')} />}
       {panel === 'settings' && <SettingsPanel names={names} onClose={() => setPanel('none')} />}
     </div>

@@ -6,7 +6,9 @@ import { Scene } from '../components/Scene'
 import { ActionCard, EmotionCard } from '../components/Cards'
 import { Tap } from '../../../shared/Tap'
 import { Dundun, StarSticker, type Mood, type Weather } from '../../../shared/art/Art'
-import { say, line, fill } from '../../../shared/useVoice'
+import { say, line, fill, speakParts } from '../../../shared/useVoice'
+import { kidConfig } from '../../../shared/kidConfig'
+import { EMO_EN } from '../data/emotions'
 import { useAlive } from '../../../shared/useAlive'
 import { sfx } from '../../../shared/sfx'
 import { confetti } from '../../../shared/fx'
@@ -138,6 +140,25 @@ function Question({ sit, mode, choices, onPraise, onNext }: { sit: Situation; mo
     if (locked.current || phase !== 'feel') return
     seq.current++
     setHi(-1)
+    const H = kidConfig().heart
+    /* 23차 (형 방 요청 12): 감정에는 틀린 답이 없음 — 무엇을 골라도 「그럴 수도 있겠다!」로 받아 줌 + 영어 이름 */
+    if (H.openFeel && id !== sit.emotion) {
+      locked.current = true
+      sfx.ding()
+      setCardState({ [id]: 'right' })
+      setBadge(EMOTIONS[id].weather)
+      setFx(EMOTIONS[id].weather)
+      setHint(false)
+      await say('maybe_feel')
+      if (!alive()) return
+      if (H.english) { await speakParts([[EMOTIONS[id].name + ',', 'ko-KR'], [EMO_EN[id] + '!', 'en-US']], 'maeum-nalssi'); if (!alive()) return }
+      await sleep(400)
+      if (!alive()) return
+      locked.current = false
+      if (hasAct) goAct()
+      else goPraise()
+      return
+    }
     if (id === sit.emotion) {
       locked.current = true
       sfx.ding()
@@ -147,6 +168,7 @@ function Question({ sit, mode, choices, onPraise, onNext }: { sit: Situation; mo
       setHint(false)
       await say(`right_${id}`)
       if (!alive()) return
+      if (H.english) { await speakParts([[EMOTIONS[id].name + ',', 'ko-KR'], [EMO_EN[id] + '!', 'en-US']], 'maeum-nalssi'); if (!alive()) return }
       await sleep(500)
       if (!alive()) return
       locked.current = false

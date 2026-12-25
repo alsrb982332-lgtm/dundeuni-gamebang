@@ -2,7 +2,8 @@ import { cx } from '../cx'
 import type { CSSProperties } from 'react'
 import { Tap } from '../../../shared/Tap'
 import { EmotionFace, Glyph, WeatherIcon } from '../../../shared/art/Art'
-import { EMOTIONS, type EmotionId, type Action } from '../data/emotions'
+import { EMO_EN, EMOTIONS, type EmotionId, type Action } from '../data/emotions'
+import { kidConfig } from '../../../shared/kidConfig'
 
 export function EmotionCard({ id, state, hi, hint, onTap }: { id: EmotionId; state?: 'right' | 'wobble'; hi?: boolean; hint?: boolean; onTap: () => void }) {
   const e = EMOTIONS[id]
@@ -15,7 +16,7 @@ export function EmotionCard({ id, state, hi, hint, onTap }: { id: EmotionId; sta
     >
       <span className={cx('wx')}><WeatherIcon w={e.weather} /></span>
       <EmotionFace mood={e.mood} className={cx('fc')} />
-      <span className={cx('lb')}>{e.name}</span>
+      <span className={cx('lb')}>{e.name}{kidConfig().heart.english && <small className={cx('lbEn')} lang="en">{EMO_EN[id]}</small>}</span>
     </Tap>
   )
 }

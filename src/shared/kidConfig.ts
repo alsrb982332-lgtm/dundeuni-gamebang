@@ -67,6 +67,8 @@ export type DohwajiCfg = {
 }
 /** 하루 새 영어 낱말 수 (요청 12 — 여러 놀이에서 다시 나오게) */
 export type LearnCfg = { newWordsPerDay: number }
+/** 마음 날씨 (요청 12) */
+export type HeartCfg = { openFeel: boolean; english: boolean; extras: boolean }
 export type KidConfig = {
   /** 학습 단계 (8장 커리큘럼: 1~4) */
   stage: 1 | 2 | 3 | 4
@@ -75,6 +77,7 @@ export type KidConfig = {
   diary: DiaryCfg
   dohwaji: DohwajiCfg
   learn: LearnCfg
+  heart: HeartCfg
 }
 
 export const KID_CONFIG: Record<RoomId, KidConfig> = {
@@ -85,6 +88,7 @@ export const KID_CONFIG: Record<RoomId, KidConfig> = {
     diary: { strict: true, maxSec: 60, silenceMs: 4000, doneAfterMs: 2000, cheerMs: 10000, preMs: 300, tailMs: 500, retakes: 2, lowSpaceGB: 1 },
     dohwaji: { maxItems: 20, mergeInk: true, pauseIdle: true, english: true },
     learn: { newWordsPerDay: 4 },
+    heart: { openFeel: true, english: true, extras: true },
   },
   dong: {
     stage: 1,
@@ -93,6 +97,7 @@ export const KID_CONFIG: Record<RoomId, KidConfig> = {
     diary: { strict: false, maxSec: 10, silenceMs: 2500, doneAfterMs: 2000, cheerMs: 10000, preMs: 300, tailMs: 500, retakes: 1, lowSpaceGB: 1 },
     dohwaji: { maxItems: 60, mergeInk: false, pauseIdle: false, english: false },
     learn: { newWordsPerDay: 3 },
+    heart: { openFeel: false, english: false, extras: false },
   },
 }
 
