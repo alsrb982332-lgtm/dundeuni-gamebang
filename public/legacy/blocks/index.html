@@ -629,14 +629,21 @@ let bubbleT=null;
 /* 18차-B: 내 얼굴 친구 — 부모 설정에서 넣은 얼굴 사진이 있으면 친구 그림 대신 (사진은 기기 IndexedDB, 게임방이 window.parent.ddFace 로 줌) */
 const HY14=(()=>{try{return !!(window.parent&&window.parent.ddRoom&&window.parent.ddRoom()==='hyeong');}catch(e){return false;}})(); /* 14차: 형 방 */
 function ddFaceHTML(kidId,fallback){try{const r=(window.parent.ddRoom&&window.parent.ddRoom())||kidId;const u=window.parent.ddFace&&window.parent.ddFace(r);if(u)return '<img class="ddface" alt="" src="'+u+'">';}catch(e){}return fallback;}
-function ddSetBuddy(kidId,fallback){const b=document.getElementById('buddy');if(!b)return;b.innerHTML=ddFaceHTML(kidId,fallback);setTimeout(()=>{const h=ddFaceHTML(kidId,'');if(h&&!b.querySelector('.ddface'))b.innerHTML=h;},900);}
+/* 15차: 형 방(얼굴 사진이 없을 때)은 움직이는 든든이 — 누르면 두 번까지 반응, 노는 동안에는 눈만 깜빡 */
+let BUD=null;const ddAct=()=>{const p=window.parent;try{return p!==window&&p.ddRoom&&p.ddRoom()==='hyeong'&&p.ddActor?p:null;}catch(e){return null;}};
+function ddSetBuddy(kidId,fallback){const b=document.getElementById('buddy');if(!b)return;const face=ddFaceHTML(kidId,'');
+  if(!face&&ddAct()){try{ddAct().ddActorScreen('blocks:'+Date.now());b.style.width='112px';BUD=ddAct().ddActor(b,'dundun',{tap:true,silent:false});}catch(e){BUD=null;}
+    if(BUD){setTimeout(()=>{const h=ddFaceHTML(kidId,'');if(h&&BUD){BUD.destroy();BUD=null;b.innerHTML=h;}},900);return;}}
+  if(BUD){BUD.destroy();BUD=null;}
+  b.innerHTML=face||fallback;setTimeout(()=>{const h=ddFaceHTML(kidId,'');if(h&&!b.querySelector('.ddface'))b.innerHTML=h;},900);}
 function buddy(msg,kind){
   const b=$('#buddy'),bb=$('#bubble');
-  b.classList.remove('jump','lean','giggle');void b.offsetWidth;b.classList.add(kind||'jump');
+  if(BUD){if(kind==='lean')BUD.play('tilt');}
+  else{b.classList.remove('jump','lean','giggle');void b.offsetWidth;b.classList.add(kind||'jump');}
   if(msg){bb.textContent=msg;bb.classList.add('show');clearTimeout(bubbleT);bubbleT=setTimeout(()=>bb.classList.remove('show'),1600);}
 }
 const GIGGLE=['히히!','간지러워!','나 불렀어?','같이 세자!','나는 블록 친구야!'];
-$('#buddy').addEventListener('click',()=>{buddy(pickOne(GIGGLE),'giggle');tone(880,.08,'square',.05);tone(1175,.1,'square',.05,.08);});
+$('#buddy').addEventListener('click',()=>{if(BUD)return;buddy(pickOne(GIGGLE),'giggle');tone(880,.08,'square',.05);tone(1175,.1,'square',.05,.08);});
 function popStars(){const e=$('.stars');e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');}
 
 /* ---------- 놀이 종류 ---------- */
@@ -697,7 +704,7 @@ function success(say){
   stars++;todayGot++;kset('stars',stars);
   $('#starCount').textContent=stars;popStars();fanfare();
   const p=pickOne(PRAISE);
-  buddy(p,'jump');
+  buddy(p,'jump');if(BUD)BUD.play('clap');
   $('#feedback').innerHTML='<span class="yay">⭐ '+p+'</span>';
   const nb=$('#nextBtn');nb.textContent='다음 ▶';nb.classList.add('ready');
   $('#answers').querySelectorAll('button:not(.right)').forEach(b=>b.disabled=true);

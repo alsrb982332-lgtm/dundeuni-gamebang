@@ -19,6 +19,11 @@ import {
 } from './logic'
 import { ageOfRoom, newId, patchBook, saveBook, shelfSplit, storyStore, type Book, type BookAct } from './progress'
 import { Hero } from './Hero'
+import { Actor, type ActorHandle } from '../../shared/actor/Actor'
+import { TitleFriend } from '../../shared/actor/Live'
+import { TAP_LIMIT } from '../../shared/actor/react'
+import { aspectOf, type Who } from '../../shared/actor/moves'
+import { useClay } from '../../shared/art/clay'
 import VOICE from './voice.json'
 import css from './story.module.css'
 
@@ -62,7 +67,7 @@ function Shelf({ onNew, onOpen }: { onNew: (from?: Partial<Choice>) => void; onO
   const list = tab === 'fav' ? shelf.filter((b) => b.fav) : tab === 'box' ? box : tab === 'all' ? shelf : shelf.filter((b) => b.choice.theme === tab)
   return (
     <div className={css.page}>
-      <h1 className={css.title}>📚 {name}의 책장</h1>
+      <h1 className={css.title}><TitleFriend />📚 {name}의 책장</h1>
       <Tap className={css.bigBtn} onTap={() => { sfx.pop(); onNew() }}>✨ 새 이야기 만들기</Tap>
       {rec.books.length > 0 && (
         <div className={css.tabs}>
@@ -231,12 +236,17 @@ function Read({ book, onEnd }: { book: Book; onEnd: (b: Book) => void }) {
   )
 }
 
+/* 15차 E (형 방): 이야기 친구가 점토 그림이면 움직임 — 장을 넘기면 한 번, 읽는 동안은 깜빡임만 */
+const FRIEND_WHO: Record<string, Who> = { trex: 'dino:50', tri: 'dino:71', ptera: 'dino:98', maeumi: 'maeumi', moonrabbit: 'rabbit' }
 function StoryScene({ sc, p, name, onNext, onPrev }: { sc: Extract<Scene, { kind: 'story' }>; p: Parts; name: string; onNext: () => void; onPrev?: () => void }) {
   const [line, setLine] = useState(-1)
   const [gone, setGone] = useState<number[]>([])
   const [bump, setBump] = useState(0)
   const alive = useAlive()
   const ctx = { name, p }
+  const who = useClay() ? FRIEND_WHO[p.friend.id] : undefined
+  const act = useRef<ActorHandle>(null)
+  const nTap = useRef(0)
   useEffect(() => {
     let stop = false
     void (async () => {
@@ -253,8 +263,11 @@ function StoryScene({ sc, p, name, onNext, onPrev }: { sc: Extract<Scene, { kind
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const tapFriend = () => {
     setBump((b) => b + 1)
+    /* 움직임·울음소리는 한 장면에서 두 번까지, 낱말은 언제나 */
+    const more = !who || nTap.current < TAP_LIMIT
+    if (who && more) { nTap.current++; void act.current?.play(nTap.current === 1 ? 'cheer' : 'laugh') }
     const c = p.friend.cry ? critter(p.friend.cry) : undefined
-    if (c) void cry(c, { voice: false }); else { sfx.pop(); void sayText(p.friend.hello) }
+    if (!more) { /* 낱말만 */ } else if (c) void cry(c, { voice: false }); else { sfx.pop(); void sayText(p.friend.hello) }
     /* 23차: 그림 속 친구 이름을 우리말·영어로 — 읽어 주는 중이면 그 문장이 끝난 뒤 (소리 관리자 대기 1개) */
     if (kidConfig().story.tapWords && p.friend.en) void speakParts([[(p.friend.short ?? p.friend.ko) + ',', 'ko-KR'], [p.friend.en + '!', 'en-US']], 'storybook')
   }
@@ -272,7 +285,7 @@ function StoryScene({ sc, p, name, onNext, onPrev }: { sc: Extract<Scene, { kind
         <Tap className={css.heroBox} aria-label="주인공" onTap={() => { sfx.pop(); setBump((b) => b + 1) }}>
           <Hero outfit={p.outfit} mood={night ? 'sleep' : 'happy'} className={css.hero + (bump % 2 ? ' ' + css.hop : '')} />
         </Tap>
-        {sc.show.friend && <Tap className={css.friend + (bump % 2 ? ' ' + css.hop : '')} aria-label={p.friend.ko} onTap={tapFriend}>{p.friend.e}</Tap>}
+        {sc.show.friend && <Tap className={css.friend + (bump % 2 ? ' ' + css.hop : '')} aria-label={p.friend.ko} onTap={tapFriend}>{who ? <Actor ref={act} who={who} play={night ? undefined : 'wave'} rest={night ? 'sleep' : 'basic'} mouth={false} onTap="none" className={css.friendAct} style={{ aspectRatio: String(aspectOf(who)) }} /> : p.friend.e}</Tap>}
         {sc.show.prop && (kidConfig().story.tapWords && p.deed.propEn ? <Tap className={css.prop + ' ' + css.propTap} aria-label={p.deed.propEn.ko} onTap={tapProp}>{sc.show.prop}</Tap> : <span className={css.prop} aria-hidden="true">{sc.show.prop}</span>)}
         {touch && (
           <div className={css.touchRow}>

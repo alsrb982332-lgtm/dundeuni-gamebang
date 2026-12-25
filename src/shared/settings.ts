@@ -44,6 +44,8 @@ export type Settings = {
   mirrorMission?: boolean
   /** 19차 B: 든든이 그림체 (old = 예전 그림) */
   dunArt?: 'jelly' | 'book' | 'toy' | 'old'
+  /** 15차: 캐릭터 움직임 (형 방) — 조금 = 깜빡임·말하기만 (src/shared/actor) */
+  motion?: 'many' | 'some' | 'off'
 }
 
 /** 19차: 이름 쓰기 낱말 — 누구 이름인지(아바타·칭찬 말) */
@@ -103,6 +105,7 @@ export const DEFAULT_SETTINGS: Settings = {
   mirrorMin: 10,
   mirrorMission: true,
   dunArt: 'jelly',
+  motion: 'many',
 }
 
 /* 18차: 형제별 방 — 설정을 둘로 나눠 저장 (화면 코드는 지금처럼 settingsStore 하나만 봄)

@@ -139,6 +139,7 @@ async function extraLines(load) {
   for (const t of (await load('/src/shared/voiceFx.ts')).voiceFxLines()) out.push([t, 'ko-KR'])
   const CR = await load('/src/shared/critters.ts')
   for (const l of CR.critterLines()) out.push([l.text, l.lang, l.tone])
+  for (const l of (await load('/src/shared/actor/cast.ts')).actorLines()) out.push([l.text, 'ko-KR', l.tone]) /* 15차: 캐릭터 짧은 말 */
   for (const l of (await load('/src/games/sound-quiz/logic.ts')).quizLines()) out.push([l.text, l.lang])
   for (const l of (await load('/src/games/english-town/courses/song-room/rhymes.ts')).rhymeLines()) out.push([l.text, l.lang])
   for (const g of (await load('/src/games/hyeonga-rang/screens/Select.tsx')).GUESTS) out.push([g.line, 'ko-KR'])

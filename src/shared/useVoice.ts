@@ -2,7 +2,7 @@ import { recordingURL, voiceRecording } from './recordings'
 import { noteHeard } from './heard'
 import { sha1hex } from './sha1'
 import { AUDIO } from './audioConfig'
-import { audioLog, bounceLast, dropAfterVoice, fromPress, isQuiet, isStrictAudio, onPointer, onQuiet, setInterruptHook, setVoiceActive, sfxWait } from './audioBus'
+import { audioLog, bounceLast, dropAfterVoice, fromPress, isQuiet, isStrictAudio, onPointer, onQuiet, setInterruptHook, setVoiceActive, sfxWait, voicePlay } from './audioBus'
 import { audioOut } from './sfx'
 
 /* 게임방 공통 목소리 안내
@@ -331,6 +331,7 @@ function stopNode(fadeMs: number) {
   } catch { try { n.s.stop() } catch { /* 무시 */ } }
   quietUntil = Math.max(quietUntil, performance.now() + fadeMs + 5)
   audioLog('ve', performance.now() + fadeMs)
+  voicePlay(false)
   audioLog('vx')
 }
 function playBufURL(c: AudioContext, url: string, speed: number): Promise<void> {
@@ -352,9 +353,10 @@ function playBufURL(c: AudioContext, url: string, speed: number): Promise<void> 
       if (curNode) stopNode(AUDIO.FADE_MS)
       const lag = Math.max(0, Math.ceil(quietUntil - performance.now()))
       curNode = { s, g }
-      s.onended = () => { if (!stopped.has(s)) audioLog('ve'); if (curNode?.s === s) curNode = null; fin() }
+      s.onended = () => { if (!stopped.has(s)) { audioLog('ve'); voicePlay(false) } if (curNode?.s === s) curNode = null; fin() }
       s.start(lag ? c.currentTime + lag / 1000 : 0)
       audioLog('vs', performance.now() + lag)
+      voicePlay(true, lag)
       setTimeout(fin, lag + (buf.duration / (speed || 1)) * 1000 + AUDIO.FALLBACK_EXTRA_MS)
     }).catch(() => fin())
   })
@@ -549,6 +551,8 @@ type Job = { sig: string; run: () => Promise<void>; done: () => void; promise: P
 let cur: Job | null = null
 let pendG: Job | null = null /* 기다리는 안내 음성 */
 let pendP: Job | null = null /* 기다리는 누른 음성 */
+/** 다음 안내 음성이 기다리는 중인가 */
+export const voicePending = () => !!pendG || !!pendP
 let blocked = false
 let waitingTouch: Job | null = null
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))

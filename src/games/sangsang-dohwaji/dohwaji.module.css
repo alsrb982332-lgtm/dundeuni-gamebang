@@ -133,6 +133,8 @@
 /* ---------- 시작 ---------- */
 .startScr { gap: clamp(10px, 2vh, 22px) }
 .easel { width: min(50vw, 26vh, 260px); aspect-ratio: 1; padding: 0 }
+/* 15차: 이젤 옆에서 안내하는 든든이 (형 방) */
+.easelDun { width: 116px; height: 132px; margin: -132px 0 0 300px; flex: 0 0 auto }
 .easel svg { width: 100%; height: 100%; animation: bob 1.8s ease-in-out infinite }
 
 /* ---------- 나라 고르기 ---------- */

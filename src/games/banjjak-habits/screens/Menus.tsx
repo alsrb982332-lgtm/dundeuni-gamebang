@@ -3,7 +3,7 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { Tap } from '../../../shared/Tap'
 import { Sparkle } from '../../../shared/Sparkle'
 import { AmbientSky } from '../../../shared/AmbientSky'
-import { Dundun } from '../../../shared/art/Art'
+import { CharTap, LiveDundun as Dundun } from '../../../shared/actor/Live'
 import { Avatar } from '../../../shared/Avatar'
 import { HabitSticker, StepIcon } from '../components/Habit'
 import { HABITS, THEMES, type Habit, type ThemeId } from '../data/habits'
@@ -26,10 +26,10 @@ export function Start({ totals, onStart, onBoard, onSettings, onSort }: { totals
       <h1 className={cx('title')} aria-label={TITLE}>
         {[...TITLE].map((ch, k) => (ch === ' ' ? <span key={k} className={cx('sp')} /> : <span key={k} style={{ '--i': i++ } as CSSProperties}>{ch}</span>))}
       </h1>
-      <Tap className={cx('hero shiny')} aria-label="든든이" onTap={() => { sfx.sparkle(); say('hello') }}>
+      <CharTap className={cx('hero shiny')} aria-label="든든이" onTap={() => { sfx.sparkle(); say('hello') }}>
         <Dundun mood="joy" wave />
         <Sparkle className={cx('hero-sparkle')} />
-      </Tap>
+      </CharTap>
       <Tap className={cx('big-btn bounce')} onTap={onStart}>▶ 시작</Tap>
       {kidConfig().habits.sort && onSort && <Tap className={cx('big-btn soft')} onTap={() => { sfx.pop(); onSort() }}>🧺 정리 놀이</Tap>}
       <Tap className={cx('big-btn soft')} aria-label="스티커판" onTap={onBoard}>

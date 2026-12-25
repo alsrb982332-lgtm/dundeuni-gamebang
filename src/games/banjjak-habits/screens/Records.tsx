@@ -1,7 +1,7 @@
 import { cx } from '../cx'
 import { useEffect, useState } from 'react'
 import { Tap } from '../../../shared/Tap'
-import { Dundun } from '../../../shared/art/Art'
+import { LiveDundun as Dundun } from '../../../shared/actor/Live'
 import { HabitSticker } from '../components/Habit'
 import { HABITS, THEMES } from '../data/habits'
 import { isOn, type DayRec, type Records as Rec, type Settings } from '../progress'

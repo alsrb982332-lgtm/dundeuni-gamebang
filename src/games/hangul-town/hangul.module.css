@@ -79,6 +79,9 @@
 .walker { position: absolute; left: 8%; bottom: 52%; font-size: 56px; opacity: 0; transition: transform 2s linear, opacity .3s }
 .walker.go { opacity: 1; transform: translateX(min(64vw, 620px)) }
 
+.walkerA { position: absolute !important; left: 9%; bottom: 34%; height: 62%; aspect-ratio: 300 / 392; z-index: 3; transition: transform 2s linear }
+.walkerA.go { transform: translateX(min(62vw, 600px)) }
+.sideDun { height: clamp(120px, 17vh, 210px); aspect-ratio: 421 / 641 }
 /* 문장 기차 */
 .scene { position: relative; width: min(100%, 820px); height: clamp(130px, 20vh, 220px); border-radius: 30px; background: #EEF6FB; box-shadow: var(--sh-1); overflow: hidden; transition: background .5s }
 .actor { position: absolute; left: 12%; bottom: 14%; font-size: clamp(70px, 11vh, 120px); line-height: 1 }

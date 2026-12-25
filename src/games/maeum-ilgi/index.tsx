@@ -18,6 +18,7 @@ import { kidConfig } from '../../shared/kidConfig'
 import { setQuiet } from '../../shared/audioBus'
 import { clipsOf, deleteClip, ilgiStore, kid, markUsed, maxSec, patchDay, saveClip, saveThumb, streak, thumbOf, today, type Clip, type DayRec } from './store'
 import { useMirror, VOICE_RMS } from './useMirror'
+import type { Rest } from '../../shared/actor/engine'
 import { Maeumi, type Pose } from './Maeumi'
 import VOICE from './voice.json'
 import css from './ilgi.module.css'
@@ -58,7 +59,7 @@ function Home({ onTalk, onCal }: { onTalk: () => void; onCal: () => void }) {
   return (
     <div className={css.home}>
       <h1 className={css.title}>🌙 마음일기</h1>
-      <Maeumi pose="idle" className={css.homeDino} />
+      <Maeumi pose="idle" tap className={css.homeDino} />
       <Tap className={css.bigBtn} onTap={() => { sfx.pop(); onTalk() }}>🦖 {done ? '마음이랑 또 이야기하기' : '마음이랑 이야기하기'}</Tap>
       <Tap className={css.midBtn} onTap={() => { sfx.pop(); onCal() }}>📅 마음 달력</Tap>
       {done && <p className={css.note}>⭐ 오늘 이야기 스티커를 받았어요</p>}
@@ -72,6 +73,7 @@ function Talk({ onDone }: { onDone: () => void }) {
   const s = useSettings()
   const name = nameOf(s, kid())
   const rec0 = useRef(ilgiStore.get()).current
+  const [feel, setFeel] = useState<Rest | undefined>()
   const mirror = useMirror(rec0.cfg.video)
   const alive = useAlive()
   const [pose, setPose] = useState<Pose>('idle')
@@ -204,6 +206,7 @@ function Talk({ onDone }: { onDone: () => void }) {
       if (gone) return
       const m = MOODS.find((x) => x.id === mood)!
       patchDay(day, { mood })
+      setFeel(FEEL[mood])
       await talk(m.say, SAD_POSE(mood))
       /* 질문들 */
       const qs = planQuestions(kid(), mood, used, day, wx?.today ?? null, Math.random, learnedMim())
@@ -212,6 +215,7 @@ function Talk({ onDone }: { onDone: () => void }) {
         if (gone) return
         const q = qs[qi]
         usedIds.push(q.id)
+        setFeel(undefined)
         /* 주의 환기 놀이 (몸으로 하는 건 동생 먼저) */
         setPhase('attn')
         const pool = kid() === 'dong' ? ATTN.filter((a) => a.body) : ATTN
@@ -316,7 +320,7 @@ function Talk({ onDone }: { onDone: () => void }) {
       {cheer && <span className={css.cheerHand} aria-hidden="true">👋</span>}
       {/* 마음이 */}
       <Tap className={css.dinoBox} aria-label="마음이" onTap={() => { if (phase === 'rec' || phase === 'attn') poke('tap'); else sfx.pop() }}>
-        <Maeumi pose={pose} level={lvl} className={css.dino + (attn === 'hide' ? ' ' + css.peek : '')} />
+        <Maeumi pose={pose} level={lvl} feel={feel} className={css.dino + (attn === 'hide' ? ' ' + css.peek : '')} />
       </Tap>
       {phase === 'rec' && !strictRec && <div className={css.listenDots} aria-label="마음이가 듣고 있어요"><i /><i /><i /></div>}
       {bubble && phase !== 'mood' && phase !== 'rec' && phase !== 'preview' && <div className={css.bubble}>{bubble}</div>}
@@ -348,6 +352,8 @@ function Talk({ onDone }: { onDone: () => void }) {
     </div>
   )
 }
+/** 고른 마음을 마음이가 따라 함 */
+const FEEL: Partial<Record<MoodId, Rest>> = { happy: 'smile', excited: 'smile', sad: 'cry' }
 const SAD_POSE = (m: MoodId): Pose => (m === 'happy' || m === 'excited' ? 'clap' : 'listen')
 
 /* ---------- 잠자는 화면 ---------- */
@@ -356,7 +362,7 @@ function Sleep({ onCal }: { onCal: () => void }) {
     <div className={css.sleep}>
       <div className={css.stars} aria-hidden="true">{Array.from({ length: 20 }, (_, i) => <i key={i} style={{ left: `${(i * 29) % 100}%`, top: `${(i * 17) % 60}%`, animationDelay: `${-i * 0.3}s` }} />)}</div>
       <span className={css.moon} aria-hidden="true">🌙</span>
-      <Maeumi pose="sleep" className={css.sleepDino} />
+      <Maeumi pose="sleep" tap className={css.sleepDino} />
       <p className={css.sleepText}>잘 자요 · 내일 또 만나요</p>
       <Tap className={css.midBtn} onTap={() => { sfx.pop(); onCal() }}>📅 마음 달력</Tap>
     </div>

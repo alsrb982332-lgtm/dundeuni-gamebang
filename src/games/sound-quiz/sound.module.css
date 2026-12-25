@@ -32,6 +32,10 @@
   font: inherit; color: inherit; transition: transform .15s, opacity .3s;
 }
 .opt:disabled { opacity: 1 }
+/* 15차: 움직이는 공룡 */
+.dinoAct { width: 100%; height: clamp(90px, 15vw, 150px) }
+.seqDot .dinoAct { height: 66px }
+.metOne .dinoAct { width: 120px; height: 90px }
 .emoji { font-size: clamp(84px, 14vw, 120px); line-height: 1.1 }
 .monPic { width: clamp(110px, 17vw, 150px); height: clamp(110px, 17vw, 150px); display: block }
 .monPic svg { width: 100%; height: 100%; display: block }

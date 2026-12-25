@@ -4,6 +4,7 @@ import { Tap } from '../shared/Tap'
 import { Friend, PALETTE } from '../shared/art/Art'
 import type { Kind } from '../shared/art/svg'
 import { DEFAULT_NAMES, settingsStore, useSettings, type ColorKey, type Role } from '../shared/settings'
+import { ROOM } from '../shared/room'
 import { stickerStore } from '../shared/useStickers'
 import { profileStore } from '../shared/useProfile'
 import { enVoices, hasKoreanVoice, koVoices, sayRecorded, sayText } from '../shared/useVoice'
@@ -161,6 +162,10 @@ function Settings() {
                 )
               })}
             </Row>
+            {ROOM === 'hyeong' && <Row title="🦖 캐릭터 움직임">
+              <Seg value={s.motion ?? 'many'} options={[['many', '많이'], ['some', '조금'], ['off', '끄기']]} onChange={(v) => set({ motion: v })} />
+              <p className="note">「조금」은 눈 깜빡임과 말하는 입만 움직여요. 태블릿의 「동작 줄이기」가 켜져 있으면 저절로 「조금」이에요. 캐릭터를 눌렀을 때 반응은 한 화면에서 두 번까지만 해요.</p>
+            </Row>}
             <Row title="🎨 든든이 그림체">
               <Seg value={s.dunArt ?? 'jelly'} options={[['jelly', '말랑 젤리'], ['book', '동화책 수채'], ['toy', '통통 장난감'], ['old', '예전 그림']]} onChange={(v) => set({ dunArt: v })} />
               <p className="note">세 가지를 한눈에 비교하려면 <a href={import.meta.env.BASE_URL + 'art-preview.html'} target="_blank" rel="noreferrer">그림체 시안 보기</a>. 아이들이 좋아하는 쪽으로 골라 주세요.</p>

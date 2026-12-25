@@ -17,14 +17,20 @@ const now = () => (typeof performance !== 'undefined' ? performance.now() : Date
 /* ---------- 누른 때 ---------- */
 let lastPointer = -1e9
 const pointerHooks = new Set<() => void>()
-export function notePointer() {
-  lastPointer = now()
+export function notePointer(press = true) {
+  if (press) lastPointer = now()
   for (const f of [...pointerHooks]) f()
 }
 /** 손가락을 댈 때마다 (자동재생이 막혔던 말 다시 틀기 등) */
 export const onPointer = (f: () => void) => { pointerHooks.add(f); return () => pointerHooks.delete(f) }
 /** 방금 누른 것 때문에 나온 소리인가 */
 export const fromPress = () => now() - lastPointer < AUDIO.PRESS_WINDOW_MS
+
+/* 15차 C-4: 누르는 캐릭터(배우)를 누른 것은 「답·듣기를 누른 것」이 아님 → 읽던 문제 말을 끊지 않음 (버튼 안의 배우는 버튼을 누른 것) */
+export function isActorTap(target: EventTarget | null) {
+  const el = (target as Element | null)?.closest?.('[data-actor-tap]')
+  return !!el && !el.closest('button,[role=button],a,[onclick],.card')
+}
 
 /* ---------- 목소리 상태 ---------- */
 let voiceOn = false
@@ -37,6 +43,15 @@ export function setVoiceActive(on: boolean) {
   voiceOn = on
   for (const f of [...voiceHooks]) f(on)
   if (!on && afterVoice) { const f = afterVoice; afterVoice = null; setTimeout(f, AUDIO.GAP_MS) }
+}
+/* 15차 C-4: 스피커에서 실제로 말이 나오기 시작·끝난 때 (입 모양 맞추기) */
+const playHooks = new Set<(on: boolean) => void>()
+export const onVoicePlay = (f: (on: boolean) => void) => { playHooks.add(f); return () => playHooks.delete(f) }
+let playTimer: ReturnType<typeof setTimeout> | undefined
+export function voicePlay(on: boolean, lag = 0) {
+  clearTimeout(playTimer)
+  if (lag > 0) { playTimer = setTimeout(() => voicePlay(on), lag); return }
+  for (const f of [...playHooks]) f(on)
 }
 /** 목소리가 끝나면 할 일 (마지막 1개만) — 정답음처럼 목소리 뒤에 순서대로 울릴 소리 */
 export function whenVoiceEnds(f: () => void) {
@@ -92,8 +107,9 @@ export function installTapGuard(doc: Document) {
   const w = doc.defaultView as (Window & { __ddTapGuard?: boolean }) | null
   if (!w || w.__ddTapGuard) return
   w.__ddTapGuard = true
-  doc.addEventListener('pointerdown', (e) => { lastTarget = e.target as Element | null; notePointer() }, true)
+  doc.addEventListener('pointerdown', (e) => { lastTarget = e.target as Element | null; notePointer(!isActorTap(e.target)) }, true)
   doc.addEventListener('click', (e) => {
+    if (isActorTap(e.target)) return
     notePointer()
     const el = (e.target as Element | null)?.closest?.('button,[role=button],a,[onclick],.tile,.card') ?? e.target
     if (el && tooSoon(el as object)) { e.stopImmediatePropagation(); e.preventDefault() }

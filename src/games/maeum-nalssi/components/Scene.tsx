@@ -1,6 +1,11 @@
 import { cx } from '../cx'
 import type { CSSProperties } from 'react'
-import { Dundun, Friend, Glyph, KIND_COLORS, PALETTE, WeatherIcon, type Kind, type Mood, type Weather } from '../../../shared/art/Art'
+import { LiveDundun as Dundun, LiveFriend as Friend } from '../../../shared/actor/Live'
+import { Actor } from '../../../shared/actor/Actor'
+import type { Rest } from '../../../shared/actor/engine'
+import { useClay } from '../../../shared/art/clay'
+import { isActorTap } from '../../../shared/audioBus'
+import { Glyph, KIND_COLORS, PALETTE, WeatherIcon, type Kind, type Mood, type Weather } from '../../../shared/art/Art'
 import type { Situation } from '../data/emotions'
 import { settingsStore } from '../../../shared/settings'
 import { isAdult } from '../../../shared/art/svg'
@@ -26,11 +31,14 @@ type Props = {
   fx?: Weather | null // 맞혔을 때 장면 전체에 나오는 날씨 효과
 }
 
+/* 15차 E (형 방): 왼쪽 아래 친구 = 마음이 — 고른 마음(배지 날씨)을 표정으로 따라 하고, 마음을 알아준 뒤(cheer) 웃음 */
+const FEEL: Partial<Record<Weather, Rest>> = { sun: 'smile', rain: 'cry', cloud: 'cry', fog: 'surprise', rainbow: 'surprise' }
+
 export function Scene({ sit, friendMood, badge, dundunMood, nope, cheer, onTap, fx }: Props) {
   const ch = resolveChar(sit.friend)
   const adult = isAdult(ch.kind)
   return (
-    <div className={cx('scene bg-' + (sit.bg || 'room'))} onPointerUp={onTap} role="img" aria-label={sit.story}>
+    <div className={cx('scene bg-' + (sit.bg || 'room'))} onPointerUp={(e) => { if (!isActorTap(e.target)) onTap?.() }} role="img" aria-label={sit.story}>
       <div className={cx('ground')} />
       {(sit.others || []).map((o, i) => {
         const oc = resolveChar(o.kind)
@@ -59,7 +67,9 @@ export function Scene({ sit, friendMood, badge, dundunMood, nope, cheer, onTap, 
       ))}
       {fx && <WeatherFx key={fx} w={fx} />}
       <div className={cx('dun' + (cheer ? ' cheer' : ''))}>
-        <Dundun mood={dundunMood} />
+        {useClay()
+          ? <Actor who="maeumi" rest={!cheer && badge && badge !== 'q' ? FEEL[badge] ?? 'basic' : 'basic'} play={cheer ? 'laugh' : badge === 'thunder' ? 'no' : undefined} playKey={String(cheer) + badge} className="dd-act" />
+          : <Dundun mood={dundunMood} />}
       </div>
     </div>
   )

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react'
 import type { GameProps } from '../registry'
 import { Tap } from '../../shared/Tap'
+import { TitleFriend, WaitDun } from '../../shared/actor/Live'
 import { registerLines, goThenSay, say, stopVoice } from '../../shared/useVoice'
 import { sfx } from '../../shared/sfx'
 import { useAlive } from '../../shared/useAlive'
@@ -58,7 +59,7 @@ export default function NumThink({ openGuest }: GameProps) {
     return (
       <div className={css.room}>
         <Tap className={css.homeBtn} aria-label="놀이터로" onTap={() => { stopVoice(); setCur(null) }}>🎪</Tap>
-        <Suspense fallback={null}><C /></Suspense>
+        <Suspense fallback={<WaitDun />}><C /></Suspense>
       </div>
     )
   }
@@ -87,7 +88,7 @@ export default function NumThink({ openGuest }: GameProps) {
   )
   return (
     <div className={css.room}>
-      <h1 className={css.title}>수·생각 놀이터</h1>
+      <h1 className={css.title}><TitleFriend />수·생각 놀이터</h1>
       <main className={css.secs}>{mathDay() ? [secNum, secThink] : [secThink, secNum]}</main>
     </div>
   )

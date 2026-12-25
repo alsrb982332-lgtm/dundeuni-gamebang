@@ -738,6 +738,18 @@ body > .fos{z-index:50}
   .all-tiles .tile{padding:12px 8px 12px}
   .all-tiles .tile .ti{height:clamp(56px,13vh,110px);font-size:clamp(44px,10vh,84px)}
 }
+/* 15차: 움직이는 캐릭터 자리 */
+.act-in{display:block;position:relative;width:100%;height:100%;flex:0 0 auto}
+.rs-friend.down>.act-in{transform:rotate(-7deg)}
+.rs-friend>.act-in{transition:transform .5s ease}
+.momact{transform:scaleX(-1)}
+.wake .act-in{pointer-events:auto}
+.dexpic{position:relative}
+.dx-in{aspect-ratio:5/4;height:auto}
+.dexpic .dx-dun{position:absolute;right:-104px;bottom:0;width:96px;height:112px}
+.cele-dun{position:absolute;left:2%;bottom:0;width:110px;height:130px;z-index:3}
+.food-fly{position:fixed;z-index:60;pointer-events:none;display:block;text-align:center;font-size:64px;line-height:1}
+.food-fly svg,.food-fly img{width:100%;height:auto}
 </style>
 </head>
 <body>
@@ -2249,6 +2261,31 @@ function art(key,mode,c,attrs){
   DRAW._set(palette(d?d.pal:(PAL[key]||PAL.dundun),mode,c));
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" '+(attrs||'')+' aria-hidden="true">'+DRAW[t](opt)+'</svg>';
 }
+/* ================= 15차: 움직이는 캐릭터 (형 방만) =================
+   게임방의 배우(window.parent.ddActor)를 빌려 씀. 그림이 없는 친구·동생 방·혼자 연 때는 null → 예전 그림 그대로 */
+const PW=(()=>{try{return ART_ONLY&&window.parent.ddActor?window.parent:null;}catch(e){return null;}})();
+const quietAct=()=>SET.muted;
+function act(el,key,o){
+  if(!PW||!el) return null;
+  const d=DX[key],who=d?(IMG[d.no]?'dino:'+d.no:null):/^(dundun|explorer|prof)$/.test(key)?'dundun':null;
+  if(!who) return null;
+  try{return PW.ddActor(el,who,Object.assign({silent:quietAct()},o||{}));}catch(e){return null;}
+}
+/* 그림(svg) 자리를 배우로 바꿔 끼우기 */
+function actFor(svg,key,o){
+  if(!PW||!svg) return null;
+  const r=svg.getBoundingClientRect(),sp=document.createElement('span');sp.className='act-in';
+  sp.style.width=Math.round(svg.clientWidth||r.width)+'px';sp.style.height=Math.round(svg.clientHeight||r.height)+'px';
+  const a=act(sp,key,o);if(a)svg.replaceWith(sp);return a;
+}
+/* 맞힌 카드의 공룡: 사냥꾼은 포효, 나머지는 까르르 + 그 공룡 소리 (안내 목소리보다 먼저, 짧게) */
+function cheerAct(a){
+  if(!a) return Promise.resolve();
+  a.play(a.kind==='meat'?'roar':'laugh');
+  return quietAct()?Promise.resolve():Promise.race([a.roar(false),new Promise(r=>setTimeout(r,1300))]);
+}
+let actSeq=0;
+const actScreen=n=>{if(PW)try{PW.ddActorScreen(n);}catch(e){}};
 /* 화석 놀이용 이미지 주소 + 필터 */
 function dinoSrc(key,mode,c){
   const d=DX[key];
@@ -2885,6 +2922,7 @@ const setKC=c=>document.documentElement.style.setProperty('--kc',c);
 const RENDER={};
 function go(screen,arg){
   resetScreen();
+  actScreen(screen+':'+(arg==null?'':arg)+':'+(screen==='game'&&arg==='dig'&&digCont?actSeq:++actSeq)); /* 15차 D: 놀이 한 판 = 한 화면 */
   $('#cele').hidden=true;
   cur={screen,arg};
   view.innerHTML='';
@@ -2907,10 +2945,13 @@ function screenEl(cls){const s=document.createElement('div');s.className='screen
 const h=(html)=>{const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstElementChild;};
 
 /* 든든 공룡 친구 말풍선 */
+let BUD=null;
+const budAct=()=>BUD||(BUD=act($('#buddy'),'dundun',{tap:true,noShadow:true}));
 let bubT=null;
 function buddy(msg,anim){
   const b=$('#buddy'),bb=$('#bubble');
-  if(anim){b.classList.remove('jump','lean');void b.offsetWidth;b.classList.add(anim);}
+  if(anim&&budAct()) BUD.play(anim==='lean'?'tilt':'clap');
+  else if(anim){b.classList.remove('jump','lean');void b.offsetWidth;b.classList.add(anim);}
   if(msg){bb.textContent=msg;bb.classList.add('show');clearTimeout(bubT);bubT=setTimeout(()=>bb.classList.remove('show'),2300);}
 }
 const CHEER=['최고야!','해냈다!','짝짝짝!','멋져!','우와!'];
@@ -2938,6 +2979,7 @@ function confetti(){
 function celebrate(o){
   const c=$('#cele');
   $('#celePic').innerHTML='<div class="rays"></div>'+(o.pic||'<span class="em">🎉</span>');
+  if(PW){const cd=h('<span class="act-in cele-dun"></span>');$('#celePic').appendChild(cd);const ca=act(cd,'dundun',{tap:true});if(ca)later(()=>ca.play('cheer'),(o.delay==null?500:o.delay)+500);else cd.remove();}
   $('#celeStars').textContent='⭐'.repeat(o.stars==null?1:o.stars);
   $('#celeTitle').textContent=o.title||pickOne(PRAISE);
   $('#celeSub').textContent=o.sub||'';
@@ -2977,6 +3019,8 @@ RENDER.hub=()=>{
   const m=h('<button class="tile"><span class="ti">🏛️</span><span class="tn">나의 박물관</span><span class="tl">깨운 공룡 '+Object.keys(S.woke).length+'마리</span></button>');
   m.addEventListener('click',()=>openDex('woke'));t.appendChild(m);
   s.appendChild(t);
+  /* 15차: 깜짝 손님 — 1분에 한 번쯤 지도 뒤로 지나감 */
+  if(PW&&PW.ddGuest){const gt=setInterval(()=>{if(cur.screen==='hub'&&$('#dex').hidden&&$('#settings').hidden&&$('#cele').hidden)PW.ddGuest(s,{top:'0px',h:90});},60000);cleanups.push(()=>clearInterval(gt));}
 };
 RENDER.zone=(zk)=>{
   const s=screenEl();
@@ -3093,7 +3137,7 @@ function rescueRound(s,list,who){
     '<div class="rs-friend" id="rsFriend"></div><div class="rs-bubble" id="rsBubble"></div><div class="rs-fx" id="rsFx"></div><div class="rs-gauge" id="rsGauge" hidden><i></i></div><div class="rs-next" id="rsNext"></div></div>'+
     '<div class="rs-tools" id="rsTools"></div><div class="dots-prog" id="rsDots"></div>';
   const stage=$('#rsStage'),fr=$('#rsFriend'),world=$('#rsWorld'),tools=$('#rsTools'),bub=$('#rsBubble'),fx=$('#rsFx'),gauge=$('#rsGauge');
-  let i=-1,F,D,need,step,sel,wrong,tried,busy,phase,prog,lastXY=null;
+  let i=-1,F,D,need,step,sel,wrong,tried,busy,phase,prog,lastXY=null,A=null;stage.setAttribute('data-stage','');
   const nm=()=>F.name||(D&&D.name)||'친구';
   const friendArt=sleepy=>{if(F.art==='whale')return whaleSVG(sleepy);SLEEPY=!!sleepy;const a=art(D.id);SLEEPY=false;return a;};
   const setGray=v=>fr.style.setProperty('--sat',v);
@@ -3111,6 +3155,9 @@ function rescueRound(s,list,who){
     world.className='rs-world';world.innerHTML='<div class="w dead">'+worldSVG(F.world,'d'+u)+'</div><div class="w alive">'+worldSVG(F.world,'a'+u)+'</div>';
     fr.className='rs-friend down'+(F.art==='whale'?' whale':'');setGray(.92);
     fr.innerHTML=friendArt(true)+(F.action==='free'?'<div class="net">'+NET_SVG+'</div>':'');
+    /* 15차: 처음 한 번 1.3초 울고, 도와주면 「이제 괜찮아!」 */
+    A=null;{const sv=fr.querySelector(':scope>svg'),sp=PW&&D&&h('<span class="act-in"></span>');if(sp&&(A=act(sp,D.id,{rest:'cry'})))sv.replaceWith(sp);}
+    if(A)later(()=>A&&A.play('cry'),350);
     $('#rsNext').innerHTML='';gauge.hidden=true;
     drawBubble();drawTools();
     $('#rsDots').innerHTML=dotsHTML(friends.length,i);
@@ -3142,7 +3189,7 @@ function rescueRound(s,list,who){
     if(need[step].indexOf(t)<0){
       if(!tried){firstTry[i]=false;tried=true;}
       wrong++;tone(392,.22,'sine',.06);tone(349,.26,'sine',.05,.16);
-      fr.classList.remove('nope');void fr.offsetWidth;fr.classList.add('nope');
+      if(A)A.play('no');else{fr.classList.remove('nope');void fr.offsetWidth;fr.classList.add('nope');}
       if(btn){btn.classList.remove('back');void btn.offsetWidth;btn.classList.add('back');}
       buddy('다시 볼까?','lean');say2(F.hint);
       if(RL.needHint(wrong)) hintTool();
@@ -3198,11 +3245,14 @@ function rescueRound(s,list,who){
   ['pointerup','pointercancel'].forEach(t=>fr.addEventListener(t,()=>{lastXY=null;}));
   async function revive(){
     busy=true;gauge.hidden=true;bub.hidden=true;tools.classList.add('done');
+    if(A){await wait(500);fr.classList.remove('down');setGray(0);A.rest('basic');A.play('laugh');if(!quietAct())await A.line('better');}
+    else{
     fr.classList.remove('nope','wiggle');fr.classList.add('wake');tone(330,.2,'sine',.08);
     await wait(900);
     fr.classList.remove('wake');fr.classList.add('roll');tone(440,.25,'sine',.08,0);tone(660,.3,'sine',.08,.2);
     await wait(800);
     fr.classList.remove('down','roll');setGray(0);fr.innerHTML=friendArt(false);fr.classList.add('happy');
+    }
     tone(523,.2,'sine',.1);tone(784,.3,'sine',.1,.12);buddy('벌떡!','jump');
     if(D){const hp=rget('helped',{});hp[D.id]=(hp[D.id]||0)+1;rset('helped',hp);}
     await say('벌떡! '+jo(nm(),'이','가')+' 일어났어! '+fill(F.thanks));
@@ -3222,6 +3272,7 @@ function rescueRound(s,list,who){
   stage.addEventListener('click',e=>{
     if(!stage.classList.contains('free')) return;
     const t=e.target.closest('.tp,.rs-friend');if(!t) return;
+    if(A&&t===fr){A.tap();return;} /* 15차 D: 두 번까지 */
     t.classList.remove('boing');void t.getBoundingClientRect();t.classList.add('boing');
     tone(660+Math.random()*400,.12,'sine',.07);
   });
@@ -3255,6 +3306,7 @@ let cryTold=false;
 const ddCryOk=()=>{try{return window.parent!==window&&!!window.parent.ddCry;}catch(e){return false;}};
 function openDex(filter){
   closeAll();
+  const dexScr='dex:'+(++actSeq); /* 15차 D: 도감을 다시 열면 새로 셈 */
   const body=$('#dexBody');
   const got=d=>filter==='woke'?S.woke[d.id]:seen(d.id);
   const list=()=>{
@@ -3283,13 +3335,17 @@ function openDex(filter){
       (d.note?'<p class="note">※ '+d.note+'</p>':'')+
       (S.home[d.id]?'<div class="fam-photo">'+art(d.id,'color',null,'style="width:120px;transform:scaleX(-1)"')+art(d.id,'color',null,'style="width:64px"')+'<span>💛</span></div><p class="note">가족 사진: 엄마랑 다시 만났어요!</p>':'')+
       '<div class="bye-actions">'+(ddCryOk()?'<button class="wide" id="dxCry">🦖 울음소리</button>':'')+'<button class="wide go" id="dxSay">🔈 소개 듣기</button><button class="wide" id="dxBack">◀ 목록</button></div></div>';
+    /* 15차: 큰 그림을 누르면 그 공룡이 두 번까지 반응, 소개를 읽을 때는 옆의 든든이가 말함 */
+    const DA=(()=>{const p=body.querySelector('.dexpic');if(!PW)return null;const keep=p.innerHTML,sp=h('<span class="act-in dx-in"></span>');p.innerHTML='';p.appendChild(sp);const a=act(sp,d.id,{tap:true,mouth:false,screen:dexScr});if(!a){p.innerHTML=keep;return null;}
+      p.setAttribute('data-stage','');const dd=h('<span class="act-in dx-dun"></span>');p.appendChild(dd);act(dd,'dundun',{tap:true,screen:dexScr});
+      p.insertAdjacentHTML('afterend','<p class="note">진짜 공룡 소리는 아무도 몰라요. 과학자들이 상상한 소리예요.</p>');return a;})();
     /* 14차 D: 형 방은 한 조각씩 (4초 이하) — 누를 때마다 다음 조각: 이름 → 시대 → 몸길이 → 특징 문장들 */
     const pieces=ART_ONLY?[d.name+'!',d.period+'에 살았어요.',sayLen(d)+'.',...String(d.feat||'').match(/[^.!?]+[.!?]*/g)||[]].map(s=>s.trim()).filter(Boolean):null;let pi=0;
     const talk=()=>{if(pieces){say(pieces[pi%pieces.length]);pi++;return;}say(d.name+'. '+d.period+'에 살았어요. '+sayLen(d)+', '+humanRatio(d)+'. '+(d.feat||''));};
     $('#dxSay').addEventListener('click',talk);
     /* 16차: 울음소리 (몸 모양마다 상상한 소리 — 게임방 window.parent.ddCry). 처음 한 번은 「아무도 몰라요」 알려 줌 */
-    const roar=async()=>{stopVoice();try{await window.parent.ddCry(d.tpl);}catch(e){} if(!cryTold){cryTold=true;say('진짜 공룡 소리는 아무도 몰라요. 과학자들이 상상한 소리예요!');}};
-    if($('#dxCry')){$('#dxCry').addEventListener('click',roar);body.querySelector('.dexpic').addEventListener('click',roar);}
+    const roar=async()=>{stopVoice();try{if(DA)await DA.big();else await window.parent.ddCry(d.tpl);}catch(e){} if(!cryTold){cryTold=true;say('진짜 공룡 소리는 아무도 몰라요. 과학자들이 상상한 소리예요!');}};
+    if($('#dxCry')){$('#dxCry').addEventListener('click',roar);if(!DA)body.querySelector('.dexpic').addEventListener('click',roar);}
     $('#dxBack').addEventListener('click',list);
     talk();
   };
@@ -3398,7 +3454,7 @@ $('#byeBtn').addEventListener('click',()=>{
 $('#byeBack').addEventListener('click',()=>{$('#bye').hidden=true;});
 $('#byeHome').addEventListener('click',()=>{store.set(UKEY,usage);if(window.parent!==window){$('#bye').hidden=true;go('hub');}else showStart();});
 $('#backBtn').addEventListener('click',()=>{stopVoice();back();});
-$('#buddy').addEventListener('click',()=>{buddy(pickOne(['안녕! 나는 든든 공룡이야','같이 놀자!','힘내!','공룡 최고!']),'jump');pop();});
+$('#buddy').addEventListener('click',()=>{if(BUD)return;buddy(pickOne(['안녕! 나는 든든 공룡이야','같이 놀자!','힘내!','공룡 최고!']),'jump');pop();});
 
 /* ---------- 시작 화면 ---------- */
 function renderStart(){
@@ -3419,9 +3475,10 @@ function showStart(){
   for(let k=0;k<16;k++) s+='<span style="left:'+rnd(0,95)+'%;top:'+rnd(0,92)+'%;--fs:'+rnd(26,54)+'px;--dur:'+rnd(3,6)+'s;--dl:-'+rnd(0,5)+'s;--rot:'+rnd(-20,20)+'deg">'+em[k%em.length]+'</span>';
   $('#deco').innerHTML=s;
   $('#hero').innerHTML=art('dundun')+'<span class="egg-l">🥚</span><span class="egg-r">🦴</span>';
-  $('#buddy').innerHTML=art('dundun');
+  if(!budAct()) $('#buddy').innerHTML=art('dundun');
+  {const hs=$('#hero svg'),sp=PW&&document.createElement('span');if(sp&&hs){sp.className='act-in hero-in';if(act(sp,'dundun',{tap:true}))hs.replaceWith(sp);}}
 })();
-$('#hero').addEventListener('click',()=>{say('안녕! 나는 든든 공룡이야. 같이 공룡나라에 가자!');pop();});
+$('#hero').addEventListener('click',()=>{if($('#hero .hero-in'))return;say('안녕! 나는 든든 공룡이야. 같이 공룡나라에 가자!');pop();});
 $('#goBtn').addEventListener('click',()=>{
   $('#start').hidden=true;$('#starCount').textContent=S.stars;
   go('hub');
@@ -3478,15 +3535,28 @@ RENDER.food=()=>{
     '<div class="food-bins">'+bins.map(k=>'<button class="fbox '+FOODBIN[k].cls+'" data-f="'+k+'"><span class="fi">'+FOODBIN[k].i+'</span><span class="fl">'+FOODBIN[k].l+'</span><div class="bin"></div></button>').join('')+'</div>'+
     '<div class="dots-prog" id="fDots"></div>';
   const curEl=$('#fCur'),boxes=$$('.fbox');
-  let i=0,tried=false,busy=false;
+  let i=0,tried=false,busy=false,A=null;
+  if(PW)curEl.setAttribute('data-actor-tap','');
   const q=()=>bins.map(k=>FOODBIN[k].l).join(', ')+' 중에 어디로 갈까?';
   const show=()=>{
     const d=list[i];tried=false;busy=false;
-    curEl.innerHTML=art(d.id);curEl.classList.remove('in');void curEl.offsetWidth;curEl.classList.add('in');
+    A=null;if(PW){curEl.innerHTML='<span class="act-in"></span>';A=act(curEl.firstChild,d.id);}
+    if(!A)curEl.innerHTML=art(d.id);curEl.classList.remove('in');void curEl.offsetWidth;curEl.classList.add('in');
     $('#fInfo').innerHTML=infoCard(d,{compact:true,noFeat:true,noDiet:true});
     $('#fDots').innerHTML=dotsHTML(list.length,i);
     meet([d]);
-    say(ART_ONLY?d.name+'! 무엇을 먹을까?':introSpeech(d)+'. 무엇을 먹을까?'); /* 14차 D: 형 방은 짧게 (몸길이는 도감에서) */
+    if(A&&!quietAct()){const a=A;a.play('call');a.line('hungry').then(()=>{if(A===a&&!busy&&!tried)say(d.name+'! 무엇을 먹을까?');});}
+    else say(ART_ONLY?d.name+'! 무엇을 먹을까?':introSpeech(d)+'. 무엇을 먹을까?'); /* 14차 D: 형 방은 짧게 (몸길이는 도감에서) */
+  };
+  /* 15차: 먹이가 입으로 날아가고 → 냠냠 → 활짝 */
+  const feed=async(a,box)=>{
+    const z=curEl.getBoundingClientRect(),b=box.querySelector('.fi').getBoundingClientRect(),e=box.querySelector('.fi').cloneNode(true);
+    e.className='food-fly';e.style.left=b.left+'px';e.style.top=b.top+'px';e.style.width=b.width+'px';document.body.appendChild(e);
+    const X=z.left+z.width*.36-b.left-b.width/2,Y=z.top+z.height*.42-b.top-b.height/2;
+    if(e.animate)e.animate([{transform:'none'},{transform:'translate('+X*.5+'px,'+(Y*.5-60)+'px) scale(.9)',offset:.5},{transform:'translate('+X+'px,'+Y+'px) scale(.35)'}],{duration:480,easing:'ease-in-out',fill:'forwards'});
+    await new Promise(r=>setTimeout(r,480));e.remove();
+    const p=a.play('eat');if(!quietAct())await a.say('냠냠, 맛있어!','nyam');await Promise.race([p,new Promise(r=>setTimeout(r,900))]);
+    a.play('smile');
   };
   const choose=(f,box)=>{
     const d=list[i];if(busy||!d) return;
@@ -3494,9 +3564,10 @@ RENDER.food=()=>{
       if(!tried) mark('food',true);
       busy=true;ding();buddy(pickOne(CHEER),'jump');
       box.querySelector('.bin').insertAdjacentHTML('beforeend',art(d.id,ART_ONLY?'happy':'color')); /* 14차 F-6: 맞히면 웃는 얼굴 */
-      curEl.innerHTML='';
+      const a=A,g=gen;
+      if(!a)curEl.innerHTML='';
       $('#fInfo').innerHTML=infoCard(d,{compact:true});
-      after(say(ART_ONLY?'맞았어! '+FOODBIN[f].say+' 먹어.':'맞아! '+jo(d.name,'은','는')+' '+FOODBIN[f].say+' 먹어요. '+(d.feat||'')),700,()=>{
+      after((a?feed(a,box):Promise.resolve()).then(()=>g!==gen?new Promise(()=>{}):say(ART_ONLY?'맞았어! '+FOODBIN[f].say+' 먹어.':'맞아! '+jo(d.name,'은','는')+' '+FOODBIN[f].say+' 먹어요. '+(d.feat||''))),a?300:700,()=>{
         i++;
         if(i>=list.length){
           $('#fDots').innerHTML=dotsHTML(list.length,i);
@@ -3507,7 +3578,8 @@ RENDER.food=()=>{
     }else{
       if(!tried){mark('food',false);tried=true;}
       boop();shake(box);buddy('다시 볼까?','lean');
-      sayV('retry',d.diet==='meat'?'다시 볼까? 뾰족한 이빨이 있는 사냥꾼이야.':d.diet==='fish'?'다시 볼까? 이 친구는 물고기를 잡아먹었대.':'다시 볼까? 이 공룡은 풀이나 나뭇잎을 좋아했대.');
+      const tip=()=>sayV('retry',d.diet==='meat'?'다시 볼까? 뾰족한 이빨이 있는 사냥꾼이야.':d.diet==='fish'?'다시 볼까? 이 친구는 물고기를 잡아먹었대.':'다시 볼까? 이 공룡은 풀이나 나뭇잎을 좋아했대.');
+      if(A&&!quietAct()){const a=A,n=(a.no=(a.no||0)+1);a.play('no');a.line('notThis').then(()=>{if(A===a&&!busy&&a.no===n)tip();});}else tip();
     }
   };
   boxes.forEach(b=>b.addEventListener('click',()=>choose(b.dataset.f,b)));
@@ -3515,7 +3587,7 @@ RENDER.food=()=>{
     can:()=>!busy,
     onMove:(dx,dy,e)=>{curEl.style.transform='translate('+dx+'px,'+dy+'px) scale(.75)';const t=hitAt(e.clientX,e.clientY,boxes);boxes.forEach(b=>b.classList.toggle('hot',b===t));},
     onDrop:(dx,dy,e)=>{curEl.style.transform='';boxes.forEach(b=>b.classList.remove('hot'));const t=hitAt(e.clientX,e.clientY,boxes);if(t)choose(t.dataset.f,t);},
-    onTap:()=>{if(list[i])say(ART_ONLY?list[i].name+'! 무엇을 먹을까?':introSpeech(list[i]));}
+    onTap:()=>{if(A){A.tap();return;}if(list[i])say(ART_ONLY?list[i].name+'! 무엇을 먹을까?':introSpeech(list[i]));}
   });
   $('#fAsk').addEventListener('click',()=>{if(list[i])say(list[i].name+'! '+q());});
   show();
@@ -3552,7 +3624,12 @@ RENDER.size=()=>{
         if(d===order[k]){
           if(!tried) mark('size',true);
           tried=false;ding();
-          const slot=$$('#zLine .slot')[k];slot.innerHTML=svgFor(d)+lab(d);slot.classList.remove('next');
+          const slot=$$('#zLine .slot')[k],from=PW&&b.querySelector('svg').getBoundingClientRect();slot.innerHTML=svgFor(d)+lab(d);slot.classList.remove('next');
+          /* 15차: 고른 공룡이 자기 자리까지 걸어감 */
+          {const sv=slot.querySelector('svg'),za=actFor(sv,d.id);
+           if(za){const el=slot.querySelector('.act-in'),to=el.getBoundingClientRect();za.play('walk');
+            if(el.animate)el.animate([{transform:'translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px)'},{transform:'none'}],{duration:750,easing:'ease-in-out'});
+            if(k+1>=order.length)later(()=>za.play('laugh'),900);}}
           b.remove();k++;
           if(k<order.length){$$('#zLine .slot')[k].classList.add('next');say(d.name+', '+sayLen(d));}
           else{
@@ -3622,7 +3699,7 @@ RENDER.foot=()=>{
           busy=true;if(!tried)mark('foot',true);
           b.classList.add('right');ding();meet([d]);buddy(pickOne(CHEER),'jump');
           q++;$('#ftDots').innerHTML=dotsHTML(ROUNDS,q);
-          after(say('맞아! '+d.name+' 발자국이야. '+FOOTW[d.foot.t]+'.'),500,()=>{
+          after(cheerAct(actFor(b.querySelector('svg'),d.id)).then(()=>say('맞아! '+d.name+' 발자국이야. '+FOOTW[d.foot.t]+'.')),500,()=>{
             if(q>=ROUNDS) winRound('foot',{pic:'<span class="em">🐾</span>',title:'발자국 탐정 성공!',sub:'발자국 주인을 '+ROUNDS+'번 찾았어요.'});else next();
           });
         }else{
@@ -3702,7 +3779,7 @@ RENDER.spot=()=>{
         if(d===ans){
           busy=true;if(!tried)mark('spot',true);b.classList.add('right');ding();buddy(pickOne(CHEER),'jump');
           q++;$('#spDots').innerHTML=dotsHTML(ROUNDS,q);
-          after(say('맞아! '+jo(d.name,'은','는')+' '+jo(Q.q,'이야','야')+'.'),500,()=>{
+          after(cheerAct(actFor(b.querySelector('svg'),d.id)).then(()=>say('맞아! '+jo(d.name,'은','는')+' '+jo(Q.q,'이야','야')+'.')),500,()=>{
             if(q>=ROUNDS) winRound('spot',{pic:art('explorer'),title:'명탐정 탄생!',sub:'특징을 보고 공룡을 '+ROUNDS+'번 찾았어요.'});else next();
           });
         }else{
@@ -3720,14 +3797,15 @@ RENDER.spot=()=>{
     cur={say:d.name+'. '+it.q};
     $('#spKw').innerHTML='<span class="ki">🤔</span><span class="kt">왜 그럴까?</span>';
     const g=$('#spG');g.innerHTML='<div class="why-pic">'+art(d.id)+'<p>'+it.q+'</p></div>';
+    const WA=actFor(g.querySelector('.why-pic svg'),d.id,{tap:true});
     shuffle(it.a.map((a,i)=>({a,i}))).forEach(({a,i})=>{
       const [em,tx]=a.split('|');
       const b=h('<button class="choice txt"><span class="em">'+em+'</span>'+tx+'</button>');
       b.addEventListener('click',()=>{
         if(busy) return;
         if(i===0){busy=true;if(!tried)mark('spot',true);b.classList.add('right');ding();q++;$('#spDots').innerHTML=dotsHTML(ROUNDS,q);
-          after(say('맞아! '+it.why),500,()=>{if(q>=ROUNDS)winRound('spot',{pic:art('prof'),title:'생각 탐정 성공!',sub:'공룡의 비밀을 알아냈어요.'});else next();});}
-        else{if(!tried){mark('spot',false);tried=true;}boop();shake(b);sayV('retry','다시 생각해 볼까? '+it.q);}
+          after(cheerAct(WA).then(()=>say('맞아! '+it.why)),500,()=>{if(q>=ROUNDS)winRound('spot',{pic:art('prof'),title:'생각 탐정 성공!',sub:'공룡의 비밀을 알아냈어요.'});else next();});}
+        else{if(!tried){mark('spot',false);tried=true;}boop();shake(b);if(WA)WA.play('tilt');sayV('retry','다시 생각해 볼까? '+it.q);}
       });
       g.appendChild(b);
     });
@@ -4010,15 +4088,18 @@ async function setupDig(d,L,pc){
     P.forEach(p=>{p.el.style.transition='opacity .8s';p.el.style.opacity=0;});
     silh.style.opacity=0;
     const wk=h('<div class="wake"><div class="w-in"><div class="rays"></div>'+art(d.id)+'</div></div>');W.appendChild(wk);
+    /* 15차: 깨어난 공룡이 크게 외치고 (형 방) 인사 */
+    const WK=(()=>{const sv=wk.querySelector('.w-in>svg'),sp=PW&&h('<span class="act-in"></span>');const a=sp&&act(sp,d.id,{tap:true});if(a){sv.replaceWith(sp);W.setAttribute('data-stage','');}return a;})();
+    const hello=()=>WK?new Promise(r=>setTimeout(r,700)).then(()=>cheerAct(WK)):Promise.resolve();
     $('#dgSide').innerHTML=infoCard(d,{compact:innerWidth<innerHeight});
     fanfare();confetti();buddy('깨어났다!','jump');
     digRound++;$('#dgDots').innerHTML=dotsHTML(ROUNDS,digRound);
     const msg='우와! '+jo(d.name,'이','가')+' 깨어났어요! '+(d.feat||'')+(nt?' 새 도구 '+jo(nt.n,'을','를')+' 받았어!':'');
     if(digRound>=ROUNDS){
-      after(say(msg),400,()=>{digRound=0;winRound('dig',{pic:art(d.id),title:'발굴 대장!',sub:'화석 '+ROUNDS+'개를 찾아서 공룡을 깨웠어요. 박물관에 가 볼까요?',delay:0,
+      after(hello().then(()=>say(msg)),400,()=>{digRound=0;winRound('dig',{pic:art(d.id),title:'발굴 대장!',sub:'화석 '+ROUNDS+'개를 찾아서 공룡을 깨웠어요. 박물관에 가 볼까요?',delay:0,
         btns:[{label:'🏛️ 박물관',primary:true,fn:()=>{go('hub');openDex('woke');}},{label:'↺ 또 발굴',fn:()=>go('game','dig')}]});});
     }else{
-      say(msg);
+      const g=gen;hello().then(()=>{if(g===gen)say(msg);});
       const nb=h('<div class="next-dig"><button class="wide go" id="dgNext">다음 화석 ▶ ('+digRound+'/'+ROUNDS+')</button></div>');
       W.appendChild(nb);
       $('#dgNext').addEventListener('click',()=>{digCont=true;go('game','dig');});
@@ -4086,6 +4167,7 @@ RENDER.egg=()=>{
           /* 알이 깨지고 아기 공룡이 나와요 */
           const baby=pickOne(DINOS.filter(x=>!x.notDino&&x.hab==='land'));meet([baby]);
           $('#egQ').outerHTML='<div class="hatch"><div class="hbaby">'+art(baby.id)+'</div>'+eggSVG(e,'class="hbot"','bot')+eggSVG(e,'class="htop"','top')+'</div>';
+          {const sp=PW&&h('<span class="act-in"></span>'),hb=s.querySelector('.hbaby'),ba=sp&&act(sp,baby.id);if(ba){hb.innerHTML='';hb.appendChild(sp);later(()=>ba.play('laugh'),1700);}} /* 15차 */
           later(()=>{tone(1200,.08,'square',.05);tone(1500,.1,'square',.05,.08);},650);
           buddy(pickOne(CHEER),'jump');
           q++;$('#egDots').innerHTML=dotsHTML(ROUNDS,q);
@@ -4377,6 +4459,8 @@ RENDER.pathplay=(id)=>{
   const mom=h('<div class="mom"><span class="house">🏠</span><div class="mombody">'+art(baby.id,'color',null,'class="momsvg"')+'<span class="tear t1">💧</span><span class="tear t2">💧</span></div><span class="cry">아가야~ 어딨니? 😢</span><span class="hearts">💛💛</span></div>');
   const actor=h('<div class="actor"><div class="halo"></div><div class="spr"><div class="bob">'+art(baby.id)+'</div></div><span class="me">아기</span><span class="point" id="pPoint">👆</span></div>');
   B.appendChild(mom);B.appendChild(actor);
+  /* 15차: 엄마는 울다가, 아기를 만나면 활짝 웃음 */
+  const MA=(()=>{const sv=mom.querySelector('.momsvg'),sp=PW&&h('<span class="act-in momact"></span>'),a=sp&&act(sp,baby.id,{rest:'cry',mouth:false});if(a)sv.replaceWith(sp);return a;})();
   const posOf=(x,y)=>'translate('+(x*cs)+'px,'+(y*cs)+'px)';
   function layout(){
     const w=$('#pWrap');if(!w) return;
@@ -4570,7 +4654,7 @@ RENDER.pathplay=(id)=>{
     say(MOVEW[sol[0].m]+' 가 볼까?');
   }
   function win(){
-    won=true;actor.classList.add('happy');mom.classList.add('met');fanfare();
+    won=true;actor.classList.add('happy');mom.classList.add('met');fanfare();if(MA){MA.rest('basic');MA.play('laugh');}
     const prevBest=S.path.clear[id],ncards=prog.length;
     try{if(window.parent!==window&&window.parent.ddLearn)window.parent.ddLearn.record({skill:'think.plan',item:'dino-path-'+id,firstTry:true,game:'dino'});}catch(e){} /* 13차 E */
     S.path.clear[id]=isTrace?1:(prevBest?Math.min(prevBest,ncards):ncards);

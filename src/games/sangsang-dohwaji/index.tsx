@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import type { GameProps } from '../registry'
 import { Tap } from '../../shared/Tap'
+import { useClay } from '../../shared/art/clay'
+import { WaitDun } from '../../shared/actor/Live'
 import { Dundeuni } from '../../shared/Dundeuni'
 import { josa, registerLines, say, stopVoice } from '../../shared/useVoice'
 import { sfx, unlockAudio } from '../../shared/sfx'
@@ -91,7 +93,7 @@ export default function Sangsang({ onExit }: GameProps) {
           onFishing={fishOn ? () => { unlockAudio(); go({ s: 'fishing' }) } : undefined}
           onBye={drawnToday() > 0 ? () => go({ s: 'finish' }) : undefined} />
       )}
-      {screen.s === 'fishing' && <Suspense fallback={null}><Fishing kid={kid} who={who} mode={mode} ctx={{ ...ctx, season: 'summer' }} onExit={() => go({ s: 'start' })} /></Suspense>}
+      {screen.s === 'fishing' && <Suspense fallback={<WaitDun />}><Fishing kid={kid} who={who} mode={mode} ctx={{ ...ctx, season: 'summer' }} onExit={() => go({ s: 'start' })} /></Suspense>}
       {screen.s === 'world' && (
         <div className={css.worldScreen}>
           <WorldPicker value={world} mode={mode} level={level} onPick={setWorld} scene={newScene(world)} ctx={ctx}
@@ -127,6 +129,7 @@ export default function Sangsang({ onExit }: GameProps) {
 function StartScreen({ mode, onDraw, onProjects, onGallery, onFishing, onBye }: { mode: Mode; onDraw: () => void; onProjects: () => void; onGallery: () => void; onFishing?: () => void; onBye?: () => void }) {
   useEffect(() => { const t = setTimeout(() => void say('dh_hello'), 350); return () => clearTimeout(t) }, [])
   const title = '상상도화지'
+  const clay = useClay()
   return (
     <div className={'start ' + css.startScr}>
       <div className="maker">🎨 우리들의 그림판</div>
@@ -140,6 +143,7 @@ function StartScreen({ mode, onDraw, onProjects, onGallery, onFishing, onBye }: 
           <rect x="52" y="112" width="40" height="16" rx="6" fill="#FF8AB8" stroke="#3B3651" strokeWidth="3" /><circle cx="60" cy="132" r="6" fill="#3B3651" /><circle cx="84" cy="132" r="6" fill="#3B3651" />
         </svg>
       </Tap>
+      {clay && <Dundeuni act="point" className={css.easelDun} />}
       <Tap className="big-btn" onTap={onDraw}>🎨 마음대로 그리기</Tap>
       <div className="start-row">
         <Tap className="big-btn soft" onTap={onProjects}>🏗️ 만들기 놀이</Tap>

@@ -1,7 +1,8 @@
 import { cx } from '../cx'
 import { useMemo, type CSSProperties } from 'react'
 import { Tap } from '../../../shared/Tap'
-import { Dundun, StarSticker } from '../../../shared/art/Art'
+import { CharTap, LiveDundun } from '../../../shared/actor/Live'
+import { StarSticker } from '../../../shared/art/Art'
 import { say } from '../../../shared/useVoice'
 import { sfx } from '../../../shared/sfx'
 import { kidConfig } from '../../../shared/kidConfig'
@@ -30,9 +31,9 @@ export function Start({ total, onStart, onStickers, onSettings, onFace, onBreath
       <h1 className={cx('title')} aria-label={TITLE}>
         {[...TITLE].map((ch, k) => (ch === ' ' ? <span key={k} className={cx('sp')} /> : <span key={k} style={{ '--i': i++ } as CSSProperties}>{ch}</span>))}
       </h1>
-      <Tap className={cx('hero')} aria-label="든든이" onTap={() => { sfx.boing(); say('hello') }}>
-        <Dundun mood="happy" wave />
-      </Tap>
+      <CharTap className={cx('hero')} aria-label="든든이" onTap={() => { sfx.boing(); say('hello') }}>
+        <LiveDundun mood="happy" wave />
+      </CharTap>
       <Tap className={cx('big-btn bounce')} onTap={onStart}>▶ 시작</Tap>
       <div className={cx('start-row')}>
         {kidConfig().heart.extras && onFace && <Tap className={cx('big-btn soft')} onTap={() => { sfx.pop(); onFace() }}>😊 표정 놀이</Tap>}

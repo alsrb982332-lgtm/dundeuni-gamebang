@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPE, type ReactNode } from 'react'
 import { Tap } from '../../shared/Tap'
 import { Dundeuni } from '../../shared/Dundeuni'
+import { useClay } from '../../shared/art/clay'
 import { josa, say } from '../../shared/useVoice'
 import { sfx } from '../../shared/sfx'
 import { celebrate } from '../../shared/fx'
@@ -42,6 +43,7 @@ export function PuzzlePlay({ src, rules, both, hintAt, onDone, buttons }: {
   const spots = useMemo(() => trayLayout(pieces, bh, Math.random, rules.near, side), [pieces, bh, rules.near, side])
   const home = (i: number): P => ({ cx: pieces[i].x + pieces[i].w / 2, cy: pieces[i].y + pieces[i].h / 2, s: 1, placed: false })
   const [pos, setPos] = useState<P[]>(() => pieces.map((_, i) => home(i)))
+  const clay = useClay()
   const [phase, setPhase] = useState<'preview' | 'scatter' | 'play' | 'done'>('preview')
   const [drag, setDrag] = useState<number | null>(null)
   const [sel, setSel] = useState<number | null>(null)
@@ -328,7 +330,7 @@ export function PuzzlePlay({ src, rules, both, hintAt, onDone, buttons }: {
       </div>
       <div className={css.playBtns}>
         {phase === 'done' ? (
-          <div className={css.doneBtns + (showBtns ? ' ' + css.show : '')}>{showBtns && buttons}</div>
+          <div className={css.doneBtns + (showBtns ? ' ' + css.show : '')}>{clay && <Dundeuni act="clap" className={css.doneDun} />}{showBtns && buttons}</div>
         ) : (
           <>
             <span />

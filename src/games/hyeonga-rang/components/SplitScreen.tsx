@@ -1,6 +1,7 @@
 import { cx } from '../cx'
 import type { CSSProperties, ReactNode, PointerEvent as RPE } from 'react'
-import { Dundun, Friend, PALETTE } from '../../../shared/art/Art'
+import { PALETTE } from '../../../shared/art/Art'
+import { LiveDundun as Dundun, LiveFriend as Friend } from '../../../shared/actor/Live'
 import type { Role, Settings } from '../progress'
 import type { Press } from '../useMultiTouch'
 
@@ -27,8 +28,8 @@ export function makeCtx(s: Settings, bot: Role | null): PlayCtx {
 }
 
 export function Avatar({ role, ctx, wave, mood = 'happy' }: { role: Role; ctx: PlayCtx; wave?: boolean; mood?: 'happy' | 'joy' | 'neutral' }) {
-  if (ctx.bot === role) return <Dundun mood={mood} wave={wave} className={cx('avatar dun-avatar')} />
-  return <Friend kind={role === 'hyeong' ? ctx.settings.hyeongKind : ctx.settings.dongKind} color={ctx.colors[role]} mood={mood} wave={wave} className={cx('avatar')} />
+  if (ctx.bot === role) return <Dundun mood={mood} wave={wave} onTap="none" className={cx('avatar dun-avatar')} />
+  return <Friend kind={role === 'hyeong' ? ctx.settings.hyeongKind : ctx.settings.dongKind} color={ctx.colors[role]} mood={mood} wave={wave} onTap="none" className={cx('avatar')} />
 }
 
 export type ZoneView = { content?: ReactNode; dim?: boolean; glow?: boolean; wave?: boolean; shake?: boolean; mood?: 'happy' | 'joy' | 'neutral' }

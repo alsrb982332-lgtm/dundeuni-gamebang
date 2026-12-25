@@ -38,3 +38,32 @@ h += '<section><h2>마음 표정<small>마음 날씨·마음일기에서 쓰는 
 for (const [m, n] of MOODS) h += `<figure><svg viewBox="-6 -20 132 166">${friendSVG('bunny', m)}</svg><figcaption>${n}</figcaption></figure>`
 h += '</div></section>'
 app.innerHTML = h
+
+/* 15차 B: 동작 보기 — 캐릭터 35종 × 모든 동작 (누르면 그 동작 한 번) */
+import { ActorCore } from './shared/actor/engine'
+import { ALL_WHO, actsOf, habitat, type Act } from './shared/actor/moves'
+import { nameOfWho } from './shared/actor/cast'
+const ACT_KO: Record<Act, string> = { blink: '깜빡', talk: '말하기', roar: '포효', surprise: '놀람', laugh: '웃음', cry: '울음', eat: '먹기', no: '도리도리', tilt: '갸웃', nod: '끄덕', walk: '걷기', wave: '인사', flap: '날갯짓', swim: '헤엄', point: '가리키기', clap: '박수', smile: '활짝', call: '부르기', cheer: '만세', pass: '지나가기' }
+const extra = document.createElement('style')
+extra.textContent = '.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.acts>div{background:#F3F8EA;border-radius:20px;padding:44px 12px 12px;text-align:center}.acts .st{height:170px;width:230px;margin:0 auto;display:block}.acts b{font-weight:400;font-size:20px;display:block;margin:8px 0}.acts button{font:inherit;font-size:16px;margin:3px;padding:8px 12px;border:0;border-radius:12px;background:#fff}'
+document.head.appendChild(extra)
+const sec = document.createElement('section')
+sec.innerHTML = '<h2>🦖 움직이는 캐릭터<small>35종 × 모든 동작 — 화면에 크게 보이는 5명까지만 움직여요</small></h2><div class="acts"></div>'
+app.prepend(sec)
+for (const who of ALL_WHO) {
+  const box = document.createElement('div')
+  box.dataset.who = who
+  const st = document.createElement('span')
+  st.className = 'st'
+  const name = document.createElement('b')
+  name.textContent = nameOfWho(who) + (habitat(who) === 'sky' ? ' 🌤' : habitat(who) === 'sea' ? ' 🌊' : '')
+  box.append(st, name)
+  sec.querySelector('.acts')!.append(box)
+  const a = new ActorCore(st, who)
+  for (const act of actsOf(who)) {
+    const b = document.createElement('button')
+    b.textContent = ACT_KO[act]
+    b.onclick = () => void a.play(act, { tapped: true })
+    box.append(b)
+  }
+}

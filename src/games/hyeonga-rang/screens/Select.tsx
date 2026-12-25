@@ -2,6 +2,7 @@ import { cx } from '../cx'
 import { guestsOf } from '../../registry'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Tap } from '../../../shared/Tap'
+import { TitleFriend } from '../../../shared/actor/Live'
 import { GameArt, StarSticker } from '../../../shared/art/Art'
 import { goThenSay, say, stopVoice } from '../../../shared/useVoice'
 import { useAlive } from '../../../shared/useAlive'
@@ -64,7 +65,7 @@ export function Select({ s, played, stars, guestsOff, onPick, onGuest, onEnd, on
     <>
       <header className={cx('top sel-top')}>
         {together && <Tap className={cx('icon small')} aria-label="상상 놀이로" onTap={() => { stopVoice(); backToTogether = false; setTogether(false) }}>◀</Tap>}
-        <h1 className={cx('sel-title')}>{together ? '함께 놀이' : '상상 놀이'}</h1>
+        <h1 className={cx('sel-title')}><TitleFriend who="monster" size={1.8} />{together ? '함께 놀이' : '상상 놀이'}</h1>
         <div className={cx('right')}>
           {played > 0 && <Tap className={cx('icon small')} aria-label="오늘은 그만" onTap={onEnd}>🌙</Tap>}
           <div className={cx('stars')}><StarSticker /> {stars}</div>

@@ -369,6 +369,42 @@ export const cries = {
   sea() { for (let i = 0; i < 5; i++) tone(300 + Math.random() * 300, 0.1, 'sine', 0.05, i * 0.1, 700); voiced([[0, 95], [1.2, 75]], { type: 'sine', formant: 280, v: 0.1, filter: 'lowpass', when: 0.3 }) },
 }
 export type CryName = keyof typeof cries
+/* 15차 C: 캐릭터(배우)가 내는 소리 — 따로 된 통로라 다른 캐릭터를 누르면 바로 끌 수 있음. 목소리보다 크지 않게(0.8배).
+   웃음 3종(0.6초)·울음 2종(1초)은 만든 소리 */
+const ACTOR_FX = {
+  laugh0() { [0, 0.13, 0.26, 0.39].forEach((w, i) => voiced([[0, 430 + i * 25], [0.05, 540 + i * 25], [0.11, 400]], { type: 'triangle', formant: 1100, q: 1, when: w, v: 0.12 })) },
+  laugh1() { [0, 0.11, 0.22, 0.33, 0.44].forEach((w) => voiced([[0, 620], [0.04, 760], [0.09, 580]], { type: 'triangle', formant: 1600, q: 1.2, when: w, v: 0.1 })) },
+  laugh2() { [0, 0.2, 0.4].forEach((w) => voiced([[0, 210], [0.07, 260], [0.17, 180]], { formant: 620, q: 1, when: w, v: 0.12 })) },
+  sob0() { [0, 0.52].forEach((w) => voiced([[0, 430], [0.16, 620], [0.48, 360]], { formant: 1100, q: 1.4, vib: 14, vibHz: 7, when: w, v: 0.1 })) },
+  sob1() { [0, 0.3, 0.6].forEach((w) => voiced([[0, 520], [0.1, 600], [0.26, 420]], { type: 'triangle', formant: 1300, q: 1.3, vib: 10, when: w, v: 0.1 })) },
+  nyam() { RAW.nyam() },
+}
+export type ActorFx = keyof typeof ACTOR_FX | CryName
+const RAW_CRIES = { ...cries }
+let actorNode: GainNode | null = null
+export function stopActorSound() {
+  const g = actorNode
+  actorNode = null
+  if (!g || !ac) return
+  try { g.gain.setTargetAtTime(0, ac.currentTime, 0.02); setTimeout(() => g.disconnect(), 200) } catch { /* 무시 */ }
+}
+/** ms 만큼만 내고 부드럽게 줄임. 소리를 낼 수 없으면 0 */
+export function actorSound(k: ActorFx, ms: number): number {
+  const c = ctx()
+  if (!c || !master || isQuiet() || volume <= 0) return 0
+  stopActorSound()
+  const g = c.createGain()
+  g.gain.value = 0.8
+  g.connect(master)
+  actorNode = g
+  tgt = { c, out: g }
+  try { (k in ACTOR_FX ? ACTOR_FX[k as keyof typeof ACTOR_FX] : RAW_CRIES[k as CryName])() } finally { tgt = null }
+  const end = c.currentTime + ms / 1000
+  g.gain.setValueAtTime(0.8, Math.max(c.currentTime, end - 0.15))
+  g.gain.linearRampToValueAtTime(0.0001, end)
+  setTimeout(() => { if (actorNode === g) actorNode = null; try { g.disconnect() } catch { /* 무시 */ } }, ms + 100)
+  return ms
+}
 /* 소리 관리자: 울음소리는 목소리 뒤에 순서대로, 울리는 동안 목소리는 기다림 */
 for (const k of Object.keys(cries) as CryName[]) {
   const raw = cries[k]

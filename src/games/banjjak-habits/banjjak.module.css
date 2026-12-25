@@ -36,6 +36,7 @@
 .dstage.night { background: linear-gradient(#3A3F73, #545A93 70%, #4A4470 70%) }
 .dun-wrap { position: absolute; left: 50%; bottom: 4%; height: 82%; aspect-ratio: 5/4; transform: translateX(-62%) }
 .dun-wrap svg { width: 100%; height: 100%; display: block }
+.dun-wrap > :global(.dd-act) { width: 100%; height: 100%; display: block !important }
 .dun-wrap.act-sit svg { animation: sitDown 1.2s ease both }
 @keyframes sitDown { 50% { transform: translateY(10%) scale(1.04, .92) } }
 .dun-wrap.act-walk svg, .dun-wrap.act-wear svg { animation: jump .7s cubic-bezier(.3,1.6,.5,1) 2 }

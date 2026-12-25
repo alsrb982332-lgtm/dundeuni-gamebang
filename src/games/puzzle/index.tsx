@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import type { GameProps } from '../registry'
 import { Tap } from '../../shared/Tap'
+import { TitleFriend } from '../../shared/actor/Live'
 import { Dundeuni } from '../../shared/Dundeuni'
 import { registerLines, say, stopVoice } from '../../shared/useVoice'
 import { sfx, unlockAudio } from '../../shared/sfx'
@@ -87,7 +88,7 @@ export default function Puzzle({ onExit }: GameProps) {
     <div className={css.root}>
       <div className={css.album}>
         <div className={css.albumTop}>
-          <h1 className={css.title}>🧩 쏙쏙 퍼즐</h1>
+          <h1 className={css.title}><TitleFriend />🧩 쏙쏙 퍼즐</h1>
           {todayDone().length > 0 && <Tap className={'big-btn soft ' + css.byeBtn} onTap={() => go({ s: 'finish' })}>🌙 그만</Tap>}
         </div>
         <div className={css.tabs} role="group" aria-label="앨범">

@@ -233,10 +233,9 @@ body { background: var(--paper); background-image: linear-gradient(180deg, #F2F6
 @keyframes ddBusy { 30% { transform: scale(1.08) } 60% { transform: scale(.97) } }
 /* 14차 A-4: 화면 코드를 받는 동안 잠깐 보이는 가벼운 바탕 (하얀 화면 대신) */
 .dd-wait { position: fixed; inset: 0; background: linear-gradient(#bfe6ff, #e8f7ff 55%, #b9e59a 56%, #8fd07a) }
-/* 14차 E-2: 점토 든든이 숨쉬기 — 발끝 기준으로 살짝 (rotate 없음) */
-.dd-clay-dun { transform-origin: 50% 100%; animation: ddBreath 3.2s ease-in-out infinite }
-@keyframes ddBreath { 50% { transform: scaleY(1.02) } }
-@media (prefers-reduced-motion: reduce) { .dd-clay-dun { animation: none } }
+/* 15차: 움직이는 캐릭터(배우, src/shared/actor) — 큰 그림 자리를 예전 svg 처럼 채움. 무한 움직임 없음 */
+.hero > .dd-act { width: 100%; height: 100%; display: block }
+.dd-act { animation: none !important }
 
 /* 14차 F: 형 방 공통 놀이 틀 — 왼쪽 위 집 100px · 오른쪽 위 듣기 140px(노란 입체) · 누르는 것은 두꺼운 아래 테두리, 누르면 8px 내려감 */
 html[data-room=hyeong] { --home-size: 100px }

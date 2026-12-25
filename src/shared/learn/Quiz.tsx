@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Tap } from '../Tap'
 import { Dundeuni } from '../Dundeuni'
+import { Actor, type ActorHandle } from '../actor/Actor'
+import { aspectOf, type Act, type Who } from '../actor/moves'
 import { prefetchSay, say, stopVoice } from '../useVoice'
 import { sfx } from '../sfx'
 import { useComplete } from '../useComplete'
@@ -57,9 +59,14 @@ export function Choices({ opts, onPick, dim, glow, done, cols, text }: { opts: O
   )
 }
 
-export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'lq_done', scene = 'field' }: { qs: Q[]; game: string; onDone?: (r: Result[]) => void; onExit: () => void; onAgain?: () => void; title?: ReactNode; doneSay?: string; scene?: Scene }) {
+/** 15차 E: 문제를 같이 푸는 친구 (형 방) — 맞히면 right 몸짓, 다시 해 볼 때 wrong 몸짓. 소리는 내지 않음(문제·칭찬 말과 겹치지 않게) */
+export type Buddy = { who: Who; right?: Act; wrong?: Act }
+
+export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'lq_done', scene = 'field', buddy }: { qs: Q[]; game: string; onDone?: (r: Result[]) => void; onExit: () => void; onAgain?: () => void; title?: ReactNode; doneSay?: string; scene?: Scene; buddy?: Buddy }) {
   const hy = useClay()
   const [wig, setWig] = useState(false)
+  const dun = useRef<ActorHandle>(null)
+  const bud = useRef<ActorHandle>(null)
   const alive = useAlive()
   const complete = useComplete()
   const cfg = kidConfig().coach
@@ -111,6 +118,8 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
       setDim((d) => new Set(d).add(id))
       if (miss.current >= cfg.glowAt) setGlow(q.opts.find((o) => isAns(o.id))?.id)
       void say('lq_again')
+      void dun.current?.play('tilt') /* 갸웃 → 다시 가리키며 말하기. 울지 않음 */
+      void bud.current?.play(buddy?.wrong ?? 'tilt')
       return
     }
     busy.current = true
@@ -120,6 +129,8 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
     res.current.push({ item: q.item, skill: q.skill, firstTry: first })
     stopVoice()
     complete({ type: 'sparkle', origin: el, big: false, sound: false })
+    void dun.current?.play(i % 2 ? 'cheer' : 'clap')
+    void bud.current?.play(buddy?.right ?? 'laugh').then((ok) => { if (ok && buddy?.right === 'eat') void bud.current?.play('smile') })
     if (q.after) await q.after(id)
     else await say(pick(['lq_ok1', 'lq_ok2', 'lq_ok3']))
     if (!alive()) return
@@ -141,7 +152,11 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
       <SceneBg scene={scene} />
       <div className={css.stars} aria-label={`${qs.length}문제 중 ${i + 1}번째`}>{qs.map((_, k) => <img key={k} src={star()} alt="" draggable={false} className={k < i ? css.sOn : k === i ? css.sNow : css.sOff} />)}</div>
       <ListenButton wiggle={wig} onTap={() => { idle.current.t = Date.now(); setWig(false); void q.ask() }} />
-      <div className={css.stage}>{q.top ?? <Dundeuni act="point" className={css.stageDun} />}</div>
+      <div className={css.stage + (q.top ? ' ' + css.withTop : '')} data-right={right ? '' : undefined}>
+        <div className={css.topBox}>{q.top}</div>
+        {/* 15차 E: 든든이는 문제가 바뀌어도 그대로 — 문제를 읽을 때 가리키며 말하고, 맞히면 손뼉·만세, 다시 할 땐 갸웃 */}
+        <div className={css.duo}><Dundeuni ref={dun} act="point" className={css.stageDun} />{buddy && <Actor ref={bud} who={buddy.who} className={css.stageBud} style={{ aspectRatio: String(aspectOf(buddy.who)) }} />}</div>
+      </div>
       <Choices opts={q.opts} onPick={onPick} dim={dim} glow={glow} done={right} cols={q.cols} text={q.text} />
     </div>
   )

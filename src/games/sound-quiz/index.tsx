@@ -13,6 +13,10 @@ import { noteUse } from '../../parent/usage'
 import { voiceFx } from '../../shared/voiceFx'
 import { PartIcon } from '../monster-maker/MonsterArt'
 import { checkSeq, makeMemory, makeQuiz, meetKo, MEMORY_LENS, poolOf, rightEn, rightKo, wrongKo, type Mode } from './logic'
+import { Actor } from '../../shared/actor/Actor'
+import { TitleFriend } from '../../shared/actor/Live'
+import type { Who } from '../../shared/actor/moves'
+import { useClay } from '../../shared/art/clay'
 import VOICE from './data/voice.json'
 import css from './sound.module.css'
 
@@ -41,8 +45,11 @@ export default function SoundQuiz({ openGuest }: GameProps) {
   )
 }
 
-/** 친구 그림 (괴물은 괴물 그림판 머리) */
-function Pic({ c }: { c: Critter }) {
+/** 친구 그림 (괴물은 괴물 그림판 머리). 15차 E: 형 방 공룡은 움직이는 배우 — on 이면 소리에 맞춰 포효 */
+const DINO_WHO: Record<string, Who> = { trex: 'dino:50', longneck: 'dino:26', herbi: 'dino:71', raptor: 'dino:60', ptero: 'dino:98', sea: 'dino:94' }
+function Pic({ c, on }: { c: Critter; on?: boolean }) {
+  const clay = useClay()
+  if (clay && c.kind === 'dino' && DINO_WHO[c.id]) return <Actor who={DINO_WHO[c.id]} play={on ? 'roar' : undefined} playKey={on ? 1 : 0} onTap="none" mouth={false} className={css.dinoAct} />
   if (c.head) return <span className={css.monPic}><PartIcon slot="head" id={c.head} /></span>
   return <span className={css.emoji} aria-hidden="true">{c.pic}</span>
 }
@@ -63,7 +70,7 @@ function Menu({ onPick, onGuest }: { onPick: (m: Mode) => void; onGuest?: (id: s
   useEffect(() => { const t = setTimeout(() => void say('sq_hello'), 300); return () => clearTimeout(t) }, [])
   return (
     <div className={css.page}>
-      <h1 className={css.title}>👂 누구 소리일까?</h1>
+      <h1 className={css.title}><TitleFriend play="nod" />👂 누구 소리일까?</h1>
       <div className={css.menu}>
         {MENU.filter((m) => !isBabyRoom() || m.mode === 'animal' || m.mode === 'choir').map((m) => ( /* 18차: 동생 방 = 동물 소리 · 합창단만 */
           <Tap key={m.mode} className={css.menuBtn} style={{ ['--kc' as string]: m.kc }} aria-label={NAMES[m.mode]}
@@ -111,6 +118,7 @@ function Quiz({ mode, onDone }: { mode: 'animal' | 'dino'; onDone: (met: Critter
       setHit(c.id); setBusy(true)
       sfx.ding(); void voiceFx('dingdong')
       celebrate('stars', { origin: document.getElementById('sq-' + c.id), big: false })
+      if (c.kind === 'dino' && useClay()) { crySound(c); await sleep(Math.min(c.ms, 1100)); if (!alive()) return } /* 정답 공룡이 자기 소리로 포효 */
       await say('sq_right', { text: rightKo(c) }); if (!alive()) return
       if (c.kind !== 'monster') { await say('sq_right_en', { text: rightEn(c), lang: 'en-US' }); if (!alive()) return }
       await sleep(500); if (!alive()) return
@@ -135,7 +143,7 @@ function Quiz({ mode, onDone }: { mode: 'animal' | 'dino'; onDone: (met: Critter
         {q.options.map((c) => (
           <Tap key={n + c.id} id={'sq-' + c.id} className={css.opt + (dim.includes(c.id) ? ' ' + css.dim : '') + (hit === c.id ? ' ' + css.hit : '')}
             aria-label={c.ko} onTap={() => void pick(c)}>
-            <Pic c={c} />
+            <Pic c={c} on={hit === c.id} />
             <span className={css.name}>{c.ko}</span>
           </Tap>
         ))}
@@ -207,7 +215,7 @@ function Memory({ onDone }: { onDone: (met: Critter[]) => void }) {
         {m.options.map((c) => (
           <Tap key={r + c.id} className={css.opt + (lit === c.id ? ' ' + css.lit : '') + (hint === c.id ? ' ' + css.hint : '')} disabled={!turn && lit !== c.id}
             aria-label={c.ko} onTap={() => void tap(c)}>
-            <Pic c={c} />
+            <Pic c={c} on={lit === c.id} />
             <span className={css.name}>{c.ko}</span>
           </Tap>
         ))}

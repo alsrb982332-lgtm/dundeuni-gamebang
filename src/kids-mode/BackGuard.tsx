@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { screenChanged } from '../shared/actor/react'
 import { useLocation, useNavigate, useNavigationType } from 'react-router'
 
 /* 뒤로 가기 막기 (브라우저·안드로이드 뒤로 가기 버튼)
@@ -14,6 +15,8 @@ export function BackGuard() {
   const nav = useNavigate()
   const prev = useRef<string | null>(null)
 
+  /* 15차 D: 화면을 옮기면 캐릭터 누른 횟수를 새로 셈 */
+  useEffect(() => { screenChanged() }, [loc.pathname])
   useEffect(() => {
     const here = loc.pathname
     if (prev.current === null) {

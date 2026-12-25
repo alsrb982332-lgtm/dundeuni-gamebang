@@ -1,6 +1,6 @@
 import { ListenButton } from '../../shared/ListenButton'
-import { useContext, useEffect, useMemo, useState } from 'react'
-import { QuizRun, Finish, LearnEmbed, type Q } from '../../shared/learn/Quiz'
+import { useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { QuizRun, Finish, LearnEmbed, type Buddy, type Q } from '../../shared/learn/Quiz'
 import { areaStage, recordAnswer } from '../../shared/learn/engine'
 import { say, sayText, stopVoice } from '../../shared/useVoice'
 import { shuffle, createStore, todayKey } from '../../shared/storage'
@@ -9,6 +9,8 @@ import { sfx } from '../../shared/sfx'
 import { useAlive } from '../../shared/useAlive'
 import { useComplete } from '../../shared/useComplete'
 import { Dundeuni } from '../../shared/Dundeuni'
+import { Actor, type ActorHandle } from '../../shared/actor/Actor'
+import { useClay } from '../../shared/art/clay'
 import D from './data.json'
 import { COLOR_CLUE, FEAT, T } from './lines'
 import css from './numthink.module.css'
@@ -20,10 +22,12 @@ import css from './numthink.module.css'
 const rnd = (a: number, b: number) => a + Math.floor(Math.random() * (b - a + 1))
 const back = () => window.dispatchEvent(new CustomEvent('nt:back'))
 function uniq<T>(make: () => [string, T], n: number) { const seen = new Set<string>(); const out: T[] = []; for (let t = 0; t < 300 && out.length < n; t++) { const [k, v] = make(); if (!seen.has(k)) { seen.add(k); out.push(v) } } return out }
+/** 15차 E: 놀이마다 같이 푸는 친구 */
+const BUDDY: Record<string, Buddy> = { 'nt-sort': { who: 'rabbit', right: 'cheer' }, 'nt-pattern': { who: 'chick', right: 'laugh' }, 'nt-cause': { who: 'monster', right: 'nod' }, 'nt-clue': { who: 'dino:20', right: 'laugh' } }
 function Wrap({ title, make, game, onDone }: { title: string; make: () => Q[]; game: string; onDone?: () => void }) {
   const [k, setK] = useState(0)
   const qs = useMemo(make, [k]) // eslint-disable-line react-hooks/exhaustive-deps
-  return <QuizRun key={k} qs={qs} game={game} onExit={back} onAgain={() => setK(k + 1)} onDone={onDone} title={<span className={css.qTitle}>{title}</span>} />
+  return <QuizRun key={k} qs={qs} game={game} buddy={BUDDY[game]} onExit={back} onAgain={() => setK(k + 1)} onDone={onDone} title={<span className={css.qTitle}>{title}</span>} />
 }
 
 /* ---------- 끼리끼리 상자 ---------- */
@@ -188,6 +192,10 @@ export function Plan() {
   const [miss, setMiss] = useState(0)
   const [fin, setFin] = useState(false)
   const gap = gaps[gi]
+  /* 15차 E: 다리가 꼭 맞으면 곰이 판자 위를 걸어 집까지 */
+  const bear = useRef<ActorHandle>(null)
+  const clay = useClay()
+  useEffect(() => { if (!fit) return; const t = setTimeout(async () => { await bear.current?.play('walk'); void bear.current?.play('wave') }, 250); return () => clearTimeout(t) }, [fit])
   const sizes = probs[gi].sizes
   const sum = put.reduce((a, b) => a + b, 0)
   useEffect(() => { void (async () => { if (gi === 0) await say('nt_plan_ask'); if (alive()) await sayText(T.gap(gap)) })() }, [gi]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -221,7 +229,7 @@ export function Plan() {
         <ListenButton onTap={() => void sayText(T.gap(gap))} />
       </div>
       <div className={css.river}>
-        <span className={css.bank}>🧸</span>
+        <span className={css.bank}>{clay ? <Actor ref={bear} who="bear" className={css.bearA + (fit ? ' ' + css.cross : '')} /> : '🧸'}</span>
         <span className={css.gap} style={{ ['--n' as string]: gap }}>
           {Array.from({ length: gap }, (_, k) => <i key={k} />)}
           <span className={css.planks}>{put.map((n, k) => <b key={k} style={{ flex: n, background: PIECE_C[n] }}>{n}</b>)}</span>

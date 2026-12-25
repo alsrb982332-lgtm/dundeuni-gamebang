@@ -7,6 +7,7 @@ import { useAlive } from './useAlive'
 import { useSettings } from './settings'
 import { guestsOf } from '../games/registry'
 import { isBabyRoom } from './room'
+import { TitleFriend } from './actor/Live'
 import css from './hub.module.css'
 
 /* 18차: 묶음 카드 공통 화면 (11번 의뢰서 B-1 HubScreen)
@@ -27,7 +28,7 @@ export function HubScreen({ hostId, title, intro, openGuest }: { hostId: string;
   }
   return (
     <div className={css.hub + (isBabyRoom() ? ' ' + css.baby : '')}>
-      <h1 className={css.title}>{title}</h1>
+      <h1 className={css.title}>{hostId === 'heart-hub' && <TitleFriend who="maeumi" />}{title}</h1>
       <main className={css.grid} style={{ ['--rows' as string]: Math.max(1, Math.ceil(list.length / 2)), ['--lcols' as string]: Math.max(1, Math.min(3, list.length)), ['--lrows' as string]: Math.max(1, Math.ceil(list.length / 3)) }}>
         {list.map((g) => (
           <Card key={g.id} art={<GameArt id={g.art || g.id} />} label={g.name} glow={busy === g.id}

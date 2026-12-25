@@ -25,6 +25,7 @@ import { loadPremade, registerLines } from './shared/useVoice'
 import { installTapGuard } from './shared/audioBus'
 import { installAnimGovernor } from './shared/animGovernor'
 import './shared/kidConfig' /* window.ddKidCfg — 아이(방)별 판정 기준 */
+import './shared/actor/bridge' /* 15차: 캐릭터(배우) — 공룡나라 복사본이 부르는 window.ddActor */
 import './shared/learnWords' /* 13차: 학습 엔진 (window.ddLearn) + 예전 낱말 기록 옮기기 */
 import { SP_WORDS, availableAt, curL } from './games/english-town/courses/spelling/spell'
 import { WORDS as HANGUL_WORDS, hasBatchim } from './games/hangul-town/data'

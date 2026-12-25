@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react'
 import type { GameProps } from '../registry'
 import { Tap } from '../../shared/Tap'
+import { TitleFriend, WaitDun } from '../../shared/actor/Live'
 import { registerLines, goThenSay, say, stopVoice } from '../../shared/useVoice'
 import { sfx } from '../../shared/sfx'
 import { useAlive } from '../../shared/useAlive'
@@ -58,14 +59,14 @@ export default function HangulTown({ openGuest }: GameProps) {
     return (
       <div className={css.town}>
         <Tap className={css.mapBtn} aria-label="마을 지도로" onTap={back}>🗺️</Tap>
-        <Suspense fallback={null}><C onExit={back} /></Suspense>
+        <Suspense fallback={<WaitDun />}><C onExit={back} /></Suspense>
       </div>
     )
   }
   return (
     <div className={css.town}>
       <header className={css.mapTop}>
-        <h1 className={css.title}>한글 마을</h1>
+        <h1 className={css.title}><TitleFriend />한글 마을</h1>
         <span className={css.week} aria-label={'이번 주 주제 ' + theme.name}>이번 주 {theme.pic} {theme.name}</span>
       </header>
       <section className={css.path} aria-label="오늘 갈 길">

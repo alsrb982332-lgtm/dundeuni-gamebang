@@ -1,11 +1,30 @@
 import type { CSSProperties } from 'react'
 import css from './ilgi.module.css'
+import { useEffect, useRef } from 'react'
+import { useClay } from '../../shared/art/clay'
+import { Actor, type ActorHandle } from '../../shared/actor/Actor'
+import type { Rest } from '../../shared/actor/engine'
+import type { Act } from '../../shared/actor/moves'
 import { ArcEye, Cheek, Eye, Gloss } from '../../shared/art/parts'
 
 /* 아기 공룡 「마음이」 (오리지널 SVG) — 연두색 둥근 몸, 말랑한 파스텔 등판, 별무늬 잠옷 모자, 큰 이빨 없음
    pose: 서 있기 · 말하기(입이 움직임) · 듣기(고개 갸웃 + 몸 기울임, level 에 따라 꼬리·등판 반응) · 박수 · 놀람 · 잠 */
 export type Pose = 'idle' | 'talk' | 'listen' | 'clap' | 'wow' | 'sleep' | 'hide'
-export function Maeumi({ pose = 'idle', level = 0, className, style }: { pose?: Pose; level?: number; className?: string; style?: CSSProperties }) {
+type Props = { pose?: Pose; level?: number; className?: string; style?: CSSProperties; feel?: Rest; tap?: boolean }
+export function Maeumi(p: Props) { return useClay() ? <MaeumiActor {...p} /> : <MaeumiOld {...p} /> }
+/* 15차 E (형 방): 움직이는 마음이 — 말할 때 입, 들을 때 고개 끄덕(소리 없음), 고른 마음을 따라 하는 표정(feel) */
+const POSE_ACT: Partial<Record<Pose, Act>> = { clap: 'cheer', wow: 'surprise', hide: 'wave' }
+function MaeumiActor({ pose = 'idle', className, style, feel, tap }: Props) {
+  const ref = useRef<ActorHandle>(null)
+  useEffect(() => {
+    if (pose !== 'listen') return
+    void ref.current?.play('nod')
+    const t = setInterval(() => void ref.current?.play('nod'), 2600)
+    return () => clearInterval(t)
+  }, [pose])
+  return <Actor ref={ref} who="maeumi" rest={pose === 'sleep' ? 'sleep' : feel ?? 'basic'} play={POSE_ACT[pose]} playKey={pose} onTap={tap ? 'react' : 'none'} className={[pose === 'hide' ? css.p_hide : '', className].filter(Boolean).join(' ')} style={{ aspectRatio: '234 / 394', ...style }} />
+}
+function MaeumiOld({ pose = 'idle', level = 0, className, style }: Props) {
   const sleep = pose === 'sleep'
   const lv = Math.min(1, level * 6)
   return (

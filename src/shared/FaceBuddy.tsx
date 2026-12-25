@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
-import { Friend, PALETTE } from './art/Art'
+import { PALETTE } from './art/Art'
+import { LiveFriend } from './actor/Live'
 import { useFace } from './face'
 import { useSettings, type Role } from './settings'
 import { roomKid } from './room'
@@ -12,7 +13,7 @@ export function FaceBuddy({ kid = roomKid(), mood = 'happy', className, style }:
   const url = useFace(kid)
   const a = s.avatars[kid]
   const col = PALETTE[a.color]
-  if (!url) return <Friend kind={a.kind} color={col} mood={mood === 'cheer' ? 'happy' : mood} wave={mood === 'cheer'} className={className} style={style} />
+  if (!url) return <LiveFriend kind={a.kind} color={col} mood={mood === 'cheer' ? 'happy' : mood} wave={mood === 'cheer'} className={className} style={style} />
   return (
     <svg viewBox="0 0 140 170" className={[css.buddy, mood === 'cheer' ? css.cheer : '', className].join(' ')} style={style} aria-hidden="true">
       <defs><clipPath id={`fb-${kid}`}><circle cx="70" cy="58" r="50" /></clipPath></defs>

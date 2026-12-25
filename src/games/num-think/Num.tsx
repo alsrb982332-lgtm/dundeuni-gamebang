@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { QuizRun, type Q } from '../../shared/learn/Quiz'
+import { QuizRun, type Buddy, type Q } from '../../shared/learn/Quiz'
 import { areaStage } from '../../shared/learn/engine'
 import { say, sayText, speakParts } from '../../shared/useVoice'
 import { shuffle } from '../../shared/storage'
@@ -37,10 +37,12 @@ function Flash({ n }: { n: number }) {
   return <span className={css.flash}>{hide ? <span className={css.cover}>?</span> : <Dots n={n} size={1.6} />}</span>
 }
 
+/** 15차 E: 놀이마다 같이 푸는 친구 (하나 더 = 곰이 과자를 냠냠 …) */
+const BUDDY: Record<string, Buddy> = { 'nt-more': { who: 'bear', right: 'eat', wrong: 'no' }, 'nt-bus': { who: 'rabbit', right: 'cheer' }, 'nt-ord': { who: 'dino:71', right: 'cheer' }, 'nt-story': { who: 'chick', right: 'laugh' }, 'nt-measure': { who: 'monster', right: 'cheer' } }
 function Wrap({ title, make, game }: { title: string; make: () => Q[]; game: string }) {
   const [k, setK] = useState(0)
   const qs = useMemo(make, [k]) // eslint-disable-line react-hooks/exhaustive-deps
-  return <QuizRun key={k} qs={qs} game={game} scene={/bridge/.test(game) ? 'river' : 'field'} onExit={() => window.dispatchEvent(new CustomEvent('nt:back'))} onAgain={() => setK(k + 1)} title={<span className={css.qTitle}>{title}</span>} />
+  return <QuizRun key={k} qs={qs} game={game} buddy={BUDDY[game]} scene={/bridge/.test(game) ? 'river' : 'field'} onExit={() => window.dispatchEvent(new CustomEvent('nt:back'))} onAgain={() => setK(k + 1)} title={<span className={css.qTitle}>{title}</span>} />
 }
 
 /* ---------- 하나 더 하나 덜 (+ 한눈에 알아보기) ---------- */

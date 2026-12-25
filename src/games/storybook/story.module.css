@@ -51,6 +51,7 @@
 .stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; gap: 4%; padding: 0 4% 8px }
 .heroBox { height: min(46vh, 520px); background: none; padding: 0; border: 0 }
 .hero { height: 100%; width: auto }
+.friendAct { height: min(28vh, 280px); max-width: 46vw; display: block !important }
 .friend { font-size: min(26vh, 220px); line-height: 1; background: none; border: 0; padding: 0 }
 .hop { animation: hop .45s ease }
 @keyframes hop { 40% { transform: translateY(-24px) scale(1.04) } }

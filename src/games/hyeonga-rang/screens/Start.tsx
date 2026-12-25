@@ -1,7 +1,8 @@
 import { cx } from '../cx'
 import { useMemo, type CSSProperties } from 'react'
 import { Tap } from '../../../shared/Tap'
-import { Dundun, Friend, StarSticker, PALETTE } from '../../../shared/art/Art'
+import { StarSticker, PALETTE } from '../../../shared/art/Art'
+import { CharTap, LiveDundun, LiveFriend } from '../../../shared/actor/Live'
 import { say } from '../../../shared/useVoice'
 import { sfx } from '../../../shared/sfx'
 import { Eye as PEye } from '../../../shared/art/parts'
@@ -28,11 +29,11 @@ export function Start({ s, total, onStart, onBoard, onSettings, onPuzzle }: { s:
       <h1 className={cx('title')} aria-label={TITLE}>
         {[...TITLE].map((ch, k) => (ch === ' ' ? <span key={k} className={cx('sp')} /> : <span key={k} style={{ '--i': i++ } as CSSProperties}>{ch}</span>))}
       </h1>
-      <Tap className={cx('hero trio')} aria-label="든든이와 친구들" onTap={() => { sfx.boing(); say('hello') }}>
-        <Friend kind={s.hyeongKind} color={PALETTE[s.hyeongColor]} mood="happy" wave />
-        <Dundun mood="joy" />
-        <Friend kind={s.dongKind} color={PALETTE[s.dongColor]} mood="happy" />
-      </Tap>
+      <CharTap className={cx('hero trio')} aria-label="든든이와 친구들" onTap={() => { sfx.boing(); say('hello') }}>
+        <LiveFriend kind={s.hyeongKind} color={PALETTE[s.hyeongColor]} mood="happy" wave />
+        <LiveDundun mood="joy" />
+        <LiveFriend kind={s.dongKind} color={PALETTE[s.dongColor]} mood="happy" />
+      </CharTap>
       <Tap className={cx('big-btn bounce')} onTap={onStart}>▶ 시작</Tap>
       <Tap className={cx('big-btn soft')} aria-label="우리 별 스티커판" onTap={onBoard}>
         <StarSticker style={{ width: 48, height: 48 }} /> 우리 별 {total}

@@ -149,5 +149,5 @@ function LinkRound({ onExit, onAgain }: { onExit: () => void; onAgain: () => voi
       after: async () => { await speakParts([[T.link(l.why, l.then), 'ko-KR']], 'hangul-town'); await say('ht_t_say'); await sleep(3000); await speakParts([[T.link(l.why, l.then), 'ko-KR']], 'hangul-town') },
     }
   }), [])
-  return <QuizRun qs={qs} game="ht-train" onExit={onExit} onAgain={onAgain} title={<span className={css.qTitle}>🚂 문장 기차 <small>5칸</small></span>} />
+  return <QuizRun qs={qs} game="ht-train" buddy={{ who: 'monster', right: 'cheer' }} onExit={onExit} onAgain={onAgain} title={<span className={css.qTitle}>🚂 문장 기차 <small>5칸</small></span>} />
 }

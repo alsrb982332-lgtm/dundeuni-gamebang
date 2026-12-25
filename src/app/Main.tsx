@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { GAMES, MAIN_GAMES } from '../games/registry'
 import { Card } from '../shared/BigButton'
 import { GameArt, StarSticker } from '../shared/art/Art'
@@ -20,8 +20,15 @@ import { WRITE_GAME } from '../shared/writing'
 import { missionStore, nameLeft, startName } from '../shared/mission'
 import { tlStore, todayDone } from '../games/today-learn/store'
 import { MyDinoThumb } from './MyDino'
+import { Actor, type ActorHandle } from '../shared/actor/Actor'
+import { startGuests } from '../shared/actor/guest'
+import type { Who } from '../shared/actor/moves'
+import { useClay } from '../shared/art/clay'
 import md from './mydino.module.css'
 import css from './app.module.css'
+
+/** 15차: 캐릭터가 그려진 메인 카드 */
+const CARD_WHO: Record<string, Who> = { dino: 'dino:50', 'heart-hub': 'maeumi', 'maeum-ilgi': 'maeumi', 'monster-maker': 'monster' }
 
 /* 게임방 메인: 게임 그림 카드 — 4차: 깔끔한 머리글 + 카드, 누가 놀까 버튼 없앰
    12차: 2×2 + 맨 아래 넓은 카드 한 줄(상상 놀이, registry 의 wide) */
@@ -62,6 +69,24 @@ export function Main() {
     return () => clearTimeout(t)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
+  /* 15차 E (형 방): 카드 캐릭터는 멈춰 있다가 5초에 한 번 하나만 조용히 깜빡·손 흔들기 */
+  const clay = useClay()
+  const cardActs = useRef<Record<string, ActorHandle | null>>({})
+  useEffect(() => {
+    if (!clay) return
+    let n = 0
+    const t = setInterval(() => {
+      const l = Object.values(cardActs.current).filter((x): x is ActorHandle => !!x)
+      if (!l.length || document.hidden) return
+      const a = l[n % l.length]
+      void a.play(a.core()?.getRest() === 'sleep' ? 'nod' : n % 2 ? 'blink' : 'wave')
+      n++
+    }, 5000)
+    return () => clearInterval(t)
+  }, [clay])
+  const wrap = useRef<HTMLDivElement>(null)
+  useEffect(() => (clay ? startGuests(() => wrap.current, () => !document.querySelector('[role=dialog]'), { top: 'calc(14px + env(safe-area-inset-top, 0px))', h: 96 }) : undefined), [clay])
+
   const open = async (id: string) => {
     if (busy) return
     sfx.pop()
@@ -75,7 +100,7 @@ export function Main() {
   }
 
   return (
-    <div className={css.mainWrap}>
+    <div ref={wrap} className={css.mainWrap}>
       <header className={css.mainTop}>
         <div className={css.brand}>
           {ROOM ? <FaceBuddy kid={ROOM} className={css.brandPic} /> : <Dundeuni face="joy" className={css.brandPic} />}
@@ -96,7 +121,7 @@ export function Main() {
         {list.map((g) => (
           <Card
             key={g.id}
-            art={<GameArt id={g.art || g.id} />}
+            art={clay && CARD_WHO[g.id] ? <Actor ref={(h) => { cardActs.current[g.id] = h }} who={CARD_WHO[g.id]} rest={g.id === 'maeum-ilgi' ? 'sleep' : 'basic'} still onTap="none" mouth={false} noShadow className={css.cardAct} /> : <GameArt id={g.art || g.id} />}
             label={g.name}
             dim={over || locked(g.id)}
             glow={(left > 0 || nameL > 0) && g.id === WRITE_GAME}

@@ -5,6 +5,9 @@ import { say, stopVoice } from '../shared/useVoice'
 import { sfx } from '../shared/sfx'
 import { celebrate } from '../shared/fx'
 import { useGo } from '../kids-mode/BackGuard'
+import { Actor, type ActorHandle } from '../shared/actor/Actor'
+import { TitleFriend } from '../shared/actor/Live'
+import { aspectOf } from '../shared/actor/moves'
 import { dinoImg, dinoName, FIRST_PICKS, myDinoStore, nextStage, stageOf, STAGES, stepFrac } from '../shared/myDino'
 import css from './mydino.module.css'
 
@@ -64,11 +67,18 @@ export function MyDino() {
   const [grew, setGrew] = useState(false)
   const [wiggle, setWiggle] = useState(0)
   const did = useRef(false)
+  /* 15차 E: 자고 있다가 들어오면 깨서 인사 · 자란 날은 크게 웃음 · 저녁 8시가 넘으면 인사하고 다시 졸려함. 누르면 반응은 두 번까지 */
+  const act = useRef<ActorHandle>(null)
+  const late = new Date().getHours() >= 20
+  const [asleep, setAsleep] = useState(true)
 
   useEffect(() => {
     if (did.current) return
     did.current = true
     const t = setTimeout(() => {
+      setAsleep(false)
+      setTimeout(() => void act.current?.play(si > seenIdx ? 'laugh' : 'cheer'), 300)
+      if (late) setTimeout(() => setAsleep(true), 6000)
       if (s.no == null) { void say('md_pick'); return }
       if (si > seenIdx) {
         setGrew(true)
@@ -77,7 +87,7 @@ export function MyDino() {
         void say(si === STAGES.length - 1 ? 'md_king' : st.id === 'baby' ? 'md_hatch' : 'md_grew')
       } else void say(st.id === 'egg' ? 'md_egg' : 'md_hi')
       myDinoStore.patch({ seen: s.xp })
-    }, 400)
+    }, 900)
     return () => clearTimeout(t)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -90,7 +100,7 @@ export function MyDino() {
   const tapDino = () => {
     sfx.boing()
     setWiggle((w) => w + 1)
-    void say(st.id === 'egg' ? 'md_egg_tap' : 'md_tap')
+    void say('md_egg_tap')
   }
 
   return (
@@ -103,7 +113,7 @@ export function MyDino() {
       </header>
       {s.no == null ? (
         <main className={css.pick}>
-          <p className={css.ask}>어떤 공룡을 키울까?</p>
+          <p className={css.ask}><TitleFriend size={2} />어떤 공룡을 키울까?</p>
           <div className={css.pickRow}>
             {FIRST_PICKS.map((no) => (
               <Tap key={no} className={css.pickCard} aria-label={dinoName(no)} onTap={() => choose(no)}>
@@ -122,11 +132,12 @@ export function MyDino() {
             <g fill="#fff" opacity=".85"><ellipse cx="230" cy="104" rx="36" ry="14" /><circle cx="220" cy="96" r="14" /><circle cx="242" cy="92" r="17" /></g>
           </svg>
           <Props stage={si} />
-          <Tap className={css.dinoTap + (grew ? ' ' + css.grow : '')} aria-label="내 공룡" onTap={tapDino}>
-            {st.id === 'egg'
-              ? <EggArt key={wiggle} className={css.egg + (wiggle ? ' ' + css.wiggle : '')} crack={stepFrac(s.xp) > 0} />
-              : <img key={wiggle} src={dinoImg(s.no)} alt="" draggable={false} className={css.dino + (wiggle ? ' ' + css.hop : '')} style={{ height: `${Math.round(st.scale * 100)}%` }} />}
-          </Tap>
+          {st.id === 'egg' ? <Tap className={css.dinoTap + (grew ? ' ' + css.grow : '')} aria-label="내 공룡" onTap={tapDino}>
+            <EggArt key={wiggle} className={css.egg + (wiggle ? ' ' + css.wiggle : '')} crack={stepFrac(s.xp) > 0} />
+          </Tap> :
+          <div className={css.dinoTap + (grew ? ' ' + css.grow : '')}>
+            <Actor ref={act} who={`dino:${s.no}`} rest={asleep ? 'sleep' : 'basic'} className={css.dino} style={{ height: `${Math.round(st.scale * 100)}%`, aspectRatio: String(aspectOf(`dino:${s.no}`)) }} />
+          </div>}
           <div className={css.card}>
             <b>{st.id === 'egg' ? `${dinoName(s.no)} 알` : `${st.name} ${dinoName(s.no)}`}</b>
             {nextStage(s.xp) ? <><Steps frac={stepFrac(s.xp)} /><span className={css.hint}>오늘의 학습 · 공룡 놀이를 하면 발자국이 차요</span></> : <span className={css.hint}>다 자랐어요! 언제나 같이 놀아요</span>}

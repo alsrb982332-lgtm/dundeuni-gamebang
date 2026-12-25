@@ -1,6 +1,8 @@
 import { cx } from '../cx'
 import type { CSSProperties, ReactNode } from 'react'
-import { Dundun, Glyph, type Mood } from '../../../shared/art/Art'
+import { LiveDundun as Dundun } from '../../../shared/actor/Live'
+import type { Act } from '../../../shared/actor/moves'
+import { Glyph, type Mood } from '../../../shared/art/Art'
 import { Sparkle } from '../../../shared/Sparkle'
 import type { SceneId, Step } from '../data/habits'
 
@@ -11,6 +13,8 @@ export function StepIcon({ icon, className, style }: { icon: string; className?:
 
 /* 든든이가 단계 행동을 하는 무대 */
 const MOOD: Record<string, Mood> = { sleep: 'sleepy', eat: 'joy', say: 'joy' }
+/* 15차 E: 형 방 — 단계마다 몸짓 (먹기 = 냠냠, 걷기·입기 = 손 번갈아, 말하기 = 인사 …), 습관을 다 하면 손뼉 */
+const ACT: Record<string, Act> = { eat: 'eat', say: 'wave', walk: 'walk', wear: 'walk', scrub: 'nod', bubbles: 'nod', pour: 'nod', sit: 'nod', wipe: 'nod' }
 export function DundunStage({ step, playing, sparkle, bubble, children, scene, overlay }: { step?: Step | null; playing: number; sparkle?: boolean; bubble?: string; children?: ReactNode; scene?: SceneId; overlay?: ReactNode }) {
   const act = step?.act || 'none'
   return (
@@ -18,7 +22,7 @@ export function DundunStage({ step, playing, sparkle, bubble, children, scene, o
       {scene && <SceneDeco scene={scene} />}
       {overlay}
       {!overlay && <div className={cx('dun-wrap' + (playing ? ' act-' + act : ''))} key={'d' + playing}>
-        <Dundun mood={sparkle ? 'joy' : playing ? MOOD[act] || 'happy' : 'happy'} wave={!!sparkle} />
+        <Dundun mood={sparkle ? 'joy' : playing ? MOOD[act] || 'happy' : 'happy'} wave={!!sparkle} play={sparkle ? 'clap' : playing ? ACT[act] ?? (act === 'sleep' ? undefined : 'nod') : undefined} playKey={sparkle ? 'done' : playing} />
       </div>}
       {!overlay && step && playing > 0 && (
         <div className={cx('prop act-' + act)} key={'p' + playing}>

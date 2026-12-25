@@ -12,6 +12,9 @@ import { shuffle, sleep } from '../../shared/storage'
 import { BASIC_CONS, BRIDGE, join, ROWS } from './data'
 import { T } from './lines'
 import { htStore } from './store'
+import { Actor, type ActorHandle } from '../../shared/actor/Actor'
+import { Dundeuni } from '../../shared/Dundeuni'
+import { useClay } from '../../shared/art/clay'
 import css from './hangul.module.css'
 
 /* 13번 B 한글 마을 — 만드는 집 2채
@@ -60,6 +63,10 @@ function FactoryRound({ onExit, onAgain }: { onExit: () => void; onAgain: () => 
   const consOpts = useMemo(() => (t ? shuffle([t.c, ...pickOthers(BASIC_CONS, t.c, 2)]) : []), [i]) // eslint-disable-line react-hooks/exhaustive-deps
   const vowOpts = useMemo(() => (t ? shuffle([t.v, ...pickOthers(ROWS.map((r) => r.v), t.v, 2)]) : []), [i]) // eslint-disable-line react-hooks/exhaustive-deps
   const syl = t ? join(t.c, t.v) : ''
+  /* 15차 E: 글자가 합쳐지면 든든이가 손뼉 */
+  const clay = useClay()
+  const dun = useRef<ActorHandle>(null)
+  useEffect(() => { if (phase === 'merged') void dun.current?.play('clap') }, [phase])
 
   useEffect(() => {
     if (!t) return
@@ -105,6 +112,7 @@ function FactoryRound({ onExit, onAgain }: { onExit: () => void; onAgain: () => 
         <ListenButton onTap={() => void sayText(T.syl(syl))} />
       </div>
       <div className={css.line}>
+        {clay && <Dundeuni ref={dun} act="point" className={css.sideDun} />}
         <span className={css.mold} aria-label={'만들 글자 ' + syl}>{syl}</span>
         <span className={css.arrow}>⬅</span>
         {phase === 'merged'
@@ -140,6 +148,11 @@ function BridgeRound({ onExit, onAgain }: { onExit: () => void; onAgain: () => v
   const [walk, setWalk] = useState(false)
   const [fin, setFin] = useState(false)
   const t = list[i]
+  /* 15차 E: 판자가 놓일 때마다 곰이 활짝, 다 놓이면 걸어서 건너고 손 흔들기 */
+  const clay = useClay()
+  const bear = useRef<ActorHandle>(null)
+  useEffect(() => { if (put) void bear.current?.play('smile') }, [put])
+  useEffect(() => { if (walk) void bear.current?.play('walk').then(() => bear.current?.play('wave')) }, [walk])
   const opts = useMemo(() => (t ? shuffle([t.jong, ...pickOthers(ALL_JONG, t.jong, 2)]) : []), [i]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!t) return
@@ -174,7 +187,7 @@ function BridgeRound({ onExit, onAgain }: { onExit: () => void; onAgain: () => v
         <span className={css.bank}>🌳</span>
         <div className={css.planks}>{list.map((w, k) => <span key={k} className={css.plank + (k < i ? ' ' + css.laid : '')}>{k < i ? w.w : ''}</span>)}</div>
         <span className={css.bank}>🏡</span>
-        <span className={css.walker + (walk ? ' ' + css.go : '')} aria-hidden>🐻</span>
+        {clay ? <Actor ref={bear} who="bear" className={css.walkerA + (walk ? ' ' + css.go : '')} /> : <span className={css.walker + (walk ? ' ' + css.go : '')} aria-hidden>🐻</span>}
       </div>
       {t && !walk && (
         <>

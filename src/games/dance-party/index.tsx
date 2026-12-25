@@ -3,7 +3,10 @@ import type { GameProps } from '../registry'
 import { Tap } from '../../shared/Tap'
 import { Dundeuni } from '../../shared/Dundeuni'
 import { FaceBuddy } from '../../shared/FaceBuddy'
-import { Friend } from '../../shared/art/Art'
+import { cores } from '../../shared/actor/engine'
+import { Actor } from '../../shared/actor/Actor'
+import { LiveFriend as Friend, TitleFriend } from '../../shared/actor/Live'
+import { useClay } from '../../shared/art/clay'
 import { registerLines, say, stopVoice } from '../../shared/useVoice'
 import { sfx, unlockAudio } from '../../shared/sfx'
 import { useSettings } from '../../shared/settings'
@@ -91,7 +94,7 @@ function Pick({ baby, mode, setMode, together, setTogether, onPick }: {
   }, [baby]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className={css.page}>
-      <h1 className={css.title}>💃 {baby ? '아기 댄스파티' : '든든 댄스파티'}</h1>
+      <h1 className={css.title}><TitleFriend play="cheer" />💃 {baby ? '아기 댄스파티' : '든든 댄스파티'}</h1>
       {!baby && (
         <div className={css.modes}>
           {MODES.map((m) => (
@@ -174,7 +177,7 @@ function Stage({ song, mode, baby, together, onEnd, onQuit }: { song: Song; mode
     if (!p) { onQuit(); return }
     player.current = p
     p.start()
-    let raf = 0, lastMove: MoveId | null = null, lastLine = -2
+    let raf = 0, lastMove: MoveId | null = null, lastLine = -2, lastStep = ''
     const loop = () => {
       const st = p.state()
       const mv0 = moveAt(p.tl, st.beat)
@@ -186,6 +189,14 @@ function Stage({ song, mode, baby, together, onEnd, onQuit }: { song: Song; mode
         if (!baby && mode !== 'conductor' && !st.frozen && st.beat > 0.01) void say('mv_' + mv)
       }
       if (li !== lastLine) { lastLine = li; setLine(li) }
+      /* 15차 E (형 방): 박자마다 손을 번갈아(6·7) 들고 네 번째엔 만세(4), 「얼음!」이면 깜짝(3) — 화면의 배우 모두 */
+      const step = st.frozen ? 'ice' : String(Math.floor(st.beat))
+      if (step !== lastStep) {
+        lastStep = step
+        const b = Math.floor(st.beat)
+        let k = 0
+        for (const c of cores) if (stageRef.current?.contains(c.host)) { c.pose(st.frozen ? 3 : [6, 0, 7, 4][(b + k) % 4]); k++ }
+      }
       if (barRef.current) barRef.current.style.transform = `scaleX(${Math.min(1, st.beat / p.tl.total)})`
       const spb = 60 / (song.bpm * p.getSpeed())
       stageRef.current?.style.setProperty('--beat', spb.toFixed(3) + 's')
@@ -219,13 +230,14 @@ function Stage({ song, mode, baby, together, onEnd, onQuit }: { song: Song; mode
     setMove(next); setHop((h) => h + 1); sfx.pop()
   }
   const kid = roomKid()
+  const clay = useClay()
   const friends = LAYERS.filter((l) => layers.includes(l.id))
   const dancers: { key: string; el: ReactNode }[] = [
-    { key: 'dun', el: <Dundeuni face={frozen ? 'surprise' : 'joy'} className={css.dun} /> },
+    { key: 'dun', el: <Dundeuni face={clay ? 'basic' : frozen ? 'surprise' : 'joy'} className={css.dun} /> },
     ...(together ? (['hyeong', 'dong'] as const).map((k) => ({ key: k, el: <FaceBuddy kid={k} mood="cheer" className={css.kid} /> }))
       : [{ key: kid, el: <FaceBuddy kid={kid} mood="cheer" className={css.kid} /> }]),
-    ...friends.map((f) => ({ key: f.id, el: <Friend kind={f.friend} mood="joy" className={css.kid} /> })),
-  ].slice(0, 4)
+    ...friends.map((f) => ({ key: f.id, el: clay && f.friend === 'cat' ? <Actor who="monster" className={css.kid} style={{ aspectRatio: '132 / 166' }} /> : <Friend kind={f.friend} mood="happy" className={css.kid} /> })),
+  ].slice(0, clay ? 5 : 4)
   const mv = MOVES[move]
   const lyric = line >= 0 ? player.current?.tl.lines[line]?.text : ''
   return (
