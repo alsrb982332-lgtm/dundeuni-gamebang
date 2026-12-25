@@ -1885,6 +1885,8 @@ const CLIST=KOR.map(k=>k.g);
 const ADV_KOR=[['나비','🦋'],['기차','🚂'],['오리','🦆'],['바나나','🍌'],['포도','🍇'],['치즈','🧀'],['해','☀️'],['라디오','📻'],['우유','🥛'],['아기','👶'],['소','🐄'],['새','🐦'],['개','🐕'],['게','🦀'],['피자','🍕'],['고구마','🍠'],['가지','🍆'],['배','🍐'],['사자','🦁'],['거미','🕷️'],['나무','🌳'],['구두','👞'],['버스','🚌'],['오이','🥒'],['토마토','🍅'],['바지','👖'],['코','👃']].map(([w,e])=>({w,e}));
 const ADV_EN0=[['CAT','🐱'],['DOG','🐶'],['SUN','☀️'],['BUS','🚌'],['PIG','🐷'],['BEE','🐝'],['HAT','🎩'],['BED','🛏️'],['EGG','🥚'],['ANT','🐜'],['BOX','📦'],['FOX','🦊'],['KEY','🔑'],['OWL','🦉'],['COW','🐄'],['FISH','🐟'],['BALL','⚽'],['MOON','🌙'],['CAKE','🍰'],['TREE','🌳'],['DUCK','🦆'],['BEAR','🐻'],['FROG','🐸'],['STAR','⭐'],['APPLE','🍎'],['HOUSE','🏠'],['TRAIN','🚂'],['PIZZA','🍕'],['ZEBRA','🦓'],['LEMON','🍋'],['BREAD','🍞'],['HORSE','🐴']].map(([w,e])=>({w,e}));
 /* 13차 D: 영어 낱말은 영어 마을 스펠링 가게와 같은 목록 (배운 글자로 된 것 먼저, window.parent.ddSpellWords) — 없으면 예전 목록 */
+/* 13차 E: 한글 단계 3부터 심화 한글 낱말 = 한글 마을 낱말 (받침 없는 두 글자 이상, window.parent.ddHangulWords) */
+function advKor(){try{const hw=window.parent.ddHangulWords&&window.parent.ddHangulWords();if(hw&&hw.length>=6)return hw;}catch(e){}return ADV_KOR;}
 function advEn(){try{const sw=window.parent.ddSpellWords&&window.parent.ddSpellWords();if(sw&&sw.length){const k=sw.filter(x=>x.known);return (k.length>=4?k:sw).map(x=>({w:x.w.toUpperCase(),e:x.e}));}}catch(e){}return ADV_EN0;}
 const NATIVE=['하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열'];
 const native=n=>n<=10?NATIVE[n-1]:(n<20?'열'+NATIVE[n-11]:'스물');
@@ -1907,7 +1909,7 @@ function enterAdv(){
   showCourseUI();advNew();
 }
 function advPool(){
-  if(isKoMode()) return ADV_KOR.filter(x=>level===1?x.w.length<=2:true);
+  if(isKoMode()) return advKor().filter(x=>level===1?x.w.length<=2:true);
   return advEn().filter(x=>level===1?x.w.length===3:level===2?x.w.length<=4:true);
 }
 function advNew(){
@@ -2161,7 +2163,7 @@ function openAdvAlbum(){
     grid.innerHTML='<p style="grid-column:1/-1;font-size:24px;line-height:1.6">➕ 더하기 '+r.add+'문제<br>➖ 빼기 '+r.sub+'문제를 맞혔어요!</p>';
     $('#album').hidden=false;return;
   }
-  const list=isKoMode()?ADV_KOR:advEn();let n=0;
+  const list=isKoMode()?advKor():advEn();let n=0;
   list.forEach(it=>{
     const got=doneSet.has('adv'+mode+':'+it.w);if(got)n++;
     const b=document.createElement('div');b.className='cell'+(got?' got':'');

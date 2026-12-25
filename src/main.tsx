@@ -21,6 +21,8 @@ import { installTapGuard } from './shared/audioBus'
 import './shared/kidConfig' /* window.ddKidCfg — 아이(방)별 판정 기준 */
 import './shared/learnWords' /* 13차: 학습 엔진 (window.ddLearn) + 예전 낱말 기록 옮기기 */
 import { SP_WORDS, availableAt, curL } from './games/english-town/courses/spelling/spell'
+import { WORDS as HANGUL_WORDS, hasBatchim } from './games/hangul-town/data'
+import { areaStage } from './shared/learn/engine'
 import { autoCacheVoices } from './shared/voiceCache'
 import { loadRecordings } from './shared/recordings'
 import { stickerStore } from './shared/useStickers'
@@ -70,3 +72,5 @@ startPerfLog() /* 19차: ?perf=1 일 때만 50ms 넘는 긴 작업 기록 (점�
 
 /* 13차 D: 따라 쓰기 복사본 심화편 영어 낱말 = 스펠링 가게 낱말 (배운 글자로 된 것 known) */
 ;(window as unknown as { ddSpellWords?: () => { w: string; e: string; known: boolean }[] }).ddSpellWords = () => { const k = new Set(availableAt(curL()).map((x) => x.w)); return SP_WORDS.map((x) => ({ w: x.w, e: x.pic, known: k.has(x.w) })) }
+/* 13차 E: 따라 쓰기 심화 한글 낱말 — 한글 단계 3부터 한글 마을 낱말 (받침 없는 두 글자 이상 · 받침 낱말은 쓰기 미션과 받침 다리에서) */
+;(window as unknown as { ddHangulWords?: () => { w: string; e: string }[] | null }).ddHangulWords = () => (areaStage('ko') < 3 ? null : HANGUL_WORDS.filter((x) => x.w.length >= 2 && [...x.w].every((c) => /[가-힣]/.test(c) && !hasBatchim(c))).map((x) => ({ w: x.w, e: x.e })))

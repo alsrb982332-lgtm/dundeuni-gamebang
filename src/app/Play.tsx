@@ -12,6 +12,7 @@ import { WRITE_GAME } from '../shared/writing'
 import { Companion } from '../shared/Companion'
 import { goMission, MissionCall, MissionStamps, MissionSuccess, useMissionGate } from '../shared/MissionUI'
 import { missionRoom } from '../shared/mission'
+import { LearnPop } from '../shared/learn/LearnPop'
 import css from './app.module.css'
 
 /* 게임 화면: 공통 틀(GameShell) 안에 게임을 띄움 */
@@ -58,6 +59,8 @@ export function Play() {
       {isWrite && missionRoom() && <MissionStamps />}
       {success && <MissionSuccess kind={success.kind} onDone={() => go(success.back ?? '/main')} />}
       <Companion />
+      {/* 13차 E: 원래 게임 안 배움 질문 (형 방, 한 판 끝 큰 축하 뒤 · 게임마다 2개까지) */}
+      <LearnPop game={game.id} />
     </GameShell>
   )
 }

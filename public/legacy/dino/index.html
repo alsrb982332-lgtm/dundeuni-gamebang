@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- 13차 E (2026-12-25): mark() 가 생각 놀이 기록을 게임방 학습 엔진(window.parent.ddLearn)에도 남김 -->
 <!-- 든든이 게임방 1단계 복사본 · 원본: legacy/든든 공룡나라.html · 만든 날: 2026-11-22 · scripts/build-legacy.mjs 로 처음 만듦
      바꾼 것: 글꼴 로컬 / 없는 그림 파일 찾기 끔 -->
 <!-- 21차 (2026-12-22): 가로 화면 놀이 고르기 5줄 (head 끝 style) -->
@@ -1917,7 +1918,10 @@ if(!usage||usage.day!==today()) usage={day:today(),sec:0,bonus:0,got:0};
 
 function gs(id){if(!S.g[id])S.g[id]={lvl:1,hist:[],wins:0,tries:0,ok:0};return S.g[id];}
 const lvl=id=>SET.level==='auto'?gs(id).lvl:+SET.level;
-function mark(id,ok){const g=gs(id);g.tries++;if(ok)g.ok++;g.hist.push(ok?1:0);if(g.hist.length>10)g.hist.shift();save();}
+/* 13차 E: 생각 놀이 기록 — 알 무늬(규칙)·크기 순서·특징 찾기·발자국·모양·길찾기·먹이 나누기를 게임방 학습 엔진(window.parent.ddLearn)에도 남김 */
+const LSK={egg:'think.pattern',size:'think.order',spot:'think.clue2',foot:'think.same',shape:'think.sort2',path:'think.plan',food:'num.split'};
+function mark(id,ok){const g=gs(id);g.tries++;if(ok)g.ok++;g.hist.push(ok?1:0);if(g.hist.length>10)g.hist.shift();save();
+  try{if(LSK[id]&&window.parent!==window&&window.parent.ddLearn)window.parent.ddLearn.record({skill:LSK[id],item:'dino-'+id+'-'+lvl(id),firstTry:!!ok,game:'dino'});}catch(e){}}
 function roundDone(id){
   const g=gs(id);g.wins++;
   if(SET.level==='auto'&&g.hist.length>=5){
@@ -4554,6 +4558,7 @@ RENDER.pathplay=(id)=>{
   function win(){
     won=true;actor.classList.add('happy');mom.classList.add('met');fanfare();
     const prevBest=S.path.clear[id],ncards=prog.length;
+    try{if(window.parent!==window&&window.parent.ddLearn)window.parent.ddLearn.record({skill:'think.plan',item:'dino-path-'+id,firstTry:true,game:'dino'});}catch(e){} /* 13차 E */
     S.path.clear[id]=isTrace?1:(prevBest?Math.min(prevBest,ncards):ncards);
     S.home[baby.id]=1;
     const fixed=failed&&!isTrace;

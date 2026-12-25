@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { learnState } from '../../shared/learn/engine'
+import { wordOf as hangulWord } from '../hangul-town/data'
 import type { GameProps } from '../registry'
 import { Tap } from '../../shared/Tap'
 import { isSpeaking, registerLines, say, sayText, stopVoice } from '../../shared/useVoice'
@@ -204,7 +206,7 @@ function Talk({ onDone }: { onDone: () => void }) {
       patchDay(day, { mood })
       await talk(m.say, SAD_POSE(mood))
       /* 질문들 */
-      const qs = planQuestions(kid(), mood, used, day, wx?.today ?? null)
+      const qs = planQuestions(kid(), mood, used, day, wx?.today ?? null, Math.random, learnedMim())
       const thumb = { done: !!(await thumbOf(day)) }
       for (let qi = 0; qi < qs.length; qi++) {
         if (gone) return
@@ -449,3 +451,9 @@ function DayView({ day, onBack }: { day: string; onBack: () => void }) {
   )
 }
 export type { Line }
+
+/** 13차 E: 최근에 배운 흉내 말 (한글 마을 표현말 놀이터 기록) */
+function learnedMim(): string | undefined {
+  const its = Object.entries(learnState.get().items).filter(([, it]) => it.skill === 'ko.onomat').sort((a, b) => (a[1].last < b[1].last ? 1 : -1))
+  return its.map(([k]) => hangulWord(k.split(':').pop()!)?.mim).find(Boolean)
+}

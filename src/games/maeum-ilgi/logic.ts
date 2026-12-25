@@ -1,4 +1,5 @@
 import { hasBatchim, josa } from '../../shared/useVoice'
+import { WORDS as HANGUL_WORDS } from '../hangul-town/data'
 
 /* 마음일기 — 대사·규칙 (18차-C, 2026-12-11, 부모 의뢰서 「마음일기」 v6 를 게임방 안 놀이로)
    - 아기 공룡 마음이가 묻고, 아이가 「요술 거울」(앞 카메라)을 보며 대답하면 저절로 짧은 영상 일기가 됨
@@ -150,7 +151,9 @@ export function pickFresh<T extends { id: string }>(list: T[], used: Used, today
 }
 
 /** 오늘 물을 질문들 (기분 이유 + 은행에서 1~2개). 슬픈 날은 「싫었던 것」 빼기, 「싫었던 것」 뒤에는 즐거운 질문으로 끝 */
-export function planQuestions(kid: Kid, mood: MoodId, used: Used, today: string, wx: Wx | null, r: () => number = Math.random) {
+/** 13차 E: 한글 마을에서 배운 흉내 말을 넣은 질문 (형만) */
+export const exprQ = (mim: string) => `오늘 ${mim} 하는 거 봤어?`
+export function planQuestions(kid: Kid, mood: MoodId, used: Used, today: string, wx: Wx | null, r: () => number = Math.random, expr?: string) {
   const age = kid === 'dong' ? 3 : 4
   const m = MOODS.find((x) => x.id === mood)!
   const qs: { id: string; t: string; cat: QCat | 'mood' }[] = [{ id: 'mood-' + mood, t: m.why[Math.floor(r() * m.why.length)], cat: 'mood' }]
@@ -168,7 +171,10 @@ export function planQuestions(kid: Kid, mood: MoodId, used: Used, today: string,
   }
   /* 「싫었던 것」이 마지막이면 즐거운 질문 하나 더 */
   if (chosen.length && chosen[chosen.length - 1].cat === 'dislike') chosen.push(pickFresh(QUESTIONS.filter((q) => q.cat === 'like' && ok(q)), used, today, r))
-  return [...qs, ...chosen.map((q) => ({ id: q.id, t: q.t, cat: q.cat }))]
+  const out = [...qs, ...chosen.map((q) => ({ id: q.id, t: q.t, cat: q.cat as QCat | 'mood' }))]
+  /* 13차 E: 배운 표현 하나 (형, 마지막 질문을 바꿈 — 질문 수는 그대로) */
+  if (expr && age === 4 && out.length >= 2 && out[out.length - 1].cat !== 'dislike') out[out.length - 1] = { id: 'x-' + expr, t: exprQ(expr), cat: 'play' }
+  return out
 }
 
 /** 인사 조합: 특별한 날 → 특별 인사만 / 아니면 기본 인사 + 요일·날씨 (특별한 날씨는 날씨 먼저, 동생은 한마디만) */
@@ -237,5 +243,6 @@ export function voiceTexts(): string[] {
   for (const a of ATTN) for (const t of a.t) out.add(voice(t))
   for (const m of MOODS) { out.add(m.say); out.add(m.ko + '!'); for (const w of m.why) out.add(w) }
   for (const q of QUESTIONS) out.add(q.t)
+  for (const w of HANGUL_WORDS) if (w.mim) out.add(exprQ(w.mim))
   return [...out].filter(Boolean)
 }

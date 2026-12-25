@@ -1,0 +1,20 @@
+/* 13번 E 배움 질문 카드 (게임 위) — 세로 기준, 가로는 끝의 @media */
+.veil { position: fixed; inset: 0; z-index: 60; background: rgba(59, 54, 81, .35); display: flex; align-items: center; justify-content: center; padding: 20px; animation: fadeIn .3s ease }
+.card { width: min(94vw, 760px); max-height: 92vh; overflow: auto; background: #FFFDF7; border-radius: 36px; box-shadow: var(--sh-3, 0 10px 40px rgba(0, 0, 0, .2)); padding: 18px 22px 24px; display: flex; flex-direction: column; gap: 16px; align-items: center; animation: popIn .35s ease }
+.head { width: 100%; display: flex; align-items: center; gap: 12px }
+.badge { font-size: 40px; margin-right: auto }
+.again { width: 76px; height: 76px; border-radius: 50%; font-size: 34px; background: #fff; box-shadow: var(--sh-1); border: 0 }
+.later { min-width: 110px; min-height: 76px; border-radius: 26px; border: 0; background: #F1ECE2; color: #6B6580; font-size: 24px }
+.topBox { display: flex; justify-content: center; width: 100% }
+.top { display: flex; flex-direction: column; align-items: center; font-size: clamp(60px, 10vh, 110px); line-height: 1.15; background: #fff; border-radius: 30px; padding: 8px 26px; box-shadow: var(--sh-1); text-align: center; word-break: break-all }
+.top span:nth-child(2) { font-size: .7em }
+.row { display: flex; gap: 6px; font-size: clamp(44px, 7vh, 70px); background: #fff; border-radius: 24px; padding: 8px 16px; box-shadow: var(--sh-1) }
+.row i { font-style: normal }
+.grid { display: grid; grid-template-columns: repeat(3, clamp(64px, 9vh, 96px)); grid-template-rows: repeat(3, clamp(64px, 9vh, 96px)); gap: 4px; background: #fff; border-radius: 24px; padding: 10px; box-shadow: var(--sh-1) }
+.grid i { border-radius: 14px; background: #F7F3EA; font-style: normal; display: flex; align-items: center; justify-content: center; font-size: clamp(44px, 7vh, 70px) }
+@keyframes popIn { from { transform: scale(.85); opacity: 0 } }
+@keyframes fadeIn { from { opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .veil, .card { animation: none } }
+@media (orientation: landscape) {
+  .card { width: min(90vw, 980px) }
+}
