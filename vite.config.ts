@@ -43,6 +43,9 @@ export default defineConfig(({ command, isPreview }) => ({
         /* 18차: 입구가 3개라 하나로 돌려보내지 않음 — /hyeong/ 은 precache 의 hyeong/index.html 로 */
         navigateFallback: null,
         cleanupOutdatedCaches: true,
+        /* 14차: 새 버전은 받자마자 바로 자리 잡기 — 아주 예전 버전(방 나누기 전)이 브라우저에 계속 남던 문제. 화면 새로고침은 UpdateWatcher 가 안전한 때에 */
+        skipWaiting: true,
+        clientsClaim: true,
       },
     }),
   ],

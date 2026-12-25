@@ -27,6 +27,17 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator && import.meta
 
 const SAFE = ['/', '/main']
 
+/* 14차: 새 버전이 자리 잡으면(controllerchange) — 막 연 참이거나 메인이면 바로 새로고침, 놀이 중이면 메인에 올 때 */
+if (typeof window !== 'undefined' && 'serviceWorker' in navigator && import.meta.env.PROD) {
+  const had = !!navigator.serviceWorker.controller
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!had) return /* 처음 설치 — 이미 새 버전 화면 */
+    const p = (location.hash.replace(/^#/, '') || '/').split('?')[0]
+    if (performance.now() < 30000 || SAFE.includes(p)) location.reload()
+    else { waiting = true; applyUpdate = async () => { location.reload() }; subs.forEach((f) => f()) }
+  })
+}
+
 export function UpdateWatcher() {
   const { pathname } = useLocation()
   const [ready, setReady] = useState(waiting)
@@ -39,4 +50,15 @@ export function UpdateWatcher() {
     if (ready && SAFE.includes(pathname) && applyUpdate) void applyUpdate(true)
   }, [ready, pathname])
   return null
+}
+
+/* 14차: 새 버전으로 바뀌어 예전 코드 조각을 못 받으면 한 번만 새로고침 (빈 화면 방지) */
+if (typeof window !== 'undefined') {
+  window.addEventListener('vite:preloadError', (e) => {
+    const k = 'dd-reload-once'
+    if (sessionStorage.getItem(k)) return
+    sessionStorage.setItem(k, '1')
+    e.preventDefault()
+    location.reload()
+  })
 }
