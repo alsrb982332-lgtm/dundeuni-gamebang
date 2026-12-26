@@ -54,7 +54,7 @@ export const GAMES: Game[] = [
   { id: 'hangul-town', name: '한글 마을', color: '#F2A65A', kind: 'module', component: lazy(() => import('./hangul-town')), rooms: ['hyeong'] },
   { id: 'blocks', name: '든든 블록 놀이', color: '#E58F3E', kind: 'legacy', src: 'legacy/blocks/index.html', rooms: ['hyeong'], roomHost: { hyeong: 'num-think' } }, /* 13차 C: 수·생각 놀이터 안 첫 칸 */
   /* 13차 F: 오늘의 학습 — 메인 카드가 아니라 메인 위 띠에서 엶 (host '__main' = 집 버튼은 메인으로) */
-  { id: 'today-learn', name: '오늘의 학습', color: '#F2B84B', kind: 'module', component: lazy(() => import('./today-learn')), rooms: ['hyeong'], host: '__main' },
+  { id: 'today-learn', name: '오늘 하면 재밌는 놀이', color: '#F2B84B', kind: 'module', component: lazy(() => import('./today-learn')), rooms: ['hyeong'], host: '__main' },
   { id: 'num-think', name: '수·생각 놀이터', color: '#6FA8E0', kind: 'module', component: lazy(() => import('./num-think')), rooms: ['hyeong'] },
   { id: 'english-town', name: '든든 영어 마을', color: '#4FB6C9', kind: 'module', component: lazy(() => import('./english-town')), rooms: ['hyeong'] },
   { id: 'hyeonga-rang', name: '상상 놀이', color: '#DE7BA8', kind: 'module', component: lazy(() => import('./hyeonga-rang')), art: 'sangsang-nori', wide: true, rooms: ['hyeong'] },

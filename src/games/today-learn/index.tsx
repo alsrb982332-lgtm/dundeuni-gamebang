@@ -12,7 +12,9 @@ import { resetClock } from '../../shared/mission'
 import { noteUse } from '../../parent/usage'
 import { themeOfWeek } from '../hangul-town/data'
 import { mathDay } from '../num-think'
-import { STEPS, tlStore, todayState, type StepId } from './store'
+import { STEPS, tlStore, todayState } from './store'
+import { stepLabel } from './Band'
+import { Pic } from '../../shared/art/Pic'
 import { growMyDino } from '../../shared/myDino'
 import { MyDinoThumb } from '../../app/MyDino'
 import VOICE from './voice.json'
@@ -39,7 +41,6 @@ void L
 const dayNo = () => Math.floor(Date.now() / 86400000)
 /** 한글 놀이: 단계 1~2 = 낱말 시장·표현말, 3~4 = 표현말·말놀이 연못 (날마다 번갈아) */
 const koPick = (st: number) => (st <= 2 ? [0, 1] : [1, 2])[dayNo() % 2]
-const ICON: Record<StepId, string> = { ko: '가', mt: '🔢', en: 'abc', play: '🎮' }
 
 export default function TodayLearn({ onExit }: GameProps) {
   const alive = useAlive()
@@ -50,7 +51,7 @@ export default function TodayLearn({ onExit }: GameProps) {
   const area: Area | null = st.step === 'ko' ? 'ko' : st.step === 'mt' ? (math ? 'num' : 'think') : st.step === 'en' ? 'en' : null
   const [go, setGo] = useState(false)
   const theme = themeOfWeek()
-  useEffect(() => { noteUse('today-learn', st.step, '오늘의 학습') }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { noteUse('today-learn', st.step, '오늘 하면 재밌는 놀이') }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     setGo(false)
     const tm = setTimeout(() => void (async () => {
@@ -94,7 +95,7 @@ export default function TodayLearn({ onExit }: GameProps) {
       <span className={css.steps}>
         {STEPS.map((s, k) => (
           <span key={s} className={css.step + (s === st.step ? ' ' + css.now : STEPS.indexOf(st.step) > k ? ' ' + css.done : '')}>
-            {STEPS.indexOf(st.step) > k ? '⭐' : s === 'mt' ? (math ? '🔢' : '💡') : ICON[s]}
+            <Pic e={STEPS.indexOf(st.step) > k ? '⭐' : stepLabel(s)[0]} className={css.stepPic} />{stepLabel(s)[1]}
           </span>
         ))}
       </span>

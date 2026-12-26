@@ -31,6 +31,7 @@ import { missionRoom } from '../shared/mission'
 import { PremadePanel } from './PremadePanel'
 import { FaceSettings } from './FaceSettings'
 import { NameWordsSettings } from './NameWordsSettings'
+import { NamePicsPanel } from './NamePicsPanel'
 import css from './parent.module.css'
 
 /* 블록 놀이 안 「괴물 그림판」, 따라 쓰기 안 「상상도화지」 설정 (부모 설정을 열 때만 불러옴) */
@@ -48,7 +49,7 @@ const GROUPS: [GroupId, string, string][] = [
   ['time', '⏰ 시간 · 규칙', isBabyRoom() ? '하루 놀이 시간 · 쉬는 시간' : '하루 놀이 시간 · 쉬는 시간 · 쓰기 먼저'],
   ['sound', '🔊 소리 · 목소리 · 효과', '소리 크기 · 목소리 · 축하 효과 · 녹음'],
   ['games', '🎮 놀이별 설정', '게임 켜고 끄기 · 공룡나라 · 영어 마을 · 상상 놀이 · 댄스파티 · 매직미러 · 동화책 · 마음일기'],
-  ['record', '📊 기록 · 백업', '많이 한 놀이 · 기록 내보내기 · 화면 고정'],
+  ['record', '📊 기록 · 백업', '많이 한 놀이 · 이름 쓰기 그림 모음 · 기록 내보내기 · 화면 고정'],
 ]
 type GameTab = 'onoff' | 'dino' | 'english' | 'sangsang' | 'dance' | 'story'
 const GAME_TABS: [GameTab, string][] = [['onoff', '켜고 끄기'], ['dino', '🦖 공룡나라'], ['english', '🏡 영어 마을'], ['sangsang', '🎨 상상 놀이'], ['dance', '💃 댄스 · 🪞 거울'], ['story', '📚 동화책 · 🌙 일기']]
@@ -349,6 +350,9 @@ function Settings() {
             {isBabyRoom() ? <Row title="📚 배움 기록"><BabyLearn /></Row> : <Row title="📚 배움 기록 (오늘 한 것 · 잘한 것 · 자주 헷갈린 낱말)">
               <LearnSummary />
             </Row>}
+            <Row title="✏️ 이름 쓰기 그림 모음 (날마다 처음 쓴 그림)">
+              <NamePicsPanel />
+            </Row>
             <Row title="기록 백업 (태블릿을 바꿀 때)">
               <div className="start-row" style={{ justifyContent: 'flex-start' }}>
                 <Tap className="toolbtn" onTap={() => { const n = downloadBackup(); setMsg({ ok: true, text: `기록 ${n}개를 파일로 내보냈어요. (다운로드 폴더)` }) }}>📤 기록 내보내기</Tap>

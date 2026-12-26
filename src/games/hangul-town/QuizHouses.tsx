@@ -52,8 +52,10 @@ export function Expr({ onExit }: { onExit: () => void }) {
       const w = wordOf(c.item)!
       const kind = (['mim', 'adj', 's'] as const)[(i + n) % 3]
       const opts = optsOf(w, others(w, 2, (x) => x.mim !== w.mim && x.adj !== w.adj), 2)
-      const ask = kind === 'mim' ? () => talk(T.mim(w.mim), ['ht_e_who']) : kind === 'adj' ? () => talk(T.adjFind(w.adj)) : () => talk(T.s(w.s), ['ht_e_story'])
-      return { skill: kind === 'mim' ? 'ko.onomat' : 'ko.adj', item: w.w, ask, cols: 3, opts: opts.map((x) => ({ id: x.w, pic: x.e, label: x.w })), ans: w.w,
+      /* 24차: 듣는 말을 한 문장으로 (「폭신폭신! 폭신폭신이랑 어울리는 그림은 뭘까?」) + 그 말을 글자로도 위에 */
+      const ask = kind === 'mim' ? () => talk(T.mimAsk(w.mim)) : kind === 'adj' ? () => talk(T.adjFind(w.adj)) : () => talk(T.sAsk(w.s))
+      const top = <span className={css.askLine}>{kind === 'mim' ? <><b>{w.mim}</b>{T.rang(w.mim)}<br />어울리는 그림은?</> : kind === 'adj' ? <><b>{w.adj}</b><br />찾아봐!</> : <>“{w.s}”<br />어떤 그림 이야기일까?</>}</span>
+      return { skill: kind === 'mim' ? 'ko.onomat' : 'ko.adj', item: w.w, ask, top, cols: 3, opts: opts.map((x) => ({ id: x.w, pic: x.e, label: x.w })), ans: w.w,
         after: () => new Promise<void>((res) => { done.current = res; setCard(w); void talk(T.word(w.w), ['ht_e_more']) }) }
     })
   }, [n])

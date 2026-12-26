@@ -143,7 +143,7 @@ export function MyDino() {
           </div>}
           <div className={css.card}>
             <b>{st.id === 'egg' ? `${dinoName(s.no)} 알` : `${st.name} ${dinoName(s.no)}`}</b>
-            {nextStage(s.xp) ? <><Steps frac={stepFrac(s.xp)} />{!baby && <span className={css.hint}>오늘의 학습 · 공룡 놀이를 하면 발자국이 차요</span>}</> : <span className={css.hint}>다 자랐어요! 언제나 같이 놀아요</span>}
+            {nextStage(s.xp) ? <><Steps frac={stepFrac(s.xp)} />{!baby && <span className={css.hint}>오늘 하면 재밌는 놀이 · 공룡 놀이를 하면 발자국이 차요</span>}</> : <span className={css.hint}>다 자랐어요! 언제나 같이 놀아요</span>}
           </div>
         </main>
       )}

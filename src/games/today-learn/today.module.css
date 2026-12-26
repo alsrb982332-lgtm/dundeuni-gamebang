@@ -3,7 +3,8 @@
 .bar { position: absolute; z-index: 5; top: calc(10px + env(safe-area-inset-top, 0px)); left: 100px; right: 100px; display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; pointer-events: none }
 .week { padding: 6px 14px; border-radius: 999px; background: #fff; box-shadow: var(--sh-1); font-size: clamp(18px, 2.4vh, 24px) }
 .steps { display: inline-flex; gap: 8px; align-items: center }
-.step { min-width: 52px; height: 52px; border-radius: 26px; display: inline-flex; align-items: center; justify-content: center; padding: 0 10px; background: #fff; box-shadow: var(--sh-1), inset 0 0 0 3px #EFE7D8; font-size: 24px; color: #3B3651; font-family: Jua, sans-serif }
+.step { min-width: 52px; height: 52px; border-radius: 26px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 0 14px 0 8px; background: #fff; box-shadow: var(--sh-1), inset 0 0 0 3px #EFE7D8; font-size: 24px; color: #3B3651; font-family: Jua, sans-serif }
+.stepPic { width: 34px; height: 34px }
 .now { box-shadow: var(--sh-1), inset 0 0 0 4px #F2B84B; transform: scale(1.12) }
 .done { opacity: .8 }
 .play { position: absolute; inset: 0; top: 60px }

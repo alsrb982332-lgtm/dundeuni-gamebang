@@ -1,4 +1,6 @@
 <!doctype html>
+<!-- 24차 (2026-12-26, 17차 결과보고의 형 방 문제): ① 위 메뉴를 게임방 집 버튼(100px) 오른쪽으로 밀어서 ◀ 뒤로 버튼이 가려지지 않게 (게임방 --home-size 를 읽음), 뒤로 버튼 84px
+     ② 질문 줄의 🔈 를 큰 노란 듣기 동그라미(84px)로 · ③ 놀이 화면의 공룡 설명 카드(시대·몸길이·사람 키 비교) 대신 이름표만 (gameCard — 자세한 건 📖 도감) -->
 <!-- 13차 H (2026-12-26): 형 방은 그림 파일이 있는 공룡 21마리만 (ART_ONLY) · 공룡 돕기 형 방 = 그림 있는 친구 8마리(rescue.json) · 한 판 끝나면 내 공룡 키우기(window.parent.ddGrow) -->
 <!-- 13차 E (2026-12-25): mark() 가 생각 놀이 기록을 게임방 학습 엔진(window.parent.ddLearn)에도 남김 -->
 <!-- 든든이 게임방 1단계 복사본 · 원본: legacy/든든 공룡나라.html · 만든 날: 2026-11-22 · scripts/build-legacy.mjs 로 처음 만듦
@@ -750,7 +752,16 @@ body > .fos{z-index:50}
 .cele-dun{position:absolute;left:2%;bottom:0;width:110px;height:130px;z-index:3}
 .food-fly{position:fixed;z-index:60;pointer-events:none;display:block;text-align:center;font-size:64px;line-height:1}
 .food-fly svg,.food-fly img{width:100%;height:auto}
+/* 24차 ①②③ */
+header.top{padding-left:calc(var(--dd-home,0px) + 24px)!important}
+#backBtn{width:84px;height:84px;min-width:84px;font-size:36px}
+.ask{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:96px;padding-top:6px!important;padding-bottom:6px!important;padding-left:8px!important}
+.ask>img.dd-pic:first-child{width:84px!important;height:84px!important;max-width:84px!important;max-height:84px!important;flex:0 0 auto;box-sizing:border-box;padding:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF1A8,#FFD54A 60%,#F4B93A);box-shadow:0 5px 0 #D99A2B,0 8px 12px rgba(150,100,20,.25);vertical-align:middle!important}
+.icard.nametag{align-items:center;text-align:center;padding:14px 18px;gap:8px}
+.icard.nametag .ic-name b{font-size:clamp(30px,4.4vh,44px)}
+.icard.nametag .ic-tags span{font-size:clamp(20px,2.6vh,26px);padding:6px 14px}
 </style>
+<script>/* 24차 ①: 게임방 집 버튼 크기 */(function(){try{var P=window.parent;if(P&&P!==window){var v=getComputedStyle(P.document.documentElement).getPropertyValue('--home-size').trim();if(v)document.documentElement.style.setProperty('--dd-home',v);}}catch(e){}})();</script>
 </head>
 <body>
 <header class="top" id="top" hidden>
@@ -2892,6 +2903,8 @@ function infoCard(d,o){
     (o.compact||!d.mean?'':'<p class="ic-mean">이름 뜻: '+d.mean+'</p>')+
   '</div>';
 }
+/* 24차 ③: 놀이 화면은 이름표만 (먹이를 맞히면 먹이 표시) — 시대·몸길이·사람 키 비교는 도감에서 */
+function gameCard(d,o){o=o||{};return '<div class="icard nametag"><div class="ic-name"><b>'+(o.hideName?'어떤 공룡일까?':d.name)+'</b></div>'+(o.diet?'<div class="ic-tags"><span>'+FOODW[d.diet]+'</span></div>':'')+'</div>';}
 const introSpeech=d=>d.name+'! '+d.period+'에 살았어요. '+sayLen(d)+', '+humanRatio(d);
 const ZONES={
   explore:{name:'공룡탐험대',icon:'🔍',kc:'var(--green)',sub:'보고, 나누고, 비교해요',pic:()=>art('explorer')},
@@ -3542,7 +3555,7 @@ RENDER.food=()=>{
     const d=list[i];tried=false;busy=false;
     A=null;if(PW){curEl.innerHTML='<span class="act-in"></span>';A=act(curEl.firstChild,d.id);}
     if(!A)curEl.innerHTML=art(d.id);curEl.classList.remove('in');void curEl.offsetWidth;curEl.classList.add('in');
-    $('#fInfo').innerHTML=infoCard(d,{compact:true,noFeat:true,noDiet:true});
+    $('#fInfo').innerHTML=gameCard(d);
     $('#fDots').innerHTML=dotsHTML(list.length,i);
     meet([d]);
     if(A&&!quietAct()){const a=A;a.play('call');a.line('hungry').then(()=>{if(A===a&&!busy&&!tried)say(d.name+'! 무엇을 먹을까?');});}
@@ -3566,7 +3579,7 @@ RENDER.food=()=>{
       box.querySelector('.bin').insertAdjacentHTML('beforeend',art(d.id,ART_ONLY?'happy':'color')); /* 14차 F-6: 맞히면 웃는 얼굴 */
       const a=A,g=gen;
       if(!a)curEl.innerHTML='';
-      $('#fInfo').innerHTML=infoCard(d,{compact:true});
+      $('#fInfo').innerHTML=gameCard(d,{diet:true});
       after((a?feed(a,box):Promise.resolve()).then(()=>g!==gen?new Promise(()=>{}):say(ART_ONLY?'맞았어! '+FOODBIN[f].say+' 먹어.':'맞아! '+jo(d.name,'은','는')+' '+FOODBIN[f].say+' 먹어요. '+(d.feat||''))),a?300:700,()=>{
         i++;
         if(i>=list.length){
@@ -3913,7 +3926,7 @@ RENDER.dig=()=>{
   const woke=Object.keys(S.woke).length,avail=TOOLS.filter(t=>woke>=t.need).length,tool=clamp(S.tool||0,0,avail-1);
   s.innerHTML='<button class="ask" id="dgAsk">🔈 모래를 붓으로 살살 털어서 뼈를 찾아 봐!</button>'+
     '<div class="dig-bar" id="dgBar"><div class="seg" id="dgTools">'+TOOLS.map((t,i)=>'<button data-i="'+i+'" '+(i>=avail?'disabled':'')+' aria-pressed="'+(i===tool)+'">'+t.e+' '+(i>=avail?'🔒':t.n)+'</button>').join('')+'</div><div class="found-row" id="dgFound">'+'<span>🦴</span>'.repeat(pc)+'</div><div class="dots-prog" id="dgDots">'+dotsHTML(ROUNDS,digRound)+'</div></div>'+
-    '<div class="dig-main"><div class="digwrap" id="dgW"><div class="dig-bg"></div><canvas id="dgC"></canvas><canvas id="dgFx" class="fx"></canvas><div class="brush" id="dgBrush" hidden></div></div><aside class="dig-side" id="dgSide">'+infoCard(d,{hideName:true,compact:innerWidth<innerHeight})+'</aside></div>';
+    '<div class="dig-main"><div class="digwrap" id="dgW"><div class="dig-bg"></div><canvas id="dgC"></canvas><canvas id="dgFx" class="fx"></canvas><div class="brush" id="dgBrush" hidden></div></div><aside class="dig-side" id="dgSide">'+gameCard(d,{hideName:true})+'</aside></div>';
   later(()=>setupDig(d,L,pc),40);
 };
 async function setupDig(d,L,pc){
@@ -4091,7 +4104,7 @@ async function setupDig(d,L,pc){
     /* 15차: 깨어난 공룡이 크게 외치고 (형 방) 인사 */
     const WK=(()=>{const sv=wk.querySelector('.w-in>svg'),sp=PW&&h('<span class="act-in"></span>');const a=sp&&act(sp,d.id,{tap:true});if(a){sv.replaceWith(sp);W.setAttribute('data-stage','');}return a;})();
     const hello=()=>WK?new Promise(r=>setTimeout(r,700)).then(()=>cheerAct(WK)):Promise.resolve();
-    $('#dgSide').innerHTML=infoCard(d,{compact:innerWidth<innerHeight});
+    $('#dgSide').innerHTML=gameCard(d);
     fanfare();confetti();buddy('깨어났다!','jump');
     digRound++;$('#dgDots').innerHTML=dotsHTML(ROUNDS,digRound);
     const msg='우와! '+jo(d.name,'이','가')+' 깨어났어요! '+(d.feat||'')+(nt?' 새 도구 '+jo(nt.n,'을','를')+' 받았어!':'');

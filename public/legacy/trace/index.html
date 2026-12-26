@@ -1,4 +1,6 @@
 <!doctype html>
+<!-- 24차 (2026-12-26, 부모 요청): 이름 쓰기 — 낱말 하나를 다 써야 1번 (예전엔 글자 하나마다 세어서 「형아」의 「형」만 쓰면 다시 처음으로 넘어가고 「아」 소리가 끊김). 미션 다음 판은 칭찬 말이 끝난 뒤.
+     다 쓴 이름 그림(연한 글씨 위 아이 선)을 게임방에 보냄(window.parent.ddNamePic — 그날 처음 쓴 것만 부모 설정 「이름 쓰기 그림 모음」에) -->
 <!-- 13차 H (2026-12-26): 로봇 친구 → 든든이 (게임방 window.parent.ddDundun) -->
 <!-- 든든이 게임방 1단계 복사본 · 원본: legacy/든든 따라쓰기.html · 만든 날: 2026-11-22 · scripts/build-legacy.mjs 로 처음 만듦
      바꾼 것: 글꼴 로컬 / 사진→아바타 / 이름→게임방 설정(기본 형·동생) -->
@@ -1169,7 +1171,7 @@ const ddSpk=(parts,g)=>{try{speechSynthesis.cancel();}catch(e){} /* 17차: 앞�
 function speak(parts,caption){
   if(caption) toast('🔈 '+caption);
   if(muted) return;
-  if(ddSpk(parts,'trace')) return;
+  {const r=ddSpk(parts,'trace');if(r) return r;} /* 24차: 게임방 목소리는 끝날 때를 알려 주는 약속(Promise)을 돌려줌 */
   try{
     if(!('speechSynthesis' in window)) return;
     const ss=speechSynthesis;
@@ -2295,8 +2297,7 @@ function nameWords(){
 function whoArt(who,size){
   if(who==='hyeong'||who==='dong'){
     try{const u=window.parent.ddFace&&window.parent.ddFace(who);if(u)return '<img class="nw-face" alt="" src="'+u+'">';}catch(e){}
-    if(IS_DONG_ROOM)return '<img class="nw-face" alt="" src="../../art/clay/friends/'+(who==='dong'?'rabbit':'bear')+'-joy.webp">'; /* 17차: 동생 방은 점토 그림 */
-    return '<img class="nw-face" alt="" src="'+PHOTOS[who]+'">';
+    return '<img class="nw-face" alt="" src="../../art/clay/friends/'+(who==='dong'?'rabbit':'bear')+'-joy.webp">'; /* 17차: 동생 방은 점토 그림 · 24차: 형 방도 (예전 납작한 아바타 대신) */
   }
   const em={dad:'👨',mom:'👩'}[who]||'⭐';
   return '<span class="nw-emo" style="font-size:'+Math.round(size*.62)+'px">'+em+'</span>';
@@ -2508,7 +2509,8 @@ function nmSylDone(){
   if(NSTRICT) NW.stars.push(nmStarsFor(NW.sylFails));
   tone(784,.14,'sine',.12);tone(1046,.18,'sine',.1,.1);tone(1318,.2,'sine',.08,.2);
   stars++;usage.got=(usage.got||0)+1;
-  ddIdle(()=>{kset('usage',usage);kset('stars',stars);$('#starCount').textContent=stars;writeMsg=reportWrote();renderWriteLeft();});
+  /* 24차: 쓰기 미션은 낱말(이름) 하나를 다 써야 1번 — 글자마다 세면 「형」만 쓰고 다시 처음으로 넘어감 (nmJoin 에서 셈) */
+  ddIdle(()=>{kset('usage',usage);kset('stars',stars);$('#starCount').textContent=stars;if(!MS)writeMsg=reportWrote();renderWriteLeft();});
   nmSay(pickOne(['최고야!','멋지다!','잘 썼어!','짝짝짝!']));
   setTimeout(()=>{
     if($('#nameArea').hidden||!NW.word) return;
@@ -2534,19 +2536,33 @@ function nmJoin(){
     sb.innerHTML='<span>'+'⭐'.repeat(avg)+'<i>'+'☆'.repeat(3-avg)+'</i></span>';
     /* 이름 전체를 글자마다 읽고 → 칭찬 (별 1개도 칭찬) */
     const rest=praiseFor(x).slice(x.w.length).replace(/^[!\s]+/,'');
-    setTimeout(()=>speak(NW.syl.map(t=>[t,'ko-KR']).concat([[rest,'ko-KR']])),300);
-  } else setTimeout(()=>speak([[praiseFor(x),'ko-KR']]),300);
-  const pic=nmThumb();
+    nmTalkThen(NW.syl.map(t=>[t,'ko-KR']).concat([[rest,'ko-KR']]),x);
+  } else nmTalkThen([[praiseFor(x),'ko-KR']],x);
+  const pic=nmThumb(),hint=NW.hintLv||0,st=NW.stars.length?Math.round(NW.stars.reduce((a,b)=>a+b,0)/NW.stars.length):0;
   ddIdle(()=>{
     const c=kget('names',{});c[x.w]=(c[x.w]||0)+1;kset('names',c);
-    try{const k='dd-namepics:'+MY_ROLE,o=JSON.parse(localStorage.getItem(k)||'{}');o[x.w]={pic:pic,at:Date.now()};localStorage.setItem(k,JSON.stringify(o));}catch(e){}
+    try{if(pic&&window.parent!==window&&window.parent.ddNamePic)window.parent.ddNamePic({w:x.w,pic:pic,hint:hint,stars:st});}catch(e){}
   });
 }
-/* 아이가 쓴 획 그대로 작은 그림 (보물 상자 「내가 쓴 이름」 — 이 기기에만) */
+/* 24차: 칭찬을 다 말한 뒤에 (쓰기 미션이면) 1번 세고 다음 판 — 말이 끊기지 않게 */
+function nmTalkThen(parts,x){
+  setTimeout(()=>{
+    const p=speak(parts);
+    if(!MS) return;
+    Promise.all([Promise.resolve(p).catch(()=>{}),new Promise(r=>setTimeout(r,2200))]).then(()=>{
+      if(!MS||NW.word!==x||$('#nameArea').hidden) return;
+      msDone(700);
+    });
+  },300);
+}
+/* 아이가 쓴 획 그대로 그림 (24차: 부모 설정 「이름 쓰기 그림 모음」 — 이 기기에만). 칸 + 연한 본보기 글씨 위에 아이 선 */
 function nmThumb(){
   try{
-    const n=NW.syl.length,sz=72,c=document.createElement('canvas');c.width=n*sz;c.height=sz;
-    const x=c.getContext('2d');x.lineCap='round';x.lineJoin='round';x.lineWidth=4;
+    const n=NW.syl.length,sz=160,c=document.createElement('canvas');c.width=n*sz;c.height=sz;
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.lineCap='round';x.lineJoin='round';
+    for(let i=0;i<n;i++){x.strokeStyle='#E8E1D4';x.lineWidth=2;x.strokeRect(i*sz+3,3,sz-6,sz-6);
+      x.strokeStyle='#EDE6DA';x.lineWidth=sz*.075;(sylStrokes(NW.syl[i])||[]).forEach(t=>{x.beginPath();t.forEach((q,j)=>{const px=i*sz+(q[0]+6)/112*sz,py=(q[1]+6)/112*sz;j?x.lineTo(px,py):x.moveTo(px,py);});x.stroke();});}
+    x.lineWidth=sz*.05;
     NW.keep.forEach(k=>{x.strokeStyle=ink(k.i);k.t.forEach(t=>{x.beginPath();t.forEach((q,i)=>{const px=k.i*sz+(q[0]+6)/112*sz,py=(q[1]+6)/112*sz;i?x.lineTo(px,py):x.moveTo(px,py);});x.stroke();});});
     return c.toDataURL('image/png');
   }catch(e){return '';}
@@ -2639,10 +2655,10 @@ function msRun(first){
   }
   return true;
 }
-function msDone(){
+function msDone(wait){
   let r=null;try{r=window.parent.ddMissionDone();}catch(e){}
   if(!r||r.finished){MS=null;return r;}
-  setTimeout(()=>{if(MS)msRun(false);},2800);
+  setTimeout(()=>{if(MS)msRun(false);},wait==null?2800:wait);
   return r;
 }
 if(!msRun(true)) showStart();

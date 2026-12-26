@@ -19,6 +19,7 @@ import { kcount, useWriteLeft, WriteBanner } from '../shared/WriteFirst'
 import { WRITE_GAME } from '../shared/writing'
 import { missionStore, nameLeft, startName } from '../shared/mission'
 import { tlStore, todayDone } from '../games/today-learn/store'
+import { TodayBand } from '../games/today-learn/Band'
 import { MyDinoThumb } from './MyDino'
 import { Actor, type ActorHandle } from '../shared/actor/Actor'
 import { startGuests } from '../shared/actor/guest'
@@ -122,7 +123,7 @@ export function Main() {
       </header>
       {left > 0 && !over && <WriteBanner left={left} goal={goal} onTap={() => open(WRITE_GAME)} />}
       {nameL > 0 && !over && <WriteBanner left={nameL} goal={nameL} label="📛 내 이름 쓰기 미션! 남은 번" onTap={() => open(WRITE_GAME)} />}
-      {todayOn && <WriteBanner left={0} goal={0} plain="📅 오늘의 학습  가 → 🔢 → abc → 🎮" onTap={() => open('today-learn')} />}
+      {todayOn && <TodayBand onTap={() => open('today-learn')} />}
       {pathOn && (
         <Tap className={css.pathBand} aria-label="오늘의 놀이 길" onTap={() => open('play-path')}>
           {PATH_PICS.map((e, k) => <span key={k} className={css.pathDot + (k === pathStep(ps) ? ' ' + css.pathNow : '')}><Pic e={k < pathStep(ps) ? '⭐' : e} /></span>)}

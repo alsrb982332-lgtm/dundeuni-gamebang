@@ -1,0 +1,28 @@
+/* 24차: 메인 위 「오늘 하면 재밌는 놀이」 띠 — 제목(크게, 주황 글씨) + 차례 칩(흰 카드 · 그림 + 이름)으로 서로 다르게 */
+.band {
+  flex: 0 0 auto; margin: 6px clamp(18px, 3.4vw, 40px) 10px; padding: 12px 18px; border: 0; border-radius: 34px; min-height: 128px;
+  background: linear-gradient(135deg, #FFE9A8, #FFC97A); box-shadow: 0 8px 0 #E0A24A, 0 14px 18px rgba(110, 70, 20, .18), inset 0 4px 0 rgba(255, 255, 255, .7);
+  display: flex; align-items: center; gap: clamp(10px, 2vw, 22px); color: #3B3651; font-family: Jua, sans-serif;
+}
+.band:global(.pressing) { transform: translateY(5px); box-shadow: 0 3px 0 #E0A24A, 0 6px 10px rgba(110, 70, 20, .18), inset 0 4px 0 rgba(255, 255, 255, .7) }
+.title { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; font-size: clamp(28px, 3.6vh, 38px); line-height: 1.1; color: #B4521C; text-align: left; word-break: keep-all }
+.titlePic { width: 58px; height: 58px }
+.chips { flex: 1 1 auto; display: flex; gap: clamp(6px, 1.2vw, 12px); justify-content: center }
+.chip {
+  flex: 1 1 0; max-width: 118px; min-width: 76px; padding: 8px 4px 6px; border-radius: 22px; background: #fff;
+  box-shadow: 0 3px 0 rgba(180, 120, 40, .25); display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.chip b { font-weight: normal; font-size: clamp(19px, 2.4vh, 24px); white-space: nowrap }
+.chipPic { width: 46px; height: 46px }
+.now { box-shadow: 0 0 0 5px #FF8A3D, 0 3px 0 rgba(180, 120, 40, .25) }
+.done { background: #FFF6D6; opacity: .85 }
+.go { flex: 0 0 auto; width: 76px; height: 76px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 0 rgba(180, 120, 40, .3) }
+.goPic { width: 50px; height: 50px }
+@media (max-width: 720px) {
+  .title { font-size: 26px } .titlePic { display: none } .chip { min-width: 64px } .chipPic { width: 38px; height: 38px } .go { width: 64px; height: 64px }
+}
+@media (orientation: landscape) {
+  .band { min-height: 104px; padding: 8px 16px; margin-bottom: 6px }
+  .title { font-size: clamp(26px, 4vh, 34px) }
+  .chipPic { width: 40px; height: 40px }
+}

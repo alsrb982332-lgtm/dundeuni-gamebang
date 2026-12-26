@@ -31,6 +31,7 @@ import { installAnimGovernor } from './shared/animGovernor'
 import './shared/kidConfig' /* window.ddKidCfg — 아이(방)별 판정 기준 */
 import './shared/actor/bridge' /* 15차: 캐릭터(배우) — 공룡나라 복사본이 부르는 window.ddActor */
 import './shared/learnWords' /* 13차: 학습 엔진 (window.ddLearn) + 예전 낱말 기록 옮기기 */
+import './shared/namePics' /* 24차: 이름 쓰기 그림 모음 (window.ddNamePic) */
 import { loadRecordings } from './shared/recordings'
 import { stickerStore } from './shared/useStickers'
 import { rescueStore } from './parent/rescueSettings'
