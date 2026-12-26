@@ -70,5 +70,12 @@ export async function openBrowser({ w = 800, h = 1280 } = {}) {
 /** 형 방에서 검사할 화면 (게임마다 주소) */
 export const HYEONG_SCREENS = ['/main', '/play/today-learn', '/play/hangul-town', '/play/num-think', '/play/english-town', '/play/hyeonga-rang', '/play/heart-hub', '/play/storybook', '/play/maeum-ilgi', '/play/dino', '/play/trace', '/play/sound-quiz', '/play/sangsang-dohwaji', '/play/monster-maker', '/play/puzzle', '/play/maeum-nalssi', '/play/banjjak-habits', '/mydino']
 
+/** 동생 방에서 검사할 화면 (17차) */
+export const DONG_SCREENS = ['/main', '/play/play-path', '/play/dino', '/play/baby-words', '/play/baby-nums', '/play/baby-imagine', '/play/sound-quiz', '/play/heart-hub', '/play/storybook', '/play/maeum-ilgi', '/play/monster-maker', '/play/sangsang-dohwaji', '/play/puzzle', '/play/trace', '/play/dance-party', '/play/maeum-nalssi', '/play/banjjak-habits', '/mydino']
+/** 검사할 방: 명령 끝에 dong 을 주면 동생 방, 없으면 형 방 (두 방 모두 = scripts/check-rooms.mjs) */
+export const ROOM_ARG = process.argv.includes('dong') ? 'dong' : 'hyeong'
+export const ROOM_NAME = ROOM_ARG === 'dong' ? '동생 방' : '형 방'
+export const SCREENS = ROOM_ARG === 'dong' ? DONG_SCREENS : HYEONG_SCREENS
+
 /** 처음 열 때: 쓰기 미션·첫 안내가 놀이를 막지 않게 */
-export const SETUP = `(()=>{for(const r of ['hyeong']){const k='dundeuni:'+r+':roomSettings';const v=JSON.parse(localStorage.getItem(k)||'{}');v.writeFirst=false;localStorage.setItem(k,JSON.stringify(v));localStorage.setItem('dundeuni:'+r+':writeFirstOn2','1');localStorage.setItem('dundeuni:'+r+':mission13','1')};return 1})()`
+export const SETUP = `(()=>{for(const r of ['hyeong','dong']){const k='dundeuni:'+r+':roomSettings';const v=JSON.parse(localStorage.getItem(k)||'{}');v.writeFirst=false;localStorage.setItem(k,JSON.stringify(v));localStorage.setItem('dundeuni:'+r+':writeFirstOn2','1');localStorage.setItem('dundeuni:'+r+':mission13','1')};return 1})()`

@@ -5,7 +5,7 @@
    4. 캐릭터를 10번 눌러도 반응은 정확히 2번, 화면에 다시 들어오면 또 2번 */
 import fs from 'node:fs'
 import path from 'node:path'
-import { openBrowser, serveDist, SETUP, sleep } from './lib/browse.mjs'
+import { DONG_SCREENS, ROOM_ARG, ROOM_NAME, openBrowser, serveDist, SETUP, sleep } from './lib/browse.mjs'
 
 const shotDir = process.argv.includes('--shots') ? process.argv[process.argv.indexOf('--shots') + 1] : ''
 if (shotDir) fs.mkdirSync(shotDir, { recursive: true })
@@ -35,7 +35,7 @@ console.log(`1. 동작 그림 ${keys.length}종 · ${(bytes / 1024 / 1024).toFix
 const WHO = keys.map((k) => (k.startsWith('dino/') ? 'dino:' + Number(k.slice(5)) : k.replace('friends/', '')))
 
 const srv = await serveDist()
-const open = async () => { const b = await openBrowser(); await b.go(srv.url + 'hyeong/#/main', 2200); await b.ev(SETUP); await b.go(srv.url + 'hyeong/#/main', 2200); return b }
+const open = async () => { const b = await openBrowser(); await b.go(srv.url + ROOM_ARG + '/#/main', 2200); await b.ev(SETUP); await b.go(srv.url + ROOM_ARG + '/#/main', 2200); return b }
 
 /* ---------- 2. 모든 동작 → 0번 칸 ---------- */
 async function acts() {
@@ -76,7 +76,7 @@ async function acts() {
 
 /* ---------- 3. 화면마다 ---------- */
 const inFrame = (js) => `document.querySelector('iframe').contentWindow.document.${js}`
-export const SCREENS = [
+const SCREENS = ROOM_ARG === 'dong' ? DONG_SCREENS.map((u) => [u, u]) : [
   ['메인', '/main'], ['오늘의 학습', '/play/today-learn'], ['한글 마을', '/play/hangul-town'], ['수·생각', '/play/num-think'], ['영어 마을', '/play/english-town'],
   ['마음·습관', '/play/heart-hub'], ['동화책', '/play/storybook'], ['마음일기', '/play/maeum-ilgi'], ['상상 놀이', '/play/hyeonga-rang'], ['내 공룡', '/mydino'], ['다 자란 내 공룡', '/mydino'],
   ['공룡나라 지도', '/play/dino'],
@@ -89,8 +89,8 @@ let okScr = 0
 async function screens(list) {
   const b = await open()
   for (const [name, url, js] of list) {
-    if (name === '다 자란 내 공룡') await b.ev(`localStorage.setItem('dundeuni:hyeong:myDino',JSON.stringify({version:1,xp:40,no:71,day:'',learnDay:'',dinoToday:0,seen:40}))`)
-    await b.go(srv.url + 'hyeong/#' + url, 2300)
+    if (name === '다 자란 내 공룡') await b.ev(`localStorage.setItem('dundeuni:${ROOM_ARG}:myDino',JSON.stringify({version:1,xp:40,no:71,day:'',learnDay:'',dinoToday:0,seen:40}))`)
+    await b.go(srv.url + ROOM_ARG + '/#' + url, 2300)
     if (js) { const r = await b.ev(`(()=>{try{${js};return ''}catch(e){return e.message}})()`); if (r) fail(name + ': 들어가지 못함 ' + r); await sleep(1500) }
     const s = await b.ev(`(async()=>{const cells=new Map();const t0=performance.now();while(performance.now()-t0<6500){for(const c of window.__ddCores()){if(!c.shown)continue;if(!cells.has(c.id))cells.set(c.id,{who:c.who,s:new Set()});cells.get(c.id).s.add(c.cell)}
       if([...cells.values()].some(x=>x.s.size>1)&&performance.now()-t0>${shotDir ? 0 : 500})break;await new Promise(r=>setTimeout(r,40))}
@@ -151,11 +151,11 @@ const half = Math.ceil(SCREENS.length / 2)
 await Promise.all([
   acts(),
   screens(SCREENS.slice(0, half)), screens(SCREENS.slice(half)),
-  taps([['괴물 연구소 괴물', ['상상 놀이', '괴물 연구소'], A('monster')], ['습관 놀이 든든이', ['습관 놀이', '반짝반짝'], A('dundun')]]),
+  taps([['괴물 연구소 괴물', [ROOM_ARG === 'dong' ? '상상 놀이' : '상상 놀이', '괴물 연구소'], A('monster')], ['습관 놀이 든든이', ['습관 놀이', '반짝반짝'], A('dundun')]]),
   taps([['마음일기 마음이', ['마음일기'], A('maeumi')], ['공룡나라 든든이', ['공룡나라'], '#buddy', true], ['도와주기 뒤 도감 공룡', ['공룡나라'], '.dx-in', true, `const d=document.querySelector('iframe').contentDocument;d.querySelectorAll('.tile')[0].click();setTimeout(()=>{d.querySelector('#dexBtn').click();d.querySelector('.dex.got').click()},300)`]]),
 ])
 console.log(`3. 움직이는 캐릭터가 있는 화면 ${okScr}/${SCREENS.length}`)
 console.log(`4. 10번 눌러 반응 2번 (다시 들어와도 2번): ${tapped}번 확인`)
 srv.close()
-console.log(bad.length ? `\n✗ 고칠 곳 ${bad.length}곳` : '\n✓ check:motion 통과')
+console.log(bad.length ? `\n✗ 고칠 곳 ${bad.length}곳` : `\n✓ ${ROOM_NAME} check:motion 통과`)
 process.exit(bad.length ? 1 : 0)

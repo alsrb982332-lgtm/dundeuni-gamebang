@@ -106,7 +106,7 @@ const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'ddcollect-'))
 const dom = await new Promise((resolve) => {
   let buf = ''
   const p = spawn(EDGE, ['--headless=new', '--disable-gpu', '--no-first-run', `--user-data-dir=${prof}`, '--virtual-time-budget=60000', '--enable-logging=stderr', '--v=0', '--dump-dom', `http://127.0.0.1:${port}/__h.html`])
-  p.stdout.on('data', (d) => { buf += d }); if (process.env.DDLOG) p.stderr.on('data', (d) => { const s = String(d); if (/CONSOLE|Uncaught/.test(s)) process.stderr.write(s.slice(0, 400) + '\n') })
+  p.stdout.setEncoding('utf8') /* 17차: 조각 경계에서 한글이 깨지던 것 */; p.stdout.on('data', (d) => { buf += d }); if (process.env.DDLOG) p.stderr.on('data', (d) => { const s = String(d); if (/CONSOLE|Uncaught/.test(s)) process.stderr.write(s.slice(0, 400) + '\n') })
   p.on('close', () => resolve(buf))
 })
 server.close()

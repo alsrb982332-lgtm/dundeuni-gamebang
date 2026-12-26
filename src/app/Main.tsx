@@ -12,7 +12,7 @@ import { goThenSay, say, stopVoice } from '../shared/useVoice'
 import { sfx } from '../shared/sfx'
 import { useAlive } from '../shared/useAlive'
 import { useGo } from '../kids-mode/BackGuard'
-import { isOver, playTimeStore } from '../parent/playtime'
+import { isOver, playTimeStore, timeFree } from '../parent/playtime'
 import { ParentGate } from '../parent/ParentGate'
 import { unlockParent } from '../parent/access'
 import { kcount, useWriteLeft, WriteBanner } from '../shared/WriteFirst'
@@ -96,7 +96,7 @@ export function Main() {
   const open = async (id: string) => {
     if (busy) return
     sfx.pop()
-    if (over) return go('/sleep')
+    if (over && !timeFree(id, ROOM)) return go('/sleep')
     if (nameL > 0 && locked(id)) { sfx.hmm(); void say('ms_name'); return }
     if (id === WRITE_GAME && nameL > 0) startName()
     if (locked(id)) { sfx.hmm(); void say('write_locked', { vars: { count: kcount(left) } }); return }
@@ -135,9 +135,9 @@ export function Main() {
             key={g.id}
             art={clay && CARD_WHO[g.id] ? <Actor ref={(h) => { cardActs.current[g.id] = h }} who={CARD_WHO[g.id]} rest={g.id === 'maeum-ilgi' ? 'sleep' : 'basic'} still onTap="none" mouth={false} noShadow className={css.cardAct} /> : <GameArt id={g.art || g.id} />}
             label={g.name}
-            dim={over || locked(g.id)}
+            dim={(over && !timeFree(g.id, ROOM)) || locked(g.id)}
             glow={(left > 0 || nameL > 0) && g.id === WRITE_GAME}
-            badge={over || locked(g.id) ? '🔒' : undefined}
+            badge={(over && !timeFree(g.id, ROOM)) || locked(g.id) ? '🔒' : undefined}
             className={[busy === g.id && css.picked, five && g.wide && css.wide].filter(Boolean).join(' ') || undefined}
             style={{ '--kc': g.color } as CSSProperties}
             onTap={() => open(g.id)}

@@ -1,12 +1,12 @@
 /* 14차 B-3: npm run check:audio — 형 방 놀이마다 화면을 마구 누르며 목소리의 시작·끝을 기록
    통과 기준: ① 두 목소리가 겹친 적 0번 ② 듣기 버튼 → 소리 0.15초 이하 ③ 빈 곳을 10번 눌러도 안내가 끝까지
    먼저 npm run build (dist/ 를 씀). PC 의 Edge/Chrome 으로 (헤드리스, 소리는 끈 채 시간만 잼) */
-import { HYEONG_SCREENS, openBrowser, serveDist, SETUP, sleep } from './lib/browse.mjs'
+import { ROOM_ARG, ROOM_NAME, SCREENS, openBrowser, serveDist, SETUP, sleep } from './lib/browse.mjs'
 
 const srv = await serveDist()
-const room = srv.url + 'hyeong/'
+const room = srv.url + ROOM_ARG + '/'
 const INSTR = '1'
-const STEP = ['/play/num-think', '/play/english-town', '/play/monster-maker']
+const STEP = ROOM_ARG === 'dong' ? ['/play/baby-words', '/play/baby-nums', '/play/sound-quiz', '/play/monster-maker', '/play/dino', '/play/play-path'] : ['/play/num-think', '/play/english-town', '/play/monster-maker']
 const BIG = `(()=>{const r=[...document.querySelectorAll('button')].map(e=>e.getBoundingClientRect()).find(r=>r.width>150&&r.height>120);return r?[r.x+r.width/2,r.y+r.height/2]:null})()`
 const EMPTY = `(()=>{const HIT='button,[role=button],a,input,label,select,textarea,img,svg,canvas,video,[onclick],[tabindex],[draggable=true]';
 const busy=(d,x,y)=>{const e=d.elementFromPoint(x,y);if(!e)return true;if(e.tagName==='IFRAME'){try{const r=e.getBoundingClientRect();return busy(e.contentDocument,x-r.x,y-r.y)}catch{return true}}
@@ -21,7 +21,7 @@ const analyse = (log) => {
 }
 const rows = []
 let bad = 0
-const LIST = HYEONG_SCREENS.filter((s) => s !== '/mydino')
+const LIST = SCREENS.filter((s) => s !== '/mydino')
 /* 16차: 창 4개가 화면을 나눠 맡음 (한 창에 하나씩 — 재는 방법은 그대로) */
 const lane = async (n) => {
 const b = await openBrowser()
@@ -81,5 +81,5 @@ rows.sort((a, c) => LIST.indexOf(a.화면) - LIST.indexOf(c.화면))
 console.log()
 console.table(rows)
 srv.close()
-console.log(bad ? `❌ check:audio — ${bad}개 화면 확인 필요` : '✅ check:audio 통과 (겹침 0 · 듣기→소리 0.15초 이하)')
+console.log(bad ? `❌ check:audio — ${bad}개 화면 확인 필요` : ROOM_NAME + ' ✅ check:audio 통과 (겹침 0 · 듣기→소리 0.15초 이하)')
 process.exit(bad ? 1 : 0)

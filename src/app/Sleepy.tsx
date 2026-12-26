@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { isBabyRoom } from '../shared/room'
 import { Dundeuni } from '../shared/Dundeuni'
 import { BigButton } from '../shared/BigButton'
 import { Tap } from '../shared/Tap'
@@ -22,7 +23,7 @@ export function Sleepy() {
   return (
     <main className={css.page}>
       <Dundeuni face="sleep" className={css.hero} />
-      <h2 className={css.bigText}>든든이가 졸려요.<br />오늘은 여기까지!</h2>
+      <h2 className={css.bigText}>{isBabyRoom() ? '내일 또 만나!' : <>든든이가 졸려요.<br />오늘은 여기까지!</>}</h2>
       <BigButton soft onTap={() => go('/main')}>🏠 게임방으로</BigButton>
       <Tap className={css.cornerBtn} aria-label="어른이 풀기" onTap={() => setGate(true)}>🔓 어른</Tap>
       {gate && <ParentGate why="놀이 시간을 늘리려면 어른 확인이 필요해요." onClose={() => setGate(false)} onPass={() => { setGate(false); setMenu(true) }} />}

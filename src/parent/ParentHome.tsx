@@ -4,7 +4,7 @@ import { Tap } from '../shared/Tap'
 import { Friend, PALETTE } from '../shared/art/Art'
 import type { Kind } from '../shared/art/svg'
 import { DEFAULT_NAMES, settingsStore, useSettings, type ColorKey, type Role } from '../shared/settings'
-import { ROOM } from '../shared/room'
+import { isBabyRoom, ROOM } from '../shared/room'
 import { has } from '../shared/roomFeatures'
 import { stickerStore } from '../shared/useStickers'
 import { profileStore } from '../shared/useProfile'
@@ -24,6 +24,7 @@ import { rescueStore } from './rescueSettings'
 import { PinGuide } from './PinGuide'
 import { UsagePanel } from './UsagePanel'
 import { UpdatePanel } from './UpdatePanel'
+import { BabyLearn } from './BabyLearn'
 import { LearnSummary } from './LearnSummary'
 import { MissionSettings } from './MissionSettings'
 import { missionRoom } from '../shared/mission'
@@ -184,11 +185,12 @@ function Settings() {
                 <Tap className="toolbtn" onTap={() => playTimeStore.patch({ extraMin: 0, unlockedDay: null })}>오늘 더 준 시간 되돌리기</Tap>
               )}
             </Row>
+            {isBabyRoom() && <p className="note">시간이 되면 하던 판을 마친 뒤 든든이가 「내일 또 만나!」 하고 잠들어요. 마음일기는 시간이 지나도 할 수 있어요.</p>}
             <Row title="쉬는 시간 알림">
               <Seg value={s.restReminder ? 1 : 0} options={[[1, '켜기'], [0, '끄기']]} onChange={(v) => set({ restReminder: v === 1 })} />
               <p className="note">쉬지 않고 10분 놀면 「눈을 감고 쉬어 볼까?」 30초 쉬기 화면이 나와요.</p>
             </Row>
-            {missionRoom() ? <MissionSettings /> : (
+            {missionRoom() ? <MissionSettings /> : isBabyRoom() ? null : (
               <Row title="✏️ 쓰기 먼저 (켜기 · 끄기)">
                 <Seg value={s.writeFirst ? 1 : 0} options={[[1, '켜기'], [0, '끄기']]} onChange={(v) => set({ writeFirst: v === 1 })} />
                 <h3>다른 놀이가 열리기까지 쓸 글자</h3>
@@ -282,6 +284,13 @@ function Settings() {
               </div>
               <p className="note">끈 게임은 메인 화면에 나오지 않아요. 「… 안」 게임은 그 게임 첫 화면의 입구 버튼이 숨겨져요.</p>
             </Row>}
+                {gtab === 'onoff' && isBabyRoom() && <Row title="🐣 아기 놀이 고르기">
+                  <div className="toggles">
+                    {([['babyEn', '낱말 뒤에 영어 한마디 들려주기', s.babyEn !== false], ['babyAllDinos', '공룡나라에 공룡 모두 나오기 (끄면 익숙한 친구만)', !!s.babyAllDinos], ['babyPuzzle5', '퍼즐 4조각을 잘하면 5조각도 하기', !!s.babyPuzzle5]] as const).map(([key, label, on]) => (
+                      <Tap key={key} className="toggle" aria-pressed={on} onTap={() => set({ [key]: !on })}><span className="box">{on ? '✔' : ''}</span><span>{label}</span></Tap>
+                    ))}
+                  </div>
+                </Row>}
                 {gtab === 'dino' && (<>
             <Row title="공룡나라 › 공룡 도와주기">
               <div className="name-row">주사 도구<Seg value={rs.noShot ? 1 : 0} options={[[0, '보이기'], [1, '끄기 (약병으로)']]} onChange={(v) => rescueStore.patch({ noShot: v === 1 })} /></div>
@@ -309,7 +318,7 @@ function Settings() {
             </Row>
               </>)}
               {gtab === 'sangsang' && (<>
-            <Row title={ROOM === 'hyeong' ? '상상 놀이 › 괴물 연구소' : '상상 놀이 › 괴물 그림판'}>
+            <Row title={ROOM ? '상상 놀이 › 괴물 연구소' : '상상 놀이 › 괴물 그림판'}>
               <Suspense fallback={<p className="note">불러오는 중…</p>}><NewGamesSettings which="monster" /></Suspense>
             </Row>
             <Row title="상상 놀이 › 상상도화지">
@@ -337,9 +346,9 @@ function Settings() {
             <Row title="📊 어떤 놀이를 많이 했을까?">
               <UsagePanel />
             </Row>
-            <Row title="📚 배움 기록 (오늘 한 것 · 잘한 것 · 자주 헷갈린 낱말)">
+            {isBabyRoom() ? <Row title="📚 배움 기록"><BabyLearn /></Row> : <Row title="📚 배움 기록 (오늘 한 것 · 잘한 것 · 자주 헷갈린 낱말)">
               <LearnSummary />
-            </Row>
+            </Row>}
             <Row title="기록 백업 (태블릿을 바꿀 때)">
               <div className="start-row" style={{ justifyContent: 'flex-start' }}>
                 <Tap className="toolbtn" onTap={() => { const n = downloadBackup(); setMsg({ ok: true, text: `기록 ${n}개를 파일로 내보냈어요. (다운로드 폴더)` }) }}>📤 기록 내보내기</Tap>

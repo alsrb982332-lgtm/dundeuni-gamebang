@@ -41,6 +41,11 @@ export function isOver(p: PlayTime, limitMin: number, now = new Date()) {
   return p.sec >= limitSec(p, limitMin)
 }
 
+/** 17차 E-3: 동생 방은 시간이 되어도 하던 판을 마치고 잠듦 (판이 안 끝나면 여기까지만 기다림) */
+export const FINISH_MAX_MS = 3 * 60 * 1000
+/** 시간이 지나도 할 수 있는 놀이 — 동생 방 마음일기 (자기 전 놀이) */
+export const timeFree = (gameId: string | null | undefined, room: string | null) => room === 'dong' && gameId === 'maeum-ilgi'
+
 export const isRestDue = (p: PlayTime, enabled: boolean) => enabled && p.streakSec >= REST_AFTER_SEC
 export const afterRest = (p: PlayTime): PlayTime => ({ ...p, streakSec: 0 })
 export const addMinutes = (p: PlayTime, m: number): PlayTime => ({ ...p, extraMin: p.extraMin + m })

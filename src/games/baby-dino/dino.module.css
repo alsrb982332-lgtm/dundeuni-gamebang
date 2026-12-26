@@ -16,7 +16,7 @@
 .big { width: min(88vw, calc(52vh * var(--ar))) }
 .plate { background: #fffefb; border-radius: 30px; padding: 10px 40px; font-size: 44px; color: #4a3426; box-shadow: 0 8px 0 #e6b878 }
 .nav { justify-self: center }
-.museumBtn { width: 100px; height: 100px; border: 0; border-radius: 50%; background: linear-gradient(#fff, #ffeccd); box-shadow: 0 8px 0 #e0b987, 0 14px 18px rgba(90, 60, 20, .25); display: flex; align-items: center; justify-content: center }
-.museumBtn img { width: 64px; height: 64px }
+.museumBtn { width: 140px; height: 140px; border: 0; border-radius: 50%; background: linear-gradient(#fff, #ffeccd); box-shadow: 0 8px 0 #e0b987, 0 14px 18px rgba(90, 60, 20, .25); display: flex; align-items: center; justify-content: center }
+.museumBtn img { width: 92px; height: 92px }
 .museumBtn:global(.pressing) { transform: translateY(6px) }
 @media (orientation: landscape) { .sizeOpt :global([data-opt]) { height: 440px } .printBox { width: 36vw; height: 56vh } .big { width: min(56vw, calc(54vh * var(--ar))) } }

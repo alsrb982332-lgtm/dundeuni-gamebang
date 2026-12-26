@@ -4,7 +4,9 @@ import { Dundeuni } from './Dundeuni'
 import { say, stopVoice } from './useVoice'
 import { useSettings } from './settings'
 import { sfx } from './sfx'
-import { afterRest, isOver, isRestDue, playTimeStore, REST_LEN_SEC } from '../parent/playtime'
+import { isBabyRoom } from './room'
+import { flushStores } from './storage'
+import { afterRest, FINISH_MAX_MS, isOver, isRestDue, playTimeStore, REST_LEN_SEC } from '../parent/playtime'
 import css from './shell.module.css'
 
 /* 게임 공통 틀 (세로 태블릿 기준)
@@ -16,15 +18,28 @@ type Props = {
   onHome: () => void
   onTimeUp: () => void
   color?: string
+  /** 놀이 시간이 끝나도 할 수 있는 놀이 */
+  free?: boolean
 }
 
-export function GameShell({ children, onHome, onTimeUp, color }: Props) {
+export function GameShell({ children, onHome, onTimeUp, color, free }: Props) {
   const s = useSettings()
   const pt = playTimeStore.use()
   const over = isOver(pt, s.dailyLimitMin)
   const rest = isRestDue(pt, s.restReminder)
 
-  useEffect(() => { if (over) onTimeUp() }, [over]) // eslint-disable-line react-hooks/exhaustive-deps
+  /* 17차 E-3: 동생 방 — 하던 판을 마치고(큰 축하 뒤) 잠듦. 놀이 고르기 화면이면 바로, 판이 길어도 3분까지만 */
+  useEffect(() => {
+    if (!over || free) return
+    if (!isBabyRoom()) return onTimeUp()
+    let done = false, wait = 0
+    const end = () => { if (done) return; done = true; stopVoice(); flushStores(); onTimeUp() }
+    const onPraise = (e: Event) => { if ((e as CustomEvent).detail?.big && !wait) wait = window.setTimeout(end, 4000) }
+    window.addEventListener('dd:praise', onPraise)
+    const t0 = Date.now()
+    const t = setInterval(() => { if (document.querySelector('[data-menu]') || Date.now() - t0 > FINISH_MAX_MS) end() }, 1000)
+    return () => { done = true; window.removeEventListener('dd:praise', onPraise); clearInterval(t); clearTimeout(wait) }
+  }, [over, free]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className={css.shell} style={color ? { ['--kc' as string]: color } : undefined}>

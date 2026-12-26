@@ -100,3 +100,5 @@
 
 /* 17차: 아기 방 */
 .bOk { width: 84px; height: 84px }
+
+:global(html[data-age=baby]) .bigBtn { min-height: 140px; min-width: 200px }

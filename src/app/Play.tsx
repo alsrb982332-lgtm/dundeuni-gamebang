@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useEffect, useMemo, useState } from 'react'
 import { useParams } from 'react-router'
 import { gameById, hostOf, inRoom } from '../games/registry'
 import { LegacyFrame } from '../games/LegacyFrame'
@@ -6,7 +6,8 @@ import { GameShell } from '../shared/GameShell'
 import { Dundeuni } from '../shared/Dundeuni'
 import { useSettings } from '../shared/settings'
 import { useGo } from '../kids-mode/BackGuard'
-import { isOver, playTimeStore } from '../parent/playtime'
+import { ROOM } from '../shared/room'
+import { isOver, playTimeStore, timeFree } from '../parent/playtime'
 import { useWriteLeft, WriteBadge, WriteCall } from '../shared/WriteFirst'
 import { WRITE_GAME } from '../shared/writing'
 import { Companion } from '../shared/Companion'
@@ -22,7 +23,10 @@ export function Play() {
   const s = useSettings()
   const game = gameById(id)
   const blocked = !game || s.gamesOff.includes(game.id) || !inRoom(game) || (!!hostOf(game) && s.gamesOff.includes(hostOf(game)!))
-  const over = isOver(playTimeStore.get(), s.dailyLimitMin)
+  const free = timeFree(game?.id, ROOM)
+  /* 동생 방: 들어올 때만 봄 (노는 중에는 GameShell 이 판이 끝난 뒤에 재움) */
+  const overAtOpen = useMemo(() => isOver(playTimeStore.get(), s.dailyLimitMin), [id, s.dailyLimitMin])
+  const over = !free && (ROOM === 'dong' ? overAtOpen : isOver(playTimeStore.get(), s.dailyLimitMin))
   const { left } = useWriteLeft()
   const isWrite = game?.id === WRITE_GAME
   /* 13차 A-2: 형 방 쓰기 미션 — 따라 쓰기·마음일기는 잠그지 않음 */
@@ -47,7 +51,7 @@ export function Play() {
   if (left > 0 && !isWrite) return <WriteCall key="call" onGo={() => go('/play/' + WRITE_GAME)} />
   if (mission) return <MissionCall key={'m' + mission} kind={mission} onGo={() => { goMission(mission, '/play/' + game.id); go('/play/' + WRITE_GAME) }} />
   return (
-    <GameShell onHome={home} onTimeUp={() => go('/sleep')} color={game.color}>
+    <GameShell onHome={home} onTimeUp={() => go('/sleep')} free={free} color={game.color}>
       {game.kind === 'legacy' ? (
         <LegacyFrame key={game.id} game={game} onOpen={(g) => go('/play/' + g)} />
       ) : (

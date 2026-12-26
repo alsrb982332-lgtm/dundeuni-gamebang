@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
 import { openBrowser, serveDist, SETUP, sleep } from './lib/browse.mjs'
 
-const out = process.argv[2]
+const out = process.argv.slice(2).find((x) => !/^(hyeong|dong)$/.test(x))
 if (out) fs.mkdirSync(out, { recursive: true })
 let bad = 0
 const line = (ok, t) => { if (!ok) bad++; console.log((ok ? '  ✓ ' : '  ✗ ') + t) }

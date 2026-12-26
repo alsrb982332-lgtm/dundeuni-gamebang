@@ -78,13 +78,15 @@ function Steps({ hb, onStar, onAgain, onExit }: { hb: Habit; onStar: () => void;
         {d && <Pic key={d.id} e={d.e} className={css.act} />}
         {d && (d.act === 'pour' || d.act === 'bubbles') && [0, 1, 2].map((k) => <Pic key={k} e={d.act === 'pour' ? '💧' : '🫧'} className={d.act === 'pour' ? css.drop : css.bub} style={{ left: 28 + k * 18 + '%', animationDelay: k * 0.18 + 's' }} />)}
       </div>}>
-      {steps.map((s, i) => (
+      {/* 카드는 늘 2장: 지금 할 것과 그다음 (마지막엔 방금 한 것과) */}
+      {steps.map((s, i) => { const from = Math.max(0, Math.min(n, steps.length - 2)); return i >= from && i < from + 2 && (
+
         <Tap key={s.id + (i === n ? hop : '')} className={[h.card, css.step, i < n ? css.done : '', i === n && doing === null ? h.glow : ''].join(' ')} data-opt="" aria-label={s.word} onTap={() => void tap(i)}>
           <Pic e={s.e} className={h.face} />
           {i < n && <Pic e="⭐" className={css.star} />}
           {idle === 2 && i === n && <Pic e="👆" className={h.finger} />}
         </Tap>
-      ))}
+      ) })}
     </BabyStage>
   )
 }

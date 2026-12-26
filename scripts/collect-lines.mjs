@@ -210,6 +210,15 @@ async function extraLines(load) {
   /* 2026-12-25: 블록 복사본 「누가 더 많을까요? 눌러 보세요.」 (문장 단위로 찾음) */
   for (const t of ['누가 더 많을까요?', '누가 더 적을까요?', '눌러 보세요.']) KO(t)
   for (const th of SB.THEMES) for (const w of th.words) out.push([w.en[0].toUpperCase() + w.en.slice(1) + '!', 'en-US'])
+  /* 17차: 동생 방 아기판 — 짧은 말(baby/lines.json)·말놀이·수·공룡·퍼즐·도화지·마음 날씨·습관·일기·동화책 */
+  const BB = (t) => out.push([t, 'ko-KR', undefined, 'baby'])
+  for (const t of (await load('/src/shared/baby/lines.ts')).allLines()) BB(t)
+  for (const f of ['/src/games/baby-play/data.ts', '/src/games/baby-dino/data.ts']) for (const l of (await load(f)).allLines()) out.push([l.text, l.lang ?? 'ko-KR', l.tone, 'baby'])
+  for (const t of (await load('/src/games/puzzle/baby-data.ts')).babyPuzzleLines()) BB(t)
+  for (const [f, fn] of [['sangsang-dohwaji', 'babyDrawLines'], ['maeum-nalssi', 'babyHeartLines'], ['banjjak-habits', 'babyHabitLines'], ['maeum-ilgi', 'babyIlgiLines']]) for (const l of (await load(`/src/games/${f}/baby.ts`))[fn]()) out.push([l.text, l.lang, undefined, 'baby'])
+  { const BS = await load('/src/games/storybook/baby.ts'); for (const t of [...Object.values(BS.BABY_ASK), BS.WHO_MET]) BB(t) }
+  { const SQ = await load('/src/games/sound-quiz/logic.ts'); for (const m of ['animal', 'dino', 'choir']) for (const c of SQ.poolOf(m)) BB(c.ko + '!') }
+  BB('안녕! 나는 든든이야!')
   const MI = await load('/src/games/maeum-ilgi/logic.ts')
   for (const t of MI.voiceTexts()) out.push([t, 'ko-KR'])
   /* 2026-12-25: 상상도화지 영어 (톡톡 단어·세어 보기·내 그림 이야기·미션) */
@@ -267,7 +276,7 @@ export async function collectLines() {
   const server = await createServer({ configFile: false, esbuild: { jsx: 'automatic' }, define: { __APP_VERSION__: '"0"', __BUILD_DATE__: '"0"' }, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true, include: [] } })
   try {
     const out = new Map()
-    const add = (text, lang, tone, src) => { if (!text || /\{[^}]*\}/.test(text)) return; const k = lang + '|' + (tone ?? '') + '|' + text; if (!out.has(k)) out.set(k, tone ? { text, lang, tone, src } : { text, lang, src }) }
+    const add = (text, lang, tone, src) => { if (!text || /\{[^}]*\}/.test(text)) return; const k = lang + '|' + (tone ?? '') + '|' + text; if (!out.has(k)) out.set(k, tone ? { text, lang, tone, src } : { text, lang, src }); if (src === 'baby') out.get(k).baby = true }
     V = await server.ssrLoadModule('/src/shared/useVoice.ts')
     for (const [f, g] of BASE_LINES) V.registerLines((await server.ssrLoadModule(f)).default, g)
     for (const m of MODULES) await server.ssrLoadModule(m)

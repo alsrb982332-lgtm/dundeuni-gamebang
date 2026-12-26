@@ -2,7 +2,7 @@
    ① 글자 이모지가 그대로 남은 곳  ② 코드로 그린 그림(<svg> 안에 그림 파일 없이 도형만, 40px 넘는 것)
    ③ 책에서 오린 공룡 그림(legacy/dino/images)  ④ 140px 보다 작은 듣기 버튼
    ③④ 는 0 이어야 통과. ①② 는 남은 개수를 보여 줌 (경고) */
-import { HYEONG_SCREENS, openBrowser, serveDist, SETUP } from './lib/browse.mjs'
+import { ROOM_ARG, ROOM_NAME, SCREENS, openBrowser, serveDist, SETUP } from './lib/browse.mjs'
 
 const PROBE = `(()=>{
   const EP=/\\p{Extended_Pictographic}/u, out={emoji:0, svg:0, book:0, small:0, ex:[]};
@@ -19,12 +19,12 @@ const PROBE = `(()=>{
 
 const srv = await serveDist()
 const b = await openBrowser()
-await b.go(srv.url + 'hyeong/#/main', 2500)
+await b.go(srv.url + ROOM_ARG + '/#/main', 2500)
 await b.ev(SETUP)
 const rows = []
 let bad = 0
-for (const s of HYEONG_SCREENS) {
-  await b.go(srv.url + 'hyeong/#' + s, 3200)
+for (const s of SCREENS) {
+  await b.go(srv.url + ROOM_ARG + '/#' + s, 3200)
   const r = await b.ev(PROBE)
   if (!r || typeof r !== 'object') { rows.push({ 화면: s, 결과: '못 잼' }); continue }
   const ok = r.book === 0 && r.small === 0
@@ -35,5 +35,5 @@ for (const s of HYEONG_SCREENS) {
 console.log()
 console.table(rows)
 b.close(); srv.close()
-console.log(bad ? `❌ check:art — ${bad}개 화면 확인 필요 (책 공룡·작은 듣기 버튼)` : '✅ check:art 통과 (책 공룡 0 · 작은 듣기 버튼 0) — 글자 이모지·코드 그림은 위 표의 개수만큼 남음')
+console.log(bad ? `❌ check:art — ${bad}개 화면 확인 필요 (책 공룡·작은 듣기 버튼)` : ROOM_NAME + ' ✅ check:art 통과 (책 공룡 0 · 작은 듣기 버튼 0) — 글자 이모지·코드 그림은 위 표의 개수만큼 남음')
 process.exit(bad ? 1 : 0)

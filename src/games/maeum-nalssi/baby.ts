@@ -7,12 +7,12 @@ export type Feel = 'happy' | 'sad' | 'scared' | 'angry'
 export const FEELS: Record<Feel, { name: string; face: string; rest: Rest; act: Act; right: string }> = {
   happy: { name: '기뻐요', face: '😄', rest: 'smile', act: 'laugh', right: '기뻐, 신난다!' },
   sad: { name: '슬퍼요', face: '😢', rest: 'cry', act: 'cry', right: '슬퍼, 엉엉!' },
-  scared: { name: '무서워요', face: '😨', rest: 'surprise', act: 'surprise', right: '무서워, 덜덜!' },
+  scared: { name: '무서워요', face: '😨', rest: 'surprise', act: 'surprise', right: '앗, 무서워!' },
   angry: { name: '화나요', face: '😠', rest: 'basic', act: 'no', right: '화나, 씩씩!' },
 }
 export type Scn = { feel: Feel; prop: string; say: string }
 export const SCNS: Scn[] = [
-  { feel: 'happy', prop: '🎁', say: '와, 선물이다!' }, { feel: 'happy', prop: '🎈', say: '와, 풍선이다!' }, { feel: 'happy', prop: '🍓', say: '딸기 맛있어!' },
+  { feel: 'happy', prop: '🎁', say: '와, 선물이다!' }, { feel: 'happy', prop: '🎈', say: '풍선이다!' }, { feel: 'happy', prop: '🍓', say: '딸기 맛있어!' },
   { feel: 'sad', prop: '🧸', say: '인형이 없어!' }, { feel: 'sad', prop: '🍦', say: '아이스크림이 쏟아졌어!' }, { feel: 'sad', prop: '🩹', say: '쿵, 아파!' },
   { feel: 'scared', prop: '⛈️', say: '우르르 쾅쾅!' }, { feel: 'scared', prop: '🌑', say: '너무 깜깜해!' },
   { feel: 'angry', prop: '🚗', say: '내 자동차야!' }, { feel: 'angry', prop: '🧱', say: '블록이 무너졌어!' },

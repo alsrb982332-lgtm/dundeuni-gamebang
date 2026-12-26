@@ -1,5 +1,5 @@
 import { WORDS, type Word } from '../hangul-town/data'
-import { josa } from '../../shared/useVoice'
+
 import type { Act, Who } from '../../shared/actor/moves'
 
 /* 17차 D-2·D-3 아기 말놀이 · 아기 수·모양 놀이 자료 (React 없이 — scripts/collect-lines.mjs 도 불러 씀)
@@ -44,15 +44,15 @@ export const ONE = ['하나!', '둘!', '셋!']
 
 /* ---------- 말 (화면도 이 함수로 말함) ---------- */
 export const T = {
-  find: (w: string) => josa(w, '은') + ' 어디 있을까?',
+  find: (w: string) => w + ' 어디 있지?',
   word: (w: string) => w + '!',
   adj: (w: string) => bword(w).adj + '!',
   two: (a: string, b: string) => `${a} ${b}!`,
   give: (w: string) => w + ' 주세요!',
-  giveTo: (w: string, to: string) => `${josa(w, '을')} ${to}한테 주세요!`,
+  giveTo: (w: string, to: string) => `${to}한테 ${w}!`,
   who: '누가 할까?', does: '뭐 할까?', plate: '접시에 놓아 줘!',
   many: '많은 쪽은 어디?', few: '적은 쪽은 어디?', manyName: '많아', fewName: '적어', same: '똑같은 거 어디 있지?',
-  ball: (c: string) => `${c} 공 넣어 줘!`, basket: (c: string) => `${c} 바구니`,
+  ball: (c: string) => `${c} 공 쏙!`, basket: (c: string) => `${c} 바구니`,
   shape: (s: string) => `${s} 넣어 줘!`,
 }
 export function allLines(): { text: string; lang: string }[] {

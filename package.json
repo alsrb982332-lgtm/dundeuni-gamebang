@@ -15,12 +15,13 @@
     "voices": "node scripts/make-voices.mjs",
     "prebuild": "node scripts/copy-mediapipe.mjs",
     "check:voices": "node scripts/check-voices.mjs",
-    "check:audio": "node scripts/check-audio.mjs && node scripts/check-actors.mjs audio",
-    "check:motion": "node scripts/check-motion.mjs",
-    "check:perf": "node scripts/check-perf.mjs && node scripts/check-actors.mjs perf",
-    "check:monster": "node scripts/check-monster.mjs",
+    "check:audio": "node scripts/check-rooms.mjs audio",
+    "check:motion": "node scripts/check-rooms.mjs motion",
+    "check:perf": "node scripts/check-rooms.mjs perf",
+    "check:monster": "node scripts/check-rooms.mjs monster",
     "check:update": "node scripts/check-update.mjs",
-    "check:art": "node scripts/check-art.mjs"
+    "check:art": "node scripts/check-rooms.mjs art",
+    "check:baby": "node scripts/check-baby.mjs"
   },
   "dependencies": {
     "@fontsource/jua": "5.3.0",

@@ -147,3 +147,7 @@
 :global(html[data-age=baby]) .mood b { font-size: 34px }
 :global(html[data-age=baby]) .doneBtn, :global(html[data-age=baby]) .previewBtns > * { min-height: 150px; min-width: 220px }
 :global(html[data-age=baby]) .dinoBox { width: min(50vw, 40vh, 400px) }
+
+/* 17차: 동생 방은 달력 화면 버튼도 크게 */
+:global(html[data-age=baby]) .round { width: 140px; height: 140px; font-size: 56px }
+:global(html[data-age=baby]) .midBtn { min-height: 140px }

@@ -55,7 +55,7 @@ export const WEAK = 5
 const blank = (): LearnState => ({ version: 1, parent: { ko: 0, num: 0, en: 0, think: 0 }, auto: { ko: 0, num: 0, en: 0, think: 0 }, skills: {}, items: {}, review: { day: '', shown: [] }, log: {} })
 export const learnState = createStore<LearnState>('learn', blank())
 
-const addDays = (day: string, n: number) => { const d = new Date(day + 'T12:00:00'); d.setDate(d.getDate() + n); return todayKey(d) }
+export const addDays = (day: string, n: number) => { const d = new Date(day + 'T12:00:00'); d.setDate(d.getDate() + n); return todayKey(d) }
 export const itemKey = (skill: string, item: string) => areaOf(skill) + ':' + item
 
 /* ---------- 단계 ---------- */

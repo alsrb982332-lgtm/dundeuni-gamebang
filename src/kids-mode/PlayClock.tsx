@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router'
-import { playTimeStore, tick } from '../parent/playtime'
+import { ROOM } from '../shared/room'
+import { playTimeStore, tick, timeFree } from '../parent/playtime'
 import { flushUse, noteOpen, tickUse } from '../parent/usage'
 import { gameById } from '../games/registry'
 import { keepAwake } from './device'
@@ -32,7 +33,7 @@ export function PlayClock() {
     const t = setInterval(() => {
       if (document.visibilityState !== 'visible') return
       const p = playTimeStore.get()
-      const n = tick(p, new Date(), ref.current)
+      const n = tick(p, new Date(), ref.current && !timeFree(idRef.current, ROOM))
       if (n !== p) playTimeStore.set(n)
       tickUse(idRef.current)
     }, 1000)
