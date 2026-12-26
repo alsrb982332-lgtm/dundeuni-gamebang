@@ -27,7 +27,7 @@ import type { Who } from '../shared/actor/moves'
 import { useClay } from '../shared/art/clay'
 import { has } from '../shared/roomFeatures'
 import { Pic } from '../shared/art/Pic'
-import { PATH_PICS, pathDone, pathStep, pathStore } from '../games/play-path/store'
+import { PATH_LABELS, PATH_PICS, pathDone, pathStep, pathStore } from '../games/play-path/store'
 import md from './mydino.module.css'
 import css from './app.module.css'
 
@@ -125,8 +125,15 @@ export function Main() {
       {nameL > 0 && !over && <WriteBanner left={nameL} goal={nameL} label="📛 내 이름 쓰기 미션! 남은 번" onTap={() => open(WRITE_GAME)} />}
       {todayOn && <TodayBand onTap={() => open('today-learn')} />}
       {pathOn && (
-        <Tap className={css.pathBand} aria-label="오늘의 놀이 길" onTap={() => open('play-path')}>
-          {PATH_PICS.map((e, k) => <span key={k} className={css.pathDot + (k === pathStep(ps) ? ' ' + css.pathNow : '')}><Pic e={k < pathStep(ps) ? '⭐' : e} /></span>)}
+        <Tap className={css.pathBand} aria-label="오늘 하면 재밌는 놀이" onTap={() => open('play-path')}>
+          {/* 24차 (부모 요청): 형 방처럼 제목 + 그림 아래 놀이 이름 */}
+          <span className={css.pathTitle}>오늘 하면<br />재밌는 놀이</span>
+          {PATH_PICS.map((e, k) => (
+            <span key={k} className={css.pathItem}>
+              <span className={css.pathDot + (k === pathStep(ps) ? ' ' + css.pathNow : '')}><Pic e={k < pathStep(ps) ? '⭐' : e} /></span>
+              <b>{PATH_LABELS[k]}</b>
+            </span>
+          ))}
           <span className={css.pathGo}><Pic e="▶️" /></span>
         </Tap>
       )}
