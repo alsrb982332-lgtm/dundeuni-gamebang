@@ -8,7 +8,8 @@ import { sfx, unlockAudio } from '../../shared/sfx'
 import { celebrate } from '../../shared/fx'
 import { useAlive } from '../../shared/useAlive'
 import { nameOf, useSettings } from '../../shared/settings'
-import { roomKid } from '../../shared/room'
+import { isBabyRoom, roomKid } from '../../shared/room'
+import BabyStory from './BabyStory'
 import { critter, cry } from '../../shared/critters'
 import { noteUse } from '../../parent/usage'
 import { THEMES, theme } from './data'
@@ -40,7 +41,9 @@ type Screen =
   | { s: 'read'; book: Book }
   | { s: 'end'; book: Book }
 
-export default function Storybook(_: GameProps) {
+/* 17차 D-7: 동생 방은 아기 동화책 */
+export default function Storybook(p: GameProps) { return isBabyRoom() ? <BabyStory {...p} /> : <Big {...p} /> }
+function Big(_: GameProps) {
   const [sc, setSc] = useState<Screen>({ s: 'shelf' })
   const go = (n: Screen) => { stopVoice(); setSc(n) }
   return (

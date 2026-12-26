@@ -14,6 +14,10 @@ import {
   ATTN, BRIDGE, COMFORT, fetchWeather, freshWx, HELP, MOODS, MOODS_FOR, NIGHT, pickFresh, planGreeting, planQuestions, QUIET, REACT, REACT_MOOD,
   show, STICKER, STREAK7, THANKS, voice, WX_TOMORROW, type Attn, type Line, type MoodId,
 } from './logic'
+import { isBabyRoom } from '../../shared/room'
+import { Pic } from '../../shared/art/Pic'
+import { shuffle } from '../../shared/storage'
+import { BABY_MOODS, BABY_QS, BT } from './baby'
 import { kidConfig } from '../../shared/kidConfig'
 import { setQuiet } from '../../shared/audioBus'
 import { clipsOf, deleteClip, ilgiStore, kid, markUsed, maxSec, patchDay, saveClip, saveThumb, streak, thumbOf, today, type Clip, type DayRec } from './store'
@@ -56,6 +60,16 @@ function Home({ onTalk, onCal }: { onTalk: () => void; onCal: () => void }) {
   const rec = ilgiStore.use()
   const done = !!rec.days[today()]?.sticker
   useEffect(() => { const t = setTimeout(() => void say(done ? 'mi_home_done' : 'mi_home'), 300); return () => clearTimeout(t) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  if (isBabyRoom()) return (
+    <div className={css.home + ' ' + css.bHome}>
+      <h1 className={css.title}>마음일기</h1>
+      <Maeumi pose="idle" tap className={css.homeDino} />
+      <div className={css.bRow}>
+        <Tap className={css.bBtn} aria-label="마음이랑 이야기하기" onTap={() => { sfx.pop(); onTalk() }}><Pic e="🎤" className={css.bIcon} /></Tap>
+        <Tap className={css.bBtn} aria-label="마음 달력" onTap={() => { sfx.pop(); onCal() }}><Pic e="📅" className={css.bIcon} />{done && <Pic e="⭐" className={css.bStar} />}</Tap>
+      </div>
+    </div>
+  )
   return (
     <div className={css.home}>
       <h1 className={css.title}>🌙 마음일기</h1>
@@ -84,6 +98,7 @@ function Talk({ onDone }: { onDone: () => void }) {
   const [sticker, setSticker] = useState(false)
   /* 23차 (형 방 요청 13): 단계별 녹화 — 셋·둘·하나 / 빨간 불 / 다 말했어 / 다시 찍을래 */
   const strictRec = kidConfig().diary.strict
+  const baby = isBabyRoom() /* 17차 D-7: 인사 → 기분 2장 → 질문 하나 → 끝. 말을 안 해도 손 흔들고 끝 */
   const [count, setCount] = useState(0)
   const [recOn, setRecOn] = useState(false)
   const [doneOk, setDoneOk] = useState(false)
@@ -171,14 +186,14 @@ function Talk({ onDone }: { onDone: () => void }) {
         /* 찍은 것 미리 보기: 다시 찍을래 / 좋아! */
         if (clipId && res && retake < D.retakes && !document.hidden) {
           setPhase('preview')
-          await talk('잘 나왔는지 볼까?', 'talk')
+          await talk(baby ? BT.see : '잘 나왔는지 볼까?', 'talk')
           if (gone) return null
           const url = URL.createObjectURL(res.blob)
           setPreview(url)
-          const pick = await wait()
+          const pick = await (baby ? Promise.race([wait(), sleepMs(Math.min(20000, res.ms) + 6000).then(() => 'ok')]) : wait())
           setPreview(''); URL.revokeObjectURL(url)
           if (gone) return null
-          if (pick === 'again') { await deleteClip(clipId).catch(() => undefined); await talk('좋아! 다시 해 보자!', 'clap'); continue }
+          if (pick === 'again') { await deleteClip(clipId).catch(() => undefined); await talk(baby ? BT.redo : '좋아! 다시 해 보자!', 'clap'); continue }
         }
         return { clipId, started }
       }
@@ -195,27 +210,28 @@ function Talk({ onDone }: { onDone: () => void }) {
       /* 인사 */
       setPose('hide'); await sleepMs(500); if (gone) return
       sfx.boing()
-      const greet = planGreeting({ kid: kid(), first: !rec0.met, date: new Date(), wx: wx?.today ?? null, firstSnow, used, today: day })
+      const greet = baby ? [{ id: 'baby-hi', t: BT.hi }] : planGreeting({ kid: kid(), first: !rec0.met, date: new Date(), wx: wx?.today ?? null, firstSnow, used, today: day })
       for (const l of greet) { if (gone) return; usedIds.push(l.id); await talk(l.t, rec0.met ? 'talk' : l.id === 'in1' ? 'wow' : 'talk') }
       ilgiStore.patch({ met: true, ...(firstSnow ? { snowYear: year } : {}) })
       /* 기분 카드 */
       setPhase('mood')
       const moodP = wait() /* 23차: 묻는 말이 끝나기 전에 눌러도 받음 */
-      await talk('오늘 하루 기분이 어땠어? 골라 줄래?')
+      await talk(baby ? BT.mood : '오늘 하루 기분이 어땠어? 골라 줄래?')
       const mood = (await moodP) as MoodId
       if (gone) return
       const m = MOODS.find((x) => x.id === mood)!
       patchDay(day, { mood })
       setFeel(FEEL[mood])
-      await talk(m.say, SAD_POSE(mood))
+      await talk(baby ? (mood === 'sad' ? BT.sad : BT.happy) : m.say, SAD_POSE(mood))
       /* 질문들 */
-      const qs = planQuestions(kid(), mood, used, day, wx?.today ?? null, Math.random, learnedMim())
+      const qs = baby ? shuffle(BABY_QS).slice(0, 1) : planQuestions(kid(), mood, used, day, wx?.today ?? null, Math.random, learnedMim())
       const thumb = { done: !!(await thumbOf(day)) }
       for (let qi = 0; qi < qs.length; qi++) {
         if (gone) return
         const q = qs[qi]
         usedIds.push(q.id)
         setFeel(undefined)
+        if (!baby) {
         /* 주의 환기 놀이 (몸으로 하는 건 동생 먼저) */
         setPhase('attn')
         const pool = kid() === 'dong' ? ATTN.filter((a) => a.body) : ATTN
@@ -229,10 +245,11 @@ function Talk({ onDone }: { onDone: () => void }) {
         await Promise.race([wait(), sleepMs(8000), (async () => { let n = 0; for (let k = 0; k < 80; k++) { await sleepMs(100); if (!isSpeaking() && mirrorRef.current.level() > VOICE_RMS) { if (++n >= 3) return } else n = 0 } })()])
         waiter.current = null
         setAttn('')
+        }
         if (gone) return
         /* 질문 */
         setPhase('ask')
-        if (qi === 0 || Math.random() < 0.4) await talk(take(BRIDGE).t)
+        if (!baby && (qi === 0 || Math.random() < 0.4)) await talk(take(BRIDGE).t)
         await talk(q.t)
         if (gone) return
         /* 녹화 (요술 거울) */
@@ -275,7 +292,8 @@ function Talk({ onDone }: { onDone: () => void }) {
         patchDay(day, { qs: [...(cur?.qs ?? []), { id: q.id, t: q.t, clip: clipId }], clips: clipId ? [...(cur?.clips ?? []), clipId] : cur?.clips ?? [] })
         /* 반응 */
         setPhase('react')
-        if (q.cat === 'dislike') await talk(COMFORT.t, 'clap')
+        if (baby) { await talk(started ? BT.react : BT.quiet, started ? 'clap' : 'hide') }
+        else if (q.cat === 'dislike') await talk(COMFORT.t, 'clap')
         else if (!started) await talk(QUIET.t)
         else if (q.cat === 'mood' && REACT_MOOD[mood]) await talk(take(REACT_MOOD[mood]!).t, 'clap')
         else await talk(take(REACT).t, 'clap')
@@ -284,10 +302,11 @@ function Talk({ onDone }: { onDone: () => void }) {
       /* 마무리 */
       setPhase('bye')
       markUsed(usedIds)
-      await talk(take(THANKS).t)
+      if (!baby) await talk(take(THANKS).t)
       patchDay(day, { sticker: true })
       setSticker(true); celebrate('confetti', { big: true, sound: 'clap' })
-      await talk(STICKER.t, 'clap')
+      await talk(baby ? BT.sticker : STICKER.t, 'clap')
+      if (baby) { await talk(BT.night, 'talk'); setPose('sleep'); await sleepMs(1500); if (!gone) onDone(); return }
       const st = streak(ilgiStore.get().days)
       if (st > 0 && st % 7 === 0) await talk(STREAK7.t, 'clap')
       const tw = wx?.tomorrow ? WX_TOMORROW[wx.tomorrow] : undefined
@@ -300,7 +319,7 @@ function Talk({ onDone }: { onDone: () => void }) {
     return () => { gone = true; stopVoice(); setQuiet(false) }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const moods = MOODS.filter((m) => MOODS_FOR[kid()].includes(m.id))
+  const moods = MOODS.filter((m) => (baby ? BABY_MOODS : MOODS_FOR[kid()]).includes(m.id))
   return (
     <div className={css.talk}>
       <div className={css.stars} aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, top: `${(i * 23) % 40}%`, animationDelay: `${-i * 0.4}s` }} />)}</div>
@@ -327,15 +346,15 @@ function Talk({ onDone }: { onDone: () => void }) {
       {strictRec && phase === 'rec' && (
         <div className={css.recBottom}>
           <p className={css.recQ}>{bubble}</p>
-          <Tap className={css.doneBtn} disabled={!doneOk} onTap={() => { doneTap.current = true }}>✅ 다 말했어</Tap>
+          <Tap className={css.doneBtn} disabled={!doneOk} aria-label="다 말했어" onTap={() => { doneTap.current = true }}>{baby ? <Pic e="✅" className={css.bIcon} /> : '✅ 다 말했어'}</Tap>
         </div>
       )}
       {phase === 'preview' && (
         <div className={css.previewBox}>
           {preview ? <video key={preview} src={preview} className={css.previewVid + (mirror.state === 'video' ? '' : ' ' + css.audioOnly)} autoPlay playsInline /> : <div className={css.previewVid} />}
           <div className={css.previewBtns}>
-            <Tap className={css.midBtn} disabled={!preview} onTap={() => { stopVoice(); poke('again') }}>🔄 다시 찍을래</Tap>
-            <Tap className={css.bigBtn} disabled={!preview} onTap={() => { stopVoice(); poke('ok') }}>👍 좋아!</Tap>
+            <Tap className={css.midBtn} disabled={!preview} onTap={() => { stopVoice(); poke('again') }} aria-label="다시 찍을래">{baby ? <Pic e="🔄" className={css.bIcon} /> : '🔄 다시 찍을래'}</Tap>
+            <Tap className={css.bigBtn} disabled={!preview} onTap={() => { stopVoice(); poke('ok') }} aria-label="좋아">{baby ? <Pic e="👍" className={css.bIcon} /> : '👍 좋아!'}</Tap>
           </div>
         </div>
       )}
