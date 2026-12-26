@@ -37,7 +37,7 @@ await b.go(room + '#/main', 3000)
 await sleep(7000) /* 첫 인사·이 화면 말 미리 받기는 이 화면 일이라 빼고 그 뒤부터 */
 const n0 = reqs.length
 await sleep(LONG ? 60000 : 8000)
-const idle = reqs.slice(n0).filter((u) => !u.startsWith('data:') && !/\/(sw|workbox-[^/]+)\.js|favicon/.test(u))
+const idle = reqs.slice(n0).filter((u) => !u.startsWith('data:') && !/\/(sw|workbox-[^/]+)\.js|favicon/.test(u) && !/art\/clay\/(motion\/)?dino\/\d+\.webp/.test(u)) /* 메인의 깜짝 손님 공룡(1분에 한 번)은 이 화면 그림 */
 b.close(); srv.close()
 
 console.log(ROOM_NAME + '\n화면\t끝없는 움직임\t누름→다음 그림(ms, CPU 6배)\t판정')

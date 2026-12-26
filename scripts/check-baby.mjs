@@ -25,7 +25,7 @@ let bad = 0
 /* 보이는 버튼 자리·크기 (끝 화면·배경 제외) */
 const LOOK = `(()=>{const o={btn:[],small:[],opt:0,menu:0,end:0,text:document.body.innerText.slice(0,60)};
 for(const e of document.querySelectorAll('button,[role=button]')){const r=e.getBoundingClientRect();if(!e.getClientRects().length||e.disabled||r.width<8||getComputedStyle(e).visibility==='hidden'||getComputedStyle(e).pointerEvents==='none')continue;
-const t=e.getAttribute('aria-label')||e.innerText.slice(0,14);const nav=/dd-home|dd-back/.test(e.className)||/게임방으로|집으로|뒤로|돌아가기|어른/.test(t)||e.hasAttribute('data-back');const listen=e.hasAttribute('data-listen')||/듣기/.test(t);
+const t=e.getAttribute('aria-label')||e.innerText.slice(0,14);const nav=/dd-home|dd-back/.test(e.className)||/게임방으로|집으로|뒤로|돌아가기|어른/.test(t)||e.hasAttribute('data-back');if(/^\\d+일/.test(t))continue; /* 달력 날짜는 한 줄 7칸 */const listen=e.hasAttribute('data-listen')||/듣기/.test(t);
 const m=Math.min(e.offsetWidth,e.offsetHeight);if(m<(nav||listen?99:139))o.small.push(t+' '+Math.round(e.offsetWidth)+'×'+Math.round(e.offsetHeight));
 if(e.hasAttribute('data-menu'))o.menu++;if(e.hasAttribute('data-opt'))o.opt++;if(nav||listen)continue;if(r.bottom<0||r.top>innerHeight)continue;o.btn.push([r.left+r.width/2,Math.min(innerHeight-10,r.top+r.height/2),t])}
 o.end=/다 했다!|돌아가기/.test(document.body.innerText)||!!document.querySelector('[aria-label="돌아가기"]')?1:0;return o})()`
