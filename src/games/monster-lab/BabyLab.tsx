@@ -127,3 +127,4 @@ function Dance({ r, onDone }: { r: Recipe; onDone: () => void }) {
     } />
   )
 }
+/* effects-ok-file: onDone 은 화면만 넘김 — 축하는 QuizRun(공통 완료 훅)이 함 */

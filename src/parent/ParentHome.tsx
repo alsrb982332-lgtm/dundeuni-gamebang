@@ -45,7 +45,7 @@ const NewPlaySettings = lazy(() => import('./NewPlaySettings'))
 type GroupId = 'kids' | 'time' | 'sound' | 'games' | 'record'
 const GROUPS: [GroupId, string, string][] = [
   ['kids', '👨‍👩‍👦 아이 · 가족', '이름 · 이름 쓰기 낱말 · 얼굴 친구 · 아바타 · 든든이 그림체'],
-  ['time', '⏰ 시간 · 규칙', '하루 놀이 시간 · 쉬는 시간 · 쓰기 먼저'],
+  ['time', '⏰ 시간 · 규칙', isBabyRoom() ? '하루 놀이 시간 · 쉬는 시간' : '하루 놀이 시간 · 쉬는 시간 · 쓰기 먼저'],
   ['sound', '🔊 소리 · 목소리 · 효과', '소리 크기 · 목소리 · 축하 효과 · 녹음'],
   ['games', '🎮 놀이별 설정', '게임 켜고 끄기 · 공룡나라 · 영어 마을 · 상상 놀이 · 댄스파티 · 매직미러 · 동화책 · 마음일기'],
   ['record', '📊 기록 · 백업', '많이 한 놀이 · 기록 내보내기 · 화면 고정'],
@@ -277,7 +277,7 @@ function Settings() {
                   return (
                     <Tap key={g.id} className="toggle" aria-pressed={on}
                       onTap={() => set({ gamesOff: on ? [...s.gamesOff, g.id] : s.gamesOff.filter((x) => x !== g.id) })}>
-                      <span className="box">{on ? '✔' : ''}</span><span>{g.name}{hostOf(g) ? ` (${GAMES.find((h) => h.id === hostOf(g))?.name} 안)` : ''}</span>
+                      <span className="box">{on ? '✔' : ''}</span><span>{g.name}{GAMES.some((h) => h.id === hostOf(g)) ? ` (${GAMES.find((h) => h.id === hostOf(g))?.name} 안)` : ''}</span>
                     </Tap>
                   )
                 })}

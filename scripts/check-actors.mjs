@@ -77,7 +77,7 @@ if (mode === 'perf') {
   if (ROOM_ARG === 'dong') {
     const MENU = press(`x.matches('[data-menu]')`)
     await Promise.all([one('아기 말놀이', '/play/baby-words', MENU), one('공룡나라', '/play/dino', MENU), one('마음일기', '/play/maeum-ilgi')])
-    await Promise.all([one('마음 날씨', '/play/maeum-nalssi', MENU), one('놀이 길', '/play/play-path'), one('괴물 연구소', '/play/monster-maker', MENU)])
+    await Promise.all([one('내 공룡', '/mydino'), one('놀이 길', '/play/play-path'), one('괴물 연구소', '/play/monster-maker', MENU)])
   } else {
   await Promise.all([one('수·생각 문제', '/play/num-think', BIGCARD), one('마음일기', '/play/maeum-ilgi'), one('공룡나라', '/play/dino')])
   await Promise.all([one('습관 놀이', '/play/banjjak-habits'), one('한글 마을', '/play/hangul-town', press(`x.innerText.includes('표현말')`)), one('괴물 연구소', '/play/monster-maker')])

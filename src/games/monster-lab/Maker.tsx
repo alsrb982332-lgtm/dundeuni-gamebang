@@ -179,7 +179,8 @@ export function Maker({ start, order, ask, onDone, children }: Props) {
           </div>
         ) : (
           <div className={css.cardRow}>
-            <Tap className={css.arrow} aria-label="앞 부품" disabled={pg <= 0} onTap={() => { touch(); sfx.click(); setPage(pg - 1) }}><Pic e="⬅️" /></Tap>
+            {/* 아기 방: 화살표 하나로 빙글빙글 넘김 (버튼을 크게) */}
+            {!baby && <Tap className={css.arrow} aria-label="앞 부품" disabled={pg <= 0} onTap={() => { touch(); sfx.click(); setPage(pg - 1) }}><Pic e="⬅️" /></Tap>}
             <div className={css.cards + (few && !mix ? ' ' + css.cardsFew : '')}>
               {cards.slice(pg * PER, pg * PER + PER).map((id) => id === MIX
                 ? <Tap key={id} className={css.card + ' ' + css.mixCard} aria-label="물감 섞기" onTap={() => { if (busy) return; touch(); sfx.pop(); setMix([]); void say('ml_mix') }}><Pic e="🔴" /><Pic e="🟡" /></Tap>
@@ -187,7 +188,7 @@ export function Maker({ start, order, ask, onDone, children }: Props) {
                     <PartPic slot={slot} id={id} color={slot === 'color' ? id : r.color} className={css.cardPic} />
                   </Tap>)}
             </div>
-            <Tap className={css.arrow} aria-label="다음 부품" disabled={pg >= pages - 1} onTap={() => { touch(); sfx.click(); setPage(pg + 1) }}><Pic e="➡️" /></Tap>
+            <Tap className={css.arrow} aria-label="다음 부품" disabled={baby ? pages < 2 : pg >= pages - 1} onTap={() => { touch(); sfx.click(); setPage((pg + 1) % pages) }}><Pic e="➡️" /></Tap>
           </div>
         )}
         <div className={css.acts}>

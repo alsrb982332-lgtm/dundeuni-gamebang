@@ -89,9 +89,9 @@ function Lab({ onOpen }: { onOpen: (id: 'free' | 'orders' | 'album') => void }) 
       </div>
       <div className={css.doors}>
         {net === 'empty' && <p className={css.netNote}>괴물 그림을 아직 못 받았어요. 인터넷이 될 때 한 번 열어 주세요.</p>}
-        <Tap className={css.door + ' ' + css.d1} onTap={() => open('free')}><Pic e="🧪" className={css.doorPic} /><span>마음대로 만들기</span></Tap>
-        <Tap className={css.door + ' ' + css.d2} onTap={() => open('orders')}><Actor who="chick" onTap="none" mouth={false} className={css.doorPic} /><span>손님 주문</span></Tap>
-        <Tap className={css.door + ' ' + css.d3} onTap={() => onOpen('album')}><Pic e="📖" className={css.doorPic} /><span>내 괴물들</span></Tap>
+        <Tap data-menu="" className={css.door + ' ' + css.d1} onTap={() => open('free')}><Pic e="🧪" className={css.doorPic} /><span>마음대로 만들기</span></Tap>
+        <Tap data-menu="" className={css.door + ' ' + css.d2} onTap={() => open('orders')}><Actor who="chick" onTap="none" mouth={false} className={css.doorPic} /><span>손님 주문</span></Tap>
+        <Tap data-menu="" className={css.door + ' ' + css.d3} onTap={() => onOpen('album')}><Pic e="📖" className={css.doorPic} /><span>내 괴물들</span></Tap>
       </div>
     </div>
   )

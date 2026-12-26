@@ -11,7 +11,7 @@ const PLAYS = [
   ...[0, 1, 2, 3].map((i) => ['/play/baby-words', [i], 1]), ...[0, 1, 2, 3, 4].map((i) => ['/play/baby-nums', [i], 1]),
   ...[0, 1, 2, 3].map((i) => ['/play/dino', [i], i < 3]), ['/play/sound-quiz', [0], 1], ['/play/sound-quiz', [1], 0],
   ['/play/maeum-nalssi', [0], 1], ['/play/maeum-nalssi', [1], 1], ...[0, 1, 2, 3].map((i) => ['/play/banjjak-habits', [i], 1]),
-  ['/play/monster-maker', [0], 1], ['/play/monster-maker', [1], 1], ['/play/puzzle', [0], 1], ['/play/puzzle', [2], 1],
+  ['/play/monster-maker', [0], 0] /* 마음대로 만들기: 끝이 따로 없음 */, ['/play/monster-maker', [1], 1], ['/play/puzzle', [0], 1], ['/play/puzzle', [2], 1],
   ['/play/trace', [0], 1], ['/play/trace', [1], 0] /* 이름 쓰기: 손가락으로 써야 해서 끝까지는 안 봄 */, ['/play/sangsang-dohwaji', [0, 0], 1], ['/play/sangsang-dohwaji', [1], 1],
   ['/play/storybook', [0], 1], ['/play/dance-party', [0], 0], ['/play/maeum-ilgi', [], 0], ['/play/play-path', [], 0],
 ]
@@ -45,7 +45,7 @@ async function run(b, [url, menu, ends]) {
     if (at) { await b.tap(at[0], at[1]); await sleep(1300) }
   }
   if (shots) { await sleep(900); const p = await b.send('Page.captureScreenshot', { format: 'jpeg', quality: 70 }); fs.writeFileSync(`${shots}/${name.replace(/[/:]/g, '_')}.jpg`, Buffer.from(p.result.data, 'base64')) }
-  const t0 = Date.now(), max = ends ? 75000 : 14000
+  const t0 = Date.now(), max = ends ? 75000 : 25000
   let end = false, seen = ''
   while (Date.now() - t0 < max) {
     const v = await look()
@@ -61,7 +61,7 @@ async function run(b, [url, menu, ends]) {
   }
   const heard = await b.ev(`JSON.parse(localStorage.getItem('dundeuni:heard')||'{}')`)
   const max3 = url === '/play/monster-maker' ? 3 : 2
-  const why = [ends && !end && '끝까지 못 감 (' + seen + ')', opt > max3 && `처음 답 카드 ${opt}장`, small.size && '작은 버튼: ' + [...small].slice(0, 4).join(', '), b.errs.length && b.errs[0]].filter(Boolean)
+  const why = [ends && !end && '끝까지 못 감 (' + seen + ')', opt > max3 && `처음 답 카드 ${opt}장`, small.size && '작은 버튼: ' + [...small].slice(0, 12).join(', '), b.errs.length && b.errs[0]].filter(Boolean)
   if (why.length) bad++
   rows.push({ 놀이: name, 답카드: opt ?? '-', 끝: ends ? (end ? ((Date.now() - t0) / 1000).toFixed(0) + '초' : '✗') : '끝 없음', 누름: step, 결과: why.length ? '✗ ' + why.join(' / ') : '통과' })
   return heard

@@ -8,7 +8,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
-import { openBrowser, serveDist, SETUP, sleep } from './lib/browse.mjs'
+import { ROOM_ARG, ROOM_NAME, openBrowser, serveDist, SETUP, sleep } from './lib/browse.mjs'
 
 const out = process.argv.slice(2).find((x) => !/^(hyeong|dong)$/.test(x))
 if (out) fs.mkdirSync(out, { recursive: true })
@@ -19,7 +19,7 @@ const tests = new Promise((res) => { let s = ''; const p = spawn('npx vitest run
 const out0 = 'node_modules/.cache/check-dist'
 await new Promise((res, rej) => { let s = ''; const p = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--mode', 'check']); p.stdout.on('data', () => {}); p.stderr.on('data', (d) => (s += d)); p.on('close', (c) => (c ? rej(new Error(s)) : res())) })
 const srv = await serveDist(out0, '/dundeuni-gamebang/', 'public')
-const base = srv.url + 'hyeong/#'
+const base = srv.url + ROOM_ARG + '/#'
 /* recipe.ts 를 한 파일로 묶어 여기서도 같은 규칙을 씀 */
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ddmon-')) + '/recipe.mjs'
 await build({ entryPoints: ['src/games/monster-lab/recipe.ts'], bundle: true, format: 'esm', platform: 'neutral', outfile: tmp, define: { 'import.meta.env': '{"BASE_URL":"/"}' }, external: ['react', 'react/jsx-runtime'], logLevel: 'error' })
@@ -133,19 +133,41 @@ const acts = async (list) => {
   }
   b.close(); return res
 }
+/* 17차: 동생 방 — 아기 손님·내 괴물 만들기를 끝까지, 카드 3장까지, 만든 괴물이 앨범에 남는지 */
+const baby = async (i) => {
+  const b = await open(); await b.go(base + '/main', 900); await b.ev(SETUP); await b.go(base + '/play/monster-maker', 1600)
+  const at = await b.ev(`(()=>{const e=document.querySelectorAll('[data-menu]')[${i}];const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()`)
+  await b.tap(at[0], at[1]); await sleep(1500); await shot(b, 'baby-' + i)
+  let most = 0, end = false
+  const had = await b.ev(`JSON.parse(localStorage.getItem('dundeuni:dong:monsterlab')||'{}').album?.length??0`)
+  for (let k = 0; k < 160 && !end; k++) {
+    const v = await b.ev(`({n:document.querySelectorAll('[data-opt]').length,end:JSON.parse(localStorage.getItem('dundeuni:dong:monsterlab')||'{}').album?.length>${had},ps:[...document.querySelectorAll('button')].filter(x=>x.getClientRects().length&&!x.disabled&&!/게임방으로|뒤로|듣기/.test(x.getAttribute('aria-label')||'')).map(x=>{const r=x.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})})`)
+    most = Math.max(most, v.n); end = v.end
+    if (!end && v.ps.length) { const p = v.ps[Math.floor(Math.random() * v.ps.length)]; await b.tap(p[0], p[1]) }
+    await sleep(280)
+  }
+  await sleep(500)
+  const album = await b.ev(`JSON.parse(localStorage.getItem('dundeuni:dong:monsterlab')||'{}').album?.length??0`)
+  const errs = b.errs; b.close(); return { i, ok: end && most <= 3 && !errs.length, most, end, album, errs }
+}
 /* 창은 한꺼번에 4개까지만 (더 열면 PC 가 바빠서 엉뚱한 실패가 나옴) */
-const [[d1, a1], [d2, a2], p1, p2] = await Promise.all([
+const DONG = ROOM_ARG === 'dong'
+const [[d1, a1], [d2, a2], p1, p2] = DONG ? await Promise.all([
+  (async () => [await draw(['lab', 'lab-ball', 'lab-square', 'lab-star', 'lab-tri', 'lab-cloud']), []])(),
+  (async () => [await draw(['lab-drop', 'lab-heart', 'lab-egg', 'lab-peanut', 'lab-fluff']), []])(), baby(0), baby(1),
+]) : await Promise.all([
   (async () => [await draw(['lab', 'lab-ball', 'lab-square', 'lab-star', 'lab-tri', 'lab-cloud']), await acts(['think', 'sent', 'count', 'name'])])(),
   (async () => [await draw(['lab-drop', 'lab-heart', 'lab-egg', 'lab-peanut', 'lab-fluff']), await acts(['en', 'clue', 'turn'])])(),
   (async () => [await play(1), await play(3)])(), (async () => [await play(2), await play(4)])(),
 ])
-const sp = await speed()
+const sp = DONG ? null : await speed()
 line(!d1.wrong && !d2.wrong && d1.n + d2.n > 700, `그려 본 괴물 ${d1.n + d2.n}마리 · 오류 ${d1.wrong + d2.wrong}`)
 const t = await tests
 line(t.c === 0, `주문 풀이·예전 괴물 옮기기 시험 ${t.s.match(/Tests\s+(.*)/)?.[1] ?? t.s.slice(-300)}`)
-for (const p of [...p1, ...p2].sort((x, y) => x.lv - y.lv)) line(p.ok, `손님 주문 ${p.lv}단계 한 판: 손님 ${p.n}/4 · 만든 뒤 놀이 ${p.act} · 끝 화면 ${p.end} · 앨범 ${p.saved}마리 · 학습 기록 ${p.learned}개 ${p.errs.join(' ')} ${p.why}`)
+if (DONG) for (const p of [p1, p2]) line(p.ok, `아기 놀이 ${p.i + 1}: 끝까지 ${p.end} · 카드 최대 ${p.most}장 · 앨범 ${p.album}마리 ${p.errs.join(' ')}`)
+else for (const p of [...p1, ...p2].sort((x, y) => x.lv - y.lv)) line(p.ok, `손님 주문 ${p.lv}단계 한 판: 손님 ${p.n}/4 · 만든 뒤 놀이 ${p.act} · 끝 화면 ${p.end} · 앨범 ${p.saved}마리 · 학습 기록 ${p.learned}개 ${p.errs.join(' ')} ${p.why}`)
 for (const a of [...a1, ...a2]) line(a.ok, `만든 뒤 놀이 ${a.a} 끝까지 ${a.errs.join(' ')}`)
-line(Array.isArray(sp) && sp.length > 5 && Math.max(...sp) <= 100, `부품 누름 → 바뀜 (CPU 6배 느리게) ${JSON.stringify(sp)}ms`)
+if (!DONG) line(Array.isArray(sp) && sp.length > 5 && Math.max(...sp) <= 100, `부품 누름 → 바뀜 (CPU 6배 느리게) ${JSON.stringify(sp)}ms`)
 srv.close()
-console.log(bad ? `\n✗ 고칠 곳 ${bad}곳` : '\n✓ check:monster 통과')
+console.log(bad ? `\n✗ 고칠 곳 ${bad}곳` : `\n✓ ${ROOM_NAME} check:monster 통과`)
 process.exit(bad ? 1 : 0)

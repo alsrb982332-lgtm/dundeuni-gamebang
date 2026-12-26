@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { Tap } from '../shared/Tap'
-import { GAMES } from '../games/registry'
+import { GAMES, hostOf, inRoom } from '../games/registry'
+import { isBabyRoom } from '../shared/room'
 import { minutesText, recentOpens, resetUsage, usageStore, type GameUse } from './usage'
 import css from './parent.module.css'
 
 /* 부모 설정 맨 위: 어떤 놀이를 많이 했을까? (12차) — 기록은 src/parent/usage.ts */
 type Row = { id: string; name: string; sub: boolean; g?: GameUse }
 
+const inside = (g: (typeof GAMES)[number]) => GAMES.find((h) => h.id === (isBabyRoom() ? hostOf(g) : g.host))?.name
 export function UsagePanel() {
   const u = usageStore.use()
   const [sort, setSort] = useState<'opens' | 'sec' | 'week'>('opens')
@@ -15,7 +17,7 @@ export function UsagePanel() {
   const key = (g?: GameUse) => (!g ? 0 : sort === 'opens' ? g.opens : sort === 'sec' ? g.sec : recentOpens(g))
 
   const rows: Row[] = []
-  const tops = GAMES.map((g) => ({ id: g.id, name: g.name + (g.host ? ` (${GAMES.find((h) => h.id === g.host)?.name} 안)` : ''), sub: false, g: u.games[g.id] }))
+  const tops = GAMES.filter((g) => !isBabyRoom() || inRoom(g)).map((g) => ({ id: g.id, name: g.name + (inside(g) ? ` (${inside(g)} 안)` : ''), sub: false, g: u.games[g.id] }))
     .sort((a, b) => key(b.g) - key(a.g))
   for (const t of tops) {
     rows.push(t)

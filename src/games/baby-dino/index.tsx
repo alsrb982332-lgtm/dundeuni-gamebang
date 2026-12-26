@@ -143,3 +143,4 @@ export default function BabyDino(_: GameProps) {
   return <BabyMenu title="아기 공룡나라" scene="volcano" who="dino:50" items={PLAYS.map(({ id, name, art }) => ({ id, name, art }))} onOpen={(id) => open(id, PLAYS.find((x) => x.id === id)!.name)}
     corner={<Tap className={css.museumBtn} aria-label="나의 박물관" onTap={() => { sfx.pop(); stopVoice(); open('museum', '나의 박물관') }}><Pic e="🏛️" /></Tap>} />
 }
+/* effects-ok-file: onDone 은 화면만 넘김 — 축하는 QuizRun(공통 완료 훅)이 함 */
