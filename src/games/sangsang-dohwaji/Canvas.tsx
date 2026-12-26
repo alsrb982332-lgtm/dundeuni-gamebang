@@ -2,6 +2,8 @@ import { forwardRef, memo, useEffect, useRef, useState, type CSSProperties, type
 import { addPoint, depthSort, eraseAt, H, SIZES, specialOf, stickerById, W, type Ink, type Placed, type Scene } from './logic'
 import { AmbientFx, Background, SpecialFx, WeatherFx, WorldDefs } from './WorldArt'
 import { StickerArt, type ArtCtx } from './StickerArt'
+import { BABY_ART } from './baby'
+import { BabySticker } from './BabySticker'
 import { kidConfig } from '../../shared/kidConfig'
 import css from './dohwaji.module.css'
 
@@ -74,7 +76,7 @@ export const InkLayer = memo(function InkLayer({ ink }: { ink: Ink[] }) {
 /** 스티커 하나. 위치 g(transform) → 움직임 g(CSS) → 크기·방향 g(transform) 로 나눠서 CSS 움직임이 위치를 덮어쓰지 않게 */
 function PlacedSticker({ p, ctx, moving, sel, hl, names }: { p: Placed; ctx: ArtCtx; moving: boolean; sel: boolean; hl: boolean; names?: Record<string, string> }) {
   const def = stickerById(p.m ? 'monster' : p.id) ?? stickerById(p.id)
-  const h = def?.h ?? 150
+  const h = p.b ? (p.m ? 330 : BABY_ART[p.id]?.h ?? 230) : def?.h ?? 150
   const k = (h / 200) * SIZES[p.s]
   const dir = p.f ? -1 : 1
   const motion = def?.motion ?? 'none'
@@ -84,7 +86,7 @@ function PlacedSticker({ p, ctx, moving, sel, hl, names }: { p: Placed; ctx: Art
     <g data-u={p.u} transform={`translate(${p.x} ${p.y})`}><g className={hl ? css.hl : undefined}>
       <g className={moving ? css['mv_' + motion] : undefined} style={style}>
         <g transform={`scale(${k * dir} ${k}) translate(-100 -200)`}>
-          <StickerArt id={p.m ? 'monster' : p.id} ctx={p.m ? { ...ctx, monster: p.m } : ctx} names={names} />
+          {p.b && !p.m ? <BabySticker id={p.id} /> : <StickerArt id={p.m ? 'monster' : p.id} ctx={p.m ? { ...ctx, monster: p.m } : ctx} names={names} />}
         </g>
       </g>
       {sel && <rect x={-110 * k} y={-210 * k} width={220 * k} height={220 * k} rx={18} fill="none" stroke="#FFCB2F" strokeWidth="8" strokeDasharray="20 14" className={css.selBox} />}

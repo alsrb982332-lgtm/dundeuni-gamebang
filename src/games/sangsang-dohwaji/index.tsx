@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import type { GameProps } from '../registry'
+import { isBabyRoom } from '../../shared/room'
+import { BabyDraw } from './BabyDraw'
 import { Tap } from '../../shared/Tap'
 import { useClay } from '../../shared/art/clay'
 import { WaitDun } from '../../shared/actor/Live'
@@ -43,7 +45,9 @@ type Screen =
   | { s: 'finish' }
   | { s: 'fishing' }
 
-export default function Sangsang({ onExit }: GameProps) {
+/* 17차 D-6: 동생 방은 아기 도화지 */
+export default function Sangsang(p: GameProps) { return isBabyRoom() ? <BabyDraw {...p} /> : <Big {...p} /> }
+function Big({ onExit }: GameProps) {
   const { who, names: nm, avatars } = useProfile()
   const app = useSettings()
   const st = dohwajiStore.use()

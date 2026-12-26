@@ -1,6 +1,8 @@
 /* effects-ok-file: 화면 넘기기만 — 완료 연출은 screens/Game·Finish */
 import { useEffect, useState } from 'react'
 import type { GameProps } from '../registry'
+import { isBabyRoom } from '../../shared/room'
+import BabyHeart from './BabyHeart'
 import { ParentGate } from '../../parent/ParentGate'
 import { registerLines, stopVoice } from '../../shared/useVoice'
 import { unlockAudio } from '../../shared/sfx'
@@ -32,7 +34,9 @@ type Screen =
   | { s: 'face' }
   | { s: 'breathe' }
 
-export default function MaeumNalssi({ onExit }: GameProps) {
+/* 17차 D-7: 동생 방은 아기판 */
+export default function MaeumNalssi(p: GameProps) { return isBabyRoom() ? <BabyHeart {...p} /> : <Big {...p} /> }
+function Big({ onExit }: GameProps) {
   const settings = useMaeumSettings()
   const { who, names } = useProfile()
   const list = stickerStore.use().list

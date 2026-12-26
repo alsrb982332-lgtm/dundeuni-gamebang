@@ -46,7 +46,10 @@ export const GAMES: Game[] = [
     ? { id: 'dino', name: '든든 공룡나라', color: '#5DBB6B', kind: 'module', component: lazy(() => import('./baby-dino')), oldStars: true }
     : { id: 'dino', name: '든든 공룡나라', color: '#5DBB6B', kind: 'legacy', src: 'legacy/dino/index.html', oldStars: true },
   /* 19차: 따라 쓰기는 두 방 모두 — 동생 방은 마음·습관 놀이 묶음 안에서 「📛 이름 쓰기」만 */
-  { id: 'trace', name: '따라 쓰기 놀이', color: '#5C9FDA', kind: 'legacy', src: 'legacy/trace/index.html', roomHost: { hyeong: 'hangul-town', dong: 'baby-imagine' } }, /* 13차: 형 방은 한글 마을 안 「쓰기 집」 */
+  /* 17차 D-6: 동생 방은 「쭉쭉 선 긋기」 (이름 쓰기는 그 안 두 번째 칸) */
+  ROOM === 'dong'
+    ? { id: 'trace', name: '쭉쭉 선 긋기', color: '#5C9FDA', kind: 'module', component: lazy(() => import('./baby-lines')), roomHost: { hyeong: 'hangul-town', dong: 'baby-imagine' }, oldStars: true }
+    : { id: 'trace', name: '따라 쓰기 놀이', color: '#5C9FDA', kind: 'legacy', src: 'legacy/trace/index.html', roomHost: { hyeong: 'hangul-town', dong: 'baby-imagine' } }, /* 13차: 형 방은 한글 마을 안 「쓰기 집」 */
   /* 13차 B: 한글 마을 (형 방 메인) */
   { id: 'hangul-town', name: '한글 마을', color: '#F2A65A', kind: 'module', component: lazy(() => import('./hangul-town')), rooms: ['hyeong'] },
   { id: 'blocks', name: '든든 블록 놀이', color: '#E58F3E', kind: 'legacy', src: 'legacy/blocks/index.html', rooms: ['hyeong'], roomHost: { hyeong: 'num-think' } }, /* 13차 C: 수·생각 놀이터 안 첫 칸 */

@@ -1,0 +1,25 @@
+/* 17차 D-6 쭉쭉 선 긋기 */
+.play { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 24px; padding: calc(168px + env(safe-area-inset-top, 0px)) 24px 34px; box-sizing: border-box; overflow: hidden }
+.play > * { position: relative; z-index: 1 }
+.play > :first-child { position: absolute; z-index: 0 }
+.play > :global(.dd-listen) { position: fixed; z-index: 40 }
+.paper { flex: 1 1 auto; min-height: 0; width: 100%; border-radius: 36px; background: #fffdf8; box-shadow: 0 14px 0 #e6b878, 0 26px 28px rgba(110, 70, 20, .22) }
+.canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none }
+.demo { position: absolute; left: 30%; top: 45%; width: 130px; height: 130px; pointer-events: none; animation: scrib 1.6s ease-in-out 3 }
+@keyframes scrib { 25% { transform: translate(140px, -70px) } 50% { transform: translate(200px, 60px) } 75% { transform: translate(60px, 90px) } }
+.ok { flex: 0 0 auto }
+.ready { animation: ready .7s ease 3 }
+@keyframes ready { 40% { transform: translateY(-14px) } }
+.road { flex: 1 1 auto; min-height: 0; aspect-ratio: 1; max-width: 100%; margin: auto 0; touch-action: none }
+.road svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+.walker { position: absolute; width: 30%; height: 34%; transform: translate(-50%, -72%); pointer-events: none; z-index: 2 }
+.goal { position: absolute; width: 22%; height: 22%; transform: translate(-50%, -50%); pointer-events: none; transition: transform .5s ease, opacity .5s ease }
+.eaten { transform: translate(-50%, -90%) scale(.3) !important; opacity: 0 }
+.point { position: absolute; width: 120px; height: 120px; transform: translate(-20%, -10%); pointer-events: none; z-index: 3; animation: tapHint .9s ease 3 }
+@keyframes tapHint { 50% { transform: translate(10%, 0) scale(.92) } }
+@media (orientation: landscape) {
+  .play { padding: calc(130px + env(safe-area-inset-top, 0px)) 24px 24px }
+  .paper { width: calc(100% - 240px); align-self: flex-start; margin-top: 0 }
+  .ok { position: absolute !important; right: 24px; bottom: 40px; width: 180px; height: 160px }
+  .road { margin-top: -90px; flex: 0 0 auto; height: calc(100% + 80px) }
+}

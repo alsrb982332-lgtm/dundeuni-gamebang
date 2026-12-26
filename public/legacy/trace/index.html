@@ -639,6 +639,15 @@ body.won .top,body.won .chips,body.won .ranges{opacity:.35;filter:grayscale(.35)
 .nm-stars{margin-top:10px;font-size:52px;letter-spacing:6px;text-align:center}.nm-stars i{font-style:normal;color:#E5DCCB}
 .go-name{display:flex;align-items:center;gap:10px;min-height:104px;padding:12px 36px;border-radius:999px;background:#fff;color:#4a3b2c;font-size:34px;box-shadow:0 8px 0 rgba(0,0,0,.12);border:4px solid var(--orange)}
 body.mission .seg.mode,body.mission .seg.play,body.mission #chips,body.mission #ranges,body.mission #nextBtn,body.mission #courseSeg,body.mission #nmAgain,body.mission #nmOther,body.mission #nmClose,body.mission #kidBtn,body.mission #byeBtn,body.mission #writeLeft,body.mission .wl-again{display:none!important} /* 13차: 쓰기 미션 */
+/* 17차 D-6 동생 방 이름 쓰기 */
+body.baby #setBtn,body.baby .nm-x,body.baby .gs-stat,body.baby .maker,body.baby #nmOther{display:none!important}
+body.baby .nm-top{padding:14px 20px 0 250px;min-height:110px;box-sizing:border-box}
+body.baby .nw-pick:not([hidden]){display:grid!important;grid-template-columns:1fr 1fr;gap:28px;width:min(94vw,860px);margin:auto}
+body.baby .nw-card{min-height:240px;width:auto!important;font-size:44px}
+body.baby #nmMore{width:200px;height:140px;font-size:64px;border-radius:40px;background:#fff;box-shadow:0 6px 0 rgba(0,0,0,.12);margin-bottom:20px}
+body.baby .nw-card .nw-art{width:130px;height:130px}
+body.baby .nm-bar button{min-height:140px;min-width:200px;font-size:34px;border-radius:40px}
+@media (orientation:landscape){body.baby .nw-card{min-height:180px}body.baby #nmMore{height:110px;margin-bottom:6px}body.baby .nm-bar button{min-height:110px}}
 </style>
 </head>
 <body>
@@ -2286,6 +2295,7 @@ function nameWords(){
 function whoArt(who,size){
   if(who==='hyeong'||who==='dong'){
     try{const u=window.parent.ddFace&&window.parent.ddFace(who);if(u)return '<img class="nw-face" alt="" src="'+u+'">';}catch(e){}
+    if(IS_DONG_ROOM)return '<img class="nw-face" alt="" src="../../art/clay/friends/'+(who==='dong'?'rabbit':'bear')+'-joy.webp">'; /* 17차: 동생 방은 점토 그림 */
     return '<img class="nw-face" alt="" src="'+PHOTOS[who]+'">';
   }
   const em={dad:'👨',mom:'👩'}[who]||'⭐';
@@ -2454,9 +2464,15 @@ function nmShowSyl(sayIt){
   $('#nmJoin').hidden=true;$('#nmBoard').hidden=false;$('.nm-bar').hidden=false;
   nmSteps();requestAnimationFrame(nmSetup);
 }
-function nmPick(){
+function nmPick(page){
   NW.word=null;
-  const list=nameWords();
+  let list=nameWords();
+  if(IS_DONG_ROOM){ /* 17차: 내 이름부터, 한 번에 4장 (더 있으면 ➡️) */
+    list=[...list.filter(x=>x.who==='dong'),...list.filter(x=>x.who!=='dong')];
+    const n=Math.ceil(list.length/4);NW.page=((page||0)+n)%n;list=list.slice(NW.page*4,NW.page*4+4);
+    let m=$('#nmMore');if(!m){m=document.createElement('button');m.id='nmMore';m.setAttribute('aria-label','다음 이름');m.textContent='➡️';m.addEventListener('click',()=>{tone(660,.08,'triangle',.08);nmPick(NW.page+1);});$('#nameArea').appendChild(m);}
+    m.hidden=n<2;
+  }
   $('#nmJoin').hidden=true;$('#nmBoard').hidden=true;$('.nm-bar').hidden=true;$('#nmSteps').innerHTML='<b class="nm-q">누구 이름을 써 볼까?</b>';
   const g=$('#nmPick');g.hidden=false;
   g.innerHTML=list.map((x,i)=>'<button class="nw-card" data-i="'+i+'" style="--i:'+i+'"><span class="nw-art">'+whoArt(x.who,110)+'</span><span class="nw-word">'+x.w+'</span></button>').join('');
@@ -2469,10 +2485,10 @@ function nmPick(){
 function nmStart(x){
   if(!MS) NW.hintLv=0;
   NW.word=x;NW.syl=[...x.w];NW.i=0;NW.keep=[];NW.stars=[];
-  $('#nmPick').hidden=true;
+  $('#nmPick').hidden=true;if($('#nmMore'))$('#nmMore').hidden=true;
   $('#nmFace').innerHTML=whoArt(x.who,104);
   nmShowSyl();
-  const intro=MS&&MS.done>0&&MS.kind==='name'?'한 번 더 써 보자!':NW.syl.length>1?'한 글자씩 따라 써 보자! 초록 점에서 시작해!':'초록 점에서 시작해서 따라 써 보자!';
+  const intro=IS_DONG_ROOM?'따라 써 보자!':MS&&MS.done>0&&MS.kind==='name'?'한 번 더 써 보자!':NW.syl.length>1?'한 글자씩 따라 써 보자! 초록 점에서 시작해!':'초록 점에서 시작해서 따라 써 보자!';
   setTimeout(()=>speak(NSTRICT?[[intro,'ko-KR'],[NW.syl[0],'ko-KR']]:[[intro,'ko-KR']]),300);
 }
 function nmOpen(){
@@ -2571,7 +2587,11 @@ $('#nmOther').addEventListener('click',()=>{nmPick();speak([['누구 이름을 �
 $('#nmClose').addEventListener('click',()=>{$('#nameArea').hidden=true;NW.drawing=false;NW.word=null;try{speechSynthesis.cancel();}catch(e){}showStart();});
 window.addEventListener('resize',()=>{if(!$('#nameArea').hidden&&!$('#nmBoard').hidden)nmSetup();});
 /* 19차: 동생 방은 이름 쓰기만 (기본·심화 고르기 숨김) */
-if(IS_DONG_ROOM){course='name';$('#courseSeg').hidden=true;}
+if(IS_DONG_ROOM){course='name';$('#courseSeg').hidden=true;
+  /* 17차 D-6: 게임방 「쭉쭉 선 긋기」 안에서 「이름 쓰기」 를 눌러 들어온 것이므로 시작 화면 없이 바로 이름 고르기. 설정·별 숫자·✕ 는 숨김 */
+  document.body.classList.add('baby');
+  setTimeout(()=>{const b=document.querySelector('.go-start');if(b&&!$('#start').hidden)b.click();},80);
+}
 $('#kidBtn').addEventListener('click',showStart);
 /* ---------- 오늘 그만 ---------- */
 $('#byeBtn').addEventListener('click',()=>{

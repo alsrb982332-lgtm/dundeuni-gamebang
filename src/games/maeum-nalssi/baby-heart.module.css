@@ -1,0 +1,28 @@
+/* 17차 D-7 아기 마음 날씨 (습관 놀이 아기판도 카드 모양을 같이 씀) */
+.stage { position: relative; width: 100%; height: 100%; display: flex; align-items: flex-end; justify-content: center }
+.who { height: min(100%, 620px); width: min(70%, 460px) }
+.whoBig { height: min(100%, 700px); width: min(84%, 560px) }
+.prop { position: absolute; right: 6%; bottom: 4%; width: 170px; height: 170px; filter: drop-shadow(0 10px 8px rgba(70, 40, 10, .25)); animation: in .45s ease }
+.mimic { position: absolute; left: 1%; bottom: 0; width: 210px; height: 230px; animation: in .45s ease }
+.heart { position: absolute; right: 14%; top: 18%; width: 150px; height: 150px; animation: in .5s ease }
+@keyframes in { from { transform: scale(.4); opacity: 0 } 70% { transform: scale(1.1) } }
+.card { position: relative; border: 0; border-radius: 40px; background: linear-gradient(#fffefb, #fff1d8); min-width: 0; height: min(28vh, 340px); min-height: 240px; padding: 14px; box-shadow: 0 14px 0 #e6b878, 0 22px 24px rgba(110, 70, 20, .2), inset 0 6px 0 #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px }
+.card:global(.pressing) { transform: translateY(8px); box-shadow: 0 6px 0 #e6b878, 0 12px 14px rgba(110, 70, 20, .2), inset 0 6px 0 #fff }
+.face { flex: 1 1 auto; min-height: 0; width: 86%; max-width: 210px }
+.name { font-size: 34px; color: #4a3426 }
+.glow { animation: hop .6s ease 3; background: linear-gradient(#fffbe0, #ffe48f) }
+@keyframes hop { 40% { transform: translateY(-26px) scale(1.02) } 75% { transform: scale(1.04, .94) } }
+.no { animation: no .4s ease }
+@keyframes no { 25% { transform: translateX(-12px) } 75% { transform: translateX(12px) } }
+.finger { position: absolute; right: 5%; bottom: 2%; width: 100px; height: 100px; pointer-events: none; animation: tapHint .9s ease 3 }
+@keyframes tapHint { 50% { transform: translate(-14px, -22px) scale(.92) } }
+.hold { min-height: 240px; height: min(28vh, 340px) }
+.balloon { border: 0; background: none; width: min(80%, 560px); height: 92%; display: flex; align-items: center; justify-content: center }
+.bal { width: 100%; height: 100%; transform: scale(.42); transform-origin: 50% 90%; transition: transform 3s ease-in-out; object-fit: contain }
+.big { transform: scale(1) }
+@media (orientation: landscape) {
+  .card, .hold { height: 48vh }
+  .prop { width: 130px; height: 130px; right: 0 }
+  .mimic { width: 160px; height: 180px }
+  .balloon { height: 100% }
+}

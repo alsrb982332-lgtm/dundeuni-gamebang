@@ -1,0 +1,23 @@
+/* 17차 D-6 아기 낚시 */
+.pond { position: absolute; inset: 0; overflow: hidden }
+.sea { position: absolute; inset: 0; background: radial-gradient(ellipse 90% 34% at 50% 104%, #f7dfa4 0 62%, #efd08a 74%, rgba(239, 208, 138, 0) 76%), radial-gradient(ellipse 60% 30% at 30% 0, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0)), linear-gradient(#a6e4ff, #5cbdf0 55%, #3a9add) }
+.shell { position: absolute; left: 8%; bottom: 5%; width: 90px; height: 90px }
+.weed { position: absolute; left: 1%; bottom: 14%; width: 130px; height: 130px }
+.weed2 { position: absolute; right: 2%; bottom: 10%; width: 150px; height: 150px }
+.water { position: absolute; left: 0; right: 0; top: calc(170px + env(safe-area-inset-top, 0px)); bottom: 290px }
+.fish { position: absolute; width: 200px; height: 23%; min-height: 150px; border: 0; background: none; padding: 0; transition: left 4s ease-in-out, transform .7s ease-in, opacity .7s ease-in }
+.pic { position: relative; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 8px rgba(10, 60, 110, .3)) }
+.flip { transform: scaleX(-1) }
+.got { transform: translateY(60vh) scale(.4) !important; opacity: .2; pointer-events: none }
+.bucket { position: absolute; left: 50%; bottom: 20px; width: 260px; height: 250px; transform: translateX(-50%) }
+.pail { position: absolute; left: 0; right: 0; bottom: 0; width: 220px; height: 220px; margin: 0 auto; display: block }
+.in { position: absolute; left: -60px; right: -60px; top: -18px; display: flex; justify-content: center; gap: 4px }
+.mini { width: 96px; height: 96px; animation: hop .5s ease }
+@keyframes hop { from { transform: translateY(-60px) } 70% { transform: translateY(8px) } }
+.finger { position: absolute; right: 0; bottom: -10px; width: 100px; height: 100px; pointer-events: none; animation: tapHint .9s ease 3 }
+@keyframes tapHint { 50% { transform: translate(-14px, -20px) scale(.92) } }
+@media (orientation: landscape) {
+  .water { right: 300px; bottom: 10px; top: calc(140px + env(safe-area-inset-top, 0px)) }
+  .bucket { left: auto; right: 40px; transform: none }
+  .got { transform: translate(40vw, 30vh) scale(.4) !important }
+}

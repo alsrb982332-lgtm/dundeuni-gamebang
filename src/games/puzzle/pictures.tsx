@@ -4,6 +4,7 @@ import { flushSync } from 'react-dom'
 import type { ReactNode } from 'react'
 import { Background, SpecialFx, WorldDefs } from '../sangsang-dohwaji/WorldArt'
 import { StickerArt } from '../sangsang-dohwaji/StickerArt'
+import { warmBaby } from '../sangsang-dohwaji/BabySticker'
 import { SceneView } from '../sangsang-dohwaji/Canvas'
 import { H, W, type Scene, type World } from '../sangsang-dohwaji/logic'
 import type { AvatarPick } from '../../shared/settings'
@@ -73,7 +74,7 @@ function rasterize(key: string, node: ReactNode): string {
 }
 export type Job = { key: string; node: () => ReactNode; ready?: () => Promise<unknown> }
 export const pictureJob = (p: Picture, avatars?: Record<'hyeong' | 'dong', AvatarPick>): Job => ({ key: p.id, node: () => <PictureArt p={p} avatars={avatars} /> })
-export const sceneJob = (id: string, scene: Scene, avatars?: Record<'hyeong' | 'dong', AvatarPick>): Job => ({ key: 'mine:' + id + ':' + (scene.done ?? 0), node: () => <SceneView scene={scene} ctx={{ avatars }} />, ready: () => warmMonsters(scene.stickers.flatMap((s) => (s.m ? [s.m.id] : []))) /* 16차: 새 괴물 그림을 먼저 준비 */ })
+export const sceneJob = (id: string, scene: Scene, avatars?: Record<'hyeong' | 'dong', AvatarPick>): Job => ({ key: 'mine:' + id + ':' + (scene.done ?? 0), node: () => <SceneView scene={scene} ctx={{ avatars }} />, ready: () => warmBaby(scene.stickers.filter((x) => x.b).map((x) => x.id)).then(() => warmMonsters(scene.stickers.flatMap((s) => (s.m ? [s.m.id] : [])))) /* 16차: 새 괴물 그림을 먼저 준비 */ })
 export const cachedUrl = (key: string) => cache.get(key)
 /** 화면을 그린 다음(렌더 밖에서) 아직 없는 그림 이미지를 만듦 */
 export function ensureUrls(jobs: Job[]): Promise<boolean> {

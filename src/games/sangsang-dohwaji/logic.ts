@@ -68,7 +68,7 @@ export function traitsOf(w: World) {
 }
 
 /* ---------- 장면 ---------- */
-export type Placed = { u: number; id: string; x: number; y: number; s: 0 | 1 | 2; f: boolean; m?: { id: string; color?: string } }
+export type Placed = { u: number; id: string; x: number; y: number; s: 0 | 1 | 2; f: boolean; m?: { id: string; color?: string }; /** 17차: 아기 도화지에서 붙인 것 (그림 파일) */ b?: true }
 export type Ink =
   | { t: 'line'; c: string; w: 1 | 2; p: number[] } // p = [x0,y0,x1,y1,…] (정수)
   | { t: 'stamp'; k: string; c: string; x: number; y: number }

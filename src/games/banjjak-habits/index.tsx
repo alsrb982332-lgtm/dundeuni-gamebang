@@ -1,6 +1,8 @@
 /* effects-ok-file: 화면 넘기기만 — 완료 연출은 screens/After.tsx */
 import { useEffect, useState } from 'react'
 import type { GameProps } from '../registry'
+import { isBabyRoom } from '../../shared/room'
+import BabyHabits from './BabyHabits'
 import { isOn, moveLegacyStars, useProgress } from './progress'
 import { registerLines, stopVoice } from '../../shared/useVoice'
 import { unlockAudio } from '../../shared/sfx'
@@ -25,7 +27,9 @@ type Screen =
   | { s: 'play'; mode: Mode; habit: Habit; n: number } | { s: 'complete'; mode: Mode; habit: Habit }
   | { s: 'finish'; mode: Mode } | { s: 'board' } | { s: 'sort' }
 
-export default function BanjjakHabits({ onExit }: GameProps) {
+/* 17차 D-7: 동생 방은 아기판 */
+export default function BanjjakHabits(p: GameProps) { return isBabyRoom() ? <BabyHabits {...p} /> : <Big {...p} /> }
+function Big({ onExit }: GameProps) {
   const { settings, setSettings, records, add, reset, totals, today } = useProgress()
   const { who } = useProfile()
   const [screen, setScreen] = useState<Screen>({ s: 'start' })
