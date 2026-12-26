@@ -8,6 +8,8 @@ import { warmBaby } from '../sangsang-dohwaji/BabySticker'
 import { SceneView } from '../sangsang-dohwaji/Canvas'
 import { H, W, type Scene, type World } from '../sangsang-dohwaji/logic'
 import type { AvatarPick } from '../../shared/settings'
+import { BABY_SCENES, CLAY_PICTURES } from './clayPictures'
+import { paintScene } from './clayScene'
 
 /* 그림 퍼즐 (오리지널 그림): 상상도화지 배경·스티커로 그린 그림 — 사진보다 색 면이 커서 어린 동생도 맞추기 쉬움
    effect: 다 맞췄을 때 그림 위에 겹치는 움직임 / fact: 든든이 한마디 지식 */
@@ -15,8 +17,8 @@ export type Effect = 'hearts' | 'sparkle' | 'snow' | 'petals' | 'leaves' | 'wave
 export type Picture = { id: string; name: string; fact: string; effect: Effect; sound?: string; world: World; items: { id: string; x: number; y: number; k: number; f?: boolean }[] }
 
 export const PICTURES: Picture[] = [
-  { id: 'pic-lion', name: '사자', fact: '사자는 하루에 아주 오래 낮잠을 자. 쿨쿨~', effect: 'breathe', sound: '어흥~', world: { season: 'summer', land: 'field', sky: 'day' },
-    items: [{ id: 'tree', x: 230, y: 760, k: 1.6 }, { id: 'lion', x: 860, y: 900, k: 2.9 }, { id: 'flower', x: 1380, y: 940, k: 1.6 }, { id: 'flower', x: 420, y: 960, k: 1.3 }] },
+  /* 24차: 사자(pic-lion)는 새 그림체 그림이 없어서 빼고 아기 공룡으로 (예전 기록은 그대로 남음) */
+  { id: 'pic-dino', name: '아기 공룡', fact: '티라노사우루스는 알에서 태어났어. 아기 공룡도 알에서 나와!', effect: 'sparkle', sound: '크앙~', world: { season: 'summer', land: 'field', sky: 'day' }, items: [] },
   { id: 'pic-elephant', name: '코끼리', fact: '코끼리는 긴 코로 물도 마시고 목욕도 한대!', effect: 'breathe', sound: '뿌우~', world: { season: 'summer', land: 'mountain', sky: 'day' },
     items: [{ id: 'elephant', x: 760, y: 930, k: 2.4 }, { id: 'bird', x: 1300, y: 300, k: 2 }, { id: 'rock', x: 1360, y: 950, k: 2 }] },
   { id: 'pic-giraffe', name: '기린', fact: '기린은 목이 길어서 높은 나무의 잎도 먹을 수 있어!', effect: 'breathe', world: { season: 'summer', land: 'field', sky: 'sunset' },
@@ -72,13 +74,20 @@ function rasterize(key: string, node: ReactNode): string {
   cache.set(key, url)
   return url
 }
-export type Job = { key: string; node: () => ReactNode; ready?: () => Promise<unknown> }
-export const pictureJob = (p: Picture, avatars?: Record<'hyeong' | 'dong', AvatarPick>): Job => ({ key: p.id, node: () => <PictureArt p={p} avatars={avatars} /> })
+export type Job = { key: string; node: () => ReactNode; ready?: () => Promise<unknown>; /** 24차: 점토 그림 — 캔버스로 그려 주소를 돌려줌 */ paint?: () => Promise<string | null> }
+export const pictureJob = (p: Picture, avatars?: Record<'hyeong' | 'dong', AvatarPick>): Job => {
+  const sc = CLAY_PICTURES[p.id]
+  return sc ? { key: 'clay:' + p.id, node: () => null, paint: () => paintScene(sc, W, H) } : { key: p.id, node: () => <PictureArt p={p} avatars={avatars} /> }
+}
+/** 24차: 동생 방 아기 퍼즐 그림 (4:3) */
+export const babyJob = (id: string): Job | null => { const sc = BABY_SCENES[id]; return sc ? { key: 'baby:' + id, node: () => null, paint: () => paintScene(sc, 1200, 900) } : null }
 export const sceneJob = (id: string, scene: Scene, avatars?: Record<'hyeong' | 'dong', AvatarPick>): Job => ({ key: 'mine:' + id + ':' + (scene.done ?? 0), node: () => <SceneView scene={scene} ctx={{ avatars }} />, ready: () => warmBaby(scene.stickers.filter((x) => x.b).map((x) => x.id)).then(() => warmMonsters(scene.stickers.flatMap((s) => (s.m ? [s.m.id] : [])))) /* 16차: 새 괴물 그림을 먼저 준비 */ })
 export const cachedUrl = (key: string) => cache.get(key)
 /** 화면을 그린 다음(렌더 밖에서) 아직 없는 그림 이미지를 만듦 */
 export function ensureUrls(jobs: Job[]): Promise<boolean> {
   const todo = jobs.filter((j) => !cache.has(j.key))
   if (!todo.length) return Promise.resolve(false)
+  const painted = todo.filter((j) => j.paint)
+  if (painted.length) return Promise.all(painted.map((j) => j.paint!().then((u) => { if (u) cache.set(j.key, u) }).catch(() => 0))).then(() => ensureUrls(todo.filter((j) => !j.paint)).then(() => true))
   return Promise.all(todo.map((j) => j.ready?.().catch(() => 0))).then(() => new Promise((res) => setTimeout(() => { for (const j of todo) { try { rasterize(j.key, j.node()) } catch { /* 이 그림만 건너뜀 */ } } res(true) }, 0)))
 }

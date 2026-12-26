@@ -19,7 +19,7 @@ import { sfx } from '../../shared/sfx'
 import { noteUse } from '../../parent/usage'
 import { galleryOf } from '../sangsang-dohwaji/progress'
 import { BABY_PICS, picSay } from './baby-data'
-import { cachedUrl, ensureUrls, sceneJob } from './pictures'
+import { babyJob, cachedUrl, ensureUrls, sceneJob, type Job } from './pictures'
 import { familyPhotos, loadFamily, subscribeFamily } from './photos'
 import { finishSticker, puzzleStore, recordDone } from './progress'
 import type { Count } from './logic'
@@ -61,10 +61,12 @@ export function BabyPuzzle(_: GameProps) {
   useEffect(() => { void loadFamily() }, [])
   const jobs = useMemo(() => [...drawings].reverse().map((d) => ({ d, job: sceneJob(d.id, d.scene, app.avatars) })), [drawings, app.avatars])
   useEffect(() => { let on = true; if (tab === 'mine') void ensureUrls(jobs.map((x) => x.job)).then((m) => { if (m && on) tick((t) => t + 1) }); return () => { on = false } }, [tab, jobs])
+  /* 24차: 그림 퍼즐 = 점토 캐릭터 + 3D 소품 + 칠한 배경 (clayPictures.ts) — 그리는 동안만 예전 배치 */
+  useEffect(() => { let on = true; void ensureUrls(BABY_PICS.map((p) => babyJob(p.id)).filter((j): j is Job => !!j)).then((m) => { if (m && on) tick((t) => t + 1) }); return () => { on = false } }, [])
   const n = app.babyPuzzle5 && lv.n >= 4 && lv.solo >= 3 ? 5 : lv.n
   const list: Src[] = tab === 'family' ? family.map((f) => ({ id: f.id, name: '우리 가족', art: <Photo url={f.url} />, bg: '#fff' }))
     : tab === 'mine' ? jobs.flatMap(({ d, job }) => { const u = cachedUrl(job.key); return u ? [{ id: 'mine-' + d.id, name: '내 그림', art: <Photo url={u} />, bg: '#fff' }] : [] })
-      : BABY_PICS.map((p) => ({ id: p.id, name: p.name, say: picSay(p), art: <Scenery p={p} />, bg: p.sky }))
+      : BABY_PICS.map((p) => { const u = cachedUrl('baby:' + p.id); return { id: p.id, name: p.name, say: picSay(p), art: u ? <Photo url={u} /> : <Scenery p={p} />, bg: p.sky } })
   const start = (src: Src) => { noteUse('puzzle', 'baby' + n, `${n}조각 퍼즐`); setFin(false); setPlay({ src, k: Date.now() }) }
   const back = () => { stopVoice(); setPlay(null); setFin(false) }
   if (play && fin) return <><Finish onAgain={() => start(pick(list.filter((x) => x.id !== play.src.id).concat(list.length > 1 ? [] : [play.src])))} onExit={back} /><BackButton onTap={back} /></>

@@ -141,7 +141,7 @@ function GridIcon({ c }: { c: Count }) {
   return (
     <svg viewBox="0 0 100 76" aria-hidden="true">
       {rows.flatMap((n, r) => Array.from({ length: n }, (_, k) => (
-        <rect key={r + '-' + k} x={4 + k * (92 / n)} y={4 + r * (68 / rows.length)} width={92 / n - 4} height={68 / rows.length - 4} rx="5" fill={['#F7B4C4', '#9ED1FF', '#C6E58A', '#FFE27A', '#D9C7F5'][(r * 2 + k) % 5]} stroke="#3B3651" strokeWidth="2.5" />
+        <rect key={r + '-' + k} x={4 + k * (92 / n)} y={4 + r * (68 / rows.length)} width={92 / n - 4} height={68 / rows.length - 4} rx="5" fill={['#F7B4C4', '#9ED1FF', '#C6E58A', '#FFE27A', '#D9C7F5'][(r * 2 + k) % 5]} stroke={['#D98299', '#6DAEE6', '#93C25A', '#E3B93E', '#A893D6'][(r * 2 + k) % 5]} strokeWidth="2.5" /* 24차: 남색 테두리 → 칸 색의 진한 톤 */ />
       )))}
     </svg>
   )
