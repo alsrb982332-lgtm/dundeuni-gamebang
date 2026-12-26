@@ -38,3 +38,7 @@
   .props { height: 66% }
   .pickCard { width: min(24vw, 240px) }
 }
+/* 17차 D-8: 아기 방 알 2개 (크게) */
+.eggCard { width: min(42vw, 340px); min-height: 380px }
+.eggCard img { height: 320px }
+:global(html[data-age=baby]) .wrap > :global(.top) { padding-left: 124px; min-height: 116px; box-sizing: border-box }

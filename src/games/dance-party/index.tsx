@@ -21,6 +21,9 @@ import { noteUse } from '../../parent/usage'
 import { Player, type Layer } from './engine'
 import { babyMove, BABY_MOVES, lineAt, moveAt, MOVES, pickFreezes, SONG_MAX, STICKER_MAX, timeline, type MoveId, type Song } from './logic'
 import VOICE from './data/voice.json'
+import { BabyMenu, BackButton, CardPics } from '../../shared/baby/BabyMenu'
+import babyCss from '../../shared/baby/baby.module.css'
+import { Pic } from '../../shared/art/Pic'
 import css from './dance.module.css'
 
 /* 💃 든든 댄스파티 (19차 D) — 형 방: 상상 놀이 안 / 동생 방: 동물 소리 놀이 안 「아기 댄스파티」
@@ -64,6 +67,7 @@ export default function DanceParty(_: GameProps) {
   return (
     <div className={css.root}>
       <Lights />
+      {baby && screen.s !== 'pick' && <BackButton onTap={() => go({ s: 'pick' })} />}
       {screen.s === 'pick' && <Pick baby={baby} mode={mode} setMode={setMode} together={together} setTogether={setTogether} onPick={startSong} />}
       {screen.s === 'safety' && <Safety onOk={() => { safetyDone.current = true; startSong(screen.song) }} />}
       {screen.s === 'play' && (
@@ -94,6 +98,7 @@ function Pick({ baby, mode, setMode, together, setTogether, onPick }: {
     const l = songsFor(baby)
     return [...l].sort((a, b) => (rec.plays[b.id] ?? 0) - (rec.plays[a.id] ?? 0) || l.indexOf(a) - l.indexOf(b))
   }, [baby]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (baby) return <BabyMenu title="아기 댄스파티" intro="dp_hello_baby" items={list.map((s) => ({ id: s.id, name: s.title, art: <CardPics e={[s.pic]} /> }))} onOpen={(id) => onPick(list.find((s) => s.id === id)!)} />
   return (
     <div className={css.page}>
       <h1 className={css.title}><TitleFriend play="cheer" />💃 {baby ? '아기 댄스파티' : '든든 댄스파티'}</h1>
@@ -128,8 +133,8 @@ function Safety({ onOk }: { onOk: () => void }) {
   return (
     <div className={css.page}>
       <Dundeuni face="cheer" className={css.bigDun} />
-      <p className={css.bubble}>춤추기 전에 주변에 부딪힐 것이 없는지<br />엄마 아빠랑 확인하자!</p>
-      <Tap className={css.bigBtn} onTap={() => { sfx.pop(); onOk() }}>👍 확인했어요</Tap>
+      {!isBabyRoom() && <p className={css.bubble}>춤추기 전에 주변에 부딪힐 것이 없는지<br />엄마 아빠랑 확인하자!</p>}
+      <Tap className={css.bigBtn} onTap={() => { sfx.pop(); onOk() }}>{isBabyRoom() ? <Pic e="👍" className={css.bOk} /> : '👍 확인했어요'}</Tap>
     </div>
   )
 }
@@ -246,7 +251,7 @@ function Stage({ song, mode, baby, together, onEnd, onQuit }: { song: Song; mode
   return (
     <div ref={stageRef} className={css.stage} style={{ ['--beat' as string]: (60 / song.bpm).toFixed(3) + 's' } as CSSProperties}
       onPointerDown={baby ? babyTap : undefined}>
-      <div className={css.bar}><div ref={barRef} /></div>
+      {!baby && <div className={css.bar}><div ref={barRef} /></div>}
       <div className={css.card + (frozen ? ' ' + css.cardFrozen : '')} key={frozen ? 'ice' : move} aria-live="polite">
         <span aria-hidden="true">{frozen ? '🧊' : mv.pic}</span>
         {set.danceLyrics && <b>{frozen ? '얼음!' : mv.name}</b>}
@@ -290,7 +295,12 @@ function End({ last, onMore, onPick }: { last: boolean; onMore: () => void; onPi
       <div className={css.bowRow}><Dundeuni face="cheer" className={css.bigDun} /><FaceBuddy mood="cheer" className={css.bowKid} /></div>
       {last
         ? <p className={css.bubble}>오늘은 여기까지! 내일 또 춤추자! 🌙</p>
-        : (
+        : isBabyRoom() ? (
+          <div className={css.endBtns}>
+            <Tap className={babyCss.arrow} aria-label="한 곡 더" onTap={() => { sfx.pop(); if (alive()) onMore() }}><Pic e="🔁" className={babyCss.arrowPic} /></Tap>
+            <Tap className={babyCss.arrow} aria-label="다른 노래" onTap={() => { sfx.pop(); onPick() }}><Pic e="🎵" className={babyCss.arrowPic} /></Tap>
+          </div>
+        ) : (
           <div className={css.endBtns}>
             <Tap className={css.bigBtn} onTap={() => { sfx.pop(); if (alive()) onMore() }}>🔁 한 곡 더</Tap>
             <Tap className={css.bigBtn + ' ' + css.soft} onTap={() => { sfx.pop(); onPick() }}>🎵 다른 노래</Tap>

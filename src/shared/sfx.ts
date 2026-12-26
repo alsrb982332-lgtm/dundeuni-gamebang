@@ -2,6 +2,7 @@
    앱개선 개발서 A-3 (2026-12-06): AudioContext 는 게임방 전체에서 「하나」 (1단계 복사본 게임도 window.ddTone 으로 같이 씀),
    동시에 울리는 소리 마디는 최대 MAX_VOICES 개 (넘으면 그 소리는 건너뜀), 잡음 소리 재료는 소리를 깨울 때 미리 만들어 둠 */
 import { AUDIO } from './audioConfig'
+import { isBabyRoom } from './room'
 import { fromPress, interruptVoice, isQuiet, isStrictAudio, markSfx, onQuiet, onVoice, voiceActive, whenVoiceEnds } from './audioBus'
 const MAX_VOICES = 10
 let ends: number[] = []
@@ -201,7 +202,7 @@ for (const k of Object.keys(sfx) as SfxName[]) {
 const bufs = new Map<string, AudioBuffer>()
 let playing = 0
 const SFX_GAIN = 0.9
-function playBuf(key: string, force = false): boolean {
+function playBuf(key: string, force = false, vol = 1): boolean {
   const b = bufs.get(key)
   const c = b && ctx()
   if (!b || !c || !master) return false
@@ -211,7 +212,7 @@ function playBuf(key: string, force = false): boolean {
     const s = c.createBufferSource()
     s.buffer = b
     const g = c.createGain()
-    g.gain.value = SFX_GAIN
+    g.gain.value = SFX_GAIN * vol
     s.connect(g).connect(master)
     playing++
     s.onended = () => { playing = Math.max(0, playing - 1) }
@@ -267,13 +268,16 @@ let lastCheer = -1
 /** 14차 A-3: 축하 소리 한 덩어리 (형 방). 아직 못 만들었으면 false */
 export function cheerOnce(big: boolean): boolean {
   if (isQuiet()) return true
+  /* 17차 B-2: 아기 방은 큰 축하도 짧은 한 덩어리(0.6초)로, 소리 크기 70% */
+  const baby = isBabyRoom()
+  if (baby) big = false
   const n = big ? BIG.length : SMALL.length
   let i = Math.floor(Math.random() * n)
   if (i === lastCheer) i = (i + 1) % n
   lastCheer = i
   const key = (big ? 'cheer-b' : 'cheer-s') + i
   if (!bufs.has(key)) return false
-  const go = () => { playBuf(key, true); markSfx(big ? 1500 : 600, 1500) }
+  const go = () => { playBuf(key, true, baby ? 0.7 : 1); markSfx(big ? 1500 : 600, 1500) }
   if (voiceActive()) whenVoiceEnds(go); else go()
   return true
 }

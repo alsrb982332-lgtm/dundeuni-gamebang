@@ -1,7 +1,8 @@
 import { interruptVoice, isQuiet, isStrictAudio, markSfx, voiceActive } from '../audioBus'
 import { actorSound, stopActorSound, type ActorFx } from '../sfx'
 import { say, voicePending } from '../useVoice'
-import { introOf, LINES, pickLine, pitchFor, type LineKind } from './cast'
+import { isBabyRoom } from '../room'
+import { babyRoar, introOf, LINES, pickLine, pitchFor, type LineKind } from './cast'
 import { cores, getSpeaker, motionLevel, quake, setSpeaker, type ActorCore } from './engine'
 import { habitat, roarOf, type Act, type Who } from './moves'
 
@@ -73,6 +74,8 @@ export const LAUGH_FX: ActorFx[] = ['laugh0', 'laugh1', 'laugh2']
 export function roarSound(c: ActorCore | null, who: Who, voice = true) {
   const r = roarOf(who)
   if (!r) return Promise.resolve()
+  /* 17차 B-2: 아기 방은 큰 울음소리 대신 짧은 말 한마디 */
+  if (isBabyRoom()) return actorSay(c, who, { text: babyRoar(who) })
   return actorSay(c, who, { fx: r.cry, fxMs: r.cry === 'trex' || r.cry === 'longneck' ? 1000 : 800, text: voice ? r.word : undefined })
 }
 
@@ -104,7 +107,7 @@ export function stepOf(who: Who, n: number): Step {
     if (h === 'sea') return { act: 'swim', sound: (c) => roarSound(c, who, false) }
     return { act: 'laugh', sound: (c) => actorLine(c, who, 'tickle') }
   }
-  if (h === 'plant') return { act: 'call', sound: (c) => { const r = roarOf(who)!; return actorSay(c, who, { fx: r.cry, fxMs: 800, text: introOf(who) }) } }
+  if (h === 'plant') return { act: 'call', sound: (c) => { if (isBabyRoom()) return actorSay(c, who, { text: introOf(who) }); const r = roarOf(who)!; return actorSay(c, who, { fx: r.cry, fxMs: 800, text: introOf(who) }) } }
   return laughName(who)
 }
 
@@ -115,7 +118,7 @@ export function tapActor(c: ActorCore, o: { limit?: number; screen?: string; sil
   if (!n) return 0
   const st = stepOf(c.who, n)
   void c.play(st.act, { tapped: true })
-  if (st.act === 'roar') { quake(c); startle(c) }
+  if (st.act === 'roar' && !isBabyRoom()) { quake(c); startle(c) }
   if (o.silent !== true) void st.sound(c)
   return n
 }

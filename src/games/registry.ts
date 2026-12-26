@@ -28,6 +28,8 @@ type Base = {
   /** 18차: 이 게임이 나오는 방 (없으면 두 방 모두) */
   rooms?: RoomId[]
   /** 18차: 방마다 들어가는 곳이 다를 때 (null = 그 방에서는 메인 카드) */
+  /** 1단계 복사본에서 모은 별이 있는 게임 (17차: 동생 방 공룡나라는 새 게임이지만 예전 별도 셈) */
+  oldStars?: boolean
   roomHost?: Partial<Record<RoomId, string | null>>
 }
 export type LegacyGame = Base & { kind: 'legacy'; src: string }
@@ -37,13 +39,14 @@ export type Game = LegacyGame | ModuleGame
 /* 18차 (2026-12-11, 부모 요청 「아이마다 할 만한 게임만」 — 11번 의뢰서 B-2·B-3)
    형 방 메인: 공룡나라 · 따라 쓰기 · 블록 · 영어 마을(+ 알파벳 몬스터 집) · 상상 놀이(상상도화지·괴물 그림판·퍼즐·누구 소리일까? + 같이 놀이) · 마음·습관 놀이
    동생 방 메인: 아기 공룡나라 · 동물 소리 놀이 · 상상도화지 · 괴물 그림판 · 쏙쏙 퍼즐 · 마음·습관 놀이 (모두 동생 모드) */
-/* 한 lazy 안에서 import 두 개를 고르면 스타일 파일이 섞여 안 불러와짐 → 따로따로 */
 const MonsterLab = lazy(() => import('./monster-lab'))
-const MonsterMaker = lazy(() => import('./monster-maker'))
 export const GAMES: Game[] = [
-  { id: 'dino', name: '든든 공룡나라', color: '#5DBB6B', kind: 'legacy', src: 'legacy/dino/index.html' },
+  /* 17차 D-1: 동생 방은 새로 만든 「아기 공룡나라」(baby-dino), 형 방은 1단계 복사본 그대로 */
+  ROOM === 'dong'
+    ? { id: 'dino', name: '든든 공룡나라', color: '#5DBB6B', kind: 'module', component: lazy(() => import('./baby-dino')), oldStars: true }
+    : { id: 'dino', name: '든든 공룡나라', color: '#5DBB6B', kind: 'legacy', src: 'legacy/dino/index.html', oldStars: true },
   /* 19차: 따라 쓰기는 두 방 모두 — 동생 방은 마음·습관 놀이 묶음 안에서 「📛 이름 쓰기」만 */
-  { id: 'trace', name: '따라 쓰기 놀이', color: '#5C9FDA', kind: 'legacy', src: 'legacy/trace/index.html', roomHost: { hyeong: 'hangul-town', dong: 'heart-hub' } }, /* 13차: 형 방은 한글 마을 안 「쓰기 집」 */
+  { id: 'trace', name: '따라 쓰기 놀이', color: '#5C9FDA', kind: 'legacy', src: 'legacy/trace/index.html', roomHost: { hyeong: 'hangul-town', dong: 'baby-imagine' } }, /* 13차: 형 방은 한글 마을 안 「쓰기 집」 */
   /* 13차 B: 한글 마을 (형 방 메인) */
   { id: 'hangul-town', name: '한글 마을', color: '#F2A65A', kind: 'module', component: lazy(() => import('./hangul-town')), rooms: ['hyeong'] },
   { id: 'blocks', name: '든든 블록 놀이', color: '#E58F3E', kind: 'legacy', src: 'legacy/blocks/index.html', rooms: ['hyeong'], roomHost: { hyeong: 'num-think' } }, /* 13차 C: 수·생각 놀이터 안 첫 칸 */
@@ -52,6 +55,11 @@ export const GAMES: Game[] = [
   { id: 'num-think', name: '수·생각 놀이터', color: '#6FA8E0', kind: 'module', component: lazy(() => import('./num-think')), rooms: ['hyeong'] },
   { id: 'english-town', name: '든든 영어 마을', color: '#4FB6C9', kind: 'module', component: lazy(() => import('./english-town')), rooms: ['hyeong'] },
   { id: 'hyeonga-rang', name: '상상 놀이', color: '#DE7BA8', kind: 'module', component: lazy(() => import('./hyeonga-rang')), art: 'sangsang-nori', wide: true, rooms: ['hyeong'] },
+  /* 17차: 동생 방 — 아기 말놀이 · 아기 수·모양 놀이 · 상상 놀이 묶음 · 오늘의 놀이 길(메인 위 띠) */
+  { id: 'baby-words', name: '아기 말놀이', color: '#F2A65A', kind: 'module', component: lazy(() => import('./baby-play/Menus').then((m) => ({ default: m.BabyWords }))), rooms: ['dong'] },
+  { id: 'baby-nums', name: '아기 수·모양 놀이', color: '#6FA8E0', kind: 'module', component: lazy(() => import('./baby-play/Menus').then((m) => ({ default: m.BabyNums }))), rooms: ['dong'] },
+  { id: 'baby-imagine', name: '상상 놀이', color: '#DE7BA8', kind: 'module', component: lazy(() => import('./baby-play/Imagine')), rooms: ['dong'] },
+  { id: 'play-path', name: '오늘의 놀이 길', color: '#F2B84B', kind: 'module', component: lazy(() => import('./play-path')), rooms: ['dong'], host: '__main' },
   /* 18차: 마음·습관 놀이 묶음 (src/games/heart-hub — 공통 묶음 화면 HubScreen) */
   { id: 'heart-hub', name: '마음·습관 놀이', color: '#E9B92A', kind: 'module', component: lazy(() => import('./heart-hub')) },
   /* 18차-C: 부모 의뢰서 두 개 — 내가 주인공 동화책 · 마음일기 (두 방 모두, 동생 방은 3살 맞춤) */
@@ -61,10 +69,10 @@ export const GAMES: Game[] = [
   { id: 'maeum-nalssi', name: '마음 날씨', color: '#E9B92A', kind: 'module', component: lazy(() => import('./maeum-nalssi')), host: 'heart-hub' },
   { id: 'banjjak-habits', name: '반짝반짝 습관 놀이', color: '#9D7FDA', kind: 'module', component: lazy(() => import('./banjjak-habits')), host: 'heart-hub' },
   { id: 'sound-quiz', name: '누구 소리일까?', color: '#E58F3E', kind: 'module', component: lazy(() => import('./sound-quiz')), host: 'hyeonga-rang', roomHost: { dong: null } },
-  { id: 'sangsang-dohwaji', name: '상상도화지', color: '#5DBB6B', kind: 'module', component: lazy(() => import('./sangsang-dohwaji')), host: 'hyeonga-rang', roomHost: { dong: null } },
-  /* 16차: 형 방은 새로 만든 「괴물 연구소」(monster-lab — 점토 부품 74개), 동생 방은 예전 괴물 그림판 그대로. id 는 같이 씀(켜고 끄기·사용 기록) */
-  { id: 'monster-maker', name: ROOM === 'hyeong' ? '괴물 연구소' : '괴물 그림판', color: '#9D7FDA', kind: 'module', component: ROOM === 'hyeong' ? MonsterLab : MonsterMaker, host: 'hyeonga-rang', roomHost: { dong: null } },
-  { id: 'puzzle', name: '쏙쏙 퍼즐', color: '#DE7BA8', kind: 'module', component: lazy(() => import('./puzzle')), host: 'hyeonga-rang', roomHost: { dong: null } },
+  { id: 'sangsang-dohwaji', name: '상상도화지', color: '#5DBB6B', kind: 'module', component: lazy(() => import('./sangsang-dohwaji')), host: 'hyeonga-rang', roomHost: { dong: 'baby-imagine' } },
+  /* 16차: 새로 만든 「괴물 연구소」(monster-lab — 점토 부품 74개) · 17차: 동생 방도 같은 연구소에 아기 규칙(roomFeatures lab). id 는 같이 씀(켜고 끄기·사용 기록) */
+  { id: 'monster-maker', name: '괴물 연구소', color: '#9D7FDA', kind: 'module', component: MonsterLab, host: 'hyeonga-rang', roomHost: { dong: 'baby-imagine' } },
+  { id: 'puzzle', name: '쏙쏙 퍼즐', color: '#DE7BA8', kind: 'module', component: lazy(() => import('./puzzle')), host: 'hyeonga-rang', roomHost: { dong: 'baby-imagine' } },
   /* 19차: 든든 댄스파티 · 매직미러 — 형 방 상상 놀이 안 / 동생 방 동물 소리 놀이(누구 소리일까?) 안 (아기 버전, 위치는 roomHost 한 줄로 바꿈) */
   { id: 'dance-party', name: '든든 댄스파티', color: '#9D7FDA', kind: 'module', component: lazy(() => import('./dance-party')), host: 'hyeonga-rang', roomHost: { dong: 'sound-quiz' } },
   { id: 'magic-mirror', name: '매직미러', color: '#4FB6C9', kind: 'module', component: lazy(() => import('./magic-mirror')), host: 'hyeonga-rang', roomHost: { dong: 'sound-quiz' }, rooms: [] /* 21차: 형 방 숨김 · 22차: 동생 방도 숨김 (부모 요청) — 코드는 남겨 둠, 다시 켜려면 rooms 에 방을 넣기 */ },
@@ -77,10 +85,13 @@ export const inRoom = (g: Game, room: RoomId | null = ROOM) => !room || !g.rooms
 /** 18차: 이 방에서 이 게임이 들어가는 곳 (없으면 메인 카드) */
 export const hostOf = (g: Game, room: RoomId | null = ROOM): string | undefined =>
   room && g.roomHost && room in g.roomHost ? g.roomHost[room] ?? undefined : g.host
+/** 방마다 이름이 다른 게임 (17차: 동생 방 카드 이름) */
+const DONG_NAME: Record<string, string> = { dino: '아기 공룡나라', 'sound-quiz': '동물 소리 놀이', trace: '쭉쭉 선 긋기', 'dance-party': '아기 댄스파티', 'monster-maker': '괴물 연구소' }
+if (ROOM === 'dong') for (const g of GAMES) if (DONG_NAME[g.id]) g.name = DONG_NAME[g.id]
 /** 18차: 방마다 메인 카드 순서 */
 const ORDER: Record<RoomId, string[]> = {
   hyeong: ['dino', 'hangul-town', 'num-think', 'english-town', 'hyeonga-rang', 'heart-hub', 'storybook', 'maeum-ilgi'],
-  dong: ['dino', 'sound-quiz', 'sangsang-dohwaji', 'puzzle', 'monster-maker', 'heart-hub', 'storybook', 'maeum-ilgi'],
+  dong: ['dino', 'baby-words', 'baby-nums', 'sound-quiz', 'baby-imagine', 'heart-hub', 'storybook', 'maeum-ilgi'], /* 17차 C-1 */
 }
 export const mainGames = (room: RoomId | null = ROOM) => {
   const list = GAMES.filter((g) => inRoom(g, room) && !hostOf(g, room))

@@ -19,9 +19,12 @@ import { checkNet, labNet, nowLimit } from './offline'
 import { randomRecipe, SLOTS } from './recipe'
 import { addMonster, latest, moveOldDex, owned, sendMonster, type Mon } from './store'
 import VOICE from './voice.json'
+import { isBabyRoom } from '../../shared/room'
+import { BackButton } from '../../shared/baby/BabyMenu'
+import { BabyOrders, PicBtn } from './BabyLab'
 import css from './lab.module.css'
 
-/* 🧪 괴물 연구소 (형 방만) — 16번 의뢰서 (2026-12-26). 동생 방은 예전 「괴물 그림판」(../monster-maker) 그대로
+/* 🧪 괴물 연구소 — 16번 의뢰서 (2026-12-26). 17차: 동생 방도 같은 연구소 + 아기 규칙 (baby.ts · BabyLab.tsx)
    첫 화면 큰 버튼 3개: 마음대로 만들기(문제 없음) · 손님 주문(배우는 놀이) · 내 괴물들(앨범) */
 registerLines(VOICE, '괴물 연구소')
 
@@ -34,26 +37,33 @@ export default function MonsterLab(_: GameProps) {
   useMemo(moveOldDex, [])
   const go = (n: Screen) => { stopVoice(); screenChanged(); setScr(n) }
   const canSend = !app.gamesOff.includes('sangsang-dohwaji')
-  const back = <Tap className={css.back} aria-label="연구소로" onTap={() => { sfx.pop(); go({ s: 'lab' }) }}><Pic e="🧪" /></Tap>
+  const baby = isBabyRoom()
+  const root = css.root + (baby ? ' ' + css.baby : '')
+  const back = baby ? <BackButton label="연구소로" onTap={() => go({ s: 'lab' })} /> : <Tap className={css.back} aria-label="연구소로" onTap={() => { sfx.pop(); go({ s: 'lab' }) }}><Pic e="🧪" /></Tap>
   const free = () => go({ s: 'free', n: Date.now() })
 
   if (scr.s === 'free') return (
-    <div className={css.root}>
+    <div className={root}>
       <Maker key={scr.n} start={randomRecipe(owned())} ask={() => say('ml_make')} onDone={(r) => go({ s: 'born', m: addMonster(r) })}>{back}</Maker>
     </div>
   )
   if (scr.s === 'born') return (
-    <div className={css.root}>
+    <div className={root}>
       <Show key={scr.m.id} recipe={scr.m.r} name={scr.m.name} born back={back}>
+        {baby ? <>
+          <PicBtn e="🔁" label="또 만들기" onTap={() => { sfx.pop(); free() }} />
+          {canSend && <PicBtn e={sent === scr.m.id ? '✅' : '🖼️'} label="도화지로" dim={sent === scr.m.id} onTap={() => { if (sent === scr.m.id) return; sendMonster(scr.m); setSent(scr.m.id); sfx.sparkle(); void say('ml_sent') }} />}
+          <PicBtn e="📖" label="앨범" onTap={() => { sfx.pop(); go({ s: 'album' }) }} />
+        </> : <>
         <Tap className="big-btn" onTap={() => { sfx.pop(); free() }}>✨ 또 만들기</Tap>
         {canSend && <Tap className="big-btn soft" disabled={sent === scr.m.id} onTap={() => { sendMonster(scr.m); setSent(scr.m.id); sfx.sparkle(); void say('ml_sent') }}>{sent === scr.m.id ? '✔ 보냈어' : '🖼️ 도화지로'}</Tap>}
-        <Tap className="big-btn soft" onTap={() => { sfx.pop(); go({ s: 'album' }) }}>📖 앨범</Tap>
+        <Tap className="big-btn soft" onTap={() => { sfx.pop(); go({ s: 'album' }) }}>📖 앨범</Tap></>}
       </Show>
     </div>
   )
-  if (scr.s === 'orders') return <div className={css.root}><Orders key={scr.n} back={back} onExit={() => go({ s: 'lab' })} /></div>
-  if (scr.s === 'album') return <div className={css.root}><Album back={back} canSend={canSend} onMake={free} /></div>
-  return <div className={css.root}><Lab onOpen={(id) => {
+  if (scr.s === 'orders') return <div className={root}>{baby ? <BabyOrders key={scr.n} back={back} onExit={() => go({ s: 'lab' })} /> : <Orders key={scr.n} back={back} onExit={() => go({ s: 'lab' })} />}</div>
+  if (scr.s === 'album') return <div className={root}><Album back={back} canSend={canSend} onMake={free} /></div>
+  return <div className={root}><Lab onOpen={(id) => {
     unlockAudio(); sfx.pop()
     noteUse('monster-maker', id, { free: '마음대로 만들기', orders: '손님 주문', album: '내 괴물들' }[id])
     void goThenSay(() => (id === 'free' ? free() : go(id === 'orders' ? { s: 'orders', n: Date.now() } : { s: 'album' })), { free: 'ml_free', orders: 'ml_order', album: 'ml_album' }[id])

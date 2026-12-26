@@ -46,6 +46,11 @@ export type Settings = {
   dunArt?: 'jelly' | 'book' | 'toy' | 'old'
   /** 15차: 캐릭터 움직임 (형 방) — 조금 = 깜빡임·말하기만 (src/shared/actor) */
   motion?: 'many' | 'some' | 'off'
+  /** 17차: 아기 말놀이에서 맞힌 낱말을 한 번 더 누르면 영어로 (듣기만) */
+  babyEn?: boolean
+  /** 17차: 아기 공룡나라에 모든 공룡 (끄면 익숙한 8마리) · 퍼즐 5조각 (동생 방) */
+  babyAllDinos?: boolean
+  babyPuzzle5?: boolean
 }
 
 /** 19차: 이름 쓰기 낱말 — 누구 이름인지(아바타·칭찬 말) */
@@ -106,6 +111,9 @@ export const DEFAULT_SETTINGS: Settings = {
   mirrorMission: true,
   dunArt: 'jelly',
   motion: 'many',
+  babyEn: true,
+  babyAllDinos: false,
+  babyPuzzle5: false,
 }
 
 /* 18차: 형제별 방 — 설정을 둘로 나눠 저장 (화면 코드는 지금처럼 settingsStore 하나만 봄)

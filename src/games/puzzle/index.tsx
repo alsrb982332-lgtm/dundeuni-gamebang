@@ -13,6 +13,8 @@ import { cachedUrl, ensureUrls, PICTURES, pictureJob, sceneJob, type Job } from 
 import { familyPhotos, loadFamily, subscribeFamily } from './photos'
 import { PuzzlePlay, type Src } from './PuzzlePlay'
 import { finishSticker, hintAtOf, kidKey, levelFor, puzzleStore, recordDone, todayDone } from './progress'
+import { isBabyRoom } from '../../shared/room'
+import { BabyPuzzle } from './BabyPuzzle'
 import css from './puzzle.module.css'
 import VOICE from './data/voice.json'
 
@@ -25,7 +27,8 @@ registerLines(VOICE, '쏙쏙 퍼즐')
 type Tab = 'pic' | 'family' | 'mine'
 type Screen = { s: 'album' } | { s: 'play'; n: number; src: Src; tab: Tab; count: Count } | { s: 'finish' }
 
-export default function Puzzle({ onExit }: GameProps) {
+export default function Puzzle(p: GameProps) { return isBabyRoom() ? <BabyPuzzle {...p} /> : <Puzzles {...p} /> }
+function Puzzles({ onExit }: GameProps) {
   const { who, avatars } = useProfile()
   const app = useSettings()
   const st = puzzleStore.use()

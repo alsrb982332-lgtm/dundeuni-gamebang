@@ -1,5 +1,6 @@
 import { createStore, todayKey } from '../storage'
 import { kidConfig } from '../kidConfig'
+import { isBabyRoom } from '../room'
 import SKILLS from './skills.json'
 
 /* 13번 의뢰서 A (2026-12-25): 학습 엔진 — 모든 놀이가 같이 쓰는 기준 (방마다: dundeuni:<방>:learn)
@@ -13,10 +14,14 @@ import SKILLS from './skills.json'
 export type Area = 'ko' | 'num' | 'en' | 'think'
 export const AREAS: Area[] = ['ko', 'num', 'en', 'think']
 export const AREA_NAME: Record<Area, string> = SKILLS.areas as Record<Area, string>
-export type Stage = 1 | 2 | 3 | 4
+/** 0 = 아기 단계 (17차 — 동생 방만, 부모가 눌러야 1단계로) */
+export type Stage = 0 | 1 | 2 | 3 | 4
 export type Skill = { id: string; area: Area; stage: Stage; name: string; after?: string[] }
-export const SKILL_LIST = SKILLS.skills as Skill[]
-const BY_ID = new Map(SKILL_LIST.map((s) => [s.id, s]))
+const EVERY = SKILLS.skills as Skill[]
+/** 이 방에서 쓰는 기술 (아기 단계 기술은 동생 방에서만 — 형 방 단계 계산은 그대로) */
+export const SKILL_LIST = isBabyRoom() ? EVERY : EVERY.filter((s) => s.stage > 0)
+export const BABY_SKILLS = EVERY.filter((s) => s.stage === 0)
+const BY_ID = new Map(EVERY.map((s) => [s.id, s]))
 export const skillById = (id: string) => BY_ID.get(id)
 export const areaOf = (skill: string): Area => (BY_ID.get(skill)?.area ?? (skill.split('.')[0] as Area))
 
@@ -41,6 +46,8 @@ export type LearnState = {
 
 export const REVIEW_DAYS = [1, 3, 7]
 export const REVIEW_MAX = 5
+/** 하루에 다시 내는 것: 형 방 5개 · 아기 방 2개 (17차 E-2) */
+export const reviewMax = () => (isBabyRoom() ? 2 : REVIEW_MAX)
 export const WINDOW = 10
 export const PASS = 8
 export const WEAK = 5
@@ -54,6 +61,7 @@ export const itemKey = (skill: string, item: string) => areaOf(skill) + ':' + it
 /* ---------- 단계 ---------- */
 /** 이 영역의 지금 단계 (부모 → 자동 → 아이별 기본) */
 export function areaStage(area: Area, st = learnState.get()): Stage {
+  if (kidConfig().stage === 0) return st.parent[area] as Stage /* 아기 방: 저절로 오르지 않음 (부모가 정한 값, 없으면 0단계) */
   return (st.parent[area] || st.auto[area] || kidConfig().stage) as Stage
 }
 export const placed = (area: Area, st = learnState.get()) => !!st.parent[area] || !!st.auto[area]
@@ -108,7 +116,7 @@ export function recordAnswer(a: Answer, now = new Date()): string | undefined {
     let auto = s.auto
     const st0 = { ...s, skills: { ...s.skills, [a.skill]: { ...sr, recent, n: sr.n + 1, ok: sr.ok + (a.firstTry ? 1 : 0), last: day, done } } }
     /* 이 단계 기술의 2/3 이상을 해내면 다음 단계 (부모가 정했으면 그 값 그대로) */
-    if (newly && !s.parent[area]) {
+    if (newly && !s.parent[area] && kidConfig().stage !== 0) {
       const stage = areaStage(area, st0)
       const here = SKILL_LIST.filter((k) => k.area === area && k.stage === stage)
       if (stage < 4 && here.filter((k) => st0.skills[k.id]?.done).length >= Math.ceil((here.length * 2) / 3)) auto = { ...s.auto, [area]: (stage + 1) as Stage }
@@ -128,14 +136,14 @@ export function dueItems(area?: Area, now = new Date(), st = learnState.get()) {
 function reviewRoom(key: string, now: Date, st: LearnState) {
   const day = todayKey(now)
   const shown = st.review.day === day ? st.review.shown : []
-  return shown.includes(key) || shown.length < REVIEW_MAX
+  return shown.includes(key) || shown.length < reviewMax()
 }
 function noteReview(keys: string[], now: Date) {
   if (!keys.length) return
   const day = todayKey(now)
   learnState.set((s) => {
     const shown = s.review.day === day ? s.review.shown : []
-    return { ...s, review: { day, shown: [...new Set([...shown, ...keys])].slice(0, REVIEW_MAX) } }
+    return { ...s, review: { day, shown: [...new Set([...shown, ...keys])].slice(0, reviewMax()) } }
   })
 }
 
@@ -175,6 +183,12 @@ export function nextItems<T extends Cand>(area: Area, n: number, opts: { pool: T
   if (!out.length && pool.length) { const lo = Math.min(...pool.map((c) => skillById(c.skill)?.stage ?? 1)); take(shuffled(pool.filter((c) => (skillById(c.skill)?.stage ?? 1) === lo), rnd), n) }
   noteReview(revTaken, now)
   return shuffled(out, rnd)
+}
+
+/** 17차 E-2: 아기 단계 기술을 모두 해냈으면 부모에게 「1단계로 올려 볼까요?」 */
+export const readyUp = (area: Area, st = learnState.get()) => {
+  const l = BABY_SKILLS.filter((s) => s.area === area)
+  return kidConfig().stage === 0 && !st.parent[area] && l.length > 0 && l.every((s) => mastered(s.id, st))
 }
 
 /* ---------- 요약 (부모 화면) ---------- */

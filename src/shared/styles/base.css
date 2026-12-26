@@ -256,3 +256,11 @@ html[data-ui=big] { --home-size: 100px }
 @keyframes ddWig { 20% { transform: rotate(-9deg) } 40% { transform: rotate(8deg) } 60% { transform: rotate(-6deg) } 80% { transform: rotate(4deg) } }
 /* 14차 F-9: 쓰기 미션 도장 띠는 제 줄에 — 아래 놀이(따라 쓰기)는 띠 밑에서 시작 */
 html.dd-mission-bar iframe { margin-top: 76px; height: calc(100% - 76px) !important }
+/* 17차 (아기 방): 집 버튼 옆 「뒤로」 — 집과 같은 크기로 나란히 */
+.dd-back {
+  position: fixed; z-index: 31; top: calc(10px + env(safe-area-inset-top, 0px)); left: calc(var(--home-size) + 26px + env(safe-area-inset-left, 0px)); width: 100px; height: 100px; border: 0; padding: 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; background: linear-gradient(#fff, #ffeccd); box-shadow: 0 8px 0 #e0b987, 0 14px 18px rgba(90, 60, 20, .25);
+}
+.dd-back.pressing { transform: translateY(6px); box-shadow: 0 2px 0 #e0b987, 0 6px 10px rgba(90, 60, 20, .2) }
+.dd-back-pic { width: 60%; height: 60%; pointer-events: none }
+.dd-back.dd-first { left: calc(10px + env(safe-area-inset-left, 0px)) }

@@ -24,6 +24,9 @@ import { Actor, type ActorHandle } from '../shared/actor/Actor'
 import { startGuests } from '../shared/actor/guest'
 import type { Who } from '../shared/actor/moves'
 import { useClay } from '../shared/art/clay'
+import { has } from '../shared/roomFeatures'
+import { Pic } from '../shared/art/Pic'
+import { PATH_PICS, pathDone, pathStep, pathStore } from '../games/play-path/store'
 import md from './mydino.module.css'
 import css from './app.module.css'
 
@@ -47,6 +50,9 @@ export function Main() {
   tlStore.use()
   /* 13차 F: 오늘의 학습 띠 (형 방, 이름 쓰기 뒤, 오늘 아직 안 끝냈으면) */
   const todayOn = ROOM === 'hyeong' && nameL === 0 && left === 0 && !over && !todayDone()
+  /* 17차 C-2: 오늘의 놀이 길 띠 (동생 방 — 안 해도 막지 않음, 다 하면 사라짐) */
+  const ps = pathStore.use()
+  const pathOn = ROOM === 'dong' && !over && !pathDone(ps) && !s.gamesOff.includes('play-path')
   const locked = (id: string) => (left > 0 && id !== WRITE_GAME) || (nameL > 0 && id !== WRITE_GAME && id !== 'maeum-ilgi')
   const list = MAIN_GAMES.filter((g) => !s.gamesOff.includes(g.id))
   /* 넓은 카드는 나머지 카드가 짝수일 때만 (홀수면 빈칸이 생겨서 보통 카드로) */
@@ -57,7 +63,7 @@ export function Main() {
   const rows = Math.max(2, Math.ceil(list.length / 2))
   /* 21차: 가로 화면은 2줄 (8개 = 4×2, 6개 = 3×2) */
   const lcols = Math.min(4, Math.max(2, Math.ceil(list.length / 2)))
-  const total = book.list.length + GAMES.reduce((a, g) => a + (g.kind === 'legacy' ? readLegacyStars(g.id) : 0), 0)
+  const total = book.list.length + GAMES.reduce((a, g) => a + (g.kind === 'legacy' || g.oldStars ? readLegacyStars(g.id) : 0), 0)
 
   useEffect(() => {
     const t = setTimeout(async () => {
@@ -104,10 +110,10 @@ export function Main() {
       <header className={css.mainTop}>
         <div className={css.brand}>
           {ROOM ? <FaceBuddy kid={ROOM} className={css.brandPic} /> : <Dundeuni face="joy" className={css.brandPic} />}
-          <div><h1 className={css.brandName}>{roomTitle(s, ROOM)}</h1><p className={css.brandSub}>오늘은 뭐 하고 놀까?</p></div>
+          <div><h1 className={css.brandName}>{roomTitle(s, ROOM)}</h1>{ROOM !== 'dong' && <p className={css.brandSub}>오늘은 뭐 하고 놀까?</p>}</div>
         </div>
         <div className={css.topRight}>
-          {ROOM === 'hyeong' && <Tap className={md.thumbBtn} aria-label="내 공룡" onTap={() => { if (busy) return; sfx.pop(); stopVoice(); go(over ? '/sleep' : '/mydino') }}><MyDinoThumb /> 내 공룡</Tap>}
+          {has('myDino') && <Tap className={md.thumbBtn} aria-label="내 공룡" onTap={() => { if (busy) return; sfx.pop(); stopVoice(); go(over ? '/sleep' : '/mydino') }}><MyDinoThumb /> 내 공룡</Tap>}
           <Tap className={css.stickerBtn} aria-label="우리 스티커판" onTap={() => go('/stickers')}>
             <StarSticker /> <span>{total}</span>
           </Tap>
@@ -117,6 +123,12 @@ export function Main() {
       {left > 0 && !over && <WriteBanner left={left} goal={goal} onTap={() => open(WRITE_GAME)} />}
       {nameL > 0 && !over && <WriteBanner left={nameL} goal={nameL} label="📛 내 이름 쓰기 미션! 남은 번" onTap={() => open(WRITE_GAME)} />}
       {todayOn && <WriteBanner left={0} goal={0} plain="📅 오늘의 학습  가 → 🔢 → abc → 🎮" onTap={() => open('today-learn')} />}
+      {pathOn && (
+        <Tap className={css.pathBand} aria-label="오늘의 놀이 길" onTap={() => open('play-path')}>
+          {PATH_PICS.map((e, k) => <span key={k} className={css.pathDot + (k === pathStep(ps) ? ' ' + css.pathNow : '')}><Pic e={k < pathStep(ps) ? '⭐' : e} /></span>)}
+          <span className={css.pathGo}><Pic e="▶️" /></span>
+        </Tap>
+      )}
       <main className={css.grid + (five ? ' ' + css.gridWide : ROOM ? ' ' + css.gridRoom : list.length <= 4 ? ' ' + css.grid4 : '')} style={five ? ({ '--rows': narrow / 2 + 1 } as CSSProperties) : ROOM ? ({ '--rows': rows, '--lcols': lcols, '--lrows': Math.ceil(list.length / lcols) } as CSSProperties) : undefined}>
         {list.map((g) => (
           <Card

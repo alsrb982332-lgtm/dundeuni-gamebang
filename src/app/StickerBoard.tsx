@@ -1,5 +1,6 @@
 import { useEffect, type CSSProperties } from 'react'
-import { GAMES } from '../games/registry'
+import { GAMES, inRoom } from '../games/registry'
+import { isBabyRoom } from '../shared/room'
 import { GameArt, Glyph, StarSticker } from '../shared/art/Art'
 import { Tap } from '../shared/Tap'
 import { byDay, countFor, readLegacyStars, stickerStore } from '../shared/useStickers'
@@ -13,7 +14,7 @@ export function StickerBoard() {
   const { list } = stickerStore.use()
   useEffect(() => { const t = setTimeout(() => void say('stickers'), 300); return () => clearTimeout(t) }, [])
   const days = byDay(list)
-  const perGame = GAMES.map((g) => ({ g, n: countFor(list, g.id) + (g.kind === 'legacy' ? readLegacyStars(g.id) : 0), gold: countFor(list, g.id, 'gold') }))
+  const perGame = (isBabyRoom() ? GAMES.filter((g) => inRoom(g, 'dong') && g.host !== '__main') : GAMES).map((g) => ({ g, n: countFor(list, g.id) + (g.kind === 'legacy' || g.oldStars ? readLegacyStars(g.id) : 0), gold: countFor(list, g.id, 'gold') }))
   const total = perGame.reduce((a, x) => a + x.n, 0)
   const nameOf = (id: string) => GAMES.find((g) => g.id === id)?.name ?? id
 
@@ -21,7 +22,7 @@ export function StickerBoard() {
     <div className={css.mainWrap}>
       <header className="top">
         <div className="left">
-          <Tap className="icon" aria-label="게임방으로" onTap={() => go('/main')}>◀</Tap>
+          <Tap className={'icon' + (isBabyRoom() ? ' dd-first' : '')} aria-label="게임방으로" onTap={() => go('/main')}>◀</Tap>
           <div className="ztitle">⭐ 우리 스티커판</div>
         </div>
         <div className="right"><div className="stars"><StarSticker /> {total}</div></div>

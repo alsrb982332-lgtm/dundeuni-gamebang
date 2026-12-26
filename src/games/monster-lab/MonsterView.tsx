@@ -5,6 +5,8 @@ import { onVoicePlay, voiceActive } from '../../shared/audioBus'
 import { sayPieces } from '../../shared/useVoice'
 import { stopActorSound, actorSound } from '../../shared/sfx'
 import { drawLook, isReady, loadLook, type Pose } from './draw'
+import { isBabyRoom } from '../../shared/room'
+import { babyIntro } from './baby'
 import { slotAt, TONE, introPieces, type Recipe, type Slot } from './recipe'
 
 /* <MonsterView recipe={…} /> — 형 방 괴물 (캔버스 하나). 움직임은 15차 배우 시계를 같이 씀
@@ -133,7 +135,7 @@ export function MonsterView({ recipe, ref, onSlot, react, hello, still, dance, c
     void doHello()
     if (voiceActive()) return /* 안내 목소리가 나오는 중이면 움직임만 */
     stopActorSound()
-    if (n === 1) { actorSound('laugh1', 500); void doSay(['아이, 간지러워!']) } else void doSay(introPieces(s.r))
+    if (n === 1) { actorSound('laugh1', 500); void doSay(['아이, 간지러워!']) } else void doSay(isBabyRoom() ? babyIntro(s.r) : introPieces(s.r))
   }
   return <canvas ref={cv} role="img" aria-label={label ?? '괴물'} data-monster="" data-actor-tap={onSlot ? undefined : ''} onPointerDown={onSlot || react ? down : undefined}
     className={className} style={{ aspectRatio: '1 / 1', display: 'block', cursor: onSlot || react ? 'pointer' : undefined, touchAction: 'manipulation', pointerEvents: onSlot || react ? 'auto' : 'none', ...style }} />

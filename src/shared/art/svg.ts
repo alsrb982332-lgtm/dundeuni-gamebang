@@ -481,6 +481,7 @@ const HY_GAME_ART: Record<string, string> = {
   'hyeonga-rang': '🎨', 'sangsang-nori': '🎨', 'heart-hub': 'clay:friends/maeumi-joy.webp', storybook: '📖', 'maeum-ilgi': 'clay:friends/maeumi-sleep.webp',
   'maeum-nalssi': '🌤️', 'banjjak-habits': '🪥', 'sound-quiz': '👂', 'sangsang-dohwaji': '🖍️', 'monster-maker': 'clay:friends/monster-joy.webp',
   puzzle: '🧩', 'dance-party': '🪩', 'magic-mirror': '🪞', 'today-learn': '⭐',
+  'baby-words': '🐶', 'baby-nums': '🍪', 'baby-imagine': '🎨', 'play-path': '⭐',
   'tg-bridge': 'clay:friends/bear-cheer.webp', 'tg-tower': '🏗️', 'tg-coloring': '🖍️', 'tg-moving': '📦',
 }
 const CUSTOM_PIC: Record<string, string> = { toothbrush: '🪥', bubble: '🫧', slide: '🛝' }

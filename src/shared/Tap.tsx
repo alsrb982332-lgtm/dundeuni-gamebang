@@ -1,4 +1,6 @@
 import { useRef, type ButtonHTMLAttributes, type PointerEvent as RPE } from 'react'
+import { isBabyRoom } from './room'
+import { Pic } from './art/Pic'
 import { notePointer, tooSoon } from './audioBus'
 
 /* 아이용 누르기 버튼
@@ -15,6 +17,10 @@ type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'> & {
 const SLOP = 40 // 버튼 밖으로 이만큼(px) 미끄러져도 눌린 것으로 인정
 
 export function Tap({ onTap, fire = 'up', className, disabled, children, ...rest }: Props) {
+  /* 17차 C-3 (아기 방): 머리띠의 작은 ◀ 은 모두 집 버튼 옆 100px 둥근 버튼으로 */
+  if (children === '◀' && className && /(^|\s|_)icon/.test(className) && isBabyRoom() && !location.hash.startsWith('#/parent')) {
+    className = 'dd-back' + (className.includes('dd-first') ? ' dd-first' : ''); children = <Pic e="⬅️" className="dd-back-pic" />
+  }
   const ref = useRef<HTMLButtonElement>(null)
   const active = useRef<Set<number>>(new Set())
 

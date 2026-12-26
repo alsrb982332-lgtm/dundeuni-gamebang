@@ -189,3 +189,40 @@
   .door { white-space: nowrap; font-size: 30px }
 }
 @media (prefers-reduced-motion: reduce) { .gift, .bump, .wishOn, .newPart { animation: none } }
+
+/* ---------- 17차 D-5 아기 괴물 연구소 ---------- */
+.bWish { width: min(94vw, 720px); height: 100%; min-height: 0; display: flex; align-items: flex-end; justify-content: center; gap: 10px }
+.bGuest { height: min(24vh, 280px); flex: 0 0 auto; max-width: 34% }
+.bDun { height: min(36vh, 380px); aspect-ratio: 421 / 641 }
+.bMon { width: min(62%, 44vh); height: auto; flex: 0 1 auto }
+.bCard { width: 220px; height: 220px; border-radius: 26px }
+.bTickle { position: relative; width: min(92vw, 62vh); touch-action: none }
+.bBig { width: 100%; height: auto }
+.bFinger { position: absolute; right: 22%; bottom: 14%; width: 120px; height: 120px; pointer-events: none }
+.baby .slots { grid-template-columns: repeat(4, 1fr); gap: 16px }
+.baby .slot { max-width: none; height: 140px }
+.baby .slotPic { width: 124px; height: 124px }
+.baby .cards { grid-template-columns: repeat(3, 1fr); gap: 16px; min-height: 210px }
+.baby .card { height: 210px }
+.baby .cardPic { max-width: 186px }
+.baby .arrow { flex-basis: 100px; width: 100px; height: 140px }
+.baby .dice, .baby .merge { height: 140px; min-width: 180px }
+.baby .panel { gap: 18px }
+.baby .door { min-height: 150px }
+.baby .albumTitle { left: 260px }
+.baby .albumGrid { grid-template-columns: repeat(2, 1fr) }
+.baby .albumCard span { font-size: 30px }
+@media (orientation: landscape) {
+  .bWish { width: 100% }
+  .bMon { width: min(70%, 56vh) }
+  .bGuest { height: 26vh }
+  .baby .albumGrid { grid-template-columns: repeat(4, 1fr) }
+  .baby .slot { height: 110px }
+  .baby .slotPic { width: 96px; height: 96px }
+  .baby .card { height: 170px }
+  .baby .cards { min-height: 170px }
+  .baby .cardPic { max-width: 150px }
+  .baby .dice, .baby .merge { height: 110px }
+}
+.make > :global(.dd-back), .show > :global(.dd-back), .album > :global(.dd-back), .end > :global(.dd-back) { position: fixed; z-index: 31 }
+@media (orientation: landscape) { .bGuest { height: 22vh; max-width: 30% } .bMon { width: min(72%, 56vh); flex: 1 1 auto } }

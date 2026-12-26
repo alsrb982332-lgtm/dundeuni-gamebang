@@ -1,5 +1,6 @@
 import { cries, playSfx, type CryName } from './sfx'
 import { josa, say, TONE_PITCH, type Tone } from './useVoice'
+import { isBabyRoom } from './room'
 import PARTS from '../games/monster-maker/data/parts.json'
 
 /* 16차 (2026-12-08): 동물·공룡·괴물 울음소리 (게임방 공통)
@@ -60,6 +61,8 @@ export const CRITTERS: Critter[] = [
 export const critter = (id: string) => CRITTERS.find((c) => c.id === id)
 export const ANIMALS = CRITTERS.filter((c) => c.kind === 'animal')
 
+/** 아기 방 공룡이 내는 짧은 말 (cast.ts babyRoar 과 같은 문장) */
+export const BABY_DINO_CRY: Record<string, string> = { longneck: '쿠오오!', ptero: '끼룩끼룩!', raptor: '끼룩끼룩!' }
 const pitchOf = (c: Critter) => (c.tone ? TONE_PITCH[c.tone] : undefined)
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 
@@ -73,6 +76,8 @@ export const cryWord = (c: Critter, lang: 'ko' | 'en' = 'ko') =>
   lang === 'en' ? say('cry_en_' + c.id, { text: c.cryEn || c.cry, lang: 'en-US' }) : say('cry_' + c.id, { text: c.cry, pitch: pitchOf(c) })
 /** 울음소리 + 흉내말 */
 export async function cry(c: Critter, o: { voice?: 'ko' | 'en' | false } = {}) {
+  /* 17차 B-2: 아기 방의 공룡은 큰 소리 없이 「크앙!」 한마디 */
+  if (isBabyRoom() && c.kind === 'dino') { if (o.voice !== false) await say('__actor__', { text: BABY_DINO_CRY[c.id] ?? '크앙!', pitch: pitchOf(c) }); return }
   crySound(c)
   await wait(Math.min(c.ms, 1200))
   if (o.voice !== false) await cryWord(c, o.voice ?? 'ko')

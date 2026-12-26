@@ -1,7 +1,7 @@
 /* 아이(방)별 설정 한 곳 (형 방 수정의뢰서 2026-12-25 — 「아이별 설정 파일 분리」)
    - 판정 기준·학습 단계처럼 아이마다 달라야 하는 숫자는 여기서만 바꿈
    - 1단계 복사본(따라 쓰기)은 window.ddKidCfg() 로 읽음
-   - 동생 방은 아직 예전 동작 그대로 (strict: false) — 동생 방에 맞춘 초안은 `추가 개발 앱/` 의 적용 가이드에 */
+   - 동생 방은 17차 의뢰서 E-1 값 (만 2세 6개월: 아기 단계 0 · 넉넉한 판정) */
 import { ROOM, type RoomId } from './room'
 
 export type NameTraceCfg = {
@@ -85,8 +85,8 @@ export type ProfileCfg = {
 }
 export type KidConfig = {
   profile: ProfileCfg
-  /** 학습 단계 (8장 커리큘럼: 1~4) */
-  stage: 1 | 2 | 3 | 4
+  /** 학습 단계 (8장 커리큘럼: 1~4 · 17차: 0 = 아기 단계) */
+  stage: 0 | 1 | 2 | 3 | 4
   trace: { name: NameTraceCfg }
   coach: CoachCfg
   diary: DiaryCfg
@@ -111,16 +111,16 @@ export const KID_CONFIG: Record<RoomId, KidConfig> = {
     story: { review: true, tapWords: true },
   },
   dong: {
-    profile: { call: '동생', color: '#F7A541', avatar: 'bunny', dailyLearnMin: 10 },
-    stage: 1,
-    trace: { name: { strict: false, startTol: 16, tol: 12, fill: 0.8, look: 12, failDemo: 3, widen: 1.3, layout: 'old' } },
-    coach: { idleMs: 10000, idleMax: 2, removeAt: 2, glowAt: 2 },
-    diary: { strict: false, maxSec: 10, silenceMs: 2500, doneAfterMs: 2000, cheerMs: 10000, preMs: 300, tailMs: 500, retakes: 1, lowSpaceGB: 1 },
-    dohwaji: { maxItems: 60, mergeInk: false, pauseIdle: false, english: false },
-    learn: { newWordsPerDay: 3 },
-    heart: { openFeel: false, english: false, extras: false },
-    habits: { english: false, count: false, sort: false },
-    story: { review: false, tapWords: false },
+    profile: { call: '동생', color: '#F7A541', avatar: 'bunny', dailyLearnMin: 5 },
+    stage: 0,
+    trace: { name: { strict: false, startTol: 20, tol: 18, fill: 0.7, look: 14, failDemo: 1, widen: 1.5, layout: 'spec' } },
+    coach: { idleMs: 6000, idleMax: 2, removeAt: 1, glowAt: 1 },
+    diary: { strict: true, maxSec: 20, silenceMs: 5000, doneAfterMs: 1500, cheerMs: 8000, preMs: 300, tailMs: 500, retakes: 1, lowSpaceGB: 1 },
+    dohwaji: { maxItems: 15, mergeInk: true, pauseIdle: true, english: false },
+    learn: { newWordsPerDay: 2 },
+    heart: { openFeel: true, english: false, extras: true },
+    habits: { english: false, count: false, sort: true },
+    story: { review: true, tapWords: true },
   },
 }
 

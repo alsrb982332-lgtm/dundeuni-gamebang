@@ -1,4 +1,5 @@
 import { recordingURL, voiceRecording } from './recordings'
+import { babyLine } from './baby/lines'
 import { noteHeard } from './heard'
 import { sha1hex } from './sha1'
 import { AUDIO } from './audioConfig'
@@ -68,6 +69,8 @@ export function registerLines(lines: Record<string, string>, group = '게임방'
   if (lang) for (const k of Object.keys(lines)) LANGS[k] = lang
   GROUPS.set(group, [...new Set([...(GROUPS.get(group) || []), ...Object.keys(lines)])])
 }
+/** 등록된 문장 (17차: 아기 방은 짧은 아기 말이 먼저 — shared/baby/lines.json) */
+const textOf = (key: string) => babyLine(key) ?? LINES[key] ?? key
 export const allLines = () => ({ ...LINES })
 export const langOf = (key: string) => LANGS[key] ?? 'ko-KR'
 /** 문장으로 찾는 녹음 이름표 (이름표 없이 나오는 문장·1단계 게임 문장) */
@@ -126,7 +129,7 @@ function fillVoice(text: string, extra?: Record<string, string>) {
 }
 
 export function line(key: string, extra?: Record<string, string>) {
-  return fill(LINES[key] ?? key, extra)
+  return fill(textOf(key), extra)
 }
 
 /* ---------- 읽어주기(TTS) ---------- */
@@ -430,16 +433,16 @@ export function say(key: string, opts?: { text?: string; vars?: Record<string, s
   if (isStrictAudio()) return sayStrict(key, opts)
   stopVoice()
   if (volume <= 0) return Promise.resolve()
-  const text = fill(opts?.text ?? LINES[key] ?? key, opts?.vars)
+  const text = fill(opts?.text ?? textOf(key), opts?.vars)
   const tone = { pitch: opts?.pitch, rate: opts?.rate }
   const lang = opts?.lang ?? langOf(key)
   /* 9차: 이름표로 녹음한 것 → 문장으로 녹음한 것 → 기계 목소리 (그때 「들은 문장」에 적어 둠) */
-  const custom = opts?.text !== undefined && opts.text !== LINES[key]
+  const custom = opts?.text !== undefined && opts.text !== textOf(key)
   const tk = textKey(text, lang)
   const url = (!custom && voiceRecording(key)) || voiceRecording(tk)
   if (url) return playURL(url, text, tone, lang)
   /* 고급 목소리. 빠르기는 재생 빠르기로 (느리게 = 0.72배 등). 괴물·공룡처럼 높낮이를 정한 말은 캐릭터 목소리 파일 → 없으면 보통 고급 목소리 */
-  const vtext = fillVoice(opts?.text ?? LINES[key] ?? key, opts?.vars)
+  const vtext = fillVoice(opts?.text ?? textOf(key), opts?.vars)
   const t = opts?.pitch !== undefined ? toneOf(opts.pitch) : undefined
   const speed = t ? 1 : Math.max(0.6, Math.min(1.3, (opts?.rate ?? 0.85) / 0.85))
   const ps = piecesOf(vtext, lang, t)
@@ -454,7 +457,7 @@ export function say(key: string, opts?: { text?: string; vars?: Record<string, s
 let prefetching = false
 function notePrefetch(key: string, opts?: { text?: string; vars?: Record<string, string>; pitch?: number; lang?: string }) {
   const lang = opts?.lang ?? langOf(key)
-  const vtext = fillVoice(opts?.text ?? LINES[key] ?? key, opts?.vars)
+  const vtext = fillVoice(opts?.text ?? textOf(key), opts?.vars)
   const t = opts?.pitch !== undefined ? toneOf(opts.pitch) : undefined
   for (const p of piecesOf(vtext, lang, t)) if (p.url && !blobs.has(p.url)) prefetchQ.add(p.url)
 }
@@ -649,12 +652,12 @@ if (typeof window !== 'undefined') {
 }
 function sayStrict(key: string, opts?: { text?: string; vars?: Record<string, string>; pitch?: number; rate?: number; lang?: string }): Promise<void> {
   if (volume <= 0) return Promise.resolve()
-  const text = fill(opts?.text ?? LINES[key] ?? key, opts?.vars)
+  const text = fill(opts?.text ?? textOf(key), opts?.vars)
   const tone = { pitch: opts?.pitch, rate: opts?.rate }
   const lang = opts?.lang ?? langOf(key)
-  const custom = opts?.text !== undefined && opts.text !== LINES[key]
+  const custom = opts?.text !== undefined && opts.text !== textOf(key)
   const tk = textKey(text, lang)
-  const vtext = fillVoice(opts?.text ?? LINES[key] ?? key, opts?.vars)
+  const vtext = fillVoice(opts?.text ?? textOf(key), opts?.vars)
   const t = opts?.pitch !== undefined ? toneOf(opts.pitch) : undefined
   const speed = t ? 1 : Math.max(0.6, Math.min(1.3, (opts?.rate ?? 0.85) / 0.85))
   const sig = lang + '|' + (t ?? '') + '|' + speed.toFixed(2) + '|' + clean(vtext)

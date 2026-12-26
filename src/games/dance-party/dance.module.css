@@ -97,3 +97,6 @@
 
 @media (max-width: 640px) { .modes { grid-template-columns: 1fr 1fr } .songs { grid-template-columns: 1fr } .conductor { flex-direction: column } .inst { width: 88px; height: 88px } }
 @media (prefers-reduced-motion: reduce) { .dancer, .lights i, .bowRow > * { animation: none !important } }
+
+/* 17차: 아기 방 */
+.bOk { width: 84px; height: 84px }

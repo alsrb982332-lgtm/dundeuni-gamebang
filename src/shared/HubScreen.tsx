@@ -8,6 +8,7 @@ import { useSettings } from './settings'
 import { guestsOf } from '../games/registry'
 import { isBabyRoom } from './room'
 import { TitleFriend } from './actor/Live'
+import { BabyMenu } from './baby/BabyMenu'
 import css from './hub.module.css'
 
 /* 18차: 묶음 카드 공통 화면 (11번 의뢰서 B-1 HubScreen)
@@ -26,8 +27,11 @@ export function HubScreen({ hostId, title, intro, openGuest }: { hostId: string;
     await goThenSay(() => { if (alive()) openGuest?.(id) }, 'game_' + id)
     setBusy('')
   }
+  /* 17차: 아기 방은 공통 큰 카드 화면 (한 번에 4장까지) */
+  if (isBabyRoom()) return <BabyMenu title={title} intro={intro} scene={hostId === 'heart-hub' ? 'room' : 'field'} who={hostId === 'heart-hub' ? 'maeumi' : undefined}
+    items={list.map((g) => ({ id: g.id, name: g.name, art: <GameArt id={g.art || g.id} /> }))} onOpen={(id) => void open(id)} />
   return (
-    <div className={css.hub + (isBabyRoom() ? ' ' + css.baby : '')}>
+    <div className={css.hub}>
       <h1 className={css.title}>{hostId === 'heart-hub' && <TitleFriend who="maeumi" />}{title}</h1>
       <main className={css.grid} style={{ ['--rows' as string]: Math.max(1, Math.ceil(list.length / 2)), ['--lcols' as string]: Math.max(1, Math.min(3, list.length)), ['--lrows' as string]: Math.max(1, Math.ceil(list.length / 3)) }}>
         {list.map((g) => (

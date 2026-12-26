@@ -1,0 +1,41 @@
+/* 17차 D-6 아기 퍼즐 — 그림판 위, 조각 아래 (집 버튼 밑·완성 그림 위로 겹치지 않게 칸을 나눔) */
+.art { position: absolute; inset: 0; display: block; overflow: hidden }
+.big { position: absolute; left: 50%; bottom: 5%; height: 86%; max-width: 88%; object-fit: contain; object-position: bottom; transform: translateX(-50%) }
+.deco { position: absolute; right: 3%; top: 5%; width: 17%; opacity: .95 }
+.photo { width: 100%; height: 100%; object-fit: cover }
+.thumb { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 26px; overflow: hidden }
+.thumb .big { height: 86% !important; width: auto !important }
+.thumb .deco { width: 17% !important; height: auto !important }
+.thumb .photo { object-fit: cover !important }
+.tabs { display: flex; gap: 12px }
+.tab { width: 100px; height: 100px; border: 0; border-radius: 50%; background: linear-gradient(#fff, #ffeccd); box-shadow: 0 8px 0 #e0b987, 0 14px 18px rgba(90, 60, 20, .25); display: flex; align-items: center; justify-content: center }
+.tab img { width: 60px; height: 60px }
+.play { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 26px; padding: calc(160px + env(safe-area-inset-top, 0px)) 24px 36px; box-sizing: border-box; overflow: hidden }
+.play > * { position: relative; z-index: 1 }
+.play > :first-child { position: absolute; z-index: 0 }
+.play > :global(.dd-listen) { position: fixed; z-index: 40 }
+.boardBox { flex: 1 1 58%; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center }
+.board { position: relative; aspect-ratio: 4 / 3; width: min(100%, calc((100vh - 560px) * 4 / 3)); border-radius: 30px; overflow: hidden; background: #fff; box-shadow: 0 0 0 10px #fff, 0 16px 0 6px #e6b878, 0 28px 30px rgba(110, 70, 20, .25) }
+.shadow { position: absolute; inset: 0; filter: grayscale(1) brightness(.62) contrast(1.2); opacity: .55 }
+.slot { position: absolute; padding: 0; border: 0; background: none; box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .95) }
+.full { box-shadow: none; animation: snap .35s ease }
+@keyframes snap { from { transform: scale(1.12) } }
+.glow { box-shadow: inset 0 0 0 14px #ffd23f; animation: glow .6s ease 3 }
+@keyframes glow { 50% { box-shadow: inset 0 0 0 24px #ffe58a } }
+.board[data-done] { animation: cheer .6s ease 2 }
+@keyframes cheer { 40% { transform: translateY(-20px) scale(1.02) } }
+.bit { position: absolute; inset: 0; overflow: hidden; display: block }
+.whole { position: absolute; display: block }
+.tray { flex: 1 1 42%; min-height: 240px; width: 100%; max-width: 860px; display: flex; gap: 24px; align-items: center; justify-content: center }
+.piece { flex: 1 1 0; max-width: 330px; height: 100%; max-height: 340px; padding: 14px !important; container-type: size; display: flex; align-items: center; justify-content: center }
+.pieceBox { position: relative; display: block; flex: none; width: 90%; width: min(100cqw, calc(100cqh * var(--ar))); border-radius: 16px; overflow: hidden }
+.sel { box-shadow: 0 14px 0 #7fbf6c, 0 0 0 10px #ffd23f !important; transform: translateY(-14px) }
+.no .pieceBox { animation: no .45s ease }
+@keyframes no { 25% { transform: translateX(-12px) } 75% { transform: translateX(12px) } }
+.finger { position: absolute; right: 6%; bottom: 4%; width: 100px; height: 100px; pointer-events: none; z-index: 3 }
+@media (orientation: landscape) {
+  .play { flex-direction: row; padding: calc(124px + env(safe-area-inset-top, 0px)) 24px 30px }
+  .board { width: min(100%, calc((100vh - 190px) * 4 / 3)) }
+  .tray { align-self: stretch; flex-wrap: wrap; align-content: center; padding-top: 36px }
+  .piece { flex: 0 1 calc(50% - 14px); height: 46%; max-width: 300px }
+}

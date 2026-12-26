@@ -18,4 +18,4 @@ export { sentName }
 
 /** 누구 소리일까의 괴물 네 가지(머리로 나눔) → 새 모습 (형 방) */
 const HEADS: Record<string, Recipe> = Object.fromEntries((['dk', 'cy', 'dn', 'li'] as const).map((head, i) => [head, { ...fromOld({ head, body: String(i + 1), leg: 'hu', arm: 'hu', wing: 'bug', horn: { dk: 'dk', cy: 'ant', dn: 'rb', li: 'deer' }[head] }, ['#FFC4AE', '#F9CFE0', '#BFE6A6', '#FFE3A3'][i]), back: null }]))
-export const headRecipe = (head: string): Recipe | undefined => (ROOM === 'hyeong' ? HEADS[head] : undefined)
+export const headRecipe = (head: string): Recipe | undefined => (ROOM ? HEADS[head] : undefined)

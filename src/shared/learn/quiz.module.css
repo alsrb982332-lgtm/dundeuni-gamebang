@@ -90,3 +90,29 @@
 }
 .hy > :global(.dd-listen) { position: fixed; z-index: 40 }
 .hy .stars { left: 220px }
+
+/* ---------- 17차: 아기 방 (html[data-age=baby]) — 답 카드 280×240 이상, 사이 28px ---------- */
+.finger { position: absolute; right: 6%; bottom: 2%; width: 96px !important; height: 96px !important; pointer-events: none; animation: tapHint .9s ease 3; z-index: 2 }
+@keyframes tapHint { 50% { transform: translate(-14px, -22px) scale(.92) } }
+.bfin > * { position: relative; z-index: 1 }
+.bfin > :first-child { position: absolute; z-index: 0 }
+.finBtn { width: 180px; height: 160px; border: 0; border-radius: 40px; background: linear-gradient(#fffefb, #fff1d8); box-shadow: 0 14px 0 #e6b878, 0 22px 24px rgba(110, 70, 20, .2), inset 0 6px 0 #fff; display: flex; align-items: center; justify-content: center }
+.finBtn img { width: 92px; height: 92px }
+.bfin .finRow { gap: 40px; margin-top: 20px }
+.bfin .finPic { width: min(60vw, 40vh, 420px); aspect-ratio: 421 / 641; height: auto }
+:global(html[data-age=baby]) .hy .choices { width: min(100%, 860px); gap: 28px }
+:global(html[data-age=baby]) .hy .opt { min-height: 320px }
+:global(html[data-age=baby]) .hy .pic { font-size: 190px }
+:global(html[data-age=baby]) .hy .pic :global(img), :global(html[data-age=baby]) .hy .pic :global(img.dd-pic) { width: 200px; height: 200px; max-width: 100%; max-height: 230px; object-fit: contain }
+:global(html[data-age=baby]) .hy .lab { font-size: 30px }
+:global(html[data-age=baby]) .hy .glow { animation: ddHop .5s ease 3 }
+:global(html[data-age=baby]) .hy .right { transform: none }
+@media (orientation: landscape) {
+  :global(html[data-age=baby]) .hy .choices { flex: 1 1 60%; gap: 28px }
+  :global(html[data-age=baby]) .hy .opt { min-height: 330px }
+  :global(html[data-age=baby]) .hy .stage { flex: 1 1 34% }
+}
+.hero { width: min(80vw, calc(40vh * var(--ar))) }
+.pale { position: absolute !important; inset: 0; z-index: 0 !important; background: #f4f1ea; opacity: 0; transition: opacity .8s; pointer-events: none }
+.pale[data-on] { opacity: .5 }
+@media (orientation: landscape) { .hero { width: min(38vw, calc(52vh * var(--ar))) } }

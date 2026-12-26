@@ -1,6 +1,8 @@
 import { createStore, todayKey } from '../../shared/storage'
 import { monsterStore, sharedMonsters } from '../monster-maker/progress'
 import { monsterInfo, parseId, pushMonster } from '../monster-maker/logic'
+import { isBabyRoom, ROOM } from '../../shared/room'
+import { BABY_SLOTS, babyOwned } from './baby'
 import { nowLimit } from './offline'
 import { autoName, FIRST, fromOld, isRecipeId, ownedOf, parseRecipe, PARTS, recipeId, SLOTS, starterOf, type Owned, type Recipe, type Slot } from './recipe'
 
@@ -25,7 +27,7 @@ export const ALBUM_MAX = 60
 
 /** 가진 부품. 인터넷이 없으면 그중 받아 둔 그림이 있는 것만 (받아 둔 것과 겹치는 게 모자라면 받아 둔 것 그대로) */
 export function owned(s = labStore.get()): Owned {
-  const o = ownedOf(s.got, s.all), lim = nowLimit()
+  const o = isBabyRoom() ? babyOwned(s.got, s.all) : ownedOf(s.got, s.all), lim = nowLimit()
   if (!lim) return o
   return Object.fromEntries(SLOTS.map((k) => { const x = o[k].filter((id) => lim[k].includes(id)); return [k, x.length >= (k === 'color' ? 1 : 2) ? x : lim[k]] })) as Owned
 }
@@ -33,9 +35,9 @@ export function gain(slot: Slot, id: string) {
   labStore.set((s) => ({ ...s, got: { ...s.got, [slot]: [...new Set([...(s.got[slot] ?? []), id])] } }))
 }
 /** 선물 상자: 아직 없는 부품 하나 (부위가 골고루) */
-export function pickGift(o: Owned = ownedOf(labStore.get().got, labStore.get().all), rnd: () => number = Math.random): { slot: Slot; id: string } | null {
+export function pickGift(o: Owned = isBabyRoom() ? babyOwned(labStore.get().got, labStore.get().all) : ownedOf(labStore.get().got, labStore.get().all), rnd: () => number = Math.random): { slot: Slot; id: string } | null {
   const lim = nowLimit()
-  const left = SLOTS.filter((s) => s !== 'color').map((s) => ({ s, ids: PARTS[s].map((p) => p.id).filter((id) => !o[s].includes(id) && (!lim || lim[s].includes(id))) })).filter((x) => x.ids.length)
+  const left = (isBabyRoom() ? BABY_SLOTS : SLOTS).filter((s) => s !== 'color').map((s) => ({ s, ids: PARTS[s].map((p) => p.id).filter((id) => !o[s].includes(id) && (!lim || lim[s].includes(id))) })).filter((x) => x.ids.length)
   if (!left.length) return null
   const most = Math.min(...left.map((x) => o[x.s].length - starterOf(x.s).length))
   const pool = left.filter((x) => o[x.s].length - starterOf(x.s).length === most)
@@ -64,7 +66,7 @@ export function moveOldDex() {
   const k = monsterStore.get().kids
   const out: Mon[] = []
   const seen = new Set<string>()
-  for (const dex of [k.hyeong?.dex, k.both?.dex]) for (const [id, e] of Object.entries(dex ?? {})) {
+  for (const dex of ROOM === 'dong' ? [k.dong?.dex, k.both?.dex] : [k.hyeong?.dex, k.both?.dex]) for (const [id, e] of Object.entries(dex ?? {})) {
     const p = parseId(id)
     if (!p || seen.has(id)) continue
     seen.add(id)

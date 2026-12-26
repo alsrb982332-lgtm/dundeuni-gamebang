@@ -9,6 +9,8 @@ import { Actor, type ActorHandle } from '../shared/actor/Actor'
 import { TitleFriend } from '../shared/actor/Live'
 import { aspectOf } from '../shared/actor/moves'
 import { dinoImg, dinoName, FIRST_PICKS, myDinoStore, nextStage, stageOf, STAGES, stepFrac } from '../shared/myDino'
+import { isBabyRoom } from '../shared/room'
+import { Pic } from '../shared/art/Pic'
 import css from './mydino.module.css'
 
 /* 13차 H: 내 공룡 키우기 화면 (형 방 메인 위 「내 공룡」 버튼)
@@ -59,6 +61,7 @@ function Steps({ frac }: { frac: number }) {
 }
 
 export function MyDino() {
+  const baby = isBabyRoom() /* 17차 D-8: 아기 방은 알 2개 가운데 고르기 */
   const go = useGo()
   const s = myDinoStore.use()
   const st = stageOf(s.xp)
@@ -107,18 +110,18 @@ export function MyDino() {
     <div className={css.wrap}>
       <header className="top">
         <div className="left">
-          <Tap className="icon" aria-label="게임방으로" onTap={() => { stopVoice(); go('/main') }}>◀</Tap>
+          <Tap className={baby ? 'dd-back dd-first' : 'icon'} aria-label="게임방으로" onTap={() => { stopVoice(); go('/main') }}>{baby ? <Pic e="⬅️" className="dd-back-pic" /> : '◀'}</Tap>
           <div className="ztitle">🦕 내 공룡</div>
         </div>
       </header>
       {s.no == null ? (
         <main className={css.pick}>
-          <p className={css.ask}><TitleFriend size={2} />어떤 공룡을 키울까?</p>
+          <p className={css.ask}><TitleFriend size={2} />{baby ? '어떤 알이 좋아?' : '어떤 공룡을 키울까?'}</p>
           <div className={css.pickRow}>
-            {FIRST_PICKS.map((no) => (
-              <Tap key={no} className={css.pickCard} aria-label={dinoName(no)} onTap={() => choose(no)}>
-                <img src={dinoImg(no)} alt="" draggable={false} />
-                <span>{dinoName(no)}</span>
+            {(baby ? FIRST_PICKS.slice(0, 2) : FIRST_PICKS).map((no, i) => (
+              <Tap key={no} className={css.pickCard + (baby ? ' ' + css.eggCard : '')} aria-label={dinoName(no)} onTap={() => choose(no)}>
+                <img src={baby ? eggURL(i ? 'blue' : 'yellow') : dinoImg(no)} alt="" draggable={false} />
+                {!baby && <span>{dinoName(no)}</span>}
               </Tap>
             ))}
           </div>
@@ -140,7 +143,7 @@ export function MyDino() {
           </div>}
           <div className={css.card}>
             <b>{st.id === 'egg' ? `${dinoName(s.no)} 알` : `${st.name} ${dinoName(s.no)}`}</b>
-            {nextStage(s.xp) ? <><Steps frac={stepFrac(s.xp)} /><span className={css.hint}>오늘의 학습 · 공룡 놀이를 하면 발자국이 차요</span></> : <span className={css.hint}>다 자랐어요! 언제나 같이 놀아요</span>}
+            {nextStage(s.xp) ? <><Steps frac={stepFrac(s.xp)} />{!baby && <span className={css.hint}>오늘의 학습 · 공룡 놀이를 하면 발자국이 차요</span>}</> : <span className={css.hint}>다 자랐어요! 언제나 같이 놀아요</span>}
           </div>
         </main>
       )}

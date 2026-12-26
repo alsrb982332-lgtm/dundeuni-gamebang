@@ -1,6 +1,7 @@
 import { cheerOnce, jingle, playMelody, sfx } from './sfx'
 import { isStrictAudio } from './audioBus'
 import { burst, type FxType } from './effects'
+import { isBabyRoom } from './room'
 import { voiceFx } from './voiceFx'
 
 /* 축하 연출 (게임방 공통)
@@ -23,7 +24,7 @@ export function celebrate(a: Legacy | FxType = {}, o: Opts = {}) {
   /* 14차 A-3 (형 방): 박수 여러 번 + 가락 + 환호 목소리 + 칭찬이 한꺼번에 터지던 것 → 미리 섞은 축하 소리 한 덩어리 + 색종이만
      (칭찬 말은 게임이 한마디만). 큰 축하 색종이 16개 · 작은 축하 별 6개 */
   if (isStrictAudio()) {
-    if (opt.sound && !cheerOnce(big)) sfx.fanfare()
+    if (opt.sound && !cheerOnce(big)) { if (isBabyRoom()) sfx.sparkle(); else sfx.fanfare() }
     burst(type, { origin: opt.origin, big, count: big ? 16 : 6 })
     if (big && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('dd:praise', { detail: { big } }))
     return

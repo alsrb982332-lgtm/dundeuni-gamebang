@@ -7,6 +7,8 @@ import { sfx } from '../../shared/sfx'
 import { stopVoice } from '../../shared/useVoice'
 import { MonsterView, type MonsterHandle } from './MonsterView'
 import { introPieces, type Recipe } from './recipe'
+import { isBabyRoom } from '../../shared/room'
+import { babyIntro } from './baby'
 import css from './lab.module.css'
 
 /** 합체 → 완성한 괴물과 노는 화면. 누르면 반응은 두 번까지(15차 규칙), 합체 중에 누르면 건너뜀 */
@@ -14,7 +16,7 @@ export function Show({ recipe, name, born, onIntro, children, back }: { recipe: 
   const alive = useAlive()
   const complete = useComplete()
   const m = useRef<MonsterHandle>(null)
-  const pieces = useRef(introPieces(recipe))
+  const pieces = useRef(isBabyRoom() ? babyIntro(recipe) : introPieces(recipe))
   const [ready, setReady] = useState(!born)
   useEffect(() => { const h = document.documentElement; h.dataset.comp = 'high'; return () => { delete h.dataset.comp } }, [])
   const intro = async () => { void m.current?.hello(); await m.current?.say(pieces.current) }

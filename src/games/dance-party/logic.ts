@@ -53,9 +53,10 @@ export const MOVES: Record<MoveId, { pic: string; name: string }> = {
   duck: { pic: '🦆', name: '꽥꽥 오리' },
 }
 /** 아기 댄스파티: 손 흔들기 · 박수 · 빙글 세 가지만 (점프 없음) */
-export const BABY_MOVES: MoveId[] = ['wave', 'clap', 'spin']
+/** 17차 D-4: 아기 방 동작 3가지 = 박수 · 폴짝 · 빙글 */
+export const BABY_MOVES: MoveId[] = ['clap', 'jump', 'spin']
 export const babyMove = (m: MoveId): MoveId =>
-  m === 'spin' || m === 'circle' ? 'spin' : m === 'clap' || m === 'wiggle' || m === 'jump' || m === 'pat' || m === 'march' ? 'clap' : 'wave'
+  m === 'spin' || m === 'circle' ? 'spin' : m === 'jump' || m === 'march' || m === 'puppy' || m === 'duck' || m === 'cow' || m === 'star' || m === 'handsup' ? 'jump' : 'clap'
 
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
 export function midiOf(p: string): number | null {

@@ -20,6 +20,7 @@ import { TitleFriend } from '../../shared/actor/Live'
 import type { Who } from '../../shared/actor/moves'
 import { useClay } from '../../shared/art/clay'
 import VOICE from './data/voice.json'
+import { BabySounds } from './BabySounds'
 import css from './sound.module.css'
 
 /* 👂 누구 소리일까? (상상 놀이 안) — 16차 (2026-12-08) 새로 만듦
@@ -32,7 +33,8 @@ registerLines(VOICE, '누구 소리일까?')
 const NAMES: Record<Mode, string> = { animal: '동물 소리 맞히기', dino: '공룡·괴물 소리', memory: '소리 기억 놀이', choir: '동물 합창단' }
 type Screen = { s: 'menu' } | { s: 'play'; mode: Mode; n: number } | { s: 'done'; mode: Mode; met: Critter[] }
 
-export default function SoundQuiz({ openGuest }: GameProps) {
+export default function SoundQuiz(p: GameProps) { return isBabyRoom() ? <BabySounds {...p} /> : <Quizzes {...p} /> }
+function Quizzes({ openGuest }: GameProps) {
   const [screen, setScreen] = useState<Screen>({ s: 'menu' })
   const go = (n: Screen) => { stopVoice(); setScreen(n) }
   const done = (mode: Mode) => (met: Critter[]) => go({ s: 'done', mode, met })

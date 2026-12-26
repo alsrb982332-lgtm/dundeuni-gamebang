@@ -14,6 +14,8 @@ import { filesOfColor, mixOf, nameSay, PAINTS, partOf, randomRecipe, SLOTS, SLOT
 import { allFit, answers, fits, orderText, slotsOf, solve, type Order } from './orders'
 import { gain, labStore, owned } from './store'
 import { nowLimit } from './offline'
+import { isBabyRoom } from '../../shared/room'
+import { BABY_SLOTS, babySlot } from './baby'
 import css from './lab.module.css'
 
 /* C: 만드는 화면 — 처음부터 다 된 괴물이 서 있고, 몸을 직접 누르거나 아래 그림 버튼으로 부위를 골라 바꿈
@@ -33,6 +35,7 @@ export function Maker({ start, order, ask, onDone, children }: Props) {
   const alive = useAlive()
   labStore.use()
   const own = owned()
+  const baby = isBabyRoom(), SL = baby ? BABY_SLOTS : SLOTS, PER = baby ? 3 : 4 /* 17차 D-5 */
   const [r, setR] = useState(start)
   const [slot, setSlot] = useState<Slot>(order ? 'mouth' : 'body')
   const [page, setPage] = useState(0)
@@ -114,7 +117,7 @@ export function Maker({ start, order, ask, onDone, children }: Props) {
   const choose = (s: Slot) => {
     if (busy) return
     touch(); sfx.click()
-    if (s !== slot) { setFew(null); setPage(Math.floor(Math.max(0, own[s].indexOf(r[s] ?? '')) / 4)) }
+    if (s !== slot) { setFew(null); setPage(Math.floor(Math.max(0, own[s].indexOf(r[s] ?? '')) / PER)) }
     setSlot(s); setMix(null)
   }
   const mixIn = (p: string) => {
@@ -149,8 +152,8 @@ export function Maker({ start, order, ask, onDone, children }: Props) {
     setBusy(true); stopVoice(); onDone(r, miss.current)
   }
 
-  const cards = few && !mix ? few : [...own[slot], ...(slot === 'color' && !nowLimit() && own.color.length < 8 ? [MIX] : [])]
-  const pages = Math.ceil(cards.length / 4), pg = Math.min(page, pages - 1)
+  const cards = few && !mix ? few : [...own[slot], ...(slot === 'color' && !baby && !nowLimit() && own.color.length < 8 ? [MIX] : [])]
+  const pages = Math.ceil(cards.length / PER), pg = Math.min(page, pages - 1)
   return (
     <div className={css.make}>
       <SceneBg scene="field" />
@@ -158,11 +161,11 @@ export function Maker({ start, order, ask, onDone, children }: Props) {
       {order && <div className={css.wish} aria-label="주문">{lit.map((on, i) => <span key={i} className={css.wishDot + (on ? ' ' + css.wishOn : '')}><Pic e="⭐" /></span>)}</div>}
       <ListenButton wiggle={wig} onTap={() => { touch(); void ask() }} />
       <div className={css.stage}>
-        <MonsterView ref={view} recipe={r} onSlot={choose} className={css.mon} label="만드는 괴물" />
+        <MonsterView ref={view} recipe={r} onSlot={(s) => choose(baby ? babySlot(s) : s)} className={css.mon} label="만드는 괴물" />
       </div>
       <div className={css.panel}>
         <div className={css.slots}>
-          {SLOTS.map((s) => (
+          {SL.map((s) => (
             <Tap key={s} className={css.slot + (s === slot ? ' ' + css.slotOn : '') + (bump === s ? ' ' + css.bump : '')} aria-label={SLOT_NAME[s]} onTap={() => choose(s)}>
               {s === 'color' ? <Pic e="🎨" className={css.slotPic} /> : <PartPic slot={s} id={r[s] ?? partOf(s, own[s][0])!.id} color={r.color} className={css.slotPic} px={150} />}
             </Tap>
@@ -178,7 +181,7 @@ export function Maker({ start, order, ask, onDone, children }: Props) {
           <div className={css.cardRow}>
             <Tap className={css.arrow} aria-label="앞 부품" disabled={pg <= 0} onTap={() => { touch(); sfx.click(); setPage(pg - 1) }}><Pic e="⬅️" /></Tap>
             <div className={css.cards + (few && !mix ? ' ' + css.cardsFew : '')}>
-              {cards.slice(pg * 4, pg * 4 + 4).map((id) => id === MIX
+              {cards.slice(pg * PER, pg * PER + PER).map((id) => id === MIX
                 ? <Tap key={id} className={css.card + ' ' + css.mixCard} aria-label="물감 섞기" onTap={() => { if (busy) return; touch(); sfx.pop(); setMix([]); void say('ml_mix') }}><Pic e="🔴" /><Pic e="🟡" /></Tap>
                 : <Tap key={slot + id} className={css.card + (r[slot] === id ? ' ' + css.cardOn : '')} aria-label={partOf(slot, id)!.ko} onTap={() => { if (busy) return; touch(); put(slot, id) }}>
                     <PartPic slot={slot} id={id} color={slot === 'color' ? id : r.color} className={css.cardPic} />
@@ -189,7 +192,7 @@ export function Maker({ start, order, ask, onDone, children }: Props) {
         )}
         <div className={css.acts}>
           <Tap className={css.dice} aria-label="뒤죽박죽" disabled={busy} onTap={shuffle}><Pic e="🎲" /></Tap>
-          <Tap className={'big-btn ' + css.merge + (ok ? '' : ' ' + css.mergeOff)} disabled={busy} onTap={merge}><Pic e="✨" className={css.mergePic} />합체!</Tap>
+          <Tap className={'big-btn ' + css.merge + (ok ? '' : ' ' + css.mergeOff)} disabled={busy} aria-label="합체" onTap={merge}><Pic e="✨" className={css.mergePic} />{!baby && '합체!'}</Tap>
         </div>
       </div>
     </div>

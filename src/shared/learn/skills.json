@@ -7,6 +7,16 @@
     "think": "생각"
   },
   "skills": [
+    { "id": "ko.baby.word", "area": "ko", "stage": 0, "name": "낱말 듣고 그림 찾기" },
+    { "id": "ko.baby.two", "area": "ko", "stage": 0, "name": "두 낱말 붙이기" },
+    { "id": "ko.baby.todo", "area": "ko", "stage": 0, "name": "심부름 듣고 하기" },
+    { "id": "num.baby.count3", "area": "num", "stage": 0, "name": "하나, 둘, 셋 같이 세기" },
+    { "id": "num.baby.many", "area": "num", "stage": 0, "name": "많다·적다" },
+    { "id": "think.baby.same", "area": "think", "stage": 0, "name": "똑같은 것 짝짓기" },
+    { "id": "think.baby.color", "area": "think", "stage": 0, "name": "색깔 나누기" },
+    { "id": "think.baby.shape", "area": "think", "stage": 0, "name": "모양 넣기" },
+    { "id": "think.baby.size", "area": "think", "stage": 0, "name": "크다·작다" },
+
     { "id": "ko.word.picture", "area": "ko", "stage": 1, "name": "그림과 낱말 짝짓기" },
     { "id": "ko.onomat", "area": "ko", "stage": 1, "name": "소리·모양 흉내말" },
     { "id": "ko.write.name", "area": "ko", "stage": 1, "name": "내 이름 쓰기" },

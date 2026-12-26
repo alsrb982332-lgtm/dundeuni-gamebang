@@ -26,6 +26,7 @@ import { installNoZoom } from './kids-mode/noZoom'
 import { installAutoFullscreen } from './kids-mode/device'
 import { loadPremade, registerLines } from './shared/useVoice'
 import { installTapGuard } from './shared/audioBus'
+import { installPoke } from './shared/baby/poke'
 import { installAnimGovernor } from './shared/animGovernor'
 import './shared/kidConfig' /* window.ddKidCfg — 아이(방)별 판정 기준 */
 import './shared/actor/bridge' /* 15차: 캐릭터(배우) — 공룡나라 복사본이 부르는 window.ddActor */
@@ -81,6 +82,7 @@ if (has('clay')) void Promise.race([loadPics(), new Promise((r) => setTimeout(r,
 else boot()
 startFpsMeter() /* ?fps=1 일 때만 화면 구석에 fps 표시 (점검용) */
 startPerfLog() /* 19차: ?perf=1 일 때만 50ms 넘는 긴 작업 기록 (점검용) */
+if (ROOM === 'dong') installPoke() /* 17차: 빈 곳을 눌러도 작은 반응 */
 if (has('calm')) installAnimGovernor() /* 14차 A-3: 무한 반복 움직임 한 화면 3개까지 · 말하는 동안 배경 멈춤 */
 
 /* 13차 D: 따라 쓰기 복사본 심화편 영어 낱말 = 스펠링 가게 낱말 (배운 글자로 된 것 known) */

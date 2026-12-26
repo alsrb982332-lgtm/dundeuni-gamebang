@@ -30,6 +30,15 @@ export function makeQuiz(mode: Mode, rnd: () => number = Math.random, n = QUIZ_L
   return answers.map((answer) => ({ answer, options: shuffle([answer, ...shuffle(pool.filter((c) => c.id !== answer.id), rnd).slice(0, opts - 1)], rnd) }))
 }
 
+/* 17차 D-4 (아기 방): 소리가 아주 다른 무리끼리만 짝 (소↔병아리는 되고 벌↔생쥐는 안 됨) */
+const FAMILY: string[][] = [['cow', 'elephant', 'lion', 'horse'], ['chicken', 'duck', 'bird'], ['dog', 'cat', 'pig', 'frog', 'monkey']]
+export const CHOIR_PER = 6
+export const familyOf = (id: string) => FAMILY.findIndex((f) => f.includes(id))
+export function babyQuiz(rnd: () => number = Math.random, n = 3): Q[] {
+  const pool = ANIMALS.filter((c) => familyOf(c.id) >= 0)
+  return shuffle(pool, rnd).slice(0, n).map((answer) => ({ answer, options: shuffle([answer, shuffle(pool.filter((c) => familyOf(c.id) !== familyOf(answer.id)), rnd)[0]], rnd) }))
+}
+
 export type M = { seq: Critter[]; options: Critter[] }
 /** 기억 놀이 한 판: 순서(len개, 겹치지 않게) + 누를 친구(순서 친구 + 1마리) */
 export function makeMemory(len: number, rnd: () => number = Math.random): M {
