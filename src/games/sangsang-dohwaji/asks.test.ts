@@ -3,7 +3,7 @@ import { askLines, ASKS, askParts, begin, betweenOk, canAsk, goodParts, judge, n
 import { newScene, PROJECTS, stickerById, STICKERS, type Placed, type Scene } from './logic'
 import { STICKER_PIC } from './stickerPic'
 import { canBe, canPlace, tellLevel, tellLines, whereOf, wherePiece, whoPiece } from './tell'
-import { addLine } from './baby'
+import { addLine, BABY_WORLDS, todayFirst } from './baby'
 import { facingOf } from '../../shared/art/facing'
 import { areaOf } from '../../shared/learn/engine'
 
@@ -132,4 +132,12 @@ it('스티커 그림 이름표는 모두 있는 스티커', () => { for (const i
 it('아기 도화지: 말이 길어짐', () => {
   expect([1, 2, 3, 5].map((n) => addLine('dog', n, false))).toEqual(['강아지!', '강아지 둘!', '강아지가 많다!', '강아지가 많다!'])
   expect([addLine('bird', 1, false), addLine('boat', 1, true)]).toEqual(['새가 하늘에!', '배가 물에!'])
+})
+
+it('6-3 오늘의 낱말 2개가 아기 도화지 첫 쪽에', () => {
+  const [field, sea] = BABY_WORLDS
+  expect(todayFirst(field, ['버스', '사자']).slice(0, 6)).toEqual(expect.arrayContaining(['bus', 'lion']))
+  expect(todayFirst(field, ['물고기'])).not.toContain('fish')
+  expect(todayFirst(sea, ['물고기'])[0]).toBe('fish')
+  expect(todayFirst(field, [])).toEqual(field.pages.flat())
 })

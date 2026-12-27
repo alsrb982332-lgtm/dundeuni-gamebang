@@ -21,8 +21,9 @@ import { bring, canvasMonsters, labStore, moveOldDex } from '../monster-lab/stor
 import { FIRST, isRecipeId, parseRecipe, recipeId } from '../monster-lab/recipe'
 import { MonsterView, sayMonster } from '../monster-lab/MonsterView'
 import { recordAnswer } from '../../shared/learn/engine'
-import { addLine, BABY_ART, BABY_WORLDS, babySpot, bigLine, canAdd, smallLine, whereLine, type BabyWorld } from './baby'
+import { addLine, BABY_ART, BABY_WORLDS, babySpot, bigLine, canAdd, smallLine, todayFirst, whereLine, type BabyWorld } from './baby'
 import { SceneView } from './Canvas'
+import { todayTwo } from '../baby-play/todayTwo'
 import { newScene, nextU, W, type Placed, type Scene } from './logic'
 import { finishedDrawing, galleryOf, savePicture, type Picture } from './progress'
 import css from './baby-draw.module.css'
@@ -86,12 +87,13 @@ function Draw({ w, start, ctx, onDone, hi }: { w: BabyWorld; start: Scene; hi?: 
   const sent = sharedMonsters.use().list, album = labStore.use().album
   const off = useSettings().gamesOff.includes('monster-maker')
   const mons = useMemo(() => { const l = off ? [] : canvasMonsters(6, album, sent).map((m) => m.id); return l.length || off ? l : [recipeId(FIRST)] }, [sent, album, off])
+  const today = useMemo(todayTwo, [])
   const pages = useMemo(() => {
-    const all: { id: string; m?: string }[] = w.pages.flat().map((id) => ({ id }))
+    const all: { id: string; m?: string }[] = todayFirst(w, today).map((id) => ({ id }))
     if (mons.length) all.splice(5, 0, { id: 'monster', m: mons[0] })
     all.push(...mons.slice(1).map((m) => ({ id: 'monster', m })))
     return Array.from({ length: Math.ceil(all.length / 6) }, (_, i) => all.slice(i * 6, i * 6 + 6))
-  }, [w, mons])
+  }, [w, mons, today])
   const full = !canAdd(scene)
   const seekT = useRef(0)
   useEffect(() => () => clearTimeout(seekT.current), [])
@@ -113,7 +115,8 @@ function Draw({ w, start, ctx, onDone, hi }: { w: BabyWorld; start: Scene; hi?: 
     } else if (!asked.current && next.stickers.length === 2 && canAdd(next)) {
       asked.current = true
       const l = pages[page].filter((x) => !x.m && !next.stickers.some((s) => s.id === x.id))
-      const c = l[Math.floor(Math.random() * l.length)]
+      /* 오늘의 낱말이 있으면 그것부터 물음 */
+      const c = l.find((x) => today.includes(BABY_ART[x.id].w)) ?? l[Math.floor(Math.random() * l.length)]
       if (c) { clearTimeout(seekT.current); seekT.current = window.setTimeout(() => { setSeek({ id: c.id, miss: false }); void sayText(whereLine(BABY_ART[c.id].w)) }, 1700) }
     }
     if (!canAdd(next)) setTimeout(() => void say('bd_full'), 1400)

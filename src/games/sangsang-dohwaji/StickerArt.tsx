@@ -627,11 +627,14 @@ export function StickerArt({ id, ctx, names }: { id: string; ctx: ArtCtx; names?
 
 /** 21차 4-6: 그림 파일 스티커 (같은 상자 200, 발 밑 맞춤, 오른쪽을 봄). 밤이면 건물·놀이기구에 불빛, 가을 나무는 단풍 */
 const GLOW = ['house', 'apartment', 'school', 'hospital', 'mart', 'castle', 'carousel', 'ferris']
+/** 그림 파일이 옛 그림과 크기가 많이 다른 것만 맞춤 (예전 그림을 열어도 그대로 보이게 — 발 밑은 그대로) */
+const FIT: Record<string, number> = { rainbow: 1.75, train: 1.4, baby: 0.7 }
 function PicSticker({ id, ctx, pic }: { id: string; ctx: ArtCtx; pic: { url: string; flip: boolean } }) {
+  const z = 200 * (FIT[id] ?? 1)
   return (
     <g>
       {ctx.night && GLOW.includes(id) && <g opacity=".3"><circle cx="100" cy="110" r="112" fill="#FFE27A" opacity=".45" /><circle cx="100" cy="110" r="86" fill="#FFE27A" opacity=".6" /></g>}
-      <image href={pic.url} x="0" y="8" width="200" height="200" preserveAspectRatio="xMidYMax meet" transform={pic.flip ? 'matrix(-1 0 0 1 200 0)' : undefined}
+      <image href={pic.url} x={100 - z / 2} y={208 - z} width={z} height={z} preserveAspectRatio="xMidYMax meet" transform={pic.flip ? 'matrix(-1 0 0 1 200 0)' : undefined}
         style={id === 'tree' && ctx.season === 'autumn' ? { filter: 'hue-rotate(-62deg) saturate(1.35)' } : undefined} />
     </g>
   )

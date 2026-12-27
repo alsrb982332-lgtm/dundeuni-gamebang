@@ -396,6 +396,7 @@ function playURL(url: string, fallbackText: string, tone?: { pitch?: number; rat
         clearTimeout(guard)
         guard = setTimeout(fin, (a.duration / (speed || 1)) * 1000 + AUDIO.FALLBACK_EXTRA_MS)
       }
+      if (fading) { try { fading.pause() } catch { /* 무시 */ } fading = null }
       a.play().catch(fallback)
     } catch {
       fallback()
@@ -580,7 +581,9 @@ function mkJob(sig: string, run: () => Promise<void>): Job {
   const promise = new Promise<void>((r) => { done = r })
   return { sig, run, done, promise }
 }
+let fading: HTMLAudioElement | null = null /* 줄여 끄는 중인 말 — 새 말을 틀기 직전에 확실히 끔 (타이머가 늦어도 겹치지 않게) */
 function fadeOut(a: HTMLAudioElement) {
+  fading = a
   const v0 = a.volume
   const steps = 6
   let i = 0

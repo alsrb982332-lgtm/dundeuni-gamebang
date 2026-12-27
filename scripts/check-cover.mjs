@@ -11,10 +11,11 @@ import { OPTS, walkAll } from './lib/walk.mjs'
 const argv = process.argv.slice(2)
 const opt = (k) => { const i = argv.indexOf(k); return i < 0 ? '' : argv.splice(i, 2)[1] }
 const flag = (k) => { const i = argv.indexOf(k); if (i < 0) return false; argv.splice(i, 1); return true }
-const shots = opt('--shots'), dist = opt('--dist') || 'dist', SMALL = flag('--small'), LANES = +(opt('--lanes') || 8)
+const shots = opt('--shots'), dist = opt('--dist') || 'dist', SMALL = flag('--small'), PICK = opt('--sizes'), LANES = +(opt('--lanes') || 8)
 const only = argv.find((x) => x === 'hyeong' || x === 'dong'), words = argv.filter((x) => x !== only)
 if (shots) fs.mkdirSync(shots, { recursive: true })
-export const SIZES = [[800, 1280], [800, 1180], [1280, 700], [1280, 800]]
+/* 고친 화면만 볼 때: --sizes 800x1280,1280x800 */
+export const SIZES = PICK ? PICK.split(',').map((x) => x.split('x').map(Number)) : [[800, 1280], [800, 1180], [1280, 700], [1280, 800]]
 /* 일부러 그런 것 [어디, 무엇, 까닭] */
 const OKS = [
   [/문장 기차/, /화면 밖/, '기차가 화면 밖으로 달려 나감'],
@@ -23,7 +24,7 @@ const OLD = fs.readFileSync('scripts/lib/cover-probe.js', 'utf8'), NEW = fs.read
 const rows = [], smallRows = []
 let screens = 0
 async function measure(b, room, where, state, fast) {
-  for (const [w, h] of fast ? [SIZES[0], SIZES[2]] : SIZES) {
+  for (const [w, h] of fast ? [SIZES[0], SIZES[PICK ? SIZES.length - 1 : 2]] : SIZES) {
     await b.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true })
     if (state === '칭찬') { await sleep(150); await b.ev("window.dispatchEvent(new CustomEvent('dd:praise',{detail:{big:true}}));1"); await sleep(600) }
     await b.ev(`new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,${fast ? 60 : 260}))))`)

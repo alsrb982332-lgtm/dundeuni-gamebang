@@ -26,6 +26,12 @@ export const BABY_WORLDS: BabyWorld[] = [
   { land: 'sea', name: '바다', e: '🐳', pages: [['fish', 'whale', 'boat', 'sea-crab', 'sun', 'penguin'], ['sea-octopus', 'sea-turtle', 'duck', 'baby', 'cloud', 'rainbow']] },
   { land: 'forest', name: '숲', e: '🌳', pages: [['rabbit', 'lion', 'elephant', 'tree', 'mushroom', 'sun'], ['giraffe', 'monkey', 'bird', 'flower', 'cloud', 'rainbow']] },
 ]
+/** 21차 6-3 오늘의 낱말 2개: 말놀이에서 만난 낱말의 스티커를 첫 쪽 맨 앞에 (다른 나라 것도 데려옴 — 물에 사는 것은 바다에서만) */
+export function todayFirst(w: BabyWorld, today: string[]): string[] {
+  const all = w.pages.flat()
+  const t = Object.values(BABY_ART).filter((a) => today.includes(a.w) && (all.includes(a.id) || w.land === 'sea' || stickerById(a.id)?.place !== 'water')).map((a) => a.id)
+  return [...t, ...all.filter((id) => !t.includes(id))]
+}
 /** 붙일 자리: 어울리는 곳(하늘·물·땅) 안에서 다른 스티커와 가장 먼 곳 */
 export function babySpot(id: string, h: number, sc: Scene, rnd: Rnd = Math.random): { x: number; y: number } {
   const land = landOf(sc.world.land)
