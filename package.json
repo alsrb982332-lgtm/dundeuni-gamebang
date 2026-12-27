@@ -27,6 +27,7 @@
     "check:strokes": "node scripts/check-strokes.mjs",
     "check:ask": "node scripts/check-ask.mjs",
     "check:canvas": "node scripts/check-canvas.mjs",
+    "check:egg": "node scripts/check-egg.mjs",
     "check:cover": "node scripts/check-cover.mjs",
     "check:pics": "node scripts/check-pics.mjs",
     "check:glyphs": "node scripts/check-glyphs.mjs"

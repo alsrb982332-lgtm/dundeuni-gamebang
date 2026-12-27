@@ -6,13 +6,14 @@ import { stopVoice } from '../../shared/useVoice'
 import { noteUse } from '../../parent/usage'
 import type { PlayProps } from './Round'
 
-/* 17차 C: 아기 말놀이(4) · 아기 수·모양 놀이(5) 고르는 화면 — 큰 카드 4장씩 */
+/* 17차 C: 아기 말놀이(5 — 20번 알 톡톡) · 아기 수·모양 놀이(5) 고르는 화면 — 큰 카드 4장씩 */
 type P = { id: string; name: string; e: string[]; C: LazyExoticComponent<ComponentType<PlayProps>> }
 export const WORD_PLAYS: P[] = [
   { id: 'find', name: '어디 있지?', e: ['🍎', '🐶'], C: lazy(() => import('./Words').then((m) => ({ default: m.Find }))) },
   { id: 'mim', name: '흉내말 톡톡', e: ['🐰', '🌧️'], C: lazy(() => import('./Words').then((m) => ({ default: m.Mim }))) },
   { id: 'two', name: '둘이 붙어요', e: ['🐻', '👟'], C: lazy(() => import('./Words').then((m) => ({ default: m.Two }))) },
   { id: 'todo', name: '심부름', e: ['🥛', '🐻'], C: lazy(() => import('./Words').then((m) => ({ default: m.Errand }))) },
+  { id: 'egg', name: '알 톡톡', e: ['🥚', '⭐'], C: lazy(() => import('./EggTok').then((m) => ({ default: m.EggTok }))) },
 ]
 export const NUM_PLAYS: P[] = [
   { id: 'count', name: '하나, 둘!', e: ['🍪', '🍪'], C: lazy(() => import('./Nums').then((m) => ({ default: m.Count }))) },

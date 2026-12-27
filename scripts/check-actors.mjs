@@ -73,13 +73,12 @@ if (mode === 'perf') {
     line(ps.length > 0 && r.max <= 1 && !cut && r.late <= 100, `${name}: 캐릭터 ${ps.length}명 · 목소리 ${r.vs}번 · 겹침 ${r.max > 1 ? '있음' : 0} · 문제 말 끊김 ${cut}${talking ? '' : ' (안내가 안 나오던 때)'} · 말 끝 → 입 닫힘 최대 ${r.late}ms (${r.m}번)`)
     b.close()
   }
-  const BIGCARD = press(`x.getBoundingClientRect().width>130&&x.getBoundingClientRect().height>110&&x.getBoundingClientRect().top>150`)
   if (ROOM_ARG === 'dong') {
     const MENU = press(`x.matches('[data-menu]')`)
     await Promise.all([one('아기 말놀이', '/play/baby-words', MENU), one('공룡나라', '/play/dino', MENU), one('마음일기', '/play/maeum-ilgi')])
     await Promise.all([one('내 공룡', '/mydino'), one('놀이 길', '/play/play-path'), one('괴물 연구소', '/play/monster-maker', press(`x.matches('[data-menu]')&&x.innerText.includes('손님')`)) /* 21차: 「마음대로 만들기」에는 누르는 캐릭터가 없음 → 손님 주문 */])
   } else {
-  await Promise.all([one('수·생각 문제', '/play/num-think', BIGCARD), one('마음일기', '/play/maeum-ilgi'), one('공룡나라', '/play/dino')])
+  await Promise.all([one('수·생각 문제', '/play/num-think', press(`x.innerText.includes('열 칸 버스')`)) /* 21차: 첫 카드는 블록 놀이(복사본)라 이름으로 찾음 */, one('마음일기', '/play/maeum-ilgi'), one('공룡나라', '/play/dino')])
   await Promise.all([one('습관 놀이', '/play/banjjak-habits'), one('한글 마을', '/play/hangul-town', press(`x.innerText.includes('표현말')`)), one('괴물 연구소', '/play/monster-maker')])
   }
 }

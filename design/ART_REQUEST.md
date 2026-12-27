@@ -154,3 +154,7 @@
 - KO: 오리지널 캐릭터, 귀여운 2~2.5등신 아기 캐릭터, 크고 둥근 눈에 반짝이 하이라이트 두 개(큰 것·작은 것), 눈은 얼굴 가운데보다 조금 아래, 가장자리가 부드럽게 흐려진 분홍 볼터치, 몸 전체가 하나의 부드러운 곡선 외곽선(몸 색의 진한 톤, 바깥은 굵고 안쪽은 가늘게), 파스텔 기본색 + 그림자 1톤 + 빛 1톤, 위쪽에 말랑한 젤리 광택, 배경 투명, 어린이 그림책 스타일, 글자·로고 없음, 동생 (3~4살 남자아이) 캐릭터 (실제 사람과 닮지 않게, 사진 사용 금지), 미소, 전신
 - EN: original character, cute chibi baby character 2 to 2.5 heads tall, big round eyes with two sparkle highlights (one large, one small), eyes placed slightly below the middle of the face, soft blurred pink blush, one smooth continuous outline in a darker shade of the body color (thicker outside, thinner inside), pastel base color with one shadow tone and one highlight tone, soft glossy jelly shine on top, transparent background, children's picture book style, no text, no logo, little brother, about 3 years old boy character (must not resemble any real person, do not use photos), smiling, full body
 
+## 점토 동작 그림 (있으면 좋은 것)
+
+### `public/art/clay/motion/dundun-back.webp` — 알 팡팡 든든이 뒷모습
+지금 든든이와 같은 초록 점토 아기 공룡, 등을 보이고 선 모습 4칸(서기 · 왼쪽으로 기울기 · 오른쪽으로 기울기 · 두 팔 들기), 배경 투명, 빛은 왼쪽 위, 테두리 선 없음

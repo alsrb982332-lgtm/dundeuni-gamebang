@@ -55,5 +55,11 @@ let md = `# 🎨 그림 요청서 (ART_REQUEST)
 for (const it of items) md += `| \`${it.id}\` | ${it.where} | ${it.size} | 투명 | ${it.pose} | ${it.wired ? '✅' : '예정'} |\n`
 md += '\n## 프롬프트 초안 (공통 스타일 문장 + 아래)\n\n'
 for (const it of items) md += `### \`${it.id}\`\n- KO: ${STYLE_KO}, ${it.ko}\n- EN: ${STYLE_EN}, ${it.en}\n\n`
+/* 20차: 알 팡팡에서 별을 쏘는 든든이 뒷모습 (없어도 놀이는 됨 — 들어오면 이 이름으로) */
+md += `## 점토 동작 그림 (있으면 좋은 것)
+
+### \`public/art/clay/motion/dundun-back.webp\` — 알 팡팡 든든이 뒷모습
+지금 든든이와 같은 초록 점토 아기 공룡, 등을 보이고 선 모습 4칸(서기 · 왼쪽으로 기울기 · 오른쪽으로 기울기 · 두 팔 들기), 배경 투명, 빛은 왼쪽 위, 테두리 선 없음
+`
 fs.writeFileSync('design/ART_REQUEST.md', md)
 console.log(`그림 ${items.length}개 → ${path}, design/ART_REQUEST.md`)

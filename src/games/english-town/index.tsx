@@ -44,7 +44,8 @@ const SongRoom = lazy(() => import('./courses/song-room/SongRoom'))
 const Plus = lazy(() => import('./courses/phonics-plus/Plus'))
 const Fishing = lazy(() => import('./courses/fishing/EnFishing'))
 const Spell = lazy(() => import('./courses/spelling/SpellShop'))
-const VIEW = { balloon: Balloon, train: Train, errand: Errand, star: Star, parrot: Parrot, library: Library, sight: Sight, blend: Blend, talk: Talk, song: SongRoom, plus: Plus, fishing: Fishing, spell: Spell }
+const EggPop = lazy(() => import('./courses/egg-pop/EggPop'))
+const VIEW = { balloon: Balloon, train: Train, errand: Errand, star: Star, parrot: Parrot, library: Library, sight: Sight, blend: Blend, talk: Talk, song: SongRoom, plus: Plus, fishing: Fishing, spell: Spell, eggpop: EggPop }
 
 /** 놀이 화면이 받는 것 — who: 놀이별로 정해진 사람 (둘이 번갈아는 풍선 팡·심부름만) */
 export type PlayProps = { who: Who; onDone: (met: Word[]) => void }
@@ -63,6 +64,7 @@ const HOUSES: { id: PlayId; roof: string; wall: string }[] = [
   { id: 'plus', roof: '#9CCB7E', wall: '#EFF8E8' },
   { id: 'fishing', roof: '#6BB3F0', wall: '#E6F4FF' },
   { id: 'spell', roof: '#F49AC1', wall: '#FFF0F6' },
+  { id: 'eggpop', roof: '#8CC56F', wall: '#F1FAE8' },
 ]
 const OLD: PlayId[] = ['balloon', 'train', 'errand', 'star', 'parrot']
 /** 노래방은 개발만 해 둠: 켜기 전에는 개발 서버(npm run dev)에서만 「🔧」 표시와 함께 보임 */
@@ -90,7 +92,7 @@ export default function EnglishTown({ openGuest }: GameProps) {
     const V = VIEW[screen.p]
     return (
       <div className={css.root}>
-        <PlayHeader p={screen.p} />
+        {screen.p !== 'eggpop' && <PlayHeader p={screen.p} />}
         <div className={css.playArea}>
           <Suspense fallback={<div className={css.wait}><Dundeuni face="cheer" className={css.waitPic} /></div>}>
             <V key={screen.n} who={whoFor(screen.p)} onDone={(met) => go({ s: 'done', p: screen.p, met })} />

@@ -111,6 +111,7 @@ const ART: Record<PlayId, () => ReactNode> = {
     <path d="M40 82 Q50 92 60 82" fill="none" stroke={O} strokeWidth="4" strokeLinecap="round" />
     <path d="M44 20 L50 12 L56 20" fill="none" stroke="#F2B84B" strokeWidth="4" strokeLinecap="round" />
   </>,
+  eggpop: () => null,
   /* 영어 낚시: 낚싯대 + 물고기 + 물결 */
   fishing: () => <>
     <path d="M10 92 Q40 40 62 10" fill="none" stroke="#A8744A" strokeWidth="6" strokeLinecap="round" />
@@ -124,7 +125,7 @@ const ART: Record<PlayId, () => ReactNode> = {
 }
 
 /* 14차 E-3: 형 방 = Fluent 그림 (코드로 그린 집 그림 대신) */
-const PIC: Record<PlayId, string> = { balloon: '🎈', train: '🚂', errand: '🛒', star: '⭐', parrot: '🦜', library: '📚', sight: '👀', blend: '🏭', talk: '📞', song: '🎤', spell: '🔤', plus: '➕', fishing: '🎣' }
+const PIC: Record<PlayId, string> = { eggpop: '🥚', balloon: '🎈', train: '🚂', errand: '🛒', star: '⭐', parrot: '🦜', library: '📚', sight: '👀', blend: '🏭', talk: '📞', song: '🎤', spell: '🔤', plus: '➕', fishing: '🎣' }
 export function HouseIcon({ id, className }: { id: PlayId; className?: string }) {
   return <Pic e={PIC[id]} className={className} fallback={<svg viewBox="0 0 100 100" className={className} aria-hidden="true">{ART[id]()}</svg>} />
 }
