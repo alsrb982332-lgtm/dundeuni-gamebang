@@ -112,7 +112,7 @@ export default function Sight({ who, onDone }: PlayProps) {
             {q.options.map((w, j) => (
               <Tap key={w.id} data-anim-scope="" className={css.fish + (wob.startsWith(w.id + ':') ? ' ' + css.wob : '')} style={{ animationDelay: j * -1.3 + 's' }} aria-label={w.en}
                 onTap={(e) => pick(w, (e?.currentTarget as Element) ?? null)}>
-                <svg viewBox="0 0 200 100" aria-hidden="true">
+                <svg viewBox="0 0 200 100" aria-hidden="true" data-probe-skip="">
                   <path d="M150 50 L196 18 L190 50 L196 82 Z" fill={FISH[j % 4]} stroke="#3B3651" strokeWidth="5" strokeLinejoin="round" />
                   <ellipse cx="88" cy="50" rx="78" ry="44" fill={FISH[j % 4]} stroke="#3B3651" strokeWidth="5" />
                   <PEye cx={34} cy={40} r={8} />

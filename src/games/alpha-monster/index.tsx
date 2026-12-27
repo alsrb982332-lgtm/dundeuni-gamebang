@@ -96,7 +96,7 @@ function Menu({ onPick }: { onPick: (m: Mode) => void }) {
   return (
     <div className={css.menu}>
       <Caption cap={cap} />
-      <Tap className={css.menuMon} aria-label="알파벳 몬스터" onTap={() => {
+      <Tap className={css.menuMon} data-probe-skip="" aria-label="알파벳 몬스터" onTap={() => {
         sfx.boing(); setMood('clap')
         void speak(vkey('poke', rndOf(vcount('poke'))))
         setTimeout(() => setMood('idle'), 1500)
@@ -278,7 +278,7 @@ function Feed({ onDone }: { onDone: () => void }) {
       <Replay onTap={() => { if (!busy.current) void ask(round) }} />
       <Caption cap={cap} />
       <div className={css.stage}>
-        <Tap className={css.monTap} aria-label="다시 듣기" onTap={() => { if (!busy.current) void ask(round) }}><Muncher ref={mouth} mood={mood} className={css.bigMon} /></Tap>
+        <Tap className={css.monTap} data-probe-skip="" aria-label="다시 듣기" onTap={() => { if (!busy.current) void ask(round) }}><Muncher ref={mouth} mood={mood} className={css.bigMon} /></Tap>
         <Target text={round.hi.letter ? letterOf(round.target.l) : round.target.w} />
       </div>
       <div className={css.foods}>
@@ -363,7 +363,7 @@ function Find({ onDone }: { onDone: () => void }) {
       <Replay onTap={() => { if (!busy.current) void ask(round) }} />
       <Caption cap={cap} />
       <div className={css.findTop}>
-        <Tap className={css.monTap} aria-label="다시 듣기" onTap={() => { if (!busy.current) void ask(round) }}><Muncher mood={mood} className={css.smallMon} /></Tap>
+        <Tap className={css.monTap} data-probe-skip="" aria-label="다시 듣기" onTap={() => { if (!busy.current) void ask(round) }}><Muncher mood={mood} className={css.smallMon} /></Tap>
         <Target text={round.hi.words?.[0] === round.target.w ? round.target.w : letterOf(round.target.l)} />
       </div>
       <div className={css.cards + (round.options.length > 4 ? ' ' + css.cards6 : '')}>
@@ -442,7 +442,7 @@ function Talk({ onDone }: { onDone: () => void }) {
       <Replay onTap={() => { if (!busy.current) void ask(q) }} />
       <Caption cap={cap} />
       <div className={css.findTop + (q.scene.guest ? ' ' + css.withGuest : '')}>
-        <Tap className={css.monTap} aria-label="다시 듣기" onTap={() => { if (!busy.current) void ask(q) }}><Muncher mood={mood} className={css.smallMon} /></Tap>
+        <Tap className={css.monTap} data-probe-skip="" aria-label="다시 듣기" onTap={() => { if (!busy.current) void ask(q) }}><Muncher mood={mood} className={css.smallMon} /></Tap>
         {q.scene.kind === 'pick' && q.scene.target && <Target text={item(q.scene.target).w} />}
         {q.scene.guest && <span key={q.scene.id} className={css.guest} aria-hidden="true">{q.scene.guest}</span>}
       </div>

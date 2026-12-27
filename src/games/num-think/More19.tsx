@@ -52,7 +52,7 @@ export function Stones() {
       }
     })
   }, [k])
-  return <QuizRun key={k} qs={qs} game="nt-stones" scene="river" buddy={{ who: 'dino:71', right: 'cheer' }} onExit={back} onAgain={() => setK(k + 1)} title={<span className={css.qTitle}>🪨 숫자 징검다리</span>} />
+  return <QuizRun key={k} qs={qs} game="nt-stones" scene="river" buddy={{ who: 'rabbit', right: 'cheer' }} onExit={back} onAgain={() => setK(k + 1)} title={<span className={css.qTitle}>🪨 숫자 징검다리</span>} />
 }
 
 /* ---------- 하나씩 나눠 주기 ---------- */

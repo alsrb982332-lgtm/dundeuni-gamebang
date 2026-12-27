@@ -133,7 +133,7 @@ function Board({ src, n, onDone }: { src: Src; n: number; onDone: (helped: boole
           ))}
         </div>
       </div>
-      <div className={css.tray}>
+      <div className={css.tray} data-same-pic="">
         {left.map((i) => (
           <Tap key={i} className={[css.piece, babyCss.card, sel === i ? css.sel : '', sel === i && no ? css.no : ''].join(' ')} data-piece={i} aria-label={`조각 ${i + 1}`} onTap={() => pickBit(i)}>
             <span key={no} className={css.pieceBox} style={{ aspectRatio: String((cs[i].w * 4) / (cs[i].h * 3)), '--ar': (cs[i].w * 4) / (cs[i].h * 3) } as CSSProperties}><Bit c={cs[i]} art={src.art} /></span>

@@ -109,7 +109,7 @@
 }
 .cards.n2 .ecard { --cw: min(34vw, 25vh, 250px) }
 .ecard .fc { width: 62%; height: auto }
-.ecard .wx { position: absolute; top: -10px; right: -10px; width: 42%; aspect-ratio: 1; background: var(--sheet); border-radius: 50%; box-shadow: var(--sh-1), inset 0 0 0 3px var(--ed); display: flex; align-items: center; justify-content: center }
+.ecard .wx { position: absolute; top: 2px; right: 2px; width: 42%; aspect-ratio: 1; background: var(--sheet); border-radius: 50%; box-shadow: var(--sh-1), inset 0 0 0 3px var(--ed); display: flex; align-items: center; justify-content: center }
 .ecard .wx svg { width: 80%; height: 80% }
 .ecard .lb { font-size: clamp(20px, 3.4vh, 28px) }
 .ecard:global(.pressing), .acard:global(.pressing) { transform: scale(.95) }
@@ -200,9 +200,11 @@
 .breathText { margin: 0; font-family: 'Jua', system-ui, sans-serif; font-size: clamp(34px, 5vh, 52px); color: #4a3b5c }
 .breathText b { display: inline-block; min-width: 1.2em; color: #E96A8D; font-weight: normal }
 @media (orientation: landscape) {
-  .extra { flex-direction: row; flex-wrap: wrap; align-content: center }
-  .faceBig { width: min(32vw, 52vh, 360px) }
-  .extra .cards.n3 { width: min(56vw, 760px) }
+  /* 21차 3장: 왼쪽 얼굴, 오른쪽 카드 — 화면을 꽉 채움 */
+  .extra { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); grid-template-rows: 90px minmax(0, 1fr); justify-items: center; align-items: center; padding: 16px 32px 24px }
+  .extra > .extraDots { grid-column: 1 / -1 }
+  .faceBig { width: min(34vw, 60vh, 440px); grid-column: 1; grid-row: 2 }
+  .extra .cards.n3 { width: 100%; grid-column: 2; grid-row: 2 }
   .balloonBox { height: 64vh }
 }
 @media (prefers-reduced-motion: reduce) { .faceBig { animation: none } }

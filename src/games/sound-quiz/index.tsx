@@ -80,7 +80,7 @@ function Menu({ onPick, onGuest }: { onPick: (m: Mode) => void; onGuest?: (id: s
       <div className={css.menu}>
         {MENU.filter((m) => !isBabyRoom() || m.mode === 'animal' || m.mode === 'choir').map((m) => ( /* 18차: 동생 방 = 동물 소리 · 합창단만 */
           <Tap key={m.mode} className={css.menuBtn} style={{ ['--kc' as string]: m.kc }} aria-label={NAMES[m.mode]}
-            onTap={() => { sfx.pop(); stopVoice(); void say('sq_' + m.mode).then(() => alive() && onPick(m.mode)) }}>
+            onTap={() => { sfx.pop(); stopVoice(); void goThenSay(() => { if (alive()) onPick(m.mode) }, 'sq_' + m.mode) }}>
             <span className={css.menuPic} aria-hidden="true">{m.pic}</span>
             <b>{NAMES[m.mode]}</b>
             <small>{m.sub}</small>
@@ -236,7 +236,10 @@ function Memory({ onDone }: { onDone: (met: Critter[]) => void }) {
 /* ---------- 동물 합창단 (마음대로) ---------- */
 function Choir({ onBack }: { onBack: () => void }) {
   const alive = useAlive()
-  const pool = useRef(poolOf('choir')).current
+  const all = useRef(poolOf('choir')).current
+  /* 21차 3장: 두 쪽으로 나눔 (가로에서 「놀이 고르기」가 잘리지 않게) */
+  const [page, setPage] = useState(0)
+  const per = Math.ceil(all.length / 2), pool = all.slice(page * per, page * per + per)
   const [en, setEn] = useState(false)
   const [lit, setLit] = useState<string | null>(null)
   const [band, setBand] = useState<Critter[]>([])
@@ -295,7 +298,10 @@ function Choir({ onBack }: { onBack: () => void }) {
           </Tap>
         ))}
       </div>
-      <Tap className={css.back} onTap={onBack}>◀ 놀이 고르기</Tap>
+      <div className={css.choirTop}>
+        <Tap className={css.back} onTap={onBack}>◀ 놀이 고르기</Tap>
+        <Tap className={css.back} aria-label="다른 친구들" onTap={() => { sfx.pop(); setPage((p) => 1 - p) }}>{page ? '⬅️' : '➡️'} 다른 친구들</Tap>
+      </div>
     </div>
   )
 }

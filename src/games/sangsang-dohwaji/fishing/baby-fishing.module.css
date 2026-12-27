@@ -17,6 +17,7 @@
 .finger { position: absolute; right: 0; bottom: -10px; width: 100px; height: 100px; pointer-events: none; animation: tapHint .9s ease 3 }
 @keyframes tapHint { 50% { transform: translate(-14px, -20px) scale(.92) } }
 @media (orientation: landscape) {
+  .fish { min-height: 130px; height: 22% }
   .water { right: 300px; bottom: 10px; top: calc(140px + env(safe-area-inset-top, 0px)) }
   .bucket { left: auto; right: 40px; transform: none }
   .got { transform: translate(40vw, 30vh) scale(.4) !important }

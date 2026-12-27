@@ -35,7 +35,7 @@ export function Companion() {
       const W = 350, Hh = 150
       const top = underListen(W, Hh), low = { l: innerWidth - 10 - W, t: innerHeight - 10 - Hh, r: innerWidth - 10, b: innerHeight - 10 }
       const spot = freeSpot(document.querySelector('[data-opt]') ? [top, low] : [low, top], box.current)
-      if (!spot) return
+      if (!spot) { setOn(false); return } /* 자리가 없으면 앞의 칭찬도 내림 */
       setPos(spot === low ? null : { top: spot.t })
       last.current = { at: now, i }
       setSay((i % 3 === 0 ? `${name}, ` : '') + PRAISE[i]); setOn(true)
@@ -45,6 +45,16 @@ export function Companion() {
     window.addEventListener('dd:praise', handle)
     return () => { window.removeEventListener('dd:praise', handle); clearTimeout(t) }
   }, [name])
+
+  /* 21차: 칭찬하는 사이에 새 카드가 그 자리에 나오면 바로 내림 */
+  useEffect(() => {
+    if (!on) return
+    const t = window.setInterval(() => {
+      const r = box.current?.getBoundingClientRect()
+      if (r && r.width && !freeSpot([{ l: Math.max(0, r.left), t: Math.max(0, r.top), r: Math.min(innerWidth, r.right), b: Math.min(innerHeight, r.bottom) }], box.current)) setOn(false)
+    }, 150)
+    return () => clearInterval(t)
+  }, [on, say])
 
   if (s.buddyOn === false) return null
   return (

@@ -1,6 +1,6 @@
 /* 오늘의 학습 · 우체통 · 마을 꾸미기 (영어 마을 지도 위) */
 .path { display: flex; align-items: center; gap: 10px; margin: 0 clamp(16px, 4vw, 44px) 4px; padding: 8px 16px; border-radius: 30px; background: rgba(255, 255, 255, .82); box-shadow: var(--sh-1) }
-.pathLabel { font-size: clamp(20px, 2.6vh, 26px); white-space: nowrap; color: #5A5F7A }
+.pathLabel { font-size: clamp(24px, 2.6vh, 26px); white-space: nowrap; color: #5A5F7A }
 .steps { flex: 1; display: flex; align-items: center; justify-content: center; gap: 0 }
 .stepWrap { display: flex; align-items: center }
 .step { position: relative; width: 96px; height: 96px; border-radius: 50%; background: #FFF8E1; box-shadow: var(--sh-2), inset 0 0 0 4px #F6D98A }
@@ -17,7 +17,7 @@
 .mailbox { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 34px; background: rgba(255, 255, 255, .72); box-shadow: var(--sh-2); padding: 8px; min-height: 120px }
 .mailbox:global(.pressing) { transform: scale(.96) }
 .mailSvg { height: 62%; max-height: 120px; width: auto; flex: 1 1 auto; min-height: 0 }
-.mailName { font-size: clamp(20px, 2.6vh, 26px) }
+.mailName { font-size: clamp(24px, 2.6vh, 26px) }
 .mailNew .mailSvg { animation: wiggle 1.6s ease-in-out 2 }
 @keyframes wiggle { 20% { transform: rotate(-6deg) } 40% { transform: rotate(5deg) } 60% { transform: rotate(-3deg) } }
 

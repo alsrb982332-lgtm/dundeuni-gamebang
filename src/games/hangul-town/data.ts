@@ -7,6 +7,9 @@ export type Word = { w: string; e: string; adj: string; mim: string; s: string; 
 export type Theme = { id: string; name: string; pic: string }
 export const THEMES: Theme[] = WORDS_JSON.themes.map((t) => ({ id: t.id, name: t.name, pic: t.pic }))
 export const WORDS: Word[] = WORDS_JSON.themes.flatMap((t, ti) => t.words.map(([w, e, adj, mim, s]) => ({ w, e, adj, mim, s, theme: t.id, ti })))
+/** 21차 2-3: 그림이 헷갈리는 짝 — 한 화면에 같이 내지 않음 */
+const CLASH = [['밥', '김밥'], ['국', '국수']]
+export const clash = (a: string, b: string) => CLASH.some((p) => p.includes(a) && p.includes(b) && a !== b)
 export const wordOf = (w: string) => WORDS.find((x) => x.w === w)
 
 /* ---------- 한글 짜임 ---------- */

@@ -112,3 +112,22 @@
 @media (orientation: landscape) { .bGrid { grid-template-columns: 1fr 1fr 1fr; max-width: 1240px } .bTop { padding-right: 520px } }
 .four { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; width: min(94vw, 640px) } /* 19차 3-4: 보기 4개 = 2×2 */
 @media (orientation: landscape) { .four { grid-template-columns: repeat(4, 1fr); width: min(94vw, 1100px) } }
+/* 21차 3장: 고르기 화면을 꽉 채움 · 합창단 두 쪽 · 글자 24px */
+.menuBtn small, .bandHint { font-size: 24px }
+.cell .name { font-size: 26px }
+.menu { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr); width: min(94vw, 760px) }
+.menuBtn { min-height: 0 }
+.menuPic { font-size: clamp(90px, 15vh, 170px) }
+.grid { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr) }
+.cell { min-height: 0 }
+.cell .emoji { font-size: clamp(64px, 11vh, 110px) }
+@media (orientation: landscape) {
+  .page { padding: 16px 24px 18px; gap: 12px }
+  .title { padding-left: 90px; min-height: 84px; display: flex; align-items: center }
+  .choirTop { padding-left: 110px }
+  .choirTop ~ .choirTop { padding-left: 0 }
+  .menu { width: 100%; max-width: 1240px }
+  .menuPic { font-size: clamp(80px, 17vh, 140px) }
+  .grid { width: 100%; max-width: 1240px }
+  .cell .emoji { font-size: clamp(60px, 13vh, 110px) }
+}

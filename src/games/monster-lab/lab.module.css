@@ -225,3 +225,5 @@
 }
 .make > :global(.dd-back), .show > :global(.dd-back), .album > :global(.dd-back), .end > :global(.dd-back) { position: fixed; z-index: 31 }
 @media (orientation: landscape) { .bGuest { height: 22vh; max-width: 30% } .bMon { width: min(72%, 56vh); flex: 1 1 auto } }
+/* 21차 3장: 만드는 괴물이 듣기 버튼 밑으로 들어가지 않게 */
+@media (orientation: portrait) { .make { padding-top: calc(168px + env(safe-area-inset-top, 0px)) } }

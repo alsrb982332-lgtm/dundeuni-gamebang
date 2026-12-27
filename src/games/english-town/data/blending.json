@@ -4,14 +4,14 @@
   "vowels": ["a", "i", "o", "u", "e"],
   "pics": {
     "cat": "cat", "hat": "hat", "bat": "🦇", "rat": "🐭", "map": "🗺️", "can": "🥫", "van": "🚐", "pan": "🍳",
-    "pig": "pig", "dig": "⛏️", "big": "elephant", "pin": "📌", "bin": "🗑️", "lip": "👄", "six": "num:6",
+    "pig": "pig", "dig": "⛏️", "big": "elephant", "pin": "📌", "bin": "🗑️", "six": "num:6",
     "dog": "dog", "fox": "🦊", "box": "box", "hot": "🔥", "pot": "🍲", "dot": "⚫",
     "sun": "sun", "bus": "bus", "bug": "🐛", "hug": "🤗", "mug": "☕", "run": "🏃", "bun": "🍞", "nut": "🥜", "cut": "✂️", "cup": "cup",
     "hen": "🐔", "pen": "🖊️", "ten": "🔟", "bed": "bed", "red": "color-red", "net": "🥅", "jet": "✈️", "wet": "💦"
   },
   "singles": {
     "a": ["cat", "hat", "map", "van", "can", "bat"],
-    "i": ["pig", "pin", "lip", "six", "bin", "dig"],
+    "i": ["pig", "pin", "six", "bin", "dig"],
     "o": ["dog", "fox", "box", "hot", "pot", "dot"],
     "u": ["sun", "bus", "bug", "cup", "nut", "mug"],
     "e": ["hen", "pen", "ten", "bed", "net", "jet"]

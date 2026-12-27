@@ -478,7 +478,7 @@ export const GAME_ART: Record<string, () => string> = {
    「다리 놓기」는 금문교 대신 다리를 건너는 곰, 「왜 그럴까」 같은 뜻이 안 맞는 그림도 여기서 바로잡음 */
 const HY_GAME_ART: Record<string, string> = {
   dino: 'clay:dino/050-happy.webp', trace: '✏️', blocks: '🧱', 'hangul-town': '🏡', 'num-think': '🔢', 'english-town': '🔤',
-  'hyeonga-rang': '🎨', 'sangsang-nori': '🎨', 'heart-hub': 'clay:friends/maeumi-joy.webp', storybook: '📖', 'maeum-ilgi': 'clay:friends/maeumi-sleep.webp',
+  'hyeonga-rang': '🎨', 'sangsang-nori': '🎨', 'heart-hub': '🌞+🪥' /* 21차 2-3: 마음일기와 같은 마음이 그림이던 것 → 해와 칫솔 */, storybook: '📖', 'maeum-ilgi': 'clay:friends/maeumi-sleep.webp',
   'maeum-nalssi': '🌤️', 'banjjak-habits': '🪥', 'sound-quiz': '👂', 'sangsang-dohwaji': '🖍️', 'monster-maker': 'clay:friends/monster-joy.webp',
   puzzle: '🧩', 'dance-party': '🪩', 'magic-mirror': '🪞', 'today-learn': '⭐',
   'baby-words': '🐶', 'baby-nums': '🍪', 'baby-imagine': '🎨', 'play-path': '⭐',
@@ -487,6 +487,6 @@ const HY_GAME_ART: Record<string, string> = {
 const CUSTOM_PIC: Record<string, string> = { toothbrush: '🪥', bubble: '🫧', slide: '🛝' }
 export function applyClayArt() {
   if (!useClay()) return
-  for (const [id, v] of Object.entries(HY_GAME_ART)) GAME_ART[id] = () => (v.startsWith('clay:') ? svgImage(CLAY + v.slice(5), [0, 0, 200, 160], 0.04) : svgPic(v, [0, 0, 200, 160], 0.06))
+  for (const [id, v] of Object.entries(HY_GAME_ART)) GAME_ART[id] = () => (v.includes('+') ? v.split('+').map((e, i) => svgPic(e, [6 + i * 92, 24 + i * 14, 100, 110], 0.02)).join('') : v.startsWith('clay:') ? svgImage(CLAY + v.slice(5), [0, 0, 200, 160], 0.04) : svgPic(v, [0, 0, 200, 160], 0.06))
   for (const [k, e] of Object.entries(CUSTOM_PIC)) CUSTOM_ICONS[k] = svgPic(e, [0, 0, 100, 100], 0.04)
 }

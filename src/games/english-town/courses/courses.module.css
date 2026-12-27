@@ -1,7 +1,7 @@
 /* 영어 마을 확장 과정 화면 (그림책 · 자주 보는 단어 · 소리 합치기 · 전화 놀이 · 노래방) — 영어 마을 테마(파스텔·Jua·부드러운 그림자) 그대로 */
 .page { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 1.8vh, 20px); padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(124px + env(safe-area-inset-bottom, 0px)); overflow-y: auto }
 .title { margin: 4px 0 0; font-size: clamp(30px, 4.4vh, 42px); font-weight: normal; color: #2E3350 }
-.en { font-family: 'Jua', system-ui, sans-serif; font-size: clamp(22px, 3vh, 30px); color: #2E3350 }
+.en { font-family: 'Jua', system-ui, sans-serif; font-size: clamp(24px, 3vh, 30px); color: #2E3350 }
 .dunPic { aspect-ratio: 5/4 }
 .dots { display: flex; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .8) }
 .dots i { width: 16px; height: 16px; border-radius: 50%; background: #E4E7F0 }
@@ -30,7 +30,7 @@
 .cover { position: relative; aspect-ratio: 3/4; min-height: 150px; border-radius: 10px 22px 22px 10px; background: var(--bk); box-shadow: var(--sh-2), inset 10px 0 0 rgba(59, 54, 81, .12); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px 8px }
 .cover:global(.pressing) { transform: translateY(-4px) rotate(-2deg) }
 .coverPic { width: 60%; height: 46%; font-size: clamp(44px, 6vh, 64px) }
-.coverTitle { font-family: 'Jua', system-ui, sans-serif; font-size: clamp(17px, 2.2vh, 22px); text-align: center; line-height: 1.1; color: #2E3350 }
+.coverTitle { font-family: 'Jua', system-ui, sans-serif; font-size: clamp(24px, 2.2vh, 26px); text-align: center; line-height: 1.1; color: #2E3350 }
 .coverStars { position: absolute; top: 6px; right: 8px; font-size: 14px; letter-spacing: -3px }
 .locked { filter: grayscale(.8) opacity(.55) }
 .lock { position: absolute; inset: 0; display: grid; place-items: center; font-size: 46px }
@@ -99,7 +99,7 @@
 @keyframes aSleep { 50% { transform: rotate(-6deg) translateY(4%) } }
 .act_hug { animation: aHug 1.6s ease-in-out infinite }
 @keyframes aHug { 50% { transform: scale(1.1) } }
-.koLine { margin: -6px 0 0; padding: 4px 14px; border-radius: 16px; background: none; font-family: 'Jua', system-ui, sans-serif; font-size: clamp(19px, 2.4vh, 24px); color: #6B6F8C }
+.koLine { margin: -6px 0 0; padding: 4px 14px; border-radius: 16px; background: none; font-family: 'Jua', system-ui, sans-serif; font-size: clamp(24px, 2.4vh, 26px); color: #6B6F8C }
 .didBtn { min-height: 100px; padding: 8px 34px; border-radius: 50px; background: #FFE27A; color: #2E3350; box-shadow: var(--sh-2); font-family: 'Jua', system-ui, sans-serif; font-size: 34px; animation: tapMe 1.3s ease-in-out infinite }
 .coverKo { font-family: 'Jua', system-ui, sans-serif; font-size: clamp(13px, 1.7vh, 16px); color: #6B6F8C; text-align: center; line-height: 1.15 }
 .blankCard { position: relative; width: 170px; height: 170px; border-radius: 34px; background: #FFF4C9; box-shadow: var(--sh-2), inset 0 0 0 5px #F2B84B; display: grid; place-items: center }
@@ -219,14 +219,14 @@
 .ringInfo p { margin: 0 }
 .ringInfo b { font-family: 'Jua', system-ui, sans-serif; color: #2F7DE1; font-weight: normal }
 .ringPic { font-size: clamp(110px, 16vh, 170px); width: 180px; height: 170px }
-.ringTopic { font-size: clamp(20px, 2.5vh, 24px); color: #8A86A0 }
+.ringTopic { font-size: clamp(24px, 2.5vh, 26px); color: #8A86A0 }
 @keyframes ringPop { 50% { transform: translateY(-6px) } }
 
 /* ---------- 16차: 영어 동요 (RhymePlayer) ---------- */
 .rhymeShelf { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; width: min(100%, 760px) }
 .rhymeBtn { min-height: 120px; border-radius: 28px; background: #fff; color: #2E3350; box-shadow: var(--sh-2); display: flex; align-items: center; gap: 12px; padding: 10px 18px; text-align: left; font-family: 'Jua', system-ui, sans-serif; position: relative }
 .rhymeBtn > span:first-child { font-size: 56px; line-height: 1 }
-.rhymeBtn b { display: block; font-weight: normal; font-size: clamp(20px, 2.6vh, 26px) }
+.rhymeBtn b { display: block; font-weight: normal; font-size: clamp(24px, 2.6vh, 26px) }
 .rhymeBtn small { display: block; font-size: 18px; color: #6B6F8C }
 .rhymeBtn em { position: absolute; top: 8px; right: 12px; font-style: normal }
 .rhymeBtn:global(.pressing) { transform: scale(.97) }
@@ -262,3 +262,38 @@
 /* 19차 5장: 그림책 장면 배경(SceneBg)은 그림 뒤로 */
 [data-stage] { isolation: isolate }
 [data-stage] > [aria-hidden="true"]:first-child { z-index: -1 }
+/* 21차 3장: 소리 합치기 가로 — 왼쪽에 만드는 띠, 오른쪽에 고를 글자, 아래에 레버 */
+@media (orientation: landscape) {
+  .factoryBg { flex-flow: row wrap; justify-content: center; align-content: space-evenly; align-items: center; column-gap: 26px; padding-bottom: 20px }
+  .factoryBg .dots { flex: 0 0 auto }
+  .factoryBg::before { content: ''; flex: 0 0 100%; height: 0; order: 1 }
+  .factoryBg > .family, .factoryBg > .wantPic, .factoryBg > .belt, .factoryBg > .blockOpts { order: 2 }
+  .factoryBg .belt { width: auto; min-width: 40vw; flex: 0 1 auto }
+  .factoryBg .block { min-width: min(156px, 12.2vw); height: min(156px, 12.2vw); font-size: 88px }
+  .factoryBg .lever { order: 4; flex: 0 0 min(92%, 900px) }
+  .factoryBg::after { content: ''; flex: 0 0 100%; height: 0; order: 3 }
+  .factoryBg .wantPic { width: 160px; height: 160px; font-size: 140px }
+}
+/* 21차 3장: 그림책 도서관 — 책은 크게(세로 2칸·가로 4칸), 제목·우리말 24px, 그림과 제목 사이 여백, 「우리말」 단추 96px */
+.shelf { width: min(100%, 1240px) }
+.shelfBooks { grid-template-columns: 1fr 1fr; gap: 18px }
+.cover { aspect-ratio: auto; min-height: 280px; gap: 14px; padding: 18px 14px 18px 24px }
+.coverPic { width: 130px; height: 120px; flex: 0 0 auto; font-size: 104px }
+.coverTitle { font-size: 28px; line-height: 1.2 }
+.coverKo { font-size: 24px; line-height: 1.25; word-break: keep-all }
+.coverStars { font-size: 24px }
+.koLine { display: inline-flex; align-items: center; justify-content: center; min-height: 96px; margin: 0; padding: 8px 34px; border-radius: 30px; background: #FFF6E0; box-shadow: var(--sh-1); font-size: clamp(26px, 3.2vh, 34px); color: #4A4560; word-break: keep-all }
+.bigCover { gap: 16px }
+/* 자주 보는 단어: 낱말 하나하나가 단추라서 너비·높이 96px */
+.tok { min-width: 96px; min-height: 96px; display: inline-flex; align-items: center; justify-content: center }
+.wcard { min-width: 190px }
+@media (orientation: landscape) {
+  .shelfBooks { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+  .pond { width: min(100%, 1160px); gap: 14px 40px }
+  .fishWord { font-size: clamp(48px, 9vh, 80px) }
+  .fish { aspect-ratio: auto; height: min(27vh, 230px) }
+  .bookPage { width: min(100%, 1240px); padding: 14px; gap: 12px }
+}
+.shelfRow { background: linear-gradient(transparent 94%, #D9B98E 94%) }
+.fishWord { margin-right: 10% }
+@media (orientation: landscape) { .fishWord { font-size: clamp(44px, 7.6vh, 66px) } }

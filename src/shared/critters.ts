@@ -48,10 +48,10 @@ export const CRITTERS: Critter[] = [
   A('lion', '사자', 'lion', '🦁', '어흥!', 'Roar!', 1200, 'low'),
   D('trex', '티라노사우루스', 'T. rex', '🦖', '크아아앙!', 'Roar!', 1500, 'low', true),
   D('longneck', '브라키오사우루스', 'Brachiosaurus', '🦕', '우우웅~', 'Rumble!', 1600, 'low', true),
-  D('herbi', '뿔 공룡', 'horned dinosaur', '🦕', '뿌우우!', 'Bellow!', 900, 'low'),
-  D('raptor', '작은 공룡', 'little dinosaur', '🦖', '끼익끼익!', 'Screech!', 500, 'high'),
-  D('ptero', '익룡', 'pterosaur', '🦅', '끼야아악!', 'Screech!', 700, 'high'),
-  D('sea', '바다 파충류', 'sea reptile', '🌊', '꾸르르륵~', 'Gurgle!', 1500, 'low'),
+  D('herbi', '뿔 공룡', 'horned dinosaur', 'dino:71', '뿌우우!', 'Bellow!', 900, 'low'),
+  D('raptor', '작은 공룡', 'little dinosaur', 'dino:60', '끼익끼익!', 'Screech!', 500, 'high'),
+  D('ptero', '익룡', 'pterosaur', 'dino:98', '끼야아악!', 'Screech!', 700, 'high'),
+  D('sea', '바다 파충류', 'sea reptile', 'dino:94', '꾸르르륵~', 'Gurgle!', 1500, 'low'),
   /* 괴물 그림판 머리 4가지 — 목소리·소리는 괴물 그림판과 같게 */
   ...(PARTS.head as { id: string; nick: string; sound?: string; sfx?: string; pitch?: number }[]).map((h): Critter => ({
     id: 'mon-' + h.id, ko: h.nick + ' 괴물', en: 'monster', pic: '👾', kind: 'monster', cry: h.sound ?? '', cryEn: '',

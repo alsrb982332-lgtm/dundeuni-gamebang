@@ -75,11 +75,13 @@
   .cookie { height: 34vh }
 }
 /* 19차 3-3: 모양 쏙 — 세모 그림은 원래 작게 그려져 있어 구멍·위 그림을 다른 모양과 비슷한 크기로 */
-.hole[data-shape=tri] img { transform: scale(1.32) translateY(-4%) }
-.triBig { transform: scale(1.32) }
+.hole[data-shape=tri] img { transform: scale(2.05) } /* 21차: 재 보니 세모만 그림 칸의 42% (다른 모양 88%) */
+.triBig { transform: scale(2.05) }
 /* 19차 4-4: 친구마다 하나 */
 .palsRow { display: flex; justify-content: center; align-items: flex-end; gap: 60px }
 .palBox { display: flex; flex-direction: column; align-items: center; gap: 6px }
 .palBox > img { width: 200px; height: 220px; object-fit: contain; object-position: bottom }
 .palPlate { width: 190px; height: 80px; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #fff 0 55%, #e4e9f2 57%); box-shadow: 0 8px 14px rgba(60, 70, 110, .14); display: flex; align-items: center; justify-content: center }
 .palPlate img { width: 74px; height: 74px }
+/* 21차 3장: 가로에서 카드는 가운데, 정사각형에 가깝게 */
+@media (orientation: landscape) { .card { height: auto; aspect-ratio: 1 / 1.08; max-height: 58vh; min-height: 0; align-self: center } }

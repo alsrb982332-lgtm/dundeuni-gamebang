@@ -365,6 +365,43 @@ body.inplay .top .right .bye-btn,body.inplay .top .right .stars,body.inplay .top
 .snip:active{transform:translateX(-50%) translateY(3px)}
 @keyframes snipIn{from{opacity:0;transform:translateX(-50%) scale(.4)}}
 </style>
+<!-- 21차 3장 (2026-12-27): 메뉴는 그림 크게·설명 글 없음·기울기 없음, 말풍선은 위 오른쪽(카드·숫자를 가리지 않게), 가로는 왼쪽 블록 + 오른쪽 숫자 -->
+<style>
+.gcard:nth-child(n),.num:nth-child(n),.tbtn:nth-child(n){transform:none}
+.gcard:nth-child(n):active,.num:not(:disabled):nth-child(n):active{transform:scale(.96)}
+.num.right:nth-child(n),.tbtn.right:nth-child(n){transform:scale(1.05)}
+.pick-screen{padding-bottom:18px}
+.lvl-chip button{min-height:88px}.lvl-chip button small{font-size:24px}
+.games{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:20px;max-width:1240px}
+.gcard{grid-column:span 3;max-width:none;min-height:0;justify-content:center;gap:14px;padding:18px 10px 20px}
+.gcard:nth-child(5){grid-column:2/span 4}
+.gart{--b:clamp(24px,3.3vh,44px);height:auto;flex:1;min-height:0;max-height:300px;align-items:center;gap:16px;padding:0}
+.gart .tg,.gart .tower{align-self:center}
+.gname{font-size:clamp(26px,3.4vh,36px)}
+.home-btn{min-height:72px;font-size:24px;padding:0 22px}
+.modes{flex-wrap:wrap;justify-content:center;border-radius:32px}
+.modes button{font-size:24px;min-height:64px;padding:8px 16px}
+.next{min-height:96px;font-size:26px}
+.foot{min-height:110px}
+.bubble,.bubble.show{position:fixed;left:auto;right:20px;top:20px;bottom:auto;z-index:30}
+.bubble::after{display:none}
+@media (orientation:landscape){
+  .gcard,.gcard:nth-child(5){grid-column:span 2}
+  .gcard:nth-child(4){grid-column:2/span 2}
+  .gart{--b:clamp(26px,4.1vh,40px)}
+  .pick-screen{gap:14px;padding:0 24px 16px}
+  .pick-head{flex-direction:row;gap:30px;margin-top:0}
+  .top{padding-top:8px;padding-bottom:0}
+  .play{padding:0 24px 16px}
+  .card{max-width:1240px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:8px 20px}
+  .card .ask,.card .foot{grid-column:1/-1}
+  #board{height:100%;grid-column:1;grid-row:2}
+  #answers{grid-column:2;grid-row:2;align-self:center;display:grid;grid-template-columns:auto auto;gap:22px}
+  #answers:empty{display:none}
+  #answers>:not(.num){grid-column:1/-1;justify-self:center}
+  .num{min-width:clamp(110px,18vh,176px);height:clamp(110px,18vh,176px)}
+}
+</style>
 </head>
 <body>
 <header class="top" id="top" hidden>
@@ -1114,7 +1151,7 @@ function renderPick(){
   $('#pickTitle').textContent='뭐 하고 놀까?';
   /* 5차: 기본 / 심화 고르기 (놀이 고르는 화면에서 바로) */
   const lc=$('#lvlChip');
-  lc.innerHTML='<button data-c="1" aria-pressed="'+(level===1)+'">🧱 기본 <small>1~6</small></button><button data-c="2" aria-pressed="'+(level===2)+'">🚀 심화 <small>1~11</small></button>';
+  lc.innerHTML='<button data-c="1" aria-pressed="'+(level===1)+'">🌱 기본 <small>1~6</small></button><button data-c="2" aria-pressed="'+(level===2)+'">🚀 심화 <small>1~11</small></button>';
   lc.querySelectorAll('button').forEach(x=>x.addEventListener('click',()=>{
     level=+x.dataset.c;kset('level',level);lastN=0;tone(620,.08,'triangle',.08);renderPick();speak(level===1?'기본! 육까지 세어 보자':'심화! 십일까지 세어 보자');
   }));
@@ -1123,7 +1160,7 @@ function renderPick(){
     const M=MODES[m],b=document.createElement('button');
     b.className='gcard';b.style.setProperty('--gc','var(--'+M.gc+')');
     b.appendChild(gameArt(m));
-    b.insertAdjacentHTML('beforeend','<span class="gname">'+M.icon+' '+M.name+'</span><span class="gdesc">'+M.desc+'</span>');
+    b.insertAdjacentHTML('beforeend','<span class="gname">'+M.icon+' '+M.name+'</span>');
     b.addEventListener('click',()=>showPlay(m));
     g.appendChild(b);
   });

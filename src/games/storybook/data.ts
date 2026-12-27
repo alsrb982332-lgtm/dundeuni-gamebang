@@ -4,6 +4,8 @@
      {F…} = 고른 친구 · {P…} = 고른 곳 · {O} = 고른 옷차림
    이야기는 무섭지 않게: 친구를 돕고, 함께 해결하고, 집에 돌아와 잘 자요. */
 
+import type { Who } from '../../shared/actor/moves'
+
 export type HatKind = 'helmet' | 'cap' | 'hood' | 'bubble' | 'brim' | 'crown'
 export type Hat = { kind: HatKind; color: string; dark: string; mark?: string; ears?: 'bear' | 'spikes' | 'cat' }
 export type Opt = { id: string; ko: string; short?: string; e: string; tags?: string[] }
@@ -24,6 +26,9 @@ export type Theme = {
   problems: string[]
 }
 
+/** 이야기 친구 = 움직이는 점토 친구 (고르는 화면·표지의 e 도 같은 그림 — 21차 2-1) */
+export const FRIEND_WHO: Record<string, Who> = { trex: 'dino:50', tri: 'dino:71', ptera: 'dino:98', maeumi: 'maeumi', moonrabbit: 'rabbit' }
+
 export const THEMES: Theme[] = [
   {
     id: 'dino', ko: '공룡 친구들', e: '🦖', color: '#7CC47F',
@@ -40,9 +45,9 @@ export const THEMES: Theme[] = [
     ],
     friends: [
       { id: 'trex', ko: '아기 티라노', e: '🦖', hello: '크앙! 나랑 놀자!', cry: 'trex', en: 'dinosaur' },
-      { id: 'tri', ko: '트리케라톱스', short: '뿔 공룡', e: '🦕', hello: '쿵쿵쿵! 반가워!', cry: 'herbi', en: 'dinosaur' },
-      { id: 'ptera', ko: '프테라노돈', short: '하늘 공룡', e: '🦅', hello: '푸드덕! 하늘에서 왔어!', cry: 'ptero', en: 'bird' },
-      { id: 'maeumi', ko: '아기 공룡 마음이', short: '마음이', e: '🦖', hello: '크앙~ 나는 마음이야! 같이 놀자!', cry: 'trex', en: 'dinosaur' },
+      { id: 'tri', ko: '트리케라톱스', short: '뿔 공룡', e: 'dino:71', hello: '쿵쿵쿵! 반가워!', cry: 'herbi', en: 'dinosaur' },
+      { id: 'ptera', ko: '프테라노돈', short: '하늘 공룡', e: 'dino:98', hello: '푸드덕! 하늘에서 왔어!', cry: 'ptero', en: 'pterosaur' },
+      { id: 'maeumi', ko: '아기 공룡 마음이', short: '마음이', e: 'who:maeumi', hello: '크앙~ 나는 마음이야! 같이 놀자!', cry: 'trex', en: 'dinosaur' },
     ],
     deeds: [
       { id: 'egg', ko: '알 찾아 주기', short: '공룡 알 대작전', e: '🥚', prop: '🥚', propEn: { en: 'egg', ko: '알' },
@@ -154,7 +159,7 @@ export const THEMES: Theme[] = [
     id: 'space', ko: '우주 탐험', e: '🚀', color: '#9B8FE0',
     start: '오늘은 우주로 떠나는 날이에요!',
     outfits: [
-      { id: 'astro', ko: '우주 비행사', e: '🚀', hat: { kind: 'bubble', color: '#E9F1FA', dark: '#9FB4CC', mark: '⭐' }, body: '#E9F1FA' },
+      { id: 'astro', ko: '우주 비행사', e: '🧑‍🚀', hat: { kind: 'bubble', color: '#E9F1FA', dark: '#9FB4CC', mark: '⭐' }, body: '#E9F1FA' },
       { id: 'pilot', ko: '로켓 조종사', e: '🚀', hat: { kind: 'cap', color: '#F29A5B', dark: '#C9702F', mark: '🚀' }, body: '#F6B98A' },
       { id: 'star', ko: '별 탐험가', e: '⭐', hat: { kind: 'crown', color: '#FFD75E', dark: '#E0AE24', mark: '⭐' }, body: '#B9AEF0' },
     ],
@@ -166,7 +171,7 @@ export const THEMES: Theme[] = [
     friends: [
       { id: 'rocket', ko: '꼬마 로켓', e: '🚀', hello: '슝~ 나를 타고 가!', en: 'rocket' },
       { id: 'alien', ko: '외계인 친구', short: '외계인', e: '👽', hello: '삐리삐리, 안녕! 반가워!', en: 'alien' },
-      { id: 'moonrabbit', ko: '달토끼', e: '🐰', hello: '깡충! 달에서 떡 만들어!', en: 'rabbit' },
+      { id: 'moonrabbit', ko: '달토끼', e: 'who:rabbit', hello: '깡충! 달에서 떡 만들어!', en: 'rabbit' },
     ],
     deeds: [
       { id: 'collect', ko: '별 모으기', short: '반짝반짝 별 모으기', e: '⭐', prop: '⭐', propEn: { en: 'star', ko: '별' },

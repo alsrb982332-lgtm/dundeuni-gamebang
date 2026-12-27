@@ -30,7 +30,7 @@ export const MAKERS: Record<string, (rnd: () => number) => PopQ> = {
   },
   share3: (rnd) => {
     const each = 1 + Math.floor(rnd() * 3), all = each * 3
-    return { kind: 'share3', skill: 'num.split', item: 'pop-share' + all, top: '🍪'.repeat(all) + '\n🦖🦕🐲', ask: [`쿠키 ${['', '', '', '세', '', '', '여섯', '', '', '아홉'][all]} 개를 공룡 세 마리가 똑같이 나누면?`, '한 마리에 몇 개일까?'], opts: [1, 2, 3].map((n) => ({ id: String(n), pic: '🍪'.repeat(n), label: String(n) })), ans: String(each), after: [NT.n(each)] }
+    return { kind: 'share3', skill: 'num.split', item: 'pop-share' + all, top: '🍪'.repeat(all) + '\ndino:50dino:26dino:71', ask: [`쿠키 ${['', '', '', '세', '', '', '여섯', '', '', '아홉'][all]} 개를 공룡 세 마리가 똑같이 나누면?`, '한 마리에 몇 개일까?'], opts: [1, 2, 3].map((n) => ({ id: String(n), pic: '🍪'.repeat(n), label: String(n) })), ans: String(each), after: [NT.n(each)] }
   },
   bigSmall: (rnd) => {
     const big = rnd() < 0.5, e = pick(P.dinos, rnd)

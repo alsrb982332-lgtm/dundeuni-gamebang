@@ -777,6 +777,60 @@ body.inplay .top .right .bye-btn,body.inplay .top .right .stars,body.inplay .top
 .ddhop{animation:ddHop .5s ease-in-out 3}
 @keyframes ddHop{50%{transform:translateY(-16px) scale(1.06)}}
 </style>
+<!-- 21차 3장 (2026-12-27): 카드 기울기 없음 · 단계는 별 · 이름 24px · 단추 96px · 가로는 왼쪽 문제 + 오른쪽 답, 화면을 꽉 채움 -->
+<style>
+.tile:nth-child(n),.choice:nth-child(n),.zone:nth-child(n){transform:none}
+.choice.right:nth-child(n){transform:scale(1.04)}
+.tile:nth-child(n):active{transform:scale(.96)}
+.tile .tl{font-size:24px;line-height:1.1}
+.tl.lv{letter-spacing:2px}.tl.lv i{font-style:normal;color:#D9D3C4}.tl.lv i.on{color:#F4B400}
+.cname,.len{font-size:24px;line-height:1.15;color:var(--ink);white-space:normal;word-break:keep-all;text-align:center;flex:0 0 auto}
+.choice{padding:14px 10px 12px;gap:8px}
+.fl,.basket .bl{font-size:clamp(24px,3.4vh,34px)!important}
+.fbox{overflow:visible}
+body[data-scr=hub] .screen{justify-content:flex-start}
+.all-tiles{flex:1;min-height:0;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);width:min(100%,1240px);gap:16px;padding:6px 0 14px}
+.all-tiles .tile{min-height:0;padding:12px 8px 14px;gap:8px;justify-content:center}
+.all-tiles .tile .ti{flex:1;min-height:0;height:auto;width:100%;max-height:190px;font-size:clamp(40px,5vh,72px)}
+.all-tiles .tile .ti svg,.all-tiles .tile .ti img{max-height:100%;max-width:100%}
+/* 발자국·특징: 카드 1.5배 */
+body[data-scr=foot] .choice,body[data-scr=spot] .choice{width:min(43vw,330px);height:min(36vh,330px)}
+body[data-scr=spot] .choices{display:grid;grid-template-columns:auto auto;gap:18px}
+body[data-scr=foot] .mud{min-width:min(80vw,480px)}
+.mud .mag{right:10px;top:8px}
+.tray button{padding:10px 12px}
+/* 모래 파기: 도구 단추 96px, 모래판 가운데 */
+#dgBar{flex:0 0 auto;min-height:104px}#dgFound{min-width:0;flex-wrap:wrap}
+#dgTools button{min-height:96px;min-width:120px;font-size:26px;padding:8px 22px}
+.dig-main{position:relative;justify-content:center}
+.dig-side{display:none;position:absolute;left:16px;top:16px;width:auto;max-width:min(60vw,360px);max-height:none;z-index:14}
+.dig-side.on{display:flex}
+/* 모양 화석: 글자·화석이 판 안에 */
+.rock{overflow:hidden}
+.basket{min-height:clamp(110px,18vh,190px);padding:12px 10px 18px;gap:6px}
+@media (orientation:landscape){
+  .all-tiles{grid-template-columns:repeat(5,minmax(0,1fr));width:100%}
+  .all-tiles .tile .ti{height:auto;max-height:190px;font-size:clamp(52px,9.5vh,84px)}
+  body[data-scr=foot] .screen,body[data-scr=spot] .screen,body[data-scr=egg] .screen,body[data-scr=food] .screen,body[data-scr=shape] .screen,body[data-scr=size] .screen,body[data-scr=dig] .screen{padding:0 24px 12px;gap:14px}
+  body[data-scr=foot] .screen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-rows:auto minmax(0,1fr) auto;align-items:center;justify-items:center;justify-content:stretch}
+  body[data-scr=foot] .ask,body[data-scr=foot] .dots-prog{grid-column:1/-1}
+  body[data-scr=foot] .mud{width:100%;min-width:0;height:min(56vh,440px)}
+  body[data-scr=foot] .choices{width:100%;flex-wrap:nowrap;gap:20px}
+  body[data-scr=foot] .choice{flex:1;max-width:360px;height:min(56vh,440px)}
+  body[data-scr=foot] .choices.n3,body[data-scr=foot] .choices.n4{flex-wrap:wrap}
+  body[data-scr=foot] .choices.n3 .choice,body[data-scr=foot] .choices.n4 .choice{flex:0 0 calc(50% - 10px);height:min(30vh,235px)}
+  body[data-scr=spot] .choices{grid-template-columns:repeat(4,minmax(0,1fr));width:100%;max-width:1240px}
+  body[data-scr=spot] .choice{width:100%;height:min(50vh,390px)}
+  body[data-scr=food] .food-top{width:100%;max-width:1240px}
+  body[data-scr=food] .food-top .cur-dino{width:min(34vw,44vh)}
+  body[data-scr=food] .food-bins,body[data-scr=shape] .rock,body[data-scr=shape] .baskets{width:100%;max-width:1240px}
+  body[data-scr=food] .food-bins .fbox{max-width:none;min-height:min(26vh,200px)}
+  body[data-scr=shape] .basket{max-width:none;flex-direction:row;justify-content:center;min-height:110px;gap:18px}
+  body[data-scr=size] .lineup,body[data-scr=size] .tray{width:100%;max-width:1240px}
+  body[data-scr=egg] .eggrow{--ew:min(11.5vw,17vh)!important;width:100%;max-width:1200px;gap:18px}
+  body[data-scr=egg] .egg-choices .choice{width:min(20vw,240px);height:min(34vh,270px)}
+}
+</style>
 </head>
 <body>
 <header class="top" id="top" hidden>
@@ -1931,6 +1985,9 @@ const view=$('#view');
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const rnd=(a,b)=>a+Math.random()*(b-a);
+/* 21차 2-2: 닮은 공룡은 한 화면에 1마리만 (표 = src/shared/art/dino-groups.json, 게임방이 알려 줌) */
+const dgrp=d=>{try{return window.parent.ddDinoGroup(d.no);}catch(e){return d.id;}};
+const apart=(l,n)=>{const s=new Set(),o=[];for(const d of l){if(o.length>=n)break;const g=dgrp(d);if(!s.has(g)){s.add(g);o.push(d);}}return o;};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TEST=/test/.test(location.hash);
@@ -2964,6 +3021,7 @@ function go(screen,arg){
   else if(screen==='game'){setKC(ZONES[GAMES[arg].z].kc);title=GAMES[arg].icon+' '+GAMES[arg].name;}
   else if(screen==='stages'||screen==='pathplay'){setKC(ZONES.path.kc);title=screen==='stages'?'🧭 공룡길찾기':'🧭 '+arg+'번 길';}
   $('#ztitle').textContent=title;
+  document.body.dataset.scr=screen==='game'?arg:screen;
   document.body.classList.toggle('inplay',screen==='game'||screen==='pathplay'); /* 19차 1-3: 놀이 중에는 오늘 그만·별·도감·설정을 감춤 */
   (RENDER[screen==='game'?arg:screen])(arg);
 }
@@ -3041,7 +3099,7 @@ RENDER.hub=()=>{
   const pics={food:'🌿🍖',size:art(ART_ONLY?'d003':'d033','color',null,'style="height:42%;width:auto"')+art(ART_ONLY?'d101':'d026','color',null,'style="height:100%;width:auto"'),foot:'🐾',spot:art('explorer'),rescue:'<span class="rs-tile">'+art((DINOS.find(d=>d.name==='트리케라톱스')||DINOS[0]).id,'color',null,'style="height:78%;width:auto"')+'<b>💗</b></span>',
     dig:'<span class="combo">'+art('d050','bone')+'<b class="brushi">🖌️</b></span>',egg:eggSVG({c:'#4CC27A',m:'dots'},'style="height:90%;width:auto"')+eggSVG({c:'#F26B5B',m:'dots'},'style="height:90%;width:auto"'),shape:fossilSVG('circle','d020')};
   Object.entries(GAMES).filter(([k])=>!DD_BABY||BABY_PLAYS.includes(k)).forEach(([k,g])=>{
-    const b=h('<button class="tile"><span class="ti">'+pics[k]+'</span><span class="tn">'+g.name+'</span><span class="tl">'+lvl(k)+'단계 · ⭐ '+gs(k).wins+'</span>'+(gs(k).wins>=3?'<span class="tb">🏅</span>':'')+'</button>');
+    const b=h('<button class="tile"><span class="ti">'+pics[k]+'</span><span class="tn">'+g.name+'</span><span class="tl lv" aria-label="'+lvl(k)+'단계">'+[1,2,3,4,5].map(i=>'<i'+(i<=lvl(k)?' class="on"':'')+'>★</i>').join('')+'</span>'+(gs(k).wins>=3?'<span class="tb">🏅</span>':'')+'</button>');
     b.style.setProperty('--kc',ZONES[g.z].kc);
     b.addEventListener('click',()=>go('game',k));
     t.appendChild(b);
@@ -3063,7 +3121,7 @@ RENDER.zone=(zk)=>{
   const pics={food:'🌿🍖',size:art(ART_ONLY?'d003':'d033','color',null,'style="height:42%;width:auto"')+art(ART_ONLY?'d101':'d026','color',null,'style="height:100%;width:auto"'),foot:'🐾',spot:art('explorer'),rescue:'<span class="rs-tile">'+art((DINOS.find(d=>d.name==='트리케라톱스')||DINOS[0]).id,'color',null,'style="height:78%;width:auto"')+'<b>💗</b></span>',
     dig:'<span class="combo">'+art('d050','bone')+'<b class="brushi">🖌️</b></span>',egg:eggSVG({c:'#4CC27A',m:'dots'},'style="height:90%;width:auto"')+eggSVG({c:'#F26B5B',m:'dots'},'style="height:90%;width:auto"'),shape:fossilSVG('circle','d020')};
   Object.entries(GAMES).filter(([,g])=>g.z===zk).forEach(([k,g])=>{
-    const b=h('<button class="tile"><span class="ti">'+pics[k]+'</span><span class="tn">'+g.name+'</span><span class="tl">'+lvl(k)+'단계 · ⭐ '+gs(k).wins+'</span>'+(gs(k).wins>=3?'<span class="tb">🏅</span>':'')+'</button>');
+    const b=h('<button class="tile"><span class="ti">'+pics[k]+'</span><span class="tn">'+g.name+'</span><span class="tl lv" aria-label="'+lvl(k)+'단계">'+[1,2,3,4,5].map(i=>'<i'+(i<=lvl(k)?' class="on"':'')+'>★</i>').join('')+'</span>'+(gs(k).wins>=3?'<span class="tb">🏅</span>':'')+'</button>');
     b.addEventListener('click',()=>go('game',k));
     t.appendChild(b);
   });
@@ -3563,7 +3621,7 @@ RENDER.food=()=>{
   const L=lvl('food'),n=[5,6,7,8,8][L-1],three=L>=3;
   const pool=DINOS.filter(d=>three?d.diet!=='omni':(d.hab==='land'&&(d.diet==='plant'||d.diet==='meat')));
   let list;
-  do{list=shuffle(pool).slice(0,n);}while(!(list.some(d=>d.diet==='meat')&&list.some(d=>d.diet==='plant')&&(!three||list.some(d=>d.diet==='fish'))));
+  do{list=apart(shuffle(pool),n);}while(!(list.some(d=>d.diet==='meat')&&list.some(d=>d.diet==='plant')&&(!three||list.some(d=>d.diet==='fish'))));
   const bins=three?['plant','meat','fish']:['plant','meat'];
   const s=screenEl('foodS');
   s.innerHTML='<button class="ask" id="fAsk">🔈 이 공룡은 무엇을 먹을까?</button>'+
@@ -3637,13 +3695,13 @@ RENDER.size=()=>{
   s.innerHTML='<button class="ask" id="zAsk"></button><div class="lineup" id="zLine"></div><div class="size-hint" id="zHint"></div><div class="tray" id="zTray"></div><div class="dots-prog" id="zDots"></div>';
   let round=0,desc=false,word='작은';
   const pool=DINOS.filter(d=>d.hab!=='sky');
-  const pick=()=>{for(let t=0;t<200;t++){const c=[];for(const d of shuffle(pool)){if(c.every(x=>Math.max(x.lenM,d.lenM)/Math.min(x.lenM,d.lenM)>=1.6))c.push(d);if(c.length>=n)break;}if(c.length>=n)return c;}return shuffle(pool).slice(0,n);};
+  const pick=()=>{for(let t=0;t<200;t++){const c=[];for(const d of shuffle(pool)){if(c.every(x=>Math.max(x.lenM,d.lenM)/Math.min(x.lenM,d.lenM)>=1.6&&dgrp(x)!==dgrp(d)))c.push(d);if(c.length>=n)break;}if(c.length>=n)return c;}return apart(shuffle(pool),n);};
   const play=()=>{
     desc=L>=5&&Math.random()<.5;word=desc?'큰':'작은';
     const list=pick(),order=[...list].sort((a,b)=>desc?b.lenM-a.lenM:a.lenM-b.lenM),max=Math.max(...list.map(d=>d.lenM));
     meet(list);
     const vw=Math.min(view.clientWidth||innerWidth,980);
-    const H=Math.round(clamp(Math.min((view.clientHeight||innerHeight)*.22,(vw-40)/(n*1.35)),56,200));
+    const H=Math.round(clamp(Math.min((view.clientHeight||innerHeight)*.27,(vw-40)/(n*1.35)),56,260));
     s.style.setProperty('--H',H+'px');s.style.setProperty('--W',Math.round(H*1.25)+'px');
     $('#zAsk').textContent='🔈 '+word+' 공룡부터 차례로 눌러 줘!';
     $('#zHint').textContent=desc?'🐘 크다 ▶ ▶ ▶ 작다 🐜':'🐜 작다 ▶ ▶ ▶ 크다 🐘';
@@ -3721,15 +3779,15 @@ RENDER.foot=()=>{
     const keys=[footKey(ans)],opts=[ans];
     for(const d of shuffle(pool)){
       if(opts.length>=nc) break;
-      if(keys.includes(footKey(d))) continue;
+      if(keys.includes(footKey(d))||opts.some(x=>dgrp(x)===dgrp(d))) continue;
       if(L<=2&&(Math.abs(d.foot.s-ans.foot.s)<.35||d.foot.t===ans.foot.t)) continue;
       keys.push(footKey(d));opts.push(d);
     }
-    for(const d of shuffle(pool)){if(opts.length>=nc)break;if(!keys.includes(footKey(d))){keys.push(footKey(d));opts.push(d);}}
+    for(const d of shuffle(pool)){if(opts.length>=nc)break;if(!keys.includes(footKey(d))&&!opts.some(x=>dgrp(x)===dgrp(d))){keys.push(footKey(d));opts.push(d);}}
     const maxPx=Math.min((view.clientHeight||innerHeight)*.2/1.2,150);
     const px=Math.round(clamp(maxPx*(.3+ans.foot.s*.65),34,170));
     $('#ftMud').innerHTML=footSVG(ans.foot.t,px)+footSVG(ans.foot.t,px)+'<span class="mag">🔍</span>';
-    const c=$('#ftC');c.innerHTML='';
+    const c=$('#ftC');c.innerHTML='';c.className='choices n'+opts.length;
     shuffle(opts).forEach(d=>{
       const b=h('<button class="choice" aria-label="'+d.name+'">'+art(d.id)+'<span class="cname">'+d.name+'</span></button>');
       b.addEventListener('click',()=>{
@@ -3803,10 +3861,10 @@ RENDER.spot=()=>{
       if(usedQ.includes(Q.q)&&t<20) continue;
       spSk=FEATQ2.includes(Q)?'think.clue2':'think.same';
       yes=DINOS.filter(d=>Q.f(d));no=DINOS.filter(d=>!Q.f(d)&&!Q.amb(d));
-      if(yes.length&&no.length>=N-1) break;
+      if(yes.length&&apart(no,N).length>=N) break;
     }
     usedQ.push(Q.q);
-    const ans=pickOne(yes),list=shuffle([ans,...shuffle(no).slice(0,N-1)]);
+    const ans=pickOne(yes),list=shuffle(apart([ans,...shuffle(no)],N));
     meet(list);
     cur={say:jo(Q.q,'을','를')+' 찾아라! '+Q.w+'!'};
     $('#spKw').innerHTML='<span class="ki">'+Q.i+'</span><span class="kt">'+Q.w+'</span>';
@@ -4139,7 +4197,7 @@ async function setupDig(d,L,pc){
     /* 15차: 깨어난 공룡이 크게 외치고 (형 방) 인사 */
     const WK=(()=>{const sv=wk.querySelector('.w-in>svg'),sp=PW&&h('<span class="act-in"></span>');const a=sp&&act(sp,d.id,{tap:true});if(a){sv.replaceWith(sp);W.setAttribute('data-stage','');}return a;})();
     const hello=()=>WK?new Promise(r=>setTimeout(r,700)).then(()=>cheerAct(WK)):Promise.resolve();
-    $('#dgSide').innerHTML=gameCard(d);
+    $('#dgSide').innerHTML=gameCard(d);$('#dgSide').classList.add('on');
     fanfare();confetti();buddy('깨어났다!','jump');
     digRound++;$('#dgDots').innerHTML=dotsHTML(ROUNDS,digRound);
     const msg='우와! '+jo(d.name,'이','가')+' 깨어났어요! '+(d.feat||'')+(nt?' 새 도구 '+jo(nt.n,'을','를')+' 받았어!':'');
@@ -4270,11 +4328,14 @@ RENDER.shape=()=>{
       const k=slots[i],sc=L>=4?rnd(.82,1):1,sz=size*sc,rot=L>=4&&t!=='circle'?rnd(-30,30):0;
       const cx=pad+(k%cols+.5)*cw,cy=pad+(Math.floor(k/cols)+.5)*ch;
       const jx=Math.max(0,(cw-sz)/2-4),jy=Math.max(0,(ch-sz)/2-4);
-      const x0=clamp(cx-sz/2+rnd(-jx,jx),pad,Math.max(pad,RW-sz-pad)),y0=clamp(cy-sz/2+rnd(-jy,jy),pad,Math.max(pad,RH-sz-pad));
+      const fx=clamp(cx-sz/2+rnd(-jx,jx),pad,Math.max(pad,RW-sz-pad)),fy=clamp(cy-sz/2+rnd(-jy,jy),pad,Math.max(pad,RH-sz-pad));
+      let x0=fx,y0=fy;
       const el=h('<div class="fos" role="button" aria-label="'+SHAPES[t].n+' 화석">'+fossilSVG(t,pickOne(DINOS).id)+'</div>');
       Object.assign(el.style,{width:sz+'px',height:sz+'px',left:x0+'px',top:y0+'px'});
       el.querySelector('svg').style.transform='rotate('+rot+'deg)';
       let tried=false,lifted=false;
+      /* 21차: 태블릿을 돌리면 바위 안 같은 자리로 다시 놓음 */
+      el._fit=()=>{const W=rock.clientWidth,H=rock.clientHeight,c2=Math.max(1,Math.ceil(Math.sqrt(n*W/Math.max(1,H)))),r2=Math.ceil(n/c2),w2=(W-pad*2)/c2,h2=(H-pad*2)/r2,z=Math.max(40,Math.min(w2,h2)*.78)*sc;x0=pad+(i%c2+.5)*w2-z/2;y0=pad+(Math.floor(i/c2)+.5)*h2-z/2;el.style.width=el.style.height=z+'px';if(!lifted){el.style.left=x0+'px';el.style.top=y0+'px';}};
       /* 끌 때는 화면 위로 꺼내서 바위 테두리에 잘리지 않게, 놓으면 제자리로 */
       const lift=()=>{if(lifted)return;const r=el.getBoundingClientRect();lifted=true;el.style.position='fixed';el.style.left=r.left+'px';el.style.top=r.top+'px';document.body.appendChild(el);};
       const back=()=>{if(lifted){el.style.position='';el.style.left=x0+'px';el.style.top=y0+'px';rock.appendChild(el);lifted=false;}el.style.transform='';el.classList.remove('drag','sel');};
@@ -4310,6 +4371,7 @@ RENDER.shape=()=>{
     });
   };
   baskets.forEach(b=>b.addEventListener('click',()=>{if(sel&&sel.isConnected){const e=sel;sel=null;e._drop(b);}else say(SHAPES[b.dataset.t].n+' 바구니야');}));
+  {const fit=()=>$$('.fos').forEach(e=>e._fit&&e._fit());window.addEventListener('resize',fit);cleanups.push(()=>window.removeEventListener('resize',fit));}
   cleanups.push(()=>$$('body > .fos').forEach(e=>e.remove()));
   later(fill,40);
   $('#shAsk').addEventListener('click',()=>say('바위 속 화석을 같은 모양 바구니에 넣어 줘! 끌어서 넣어도 되고, 화석을 누르고 바구니를 눌러도 돼.'));

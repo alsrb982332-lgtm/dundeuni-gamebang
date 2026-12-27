@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import fs from 'node:fs'
-import { keyOf } from '../art/pics'
+import { clayPic, keyOf } from '../art/pics'
 import { CLAY_DINOS } from '../art/clay'
 import { ORD_DINOS } from '../../games/num-think/Num'
 import { T as NT } from '../../games/num-think/lines'
@@ -13,7 +13,7 @@ import OS from '../../games/num-think/openStory.json'
 /* 18차 8번: npm run check:items — 묻는 말의 종류와 보기 그림의 종류가 맞는지
    (예전 「몇 번째 공룡」 줄에 악어·개구리가 섞여 나온 문제) · 그림이 실제로 있는지 · 한 문제 안에 같은 그림이 둘 나오지 않는지 */
 const FLUENT = JSON.parse(fs.readFileSync('public/art/fluent/index.json', 'utf8')) as Record<string, string>
-const hasPic = (e: string) => { const k = keyOf(e); return !!(FLUENT[k] ?? FLUENT[k.split('-')[0]]) }
+const hasPic = (e: string) => { const c = clayPic(e); if (c) return fs.existsSync('public/art/clay/' + c.split('art/clay/')[1]); const k = keyOf(e); return !!(FLUENT[k] ?? FLUENT[k.split('-')[0]]) }
 const NOT_DINO = [42, 44, 46, 92, 94, 98] /* 익룡·어룡·수장룡 (공룡이 아님) */
 
 describe('몇 번째 줄: 「공룡」을 물으면 줄에 선 것은 모두 공룡', () => {

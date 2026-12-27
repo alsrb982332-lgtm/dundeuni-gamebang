@@ -73,7 +73,7 @@ export function Select({ s, played, stars, guestsOff, onPick, onGuest, onEnd, on
         </div>
       </header>
       <main className={cx('screen sel-screen')} data-scroll>
-        <div className={cx('games all-games')}>
+        <div className={cx('games all-games')} data-n={together ? list.length : guests.length + (list.length ? 1 : 0)}>
           {!together && guests.map((g) => (
             <Tap key={g.id} className={cx('gcard')} style={{ '--kc': g.kc } as CSSProperties} aria-label={g.name} onTap={() => pickGuest(g.id, g.line)}>
               <GameArt id={g.id} className={cx('gart')} />

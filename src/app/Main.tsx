@@ -34,7 +34,7 @@ import md from './mydino.module.css'
 import css from './app.module.css'
 
 /** 15차: 캐릭터가 그려진 메인 카드 */
-const CARD_WHO: Record<string, Who> = { dino: 'dino:50', 'heart-hub': 'maeumi', 'maeum-ilgi': 'maeumi', 'monster-maker': 'monster' }
+const CARD_WHO: Record<string, Who> = { dino: 'dino:50', 'maeum-ilgi': 'maeumi', 'monster-maker': 'monster' }
 
 /* 게임방 메인: 게임 그림 카드 — 4차: 깔끔한 머리글 + 카드, 누가 놀까 버튼 없앰
    12차: 2×2 + 맨 아래 넓은 카드 한 줄(상상 놀이, registry 의 wide) */

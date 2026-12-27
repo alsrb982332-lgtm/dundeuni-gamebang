@@ -25,7 +25,7 @@ export function BabyMenu({ title, items, onOpen, scene = 'field', who, intro = '
       <SceneBg scene={scene} />
       <h1 className={css.title}><TitleFriend who={who} />{title}</h1>
       {corner && <div className={css.corner}>{corner}</div>}
-      <main className={css.cards} data-n={list.length}>
+      <main className={css.cards} data-n={list.length} data-corner={corner ? '' : undefined}>
         {list.map((m) => (
           <Tap key={m.id} className={css.card} aria-label={m.name} data-menu="" onTap={() => { sfx.pop(); stopVoice(); onOpen(m.id) }}>
             <span className={css.cardArt}>{m.art}</span>

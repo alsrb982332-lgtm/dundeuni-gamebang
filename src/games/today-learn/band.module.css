@@ -12,7 +12,7 @@
   flex: 1 1 0; max-width: 118px; min-width: 76px; padding: 8px 4px 6px; border-radius: 22px; background: #fff;
   box-shadow: 0 3px 0 rgba(180, 120, 40, .25); display: flex; flex-direction: column; align-items: center; gap: 2px;
 }
-.chip b { font-weight: normal; font-size: clamp(19px, 2.4vh, 24px); white-space: nowrap }
+.chip b { font-weight: normal; font-size: clamp(24px, 2.4vh, 26px); white-space: nowrap }
 .chipPic { width: 46px; height: 46px }
 .now { box-shadow: 0 0 0 5px #FF8A3D, 0 3px 0 rgba(180, 120, 40, .25) }
 .done { background: #FFF6D6; opacity: .85 }

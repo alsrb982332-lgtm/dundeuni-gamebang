@@ -4,7 +4,7 @@ import { areaStage, nextItems, withNewCap } from '../../shared/learn/engine'
 import { say, sayText, stopVoice } from '../../shared/useVoice'
 import { Tap } from '../../shared/Tap'
 import { shuffle } from '../../shared/storage'
-import { CHAIN, firstSound, nextWords, POND, WORDS, wordOf, wordsByWeek, type Word } from './data'
+import { CHAIN, clash, firstSound, nextWords, POND, WORDS, wordOf, wordsByWeek, type Word } from './data'
 import { T } from './lines'
 import css from './hangul.module.css'
 
@@ -14,7 +14,7 @@ const talk = async (...ps: (string | [string])[]) => { for (const p of ps) { if 
 const Pic = ({ w, label }: { w: Word; label?: boolean }) => <span className={css.wpic}><span className={css.emo}>{w.e}</span>{label && <b>{w.w}</b>}</span>
 /** 다른 그림의 낱말 k 개 (같은 주제 먼저) */
 function others(w: Word, k: number, ok: (x: Word) => boolean = () => true) {
-  const pool = WORDS.filter((x) => x.w !== w.w && x.e !== w.e && ok(x))
+  const pool = WORDS.filter((x) => x.w !== w.w && x.e !== w.e && !clash(x.w, w.w) && ok(x))
   const same = shuffle(pool.filter((x) => x.theme === w.theme)), rest = shuffle(pool.filter((x) => x.theme !== w.theme))
   return [...same, ...rest].slice(0, k)
 }
@@ -91,7 +91,7 @@ export function Pond({ onExit }: { onExit: () => void }) {
         const syls = [...new Set(WORDS.flatMap((x) => [...x.w]))].filter((s) => !used.has('f' + s) && WORDS.filter((y) => y.w.includes(s)).length >= 2)
         const s = shuffle(syls)[0]; used.add('f' + s)
         const yes = shuffle(WORDS.filter((y) => y.w.includes(s))).slice(0, 2)
-        const no = shuffle(WORDS.filter((y) => !y.w.includes(s) && !yes.some((z) => z.e === y.e))).slice(0, 2)
+        const no = shuffle(WORDS.filter((y) => !y.w.includes(s) && !yes.some((z) => z.e === y.e || clash(z.w, y.w)))).slice(0, 2)
         out.push({ skill: 'ko.wordplay', item: 'find:' + s, top: <span className={css.findSyl}>{s}</span>, ask: () => say('ht_p_find'), cols: 2, opts: shuffle([...yes, ...no]).map((x) => ({ id: x.w, pic: x.e, label: x.w })), ans: (id: string) => yes.some((y) => y.w === id),
           after: async () => { for (const y of yes) await talk(T.word(y.w)) } })
       } else if (k === 'riddle') {

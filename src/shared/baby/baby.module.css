@@ -45,3 +45,6 @@
   .stageBox { height: 100%; flex: 1 1 48% }
   .stageCards { flex: 1 1 52%; margin-top: 30px }
 }
+/* 21차 3장: 오른쪽 위 단추(박물관·쪽 넘기기) 자리를 비우고 카드를 놓음 */
+.cards[data-corner] { margin-top: 46px }
+@media (orientation: landscape) { .cards { margin-top: 22px } .cards[data-corner] { margin-top: 62px } }

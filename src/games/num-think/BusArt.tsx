@@ -9,7 +9,7 @@ import css from './numthink.module.css'
 
 export const RIDERS: string[] = [
   friendURL('bear', 'joy'), friendURL('rabbit', 'joy'), friendURL('chick', 'joy'), friendURL('monster', 'joy'), friendURL('maeumi', 'joy'),
-  dunURL('wave'), dinoURL(71, 'happy'), dinoURL(14, 'happy'), dinoURL(50, 'happy'), dinoURL(85, 'happy'), dinoURL(23, 'happy'), dinoURL(102, 'happy'),
+  dunURL('wave'), dinoURL(71, 'happy'), dinoURL(14, 'happy'), dinoURL(50, 'happy'), dinoURL(20, 'happy'), dinoURL(26, 'happy'), dinoURL(102, 'happy'),
 ]
 
 export function BusArt({ seats, riders }: { seats: 5 | 10; riders: string[] }) {

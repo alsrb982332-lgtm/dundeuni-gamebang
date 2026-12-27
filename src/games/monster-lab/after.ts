@@ -48,6 +48,8 @@ export function clueSet(o: Owned, rnd: () => number = Math.random): { list: Reci
     if (!a) continue
     const h = hornCount(t), bs: Cond[] = [...(h === 0 ? [{ k: 'nohorn' } as Cond] : h <= 3 ? [{ k: 'horn', n: h } as Cond] : []), ...(dotCount(t) ? [{ k: 'dot', n: dotCount(t) } as Cond] : [])]
     const conds = [a, bs[Math.floor(rnd() * bs.length)]]
+    /* 21차 3장: 보기끼리 색·몸 모양이 모두 달라야 또렷함 */
+    if (new Set(list.map((r) => r.body)).size < Math.min(4, o.body?.length ?? 4) || new Set(list.map((r) => r.color)).size < 3) continue
     const hit = list.map((r) => conds.filter((c) => fits(r, c)).length)
     /* 답은 하나, 첫 단서만 맞는 친구도 하나 있어야 두 번째 단서를 듣게 됨 */
     if (hit.filter((n) => n === 2).length === 1 && list.some((r, i) => i !== ans && fits(r, a))) return { list, ans, conds }

@@ -62,7 +62,6 @@ function Shelf({ kid, baby, onPick }: { kid: KidId; baby: boolean; onPick: (b: B
   const rows = shelf(read).filter((r) => !baby || r.level === 1)
   return (
     <div className={css.page + ' ' + css.libBg}>
-      <h2 className={css.title}>📚 그림책 도서관</h2>
       <div className={css.shelf}>
         {rows.map((r) => (
           <div key={r.level} className={css.shelfRow}>

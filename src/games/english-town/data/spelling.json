@@ -39,7 +39,6 @@
     { "w": "bed", "pic": "🛏️", "kind": "n", "ko": "침대" },
     { "w": "net", "pic": "🥅", "kind": "n", "ko": "그물" },
     { "w": "red", "pic": "🔴", "kind": "adj", "ko": "빨간" },
-    { "w": "lip", "pic": "👄", "kind": "n", "ko": "입술" },
     { "w": "jet", "pic": "✈️", "kind": "n", "ko": "제트기" },
     { "w": "van", "pic": "🚐", "kind": "n", "ko": "승합차" },
     { "w": "wet", "pic": "💦", "kind": "adj", "ko": "젖은" }

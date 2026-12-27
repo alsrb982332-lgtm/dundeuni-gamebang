@@ -76,7 +76,7 @@ export default function HangulTown({ openGuest }: GameProps) {
         <h1 className={css.title}><TitleFriend />한글 마을</h1>
         <span className={css.week} aria-label={'이번 주 주제 ' + theme.name}>이번 주 {theme.pic} {theme.name}</span>
       </header>
-      <section className={css.path} aria-label="오늘 갈 길">
+      <section className={css.path} data-same-pic="" aria-label="오늘 갈 길">
         <span className={css.pathLabel}>오늘 갈 길</span>
         {path.map((h, i) => (
           <Tap key={h} className={css.step + (done.includes(h) ? ' ' + css.stepDone : '')} onTap={() => void open(h)}>
@@ -89,7 +89,7 @@ export default function HangulTown({ openGuest }: GameProps) {
         {HOUSES.map((h) => (
           <Tap key={h.id} className={css.house + (h.id === 'write' || h.id === 'errand' ? ' ' + css.first : '') + (tip === 'ht-' + h.id ? ' ' + css.tip : '')} style={{ ['--hc' as string]: h.color }} onTap={() => void open(h.id)}>
             <HouseArt id={h.id} className={css.houseArt} />
-            <span className={css.houseName}>{h.id === 'write' ? '✏️ ' : ''}{h.name}</span>
+            <span className={css.houseName}>{h.name}</span>
             {done.includes(h.id) && <span className={css.star}>⭐</span>}
           </Tap>
         ))}

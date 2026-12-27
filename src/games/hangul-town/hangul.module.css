@@ -196,3 +196,44 @@
 .panel small { font-size: clamp(26px, 3.6vh, 36px); color: #3B3651 }
 .panelOn { opacity: 1; transform: scale(1.04); box-shadow: var(--sh-2), inset 0 0 0 6px #FFD66B }
 @media (orientation: landscape) { .story3 { flex-direction: row } .panel { flex-direction: column; flex: 1 } }
+/* ---------- 21차 3장: 가로 = 왼쪽에 만드는 곳, 오른쪽에 글자(150px 이상). 가운데 작게 몰리지 않게 ---------- */
+.exprCard { background: linear-gradient(#FFF8EC, #FFF1DC); padding-top: calc(var(--home-size, 100px) + 24px) } /* 답 카드를 치운 자리에 (비치지 않게) */
+@media (orientation: landscape) {
+  .build { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); align-content: stretch; align-items: center; justify-items: center; column-gap: 28px; row-gap: 10px; padding: calc(8px + env(safe-area-inset-top, 0px)) 28px 18px }
+  .bHead { grid-column: 1 / -1; grid-row: 1; min-height: 112px; padding: 0 190px 0 calc(var(--home-size, 100px) * 2 + 40px); box-sizing: border-box }
+  .bHead .qTitle { font-size: 32px }
+  .build > .line { grid-column: 1; grid-row: 2 / 4; flex-wrap: wrap; align-content: center; gap: 22px; width: 100%; height: 100% }
+  .build > .tray { grid-column: 2; grid-row: 2 / 4; width: 100%; gap: 26px; align-self: center }
+  .build .trayRow { gap: 20px; flex-wrap: nowrap }
+  .build .block { width: min(180px, 14vw, 25vh); height: min(180px, 14vw, 25vh); font-size: min(116px, 9vw, 16vh) }
+  .build .slot:not(.jTile) { width: min(170px, 12vw); height: min(170px, 12vw); font-size: 104px }
+  .build .mold, .build .made { font-size: min(180px, 24vh) }
+  .build .made.small { font-size: min(170px, 22vh) }
+  .sideDun { position: absolute !important; left: 12px; bottom: 14px; height: 24vh }
+  .build .glyphPic { width: 130px }
+  /* 받침 다리: 강은 위 한 줄, 아래는 왼쪽 글자 · 오른쪽 받침 */
+  .river { grid-column: 1 / -1; grid-row: 2; width: 100%; height: clamp(120px, 21vh, 170px) }
+  .river ~ .line, .river ~ .tray { grid-row: 3 }
+  .river ~ .line { flex-wrap: nowrap }
+  .river ~ .line .emo { font-size: min(170px, 23vh) }
+  .planks { gap: 12px } .plank { width: min(170px, 13vw); height: 90px; font-size: 48px }
+  .walkerA.go { transform: translateX(72vw) }
+  /* 받침 바꾸기 */
+  .build > .swapLine { grid-column: 1 / -1; flex-direction: row; flex-wrap: nowrap; gap: 5vw }
+  .swapLine .emo { font-size: min(200px, 26vh) }
+  /* 문장 기차: 왼쪽 장면 + 기차, 오른쪽 낱말 카드 */
+  .build > .scene { grid-column: 1; grid-row: 2; width: 100%; height: 38vh }
+  .build > .trainRow { grid-column: 1; grid-row: 3; width: 100%; align-self: center }
+  .car { min-height: 150px; font-size: 32px }
+  .engine { font-size: 96px }
+  .build > .cardTray { grid-column: 2; grid-row: 2 / 4; width: 100%; gap: 18px; align-self: center }
+  .wcard { flex: 0 0 calc(50% - 9px); min-width: 0; min-height: min(190px, 24vh); font-size: 40px }
+  .wcard i { font-size: 1.7em }
+  .build > .madeLine { grid-column: 2; grid-row: 2 / 4; width: auto; max-width: 100%; box-sizing: border-box; font-size: 50px }
+  .build > .story3 { grid-column: 1 / -1; grid-row: 2 / 4; width: 100% }
+  .panel { padding: 30px 18px } .panel .emo { font-size: 100px }
+  /* 표현말 카드: 왼쪽 그림, 오른쪽 말 세 개 */
+  .exprCard { display: grid; grid-template-columns: 1fr 1.3fr; grid-template-rows: 1fr auto; justify-items: center; align-items: center; padding: 70px 40px 24px; gap: 16px 30px }
+  .exprPic { font-size: 210px; grid-row: 1 / 3 }
+  .exprRow { width: 100% }
+}

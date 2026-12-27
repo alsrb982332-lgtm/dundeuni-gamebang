@@ -141,11 +141,13 @@ export function Cause() {
 type Dino = { c: string; w: 0 | 1; h: 0 | 1 }
 /* 19차 3-3: 단서 탐정 공룡 = 괴물 연구소 점토 부품(알 몸·공룡 발·뿔·박쥐 날개 또는 공룡 꼬리)으로 — 예전 납작한 SVG 대신
    단서는 위에 그림 카드 2장으로 남음(색 물감 · 날개/뿔, 「없어」는 줄 긋기). 첫 단서에 안 맞는 공룡은 잠깐 뒤 살짝 흐려짐 */
-const clueRecipe = (d: Dino): Recipe => ({ v: 2, body: 'egg', color: d.c, eye: 'two', mouth: 'smile', head: d.h ? 'horn1' : null, arm: 'stub', foot: 'dino', back: d.w ? 'bat' : 'dinotail', deco: 'belly' })
-export function ClueDino({ d, off }: { d: Dino; off?: boolean }) {
+/* 21차 3장: 보기끼리 적어도 두 가지가 다르게 — 네 마리가 몸 모양이 모두 다름 (단서인 색·날개·뿔 + 몸 모양) */
+const CLUE_BODY = ['egg', 'ball', 'drop', 'fluff']
+const clueRecipe = (d: Dino, k = 0): Recipe => ({ v: 2, body: CLUE_BODY[k % 4], color: d.c, eye: 'two', mouth: 'smile', head: d.h ? 'horn1' : null, arm: 'stub', foot: 'dino', back: d.w ? 'bat' : 'dinotail', deco: 'belly' })
+export function ClueDino({ d, off, k }: { d: Dino; off?: boolean; k?: number }) {
   const [dim, setDim] = useState(false)
   useEffect(() => { if (!off) return; const t = setTimeout(() => setDim(true), 2600); return () => clearTimeout(t) }, [off])
-  return <MonsterView recipe={clueRecipe(d)} still className={css.clueMon + (dim ? ' ' + css.clueOff : '')} label={`${D.dinoColors[d.c as keyof typeof D.dinoColors][0]} 공룡`} />
+  return <MonsterView recipe={clueRecipe(d, k)} still className={css.clueMon + (dim ? ' ' + css.clueOff : '')} label={`${D.dinoColors[d.c as keyof typeof D.dinoColors][0]} 공룡`} />
 }
 type ClueC = { k: 'c'; c: string } | { k: 'w' | 'h'; v: 0 | 1 }
 function ClueCards({ cards }: { cards: ClueC[] }) {
@@ -178,7 +180,7 @@ export function Clue() {
     }, 6).map(({ t, ds, text, cards, m1 }, i): Q => ({
       skill: 'think.clue2', item: text, cols: 2, top: <ClueCards key={'c' + i} cards={cards} />,
       ask: async () => { if (i === 0) await say('nt_clue_ask'); await sayText(text) },
-      opts: ds.map((d, k) => ({ id: key(d) === key(t) ? 'T' : 'x' + k, pic: <ClueDino key={i + '.' + k} d={d} off={!m1(d)} /> })), ans: 'T',
+      opts: ds.map((d, k) => ({ id: key(d) === key(t) ? 'T' : 'x' + k, pic: <ClueDino key={i + '.' + k} d={d} k={k + i} off={!m1(d)} /> })), ans: 'T',
     }))
   }} />
 }
@@ -273,7 +275,7 @@ export function Plan() {
       {ways.length > 1 && <div className={css.ways}>{ways.map((w) => <span key={w}>✔️ {w.split('+').map((n, k) => <b key={k} style={{ background: PIECE_C[+n], flex: +n }}>{n}</b>)}</span>)}</div>}
       {!fit ? (
         <div className={css.pieceRow}>
-          {sizes.map((n, k) => <Tap key={n} className={css.piece} style={{ ['--w' as string]: n }} aria-label={n + '칸 판자'} onTap={() => void add(n)}><b style={{ background: PIECE_C[n] }}>{Array.from({ length: n }, (_, t) => <i key={t} />)}</b><span>{n}칸</span>{demo && k === 0 && <em className={css.finger} aria-hidden="true">👆</em>}</Tap>)}
+          {sizes.map((n, k) => <Tap key={n} className={css.piece} style={{ ['--w' as string]: n }} aria-label={n + '칸 판자'} onTap={() => void add(n)}><b style={{ background: PIECE_C[n] }}>{Array.from({ length: n }, (_, t) => <i key={t} />)}</b><span>{n}칸</span>{demo && k === 0 && <em className={css.finger} aria-hidden="true" data-probe-skip="">👆</em>}</Tap>)}
           {put.length > 0 && <Tap className={css.undo} aria-label="하나 빼기" onTap={() => setPut(put.slice(0, -1))}>↩️</Tap>}
           {put.length > 0 && <Tap className={css.goBtn} aria-label="건너 보기" onTap={tryCross}>🦖➡️</Tap>}
         </div>

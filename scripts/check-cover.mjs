@@ -1,98 +1,71 @@
-/* 19차 1-3: npm run check:cover — 집·듣기·지도 버튼과 칭찬 친구가 글자·그림·버튼을 가리거나, 글자가 화면 밖으로 잘리는지
-   먼저 npm run build (dist/ 를 씀). 두 방 · 세로 800×1280 · 가로 1280×800 (`-- dong`·`-- 가로` 로 하나만)
-   - 놀이 입구(묶음 화면)의 큰 버튼을 하나씩 눌러 들어가서도 봄 (1단계 복사본 iframe 안도)
-   - 칭찬 친구는 화면마다 한 번 불러 내서 (dd:praise) 나온 순간을 봄
-   - 겹침 = 6px 넘게 (가로·세로 모두) */
-import { spawnSync } from 'node:child_process'
-import { openBrowser, serveDist, SETUP, sleep } from './lib/browse.mjs'
+/* 19차 1-3 · 21차 5장: npm run check:cover — 두 방의 모든 메뉴·놀이를 네 크기(800×1280 · 1280×800 · 800×1180 · 1280×700)로 재어 봄 (npm run build 뒤, 약 2분)
+   ⓪ 집·듣기·지도 버튼과 칭찬 친구가 무엇을 가리나 · 글자가 화면 밖으로 잘리나
+   ① 자기 카드 밖으로 나간 그림·글자 ② 카드끼리, 카드와 단추 겹침 ③ 카드 안의 그림과 글자 겹침 ④ 화면 밖으로 나간 카드 ⑤ 크기가 0인 그림 (scripts/lib/layout-probe.js)
+   언제: 열었을 때 · 답을 틀린 뒤 · 맞힌 뒤 · 칭찬이 떴을 때
+   방법: 화면마다 한 번 열어 두고 크기만 바꿔 가며 잼(태블릿을 돌리는 것과 같음)
+   쓰는 법: node scripts/check-cover.mjs [hyeong|dong] [주소에 든 글자…] [--shots 폴더] [--small](작은 단추·글자도) [--dist 폴더] */
+import fs from 'node:fs'
+import { sleep } from './lib/browse.mjs'
+import { OPTS, walkAll } from './lib/walk.mjs'
 
-const room = process.argv.find((x) => x === 'hyeong' || x === 'dong')
-const orient = process.argv.find((x) => x === '세로' || x === '가로')
-if (!room || !orient) {
-  let bad = 0
-  for (const r of room ? [room] : ['hyeong', 'dong']) for (const o of orient ? [orient] : ['세로', '가로']) bad += spawnSync(process.execPath, ['scripts/check-cover.mjs', r, o, ...process.argv.slice(2).filter((x) => x.startsWith('/'))], { stdio: 'inherit' }).status ? 1 : 0
-  process.exit(bad ? 1 : 0)
-}
-const ONLY = process.argv.slice(2).filter((x) => x.startsWith('/'))
-const HUBS = ONLY.length ? ONLY : room === 'dong'
-  ? ['/main', '/play/play-path', '/play/baby-words', '/play/baby-nums', '/play/baby-imagine', '/play/sound-quiz', '/play/dino', '/play/trace', '/play/puzzle', '/play/heart-hub']
-  : ['/main', '/play/today-learn', '/play/hangul-town', '/play/num-think', '/play/english-town', '/play/hyeonga-rang', '/play/dino', '/play/trace', '/play/sound-quiz', '/play/heart-hub', '/play/blocks', '/play/alpha-monster', '/play/puzzle']
-const [W, H] = orient === '세로' ? [800, 1280] : [1280, 800]
-const srv = await serveDist()
-const base = srv.url + room + '/'
-
-/* 페이지 안에서: 가림·잘림 찾기 */
-const PROBE = `(()=>{
-const W=innerWidth,H=innerHeight,out=[];
-const vis=(e,cs)=>cs.visibility!=='hidden'&&cs.display!=='none'&&+cs.opacity>0.05;
-const hidden=(e)=>{for(let n=e;n;n=n.parentElement){const cs=getComputedStyle(n);if(n.getAttribute&&n.getAttribute('aria-hidden')==='true')return true;if(!vis(n,cs))return true}return false};
-const name=(e)=>((e.getAttribute&&e.getAttribute('aria-label'))||e.textContent||e.tagName).trim().replace(/\\s+/g,' ').slice(0,18);
-const ctrls=[];
-const add=(sel,label)=>document.querySelectorAll(sel).forEach(e=>{const r=e.getBoundingClientRect();if(r.width>4&&!hidden(e))ctrls.push({e,label,r})});
-add('[aria-label="게임방으로"]','집 버튼');add('[data-listen]','듣기 버튼');add('[aria-label*="지도로"],[aria-label="놀이터로"]','지도 버튼');
-document.querySelectorAll('[aria-live="polite"]').forEach(e=>{if(/comp/.test(e.className)&&/on/.test(e.className)){const r=e.getBoundingClientRect();if(r.width>4)ctrls.push({e,label:'칭찬 친구',r})}});
-const content=[];
-const collect=(doc,dx,dy)=>{
-  doc.querySelectorAll('button,[role=button],img,svg,canvas,[data-opt],h1,h2,h3,p,span,b,label,div').forEach(e=>{
-    if(e.tagName==='DIV'||e.tagName==='SPAN'){const own=[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());if(!own)return}
-    if(e.closest&&e.closest('svg')&&e.tagName!=='svg'&&e.tagName!=='SVG')return;
-    let r0=e.getBoundingClientRect();
-    const tn=[...e.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim());
-    if(tn.length&&!/^(BUTTON|IMG|SVG|CANVAS)$/i.test(e.tagName)&&!e.matches('[role=button],[data-opt]')){const rg=doc.createRange();rg.setStartBefore(tn[0]);rg.setEndAfter(tn[tn.length-1]);r0=rg.getBoundingClientRect()}
-    if(r0.width<10||r0.height<10)return;
-    if(r0.width*r0.height>W*H*0.35)return;
-    if(hidden(e))return;
-    content.push({e,r:{left:r0.left+dx,top:r0.top+dy,right:r0.right+dx,bottom:r0.bottom+dy},txt:[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())});
-  });
-  doc.querySelectorAll('iframe').forEach(f=>{try{const r=f.getBoundingClientRect();if(f.contentDocument)collect(f.contentDocument,dx+r.left,dy+r.top)}catch{}});
-};
-collect(document,0,0);
-const ov=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>6&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>6;
-for(const c of ctrls)for(const x of content){if(c.e.contains(x.e)||x.e.contains(c.e))continue;if(ov(c.r,x.r))out.push(c.label+' ↔ '+name(x.e))}
-/* 글자가 화면 밖으로 (옆으로 넘기는 줄 안은 빼고) */
-for(const x of content){if(!x.txt)continue;const r=x.r;if(r.left<-6||r.right>W+6){let sc=false;for(let n=x.e.parentElement;n;n=n.parentElement){const o=getComputedStyle(n).overflowX;if(o==='auto'||o==='scroll'||o==='hidden'){sc=true;break}}if(!sc)out.push('화면 밖 ↔ '+name(x.e))}}
-return [...new Set(out)].slice(0,8)})()`
-const BTNS = `(()=>[...document.querySelectorAll('button,[role=button]')].map(e=>{const r=e.getBoundingClientRect();return {l:(e.getAttribute('aria-label')||e.textContent||'').trim().slice(0,24),x:r.x+r.width/2,y:r.y+r.height/2,w:r.width,h:r.height}})
-  .filter(b=>b.w>=90&&b.h>=80&&b.y>0&&b.y<innerHeight&&b.x<innerWidth&&!/게임방|듣기|뒤로|그만|설정|부모|돌아|어른/.test(b.l)))()`
-const rows = []
-let bad = 0
-const look = async (b, where) => {
-  let f = JSON.parse((await b.ev(`JSON.stringify(${PROBE})`)) || '[]')
-  await b.ev(`window.dispatchEvent(new CustomEvent('dd:praise',{detail:{big:true}}));1`)
-  await sleep(700)
-  f = [...new Set([...f, ...JSON.parse((await b.ev(`JSON.stringify(${PROBE})`)) || '[]')])]
-  if (f.length) bad++
-  rows.push([where, f.length ? '실패' : '통과', f.join(' / ')])
-}
-const lane = async (hubs) => {
-  const b = await openBrowser({ w: W, h: H })
-  await b.go(base + '#/main', 2500)
-  await b.ev(SETUP)
-  for (const hub of hubs) {
-    await b.go(base + '#' + hub, 2800)
-    await look(b, hub)
-    if (hub === '/main') continue
-    const list = JSON.parse((await b.ev(`JSON.stringify(${BTNS})`)) || '[]').slice(0, 12)
-    const seen = new Set()
-    for (const it of list) {
-      if (seen.has(it.l)) continue
-      seen.add(it.l)
-      await b.go(base + '#' + hub, 2400)
-      const now = JSON.parse((await b.ev(`JSON.stringify(${BTNS})`)) || '[]')
-      const t = now.find((x) => x.l === it.l)
-      if (!t) continue
-      await b.tap(t.x, t.y)
-      await sleep(2600)
-      await look(b, hub + ' › ' + it.l)
+const argv = process.argv.slice(2)
+const opt = (k) => { const i = argv.indexOf(k); return i < 0 ? '' : argv.splice(i, 2)[1] }
+const flag = (k) => { const i = argv.indexOf(k); if (i < 0) return false; argv.splice(i, 1); return true }
+const shots = opt('--shots'), dist = opt('--dist') || 'dist', SMALL = flag('--small'), LANES = +(opt('--lanes') || 8)
+const only = argv.find((x) => x === 'hyeong' || x === 'dong'), words = argv.filter((x) => x !== only)
+if (shots) fs.mkdirSync(shots, { recursive: true })
+export const SIZES = [[800, 1280], [800, 1180], [1280, 700], [1280, 800]]
+/* 일부러 그런 것 [어디, 무엇, 까닭] */
+const OKS = [
+  [/문장 기차/, /화면 밖/, '기차가 화면 밖으로 달려 나감'],
+]
+const OLD = fs.readFileSync('scripts/lib/cover-probe.js', 'utf8'), NEW = fs.readFileSync('scripts/lib/layout-probe.js', 'utf8')
+const rows = [], smallRows = []
+let screens = 0
+async function measure(b, room, where, state, fast) {
+  for (const [w, h] of fast ? [SIZES[0], SIZES[2]] : SIZES) {
+    await b.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true })
+    if (state === '칭찬') { await sleep(150); await b.ev("window.dispatchEvent(new CustomEvent('dd:praise',{detail:{big:true}}));1"); await sleep(600) }
+    await b.ev(`new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,${fast ? 60 : 260}))))`)
+    const v = await b.ev(`(()=>{const a=JSON.parse(JSON.stringify(${OLD}));return {f:[...a,...__layout.probe()],s:${SMALL}?__layout.small():[]}})()`)
+    screens++
+    if (!v?.f) { rows.push([room, where, state, `${w}×${h}`, '못 잼: ' + String(v).slice(0, 120)]); continue }
+    if (state === '칭찬' && v.f.length) { /* 칭찬 친구는 카드가 나오면 0.35초 안에 내려감 → 조금 뒤에도 남아 있는 것만 */
+      await sleep(500); const again = await b.ev(`JSON.parse(JSON.stringify([...${OLD},...__layout.probe()]))`)
+      const key = (x) => x.replace(/\d+px/, ''), left = new Set((again ?? []).map(key)); v.f = v.f.filter((x) => left.has(key(x)))
     }
+    for (const x of v.f) if (!OKS.some(([a, c]) => a.test(where) && c.test(x))) rows.push([room, where, state, `${w}×${h}`, x])
+    for (const x of v.s) smallRows.push([room, where, x])
+    if (shots && (state === '처음' || state === '맞힘')) { const s = await b.send('Page.captureScreenshot', { format: 'jpeg', quality: 60 }); fs.writeFileSync(`${shots}/${room}_${where.replace(/\/play\//, '').replace(/[^\w가-힣-]+/g, '_')}_${state}_${w}x${h}.jpg`, Buffer.from(s.result.data, 'base64')) }
   }
-  b.close()
 }
-try {
-  const n = 3, parts = Array.from({ length: n }, (_, i) => HUBS.filter((_, k) => k % n === i))
-  await Promise.all(parts.map(lane))
-} finally { srv.close() }
-console.log(`\n[check:cover] ${room === 'dong' ? '동생 방' : '형 방'} · ${orient} ${W}×${H}`)
-for (const r of rows.filter((r) => r[1] !== '통과')) console.log('  ' + r.join(' · '))
-console.log(bad ? `실패 ${bad}곳 / ${rows.length}화면` : `모두 통과 (${rows.length}화면)`)
-process.exit(bad ? 1 : 0)
+const secs = await walkAll({ rooms: only ? [only] : undefined, words, dist, lanes: LANES, onOpen: (b) => b.ev(NEW), onFail: (j, where, why) => rows.push([j.room, where, '-', '-', why]),
+  visit: async (b, j, where) => {
+    await measure(b, j.room, where, '처음')
+    if (!j.hub) {
+      /* 답 고르기: 처음 누름(틀렸으면 틀린 화면) → 맞힐 때까지 */
+      let v = await b.ev(OPTS), wrong = false
+      for (let k = 0; v?.o?.length > 1 && k < v.o.length && k < 5; k++) {
+        await b.send('Emulation.setDeviceMetricsOverride', { width: 800, height: 1280, deviceScaleFactor: 1, mobile: true }); await sleep(80)
+        v = (await b.ev(OPTS)) ?? v
+        if (!v.o?.[k]) break
+        await b.tap(...v.o[k]); await sleep(420)
+        const after = await b.ev(OPTS)
+        if (after?.right) { await measure(b, j.room, where, '맞힘', true); break }
+        if (!wrong) { wrong = true; await measure(b, j.room, where, '틀림', true) }
+        v = after
+        await sleep(500)
+      }
+    }
+    if (!j.hub) await measure(b, j.room, where, '칭찬', true) /* 고르기 화면에서는 칭찬이 안 나옴 */
+  } })
+/* 같은 잘못은 한 줄로 (어느 때·어느 크기) */
+const group = new Map()
+for (const [room, where, state, size, x] of rows) { const k = [room === 'dong' ? '동생' : '형', where, x.replace(/\d+px/, 'px')].join(' · '); const g = group.get(k) ?? { max: 0, at: new Set() }; g.max = Math.max(g.max, +(/(\d+)px/.exec(x)?.[1] ?? 0)); g.at.add(state + ' ' + size); group.set(k, g) }
+console.log(`\n[check:cover] ${only === 'dong' ? '동생 방' : only ? '형 방' : '두 방'} · 네 크기 · ${screens}번 잼 · ${secs}초`)
+for (const [k, g] of [...group].sort()) console.log(`  ✗ ${k.replace('px', g.max + 'px')}  [${[...g.at].slice(0, 5).join(', ')}${g.at.size > 5 ? ' …' : ''}]`)
+const uniq = (l) => [...new Set(l.map((r) => (r[0] === 'dong' ? '동생' : '형') + ' · ' + r.slice(1).join(' · ')))].sort()
+if (SMALL) { console.log('\n[작은 단추·글자] (알림)'); for (const p of uniq(smallRows)) console.log('  · ' + p) }
+if (!screens) { console.log('✗ 본 화면이 없음 — 주소에 든 글자를 확인'); process.exit(1) }
+console.log(group.size ? `실패 ${group.size}가지` : '모두 통과')
+process.exit(group.size ? 1 : 0)

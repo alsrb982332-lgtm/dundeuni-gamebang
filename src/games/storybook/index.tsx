@@ -12,7 +12,7 @@ import { isBabyRoom, roomKid } from '../../shared/room'
 import BabyStory from './BabyStory'
 import { critter, cry } from '../../shared/critters'
 import { noteUse } from '../../parent/usage'
-import { THEMES, theme } from './data'
+import { FRIEND_WHO, THEMES, theme } from './data'
 import { Scenery, type SceneId } from './Scenery'
 import {
   adjust, buildStory, chooseTitle, completeChoice, englishAct, nameAct, nativeNum, numAnswerSay, numberAct, numSay, partsOf, render, screenOptions,
@@ -23,7 +23,7 @@ import { Hero } from './Hero'
 import { Actor, type ActorHandle } from '../../shared/actor/Actor'
 import { TitleFriend } from '../../shared/actor/Live'
 import { TAP_LIMIT } from '../../shared/actor/react'
-import { aspectOf, type Who } from '../../shared/actor/moves'
+import { aspectOf } from '../../shared/actor/moves'
 import { useClay } from '../../shared/art/clay'
 import VOICE from './voice.json'
 import css from './story.module.css'
@@ -72,6 +72,14 @@ function Shelf({ onNew, onOpen }: { onNew: (from?: Partial<Choice>) => void; onO
     <div className={css.page}>
       <h1 className={css.title}><TitleFriend />📚 {name}의 책장</h1>
       <Tap className={css.bigBtn} onTap={() => { sfx.pop(); onNew() }}>✨ 새 이야기 만들기</Tap>
+      {/* 21차 3장: 아직 책이 없으면 주제 카드로 화면을 채움 — 누르면 그 주제로 바로 시작 */}
+      {rec.books.length === 0 && (
+        <div className={css.themes}>
+          {THEMES.map((t) => (
+            <Tap key={t.id} className={css.themeCard} style={{ ['--kc' as string]: t.color }} aria-label={t.ko} onTap={() => { sfx.pop(); onNew({ theme: t.id }) }}><span>{t.e}</span><b>{t.ko}</b></Tap>
+          ))}
+        </div>
+      )}
       {rec.books.length > 0 && (
         <div className={css.tabs}>
           {[['all', '📖'], ['fav', '⭐'], ...THEMES.map((t) => [t.id, t.e]), ...(box.length ? [['box', '📦']] : [])].map(([id, e]) => (
@@ -240,7 +248,6 @@ function Read({ book, onEnd }: { book: Book; onEnd: (b: Book) => void }) {
 }
 
 /* 15차 E (형 방): 이야기 친구가 점토 그림이면 움직임 — 장을 넘기면 한 번, 읽는 동안은 깜빡임만 */
-const FRIEND_WHO: Record<string, Who> = { trex: 'dino:50', tri: 'dino:71', ptera: 'dino:98', maeumi: 'maeumi', moonrabbit: 'rabbit' }
 function StoryScene({ sc, p, name, onNext, onPrev }: { sc: Extract<Scene, { kind: 'story' }>; p: Parts; name: string; onNext: () => void; onPrev?: () => void }) {
   const [line, setLine] = useState(-1)
   const [gone, setGone] = useState<number[]>([])

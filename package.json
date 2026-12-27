@@ -28,6 +28,7 @@
     "check:ask": "node scripts/check-ask.mjs",
     "check:canvas": "node scripts/check-canvas.mjs",
     "check:cover": "node scripts/check-cover.mjs",
+    "check:pics": "node scripts/check-pics.mjs",
     "check:glyphs": "node scripts/check-glyphs.mjs"
   },
   "dependencies": {

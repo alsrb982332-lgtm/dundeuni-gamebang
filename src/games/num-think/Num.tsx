@@ -5,6 +5,7 @@ import { say, sayText, speakParts } from '../../shared/useVoice'
 import { shuffle } from '../../shared/storage'
 import D from './data.json'
 import { dinoURL } from '../../shared/art/clay'
+import { apart } from '../../shared/art/dinoGroups'
 import { T } from './lines'
 import { BusArt, RIDERS } from './BusArt'
 import css from './numthink.module.css'
@@ -47,7 +48,7 @@ function Flash({ n }: { n: number }) {
 }
 
 /** 15차 E: 놀이마다 같이 푸는 친구 (하나 더 = 곰이 과자를 냠냠 …) */
-const BUDDY: Record<string, Buddy> = { 'nt-more': { who: 'bear', right: 'eat', wrong: 'no' }, 'nt-bus': { who: 'rabbit', right: 'cheer' }, 'nt-ord': { who: 'dino:71', right: 'cheer' }, 'nt-story': { who: 'chick', right: 'laugh' }, 'nt-measure': { who: 'monster', right: 'cheer' } }
+const BUDDY: Record<string, Buddy> = { 'nt-more': { who: 'bear', right: 'eat', wrong: 'no' }, 'nt-bus': { who: 'rabbit', right: 'cheer' }, 'nt-ord': { who: 'bear', right: 'cheer' }, 'nt-story': { who: 'chick', right: 'laugh' }, 'nt-measure': { who: 'monster', right: 'cheer' } }
 function Wrap({ title, make, game }: { title: string; make: () => Q[]; game: string }) {
   const [k, setK] = useState(0)
   const qs = useMemo(make, [k]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -114,7 +115,7 @@ export function Ordinal() {
   return <Wrap title="🚩 몇 번째 줄" game="nt-ord" make={() => {
     const st = areaStage('num'), L = st <= 2 ? 4 : 5 /* 19차 3-3: 처음엔 4마리, 크게 */
     return uniq(() => { const back = st >= 3 ? Math.random() < 0.3 : false; const k = rnd(1, back ? Math.min(3, L) : L); return [(back ? 'b' : 'f') + k, { back, k }] }, Math.min(6, L + 2)).map(({ back, k }): Q => {
-      const row = shuffle(ORD_DINOS).slice(0, L)
+      const row = apart(shuffle(ORD_DINOS), L)
       const idx = back ? L - k : k - 1
       return { skill: 'num.ordinal', item: (back ? 'b' : 'f') + k, cols: L, row: true, box: css.ordBox, hero: null,
         ask: () => sayText(T.ord(k, back)), opts: row.map((no, x) => ({ id: String(x), pic: <img className={css.ordDino} src={dinoURL(no)} alt="" />, label: '' })), ans: String(idx),

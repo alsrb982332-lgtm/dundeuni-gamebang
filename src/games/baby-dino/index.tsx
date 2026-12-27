@@ -9,6 +9,7 @@ import { pitchFor } from '../../shared/actor/cast'
 import { Pic } from '../../shared/art/Pic'
 import { Tap } from '../../shared/Tap'
 import { dinoImg } from '../../shared/myDino'
+import { apart } from '../../shared/art/dinoGroups'
 import { areaStage, learnState } from '../../shared/learn/engine'
 import type { Q } from '../../shared/learn/Quiz'
 import { useSettings } from '../../shared/settings'
@@ -45,7 +46,7 @@ function Size(p: P) {
     const ok = learnState.get().skills['think.baby.size']?.ok ?? 0
     const ask: ('big' | 'small')[] = ok >= 3 ? ['big', 'small', 'big'] : ['big', 'big', 'big']
     const three = ok >= 9 || areaStage('think') >= 1
-    const bigs = shuffle(p.all ? BIG : [26, 50]), smalls = shuffle(p.all ? SMALL : SMALL.filter((n) => dinosOf(false).includes(n)))
+    const bigs = shuffle(p.all ? BIG : [26, 50]), smalls = apart(shuffle(p.all ? SMALL : SMALL.filter((n) => dinosOf(false).includes(n))))
     return ask.map((k, i): Q => {
       const b = bigs[i % bigs.length], s = smalls[i % smalls.length], m = smalls[(i + 1) % smalls.length]
       /* 카드 안 크기 차이 2배 이상 */

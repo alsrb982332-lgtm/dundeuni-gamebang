@@ -119,7 +119,6 @@
     {"id":"bike","en":"bike","ko":"자전거","category":"thing","level":2,"firstSound":"b","letters":4,"pic":"🚲"},
     {"id":"clock","en":"clock","ko":"시계","category":"thing","level":2,"firstSound":"c","letters":5,"pic":"⏰"},
     {"id":"tub","en":"tub","ko":"욕조","category":"thing","level":2,"firstSound":"t","letters":3,"pic":"🛁","cvc":true},
-    {"id":"lamp","en":"lamp","ko":"전등","category":"thing","level":2,"firstSound":"l","letters":4,"pic":"💡"},
-    {"id":"lip","en":"lip","ko":"입술","category":"body","level":2,"firstSound":"l","letters":3,"pic":"👄","cvc":true}
+    {"id":"lamp","en":"lamp","ko":"전등","category":"thing","level":2,"firstSound":"l","letters":4,"pic":"💡"}
   ]
 }

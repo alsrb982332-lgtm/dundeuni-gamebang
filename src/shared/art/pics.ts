@@ -11,17 +11,26 @@ let loading: Promise<void> | null = null
 export function loadPics() {
   return (loading ??= fetch(DIR + 'index.json').then((r) => (r.ok ? r.json() : {})).then((j) => { index = j as Record<string, string> }).catch(() => { index = {} }))
 }
+/* 21차 2-1: 공룡은 이모지로 그리지 않음 — 🦖 = 티라노 점토, 🦕 = 목 긴 브라키오 점토. 다른 점토 그림은 이름표로: dino:98 · who:maeumi */
+const CLAY_DIR = BASE + 'art/clay/'
+const CLAY_EMOJI: Record<string, string> = { '🦖': 'dino:50', '🦕': 'dino:26' }
+export function clayPic(e: string): string | null {
+  const m = /^(dino|who):(\w+)$/.exec(CLAY_EMOJI[e.replace(/\uFE0F/g, '')] ?? e)
+  return !m ? null : m[1] === 'dino' ? `${CLAY_DIR}dino/${m[2].padStart(3, '0')}.webp` : `${CLAY_DIR}friends/${m[2]}-stand.webp`
+}
 export const keyOf = (s: string) => [...s].map((c) => c.codePointAt(0)!.toString(16)).filter((h) => h !== 'fe0f').join('-')
 /** 이모지 → 그림 주소 (없으면 null) */
 export function picURL(e: string): string | null {
+  const c = clayPic(e)
+  if (c) return c
   if (!index) return null
   const k = keyOf(e)
   const f = index[k] ?? (k.includes('-') ? index[k.split('-')[0]] : undefined)
   return f ? DIR + f : null
 }
-export const EMOJI_RE = /(?:\p{Extended_Pictographic}|\p{Regional_Indicator}{2})(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}]|\u200D\p{Extended_Pictographic}\uFE0F?)*|[0-9#*]\uFE0F?\u20E3/gu
-const HAS = /\p{Extended_Pictographic}/u
-const LEAD = /^\s*((?:(?:\p{Extended_Pictographic}|\p{Regional_Indicator}{2})(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}]|\u200D\p{Extended_Pictographic}\uFE0F?)*\s*)+)/u
+export const EMOJI_RE = /(?:\p{Extended_Pictographic}|\p{Regional_Indicator}{2})(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}]|\u200D\p{Extended_Pictographic}\uFE0F?)*|[0-9#*]\uFE0F?\u20E3|(?:dino:\d{1,3}|who:[a-z]+)/gu
+const HAS = /\p{Extended_Pictographic}|dino:\d|who:[a-z]/u
+const LEAD = /^\s*((?:(?:(?:\p{Extended_Pictographic}|\p{Regional_Indicator}{2})(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}]|\u200D\p{Extended_Pictographic}\uFE0F?)*|dino:\d{1,3}|who:[a-z]+)\s*)+)/u
 
 const made = new WeakMap<Text, HTMLImageElement[]>()
 const SKIP = /^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION|TITLE|NOSCRIPT|CANVAS)$/

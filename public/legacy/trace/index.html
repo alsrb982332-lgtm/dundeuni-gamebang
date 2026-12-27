@@ -682,6 +682,27 @@ body.baby .nm-bar button{min-height:140px;min-width:200px;font-size:34px;border-
 .top .seg button{min-height:64px !important;min-width:58px;font-size:24px !important;padding:8px 10px !important}
 .top .right .bye-btn,.top .right .stars:not(.write-left),.top .right #albumBtn,.top .right #setBtn,.top .right .kid-btn{display:none !important}
 </style>
+<!-- 21차 3장 (2026-12-27): 자음·모음 단추 96px, 이름 카드 기울기 없음(「다시」와 안 겹치게), 동생 방은 글자 줄 숨김 -->
+<style>
+.name{transform:none!important}
+.chip{min-width:96px;height:96px;font-size:46px}
+.chip[aria-current="true"]{transform:none}
+.chips{padding-top:14px;padding-bottom:12px}
+.top .seg.mode button,.top .seg.play button{min-width:92px!important;min-height:92px!important;font-size:34px!important;padding:4px!important}
+.top .group{flex-wrap:nowrap;gap:8px}.top{padding-right:8px!important}
+.actions button{min-height:96px}
+.reward .sub,.reward small{font-size:24px}
+@media (orientation:portrait) and (min-width:700px){.seg.mode,.seg.play{padding:0}}
+@media (orientation:landscape){
+  .stage{max-width:none!important;width:100%;padding:6px 24px 16px!important;justify-content:center;gap:36px}
+  .panel{width:clamp(320px,36vw,480px);gap:14px}
+  .top .seg.mode button,.top .seg.play button{min-width:96px!important;min-height:76px!important}
+  .top{padding-top:10px!important;padding-bottom:0!important}
+  .chips{padding-top:12px;padding-bottom:8px;gap:10px}
+}
+body.covered .top,body.covered .ranges,body.covered .ops,body.covered .chips,body.covered main.stage{visibility:hidden}
+body.baby .top,body.baby #chips,body.baby #ranges,body.baby #opsBar{display:none!important}
+</style>
 </head>
 <body>
 <header class="top">
@@ -837,7 +858,7 @@ body.baby .nm-bar button{min-height:140px;min-width:200px;font-size:34px;border-
 
 <div class="nm" id="nameArea" hidden>
   <div class="nm-top"><div class="nm-steps" id="nmSteps"></div><button class="nm-x" id="nmClose" aria-label="그만하기">✕</button></div>
-  <div class="nw-pick" id="nmPick" hidden></div>
+  <div class="nw-pick" id="nmPick" data-same-pic hidden></div>
   <div class="nm-board" id="nmBoard"><canvas id="nmGuide" aria-hidden="true"></canvas><canvas id="nmInk" aria-label="이름 쓰는 칸"></canvas><div class="nm-face" id="nmFace" aria-hidden="true"></div><div class="nm-bubble" id="nmBubble"></div></div>
   <div class="nm-bar"><button id="nmErase">🧽 지우기</button></div>
   <div class="nw-join" id="nmJoin" hidden>
@@ -2825,6 +2846,9 @@ function msDone(wait){
   if(it&&it.say&&it.t!=='name'&&it.t!=='ko'){msPic(it,true);setTimeout(()=>{const p=speak(it.say);Promise.all([Promise.resolve(p).catch(()=>{}),new Promise(r=>setTimeout(r,1500))]).then(fin);},1500);return {left:0};}
   return fin();
 }
+/* 21차: 시작 화면·이름 쓰기가 덮고 있는 동안 뒤쪽 쓰기 화면은 감춤 */
+{const cov=()=>document.body.classList.toggle('covered',!$('#start').hidden||!$('#nameArea').hidden),mo=new MutationObserver(cov);
+['#start','#nameArea'].forEach(q=>mo.observe($(q),{attributes:true,attributeFilter:['hidden']}));cov();}
 if(!msRun(true)) showStart();
 })();
 </script>

@@ -22,7 +22,7 @@ import { useComplete } from '../../shared/useComplete'
 import { useFace } from '../../shared/face'
 import { sayText, stopVoice } from '../../shared/useVoice'
 import { noteUse } from '../../parent/usage'
-import type { Friend } from './data'
+import { FRIEND_WHO, type Friend } from './data'
 import { Hero } from './Hero'
 import { buildStory, chooseTitle, completeChoice, optionsOf, partsOf, render, voiceText, type Choice, type Parts, type Scene, type Step } from './logic'
 import { newId, patchBook, saveBook, shelfSplit, storyStore, type Book } from './progress'
@@ -32,7 +32,6 @@ import css from './baby-story.module.css'
 
 /* 17차 D-7 아기 동화책 (동생 방): 고르기 3단계(그림 = 이름과 같은 점토·3D 그림) → 짧은 이야기 6쪽 → 「누구 만났지?」 한 번
    책장·읽은 수는 예전 기록 그대로 이어짐 (이름·숫자 놀이의 단계 기록도 지우지 않음) */
-const FRIEND_WHO: Record<string, Who> = { trex: 'dino:50', tri: 'dino:71', ptera: 'dino:98', maeumi: 'maeumi', moonrabbit: 'rabbit' }
 const clayOf = (id: string) => { const w = FRIEND_WHO[id]; return !w ? null : w.startsWith('dino:') ? dinoURL(Number(w.slice(5))) : friendURL(w as 'rabbit') }
 const FriendPic = ({ f, className }: { f: { id: string; e: string }; className?: string }) => { const u = clayOf(f.id); return u ? <img src={u} alt="" draggable={false} className={className} /> : <Pic e={f.e} className={className} /> }
 /* 이름과 그림이 어긋나던 것: 호수 = 물방울, 동물 = 발자국 … → 뜻이 보이는 그림으로 */

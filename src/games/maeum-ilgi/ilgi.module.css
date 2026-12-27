@@ -151,3 +151,26 @@
 /* 17차: 동생 방은 달력 화면 버튼도 크게 */
 :global(html[data-age=baby]) .round { width: 140px; height: 140px; font-size: 56px }
 :global(html[data-age=baby]) .midBtn { min-height: 140px }
+/* 21차 3장: 「마음이」는 집 버튼·기분 카드를 덮지 않게 — 세로는 카드 위쪽, 가로는 왼쪽 40% 안 + 카드·말은 오른쪽 */
+.talk { --mw: min(40vw, 34vh, 320px) }
+.mirrorEmpty { display: inline-flex; align-items: center; justify-content: center; font-size: calc(var(--mw) * .28) }
+.dinoBox { left: 2%; bottom: 25%; width: min(50vw, 32vh, 400px) }
+.mood b { font-size: 30px }
+.cell small { font-size: 24px }
+.home { gap: 26px }
+.homeDino { width: auto; height: min(46vh, 560px); flex: 0 1 auto; min-height: 0 }
+@media (orientation: landscape) {
+  .talk { --mw: min(30vw, 40vh, 320px) }
+  .mirror { top: 4% }
+  .dinoBox { left: 3%; bottom: 4%; width: min(34vw, calc((100dvh - 150px) * .57), 440px) }
+  .moods, .bubble, .recBottom { left: 40%; right: 3% }
+  .listenDots { left: 41%; bottom: 24% }
+  .recPanel { top: calc(4% + var(--mw) + 22px) }
+  .cheerHand { left: 32%; bottom: 58% }
+  .home { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: auto; align-content: center; justify-items: center; column-gap: 30px; padding: 24px 40px }
+  .home > :nth-child(2) { grid-column: 1; grid-row: 1 / span 4; height: min(76vh, 620px); align-self: center }
+  .home > :nth-child(1), .home > :nth-child(n + 3) { grid-column: 2 }
+  .bRow { flex-wrap: wrap }
+}
+:global(html[data-age=baby]) .dinoBox { width: min(48vw, 32vh, 384px); bottom: 26% }
+@media (orientation: landscape) { :global(html[data-age=baby]) .dinoBox { bottom: 4%; width: min(34vw, calc((100dvh - 150px) * .57), 440px) } :global(html[data-age=baby]) .mood { min-height: 230px } }

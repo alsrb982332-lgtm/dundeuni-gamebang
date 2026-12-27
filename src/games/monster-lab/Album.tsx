@@ -42,7 +42,7 @@ export function Album({ back, onMake, onTake }: { back: ReactNode; onMake: () =>
             </div>
           ))}
         </div>
-      ) : <div className={css.albumNone}><Tap className="big-btn" onTap={onMake}>🧪 만들러 가기</Tap></div>}
+      ) : <div className={css.albumNone}><Tap className="big-btn" onTap={onMake}>✨ 만들러 가기</Tap></div>}
     </div>
   )
 }

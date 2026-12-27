@@ -74,7 +74,7 @@
 .dotsRow i.on { background: #8CCB7E }
 .dotsRow i.now { background: #F2B84B; transform: scale(1.25) }
 .again { width: 76px; height: 76px; border-radius: 50%; font-size: 34px; background: #fff; box-shadow: var(--sh-1); border: 0 }
-.river { display: flex; align-items: center; gap: 6px; width: min(96vw, 900px); padding: 20px 10px; border-radius: 30px; background: linear-gradient(#BFE3F7, #8FCBEB) }
+.river { --rv: min(96vw, 900px); display: flex; align-items: center; gap: 6px; width: var(--rv); padding: 20px 10px; border-radius: 30px; background: linear-gradient(#BFE3F7, #8FCBEB) }
 .bank { font-size: clamp(50px, 8vh, 80px); background: #A8D58C; border-radius: 20px; padding: 6px 8px; line-height: 1 }
 .bearA { width: 1em; height: 1.17em; z-index: 3; transition: transform 1.5s linear }
 .cross { transform: translate(min(72vw, 690px), -34%) }
@@ -108,7 +108,6 @@
   .tab { min-height: 96px }
   .maker { padding-top: calc(80px + env(safe-area-inset-top, 0px)) }
   .ideas { grid-template-columns: repeat(4, 1fr); width: min(96vw, 1000px) }
-  .river { width: min(80vw, 900px) }
   .cross { transform: translate(min(66vw, 700px), -34%) }
 }
 
@@ -165,7 +164,7 @@
 .river2 { position: relative; padding: 26px 10px; background: linear-gradient(#A9DAF5, #7BBFE6 60%, #6AB2DD); box-shadow: inset 0 6px 0 rgba(255, 255, 255, .35), var(--sh-1) }
 .bankL, .bankR { background: linear-gradient(#B7E09A, #8CC66E); box-shadow: inset 0 -6px 0 rgba(0, 0, 0, .08); min-width: 1.3em; display: flex; justify-content: center; align-items: flex-end; min-height: 1.3em }
 .dinoA { width: 1.2em; height: 1.2em; z-index: 3; position: relative; transition: transform 1.6s cubic-bezier(.4, 0, .6, 1) }
-.cross2 { transform: translate(calc(min(96vw, 900px) - 1.75em), -22%) }
+.cross2 { transform: translate(calc(var(--rv) - 1.75em), -22%) }
 .fruit { font-size: .9em; display: inline-block; transition: transform .4s ease, opacity .4s ease 1.6s }
 .fruitEat { transform: scale(.4); opacity: 0 }
 .river2 .gap > i { background: rgba(255, 255, 255, .08); transition: background .3s }
@@ -185,7 +184,6 @@
 @keyframes finger { 0% { transform: translate(-50%, 0) } 40% { transform: translate(-50%, -30px) scale(.9) } 55% { transform: translate(-50%, -30px) scale(.8) } 100% { transform: translate(-50%, -260px); opacity: .2 } }
 .goBtn { min-width: 120px; height: 110px; border-radius: 30px; border: 0; background: #FFF3C4; box-shadow: var(--sh-2); font-size: 44px }
 @media (prefers-reduced-motion: reduce) { .dinoA { transition: none } .planks b, .slideBack, .finger, .gapGlow { animation: none !important } }
-@media (orientation: landscape) { .cross2 { transform: translate(calc(min(80vw, 900px) - 1.75em), -22%) } }
 .river2 ~ .pieceRow .piece { min-height: 140px; padding: 14px 18px }
 .river2 ~ .pieceRow .piece b { height: 64px; width: calc(var(--w) * 70px) }
 .river2 ~ .pieceRow .piece span { font-size: 34px }
@@ -281,3 +279,33 @@
 .ordBox [data-opt] img { height: clamp(150px, 22vh, 250px) !important; width: auto !important; max-width: 100% }
 .pal > img { height: clamp(150px, 20vh, 220px) }
 .pal { width: clamp(140px, 20vh, 200px) }
+/* 21차 3장: 다리 놓기 — 카드 너비 = 판자, 가로에서 크게 */
+.river2 ~ .pieceRow .piece { flex: 0 0 auto; width: max-content }
+.river2 ~ .pieceRow .piece b { flex: 0 0 auto; width: calc(var(--w) * var(--pu, 74px)) }
+.pieceRow { max-width: 100% }
+.qTitle { font-size: clamp(30px, 4vh, 40px) }
+@media (orientation: landscape) {
+  .river { --rv: min(94vw, 1200px) }
+  .river2 .gap { height: min(20vh, 160px) }
+  .river2 .bank { font-size: clamp(90px, 16vh, 130px) }
+  .river2 ~ .pieceRow { --pu: min(7.4vw, 96px); flex-wrap: nowrap }
+  .river2 ~ .pieceRow .piece { min-height: 160px }
+  .river2 ~ .pieceRow .piece b { height: 84px }
+}
+/* 단계 고르기: 화면을 꽉 채움 */
+.stagePick { flex: 1; min-height: 0; max-height: 860px; width: min(92vw, 700px) }
+.stageBtn { flex: 1; grid-template-columns: auto 1fr; padding: 18px 40px }
+.stageIco { width: min(24vw, 170px); height: min(24vw, 170px); font-size: 96px }
+.stageBtn b { align-self: end } .stageBtn > span:last-child { align-self: start }
+@media (orientation: landscape) {
+  .stagePick { width: min(96vw, 1240px); max-height: 600px; padding-top: 86px }
+  .stageBtn { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto auto; padding: 22px 16px 26px }
+  .stageIco { align-self: center; width: min(17vw, 200px); height: min(17vw, 200px) }
+}
+/* 세모 그림은 원본이 칸의 42%라 다른 모양(88%)과 같게 */
+.triBig img { transform: scale(2.05) }
+.bar { width: min(78vw, 640px) !important; height: auto }
+.tower { width: auto !important; aspect-ratio: 60 / 200; height: clamp(160px, 24vh, 300px) }
+.cup { width: auto !important; aspect-ratio: 80 / 110; height: clamp(150px, 22vh, 260px) }
+.clueMon { width: clamp(170px, 25vh, 260px) }
+@media (orientation: landscape) { .tower, .cup { height: min(42vh, 330px) } .bar { width: min(46vw, 600px) !important } }

@@ -3,7 +3,14 @@ import { useFace } from '../../shared/face'
 import { roomKid } from '../../shared/room'
 import type { Role } from '../../shared/settings'
 import type { Hat, Outfit } from './data'
+import { picURL } from '../../shared/art/pics'
 import { ArcEye, Cheek, Eye, Gloss } from '../../shared/art/parts'
+
+/** 옷·모자 표시 — 이모지 글자 대신 그림 (공룡 = 점토) */
+function Mark({ e, x, y, s }: { e: string; x: number; y: number; s: number }) {
+  const u = picURL(e)
+  return u ? <image href={u} x={x - s / 2} y={y - s / 2} width={s} height={s} /> : <text x={x} y={y + s * 0.35} textAnchor="middle" fontSize={s * 0.86}>{e}</text>
+}
 
 /* 동화책 주인공 = 내 얼굴 사진(부모 설정 「내 얼굴 친구」) + 그림 몸 + 모자·헬멧·후드
    의뢰서 7-1: 모자가 얼굴 윗부분·가장자리를 덮어 사진과 그림의 경계를 가림, 얼굴은 크게(2등신), 분홍 볼 터치
@@ -19,7 +26,7 @@ export function Hero({ outfit, kid = roomKid(), mood = 'happy', className, style
       <path d="M62 186 L30 214" stroke={outfit.body} strokeWidth="20" strokeLinecap="round" />
       <path d="M138 186 L170 214" stroke={outfit.body} strokeWidth="20" strokeLinecap="round" />
       <circle cx="28" cy="216" r="12" fill="#FFD9B8" /><circle cx="172" cy="216" r="12" fill="#FFD9B8" />
-      <text x="100" y="222" textAnchor="middle" fontSize="30">{outfit.e}</text>
+      <Mark e={outfit.e} x={100} y={212} s={34} />
       {/* 얼굴 */}
       <circle cx="100" cy="96" r="64" fill="#FFE2C8" />
       {url ? <image href={url} x="40" y="36" width="120" height="120" clipPath={`url(#${cid})`} preserveAspectRatio="xMidYMid slice" /> : <DrawnFace mood={mood} />}
@@ -44,7 +51,7 @@ function DrawnFace({ mood }: { mood: 'happy' | 'wow' | 'sleep' }) {
 /** 모자 그림 (얼굴 원 cx100 cy96 r60 윗부분·테두리를 덮음) */
 function HatArt({ hat }: { hat: Hat }) {
   const { color: c, dark: d, mark } = hat
-  const M = mark ? <text x="100" y="58" textAnchor="middle" fontSize="24">{mark}</text> : null
+  const M = mark ? <Mark e={mark} x={100} y={50} s={27} /> : null
   switch (hat.kind) {
     case 'helmet': /* 소방관 헬멧: 둥근 돔 + 넓은 챙 */
       return <g><path d="M38 80 Q40 18 100 16 Q160 18 162 80 Z" fill={c} stroke={d} strokeWidth="4" /><path d="M26 80 Q100 64 174 80 Q178 92 166 92 Q100 80 34 92 Q22 92 26 80 Z" fill={d} /><rect x="90" y="20" width="20" height="58" rx="8" fill={d} opacity=".55" />{M}</g>
@@ -61,8 +68,8 @@ function HatArt({ hat }: { hat: Hat }) {
         </g>
       )
     case 'bubble': /* 우주·잠수 헬멧: 투명 유리 + 테두리 */
-      return <g><circle cx="100" cy="96" r="76" fill="#DFF0FF" opacity=".25" stroke={c} strokeWidth="12" /><circle cx="100" cy="96" r="76" fill="none" stroke={d} strokeWidth="3" /><path d="M54 50 Q70 32 92 28" stroke="#fff" strokeWidth="7" fill="none" strokeLinecap="round" opacity=".8" /><text x="100" y="186" textAnchor="middle" fontSize="20">{mark}</text></g>
+      return <g><circle cx="100" cy="96" r="76" fill="#DFF0FF" opacity=".25" stroke={c} strokeWidth="12" /><circle cx="100" cy="96" r="76" fill="none" stroke={d} strokeWidth="3" /><path d="M54 50 Q70 32 92 28" stroke="#fff" strokeWidth="7" fill="none" strokeLinecap="round" opacity=".8" />{mark && <Mark e={mark} x={100} y={179} s={23} />}</g>
     case 'crown': /* 왕관·별 머리띠 */
-      return <g><path d="M48 58 L58 18 L80 44 L100 10 L120 44 L142 18 L152 58 Z" fill={c} stroke={d} strokeWidth="4" strokeLinejoin="round" /><rect x="46" y="52" width="108" height="14" rx="7" fill={d} />{mark && <text x="100" y="46" textAnchor="middle" fontSize="20">{mark}</text>}</g>
+      return <g><path d="M48 58 L58 18 L80 44 L100 10 L120 44 L142 18 L152 58 Z" fill={c} stroke={d} strokeWidth="4" strokeLinejoin="round" /><rect x="46" y="52" width="108" height="14" rx="7" fill={d} />{mark && <Mark e={mark} x={100} y={39} s={22} />}</g>
   }
 }

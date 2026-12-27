@@ -41,7 +41,7 @@ export const HABIT_EN: Record<string, [string, string]> = {
 export const THEMES: { id: ThemeId; name: string; icon: string }[] = [
   { id: 'morning', name: '아침', icon: '🌅' },
   { id: 'day', name: '낮', icon: '🌤️' },
-  { id: 'night', name: '저녁', icon: '🌙' },
+  { id: 'night', name: '저녁', icon: '🌇' },
 ]
 
 /** 모드에 맞는 단계 목록 (3~5단계 모두 동작) */
