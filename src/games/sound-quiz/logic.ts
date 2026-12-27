@@ -34,9 +34,11 @@ export function makeQuiz(mode: Mode, rnd: () => number = Math.random, n = QUIZ_L
 const FAMILY: string[][] = [['cow', 'elephant', 'lion', 'horse'], ['chicken', 'duck', 'bird'], ['dog', 'cat', 'pig', 'frog', 'monkey']]
 export const CHOIR_PER = 6
 export const familyOf = (id: string) => FAMILY.findIndex((f) => f.includes(id))
-export function babyQuiz(rnd: () => number = Math.random, n = 3): Q[] {
+export function babyQuiz(rnd: () => number = Math.random, n = 3, prefer: string[] = []): Q[] {
   const pool = ANIMALS.filter((c) => familyOf(c.id) >= 0)
-  return shuffle(pool, rnd).slice(0, n).map((answer) => ({ answer, options: shuffle([answer, shuffle(pool.filter((c) => familyOf(c.id) !== familyOf(answer.id)), rnd)[0]], rnd) }))
+  /* 19차 오늘의 낱말: 말놀이에서 만난 동물(이름 ko)이 있으면 그 친구 소리부터 */
+  const mixed = shuffle(pool, rnd)
+  return [...mixed.filter((c) => prefer.includes(c.ko)), ...mixed.filter((c) => !prefer.includes(c.ko))].slice(0, n).map((answer) => ({ answer, options: shuffle([answer, shuffle(pool.filter((c) => familyOf(c.id) !== familyOf(answer.id)), rnd)[0]], rnd) }))
 }
 
 export type M = { seq: Critter[]; options: Critter[] }

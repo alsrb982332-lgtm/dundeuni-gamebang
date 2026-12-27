@@ -15,6 +15,7 @@ import { useComplete } from '../../shared/useComplete'
 import { sleep } from '../../shared/storage'
 import { noteUse } from '../../parent/usage'
 import { Round } from '../baby-play/Round'
+import { todayTwo } from '../baby-play/todayTwo'
 import { babyQuiz, CHOIR_PER, poolOf } from './logic'
 import css from './sound.module.css'
 
@@ -34,7 +35,7 @@ export function BabySounds({ openGuest }: GameProps) {
   }} />
 }
 function Quiz({ onExit }: { onExit: () => void }) {
-  return <Round onExit={onExit} game="sound-quiz" make={() => babyQuiz().map(({ answer, options }): Q => ({
+  return <Round onExit={onExit} game="sound-quiz" make={() => babyQuiz(Math.random, 3, todayTwo()).map(({ answer, options }): Q => ({
     skill: 'sound', item: answer.id, noRecord: true, ask: () => cry(answer), ans: answer.id, cols: 2, nameOf: (id) => options.find((o) => o.id === id)!.ko,
     opts: options.map((c) => ({ id: c.id, label: c.ko, pic: art(c) })), after: () => sayText(answer.ko + '!'),
   }))} />

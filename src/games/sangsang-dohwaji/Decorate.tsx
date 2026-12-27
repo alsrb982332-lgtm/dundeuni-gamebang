@@ -1,3 +1,5 @@
+import { recordAnswer } from '../../shared/learn/engine'
+import { isBabyRoom } from '../../shared/room'
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPE } from 'react'
 import { Tap } from '../../shared/Tap'
 import { Dundeuni } from '../../shared/Dundeuni'
@@ -96,10 +98,14 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, mons
   const flash = (u: number) => { setHl([u]); setTimeout(() => alive() && setHl([]), 1100) }
 
   /* 만들기 놀이: 부탁한 스티커를 붙이면 다음 부탁 */
-  const checkAsk = (id: string) => {
+  const checkAsk = (id: string, at?: { x: number; y: number }) => {
     if (!project || finale !== 'none' || ask >= asks.length) return
     if (!asks[ask].want.includes(id)) return
+    /* 19차 4-3 「나무 옆에」: 옆(가로 330 안·세로 160 안)에 놓아야 다음 부탁 — 아니면 「나무 옆이야!」 하고 다시 */
+    const nr = asks[ask].near
+    if (nr && at && scene.stickers.some((s) => s.id === nr) && !scene.stickers.some((s) => s.id === nr && Math.abs(s.x - at.x) < 330 && Math.abs(s.y - at.y) < 160)) { void say('dh_ask', { text: asks[ask].line }); return }
     sfx.ding()
+    if (nr && !isBabyRoom()) recordAnswer({ skill: 'think.space', item: 'dohwaji-near:' + nr, firstTry: true, game: 'dohwaji' }) /* 「옆에」를 해냄 */
     const n = ask + 1
     setAsk(n)
     if (n < asks.length) {
@@ -138,6 +144,13 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, mons
     } else {
       const a = autoPlace(def, scene)
       pos = a
+      /* 19차 4-3: 「○○ 옆에」 부탁이면 눌러서 붙여도 그 옆에 놓임 (없으면 ○○도 같이) */
+      const nr = project && ask < asks.length && asks[ask].want.includes(def.id) ? asks[ask].near : undefined
+      if (nr) {
+        const t = scene.stickers.find((s) => s.id === nr)
+        if (t) pos = { x: Math.min(1500, t.x + 170), y: t.y }
+        else list.push({ u: u++, id: nr, x: Math.round(a.x - 170), y: Math.round(a.y), s: 1, f: false })
+      }
       if (a.extra) list.push({ u: u++, id: a.extra.id, x: Math.round(a.extra.x), y: Math.round(a.extra.y), s: 1, f: false })
     }
     const p: Placed = { u, id: def.id, x: Math.round(pos.x), y: Math.round(pos.y), s: 1, f: false, ...(m ? { m: { id: m.id, color: m.color } } : {}) }
@@ -151,8 +164,8 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, mons
     if (quiet) return
     const same = list.filter((s) => s.id === def.id).length
     const cl = ENG && !m ? countLines(def.id, same) : null
-    if (cl && seeWord(enOf(def.id), 'dohwaji')) { void speakParts([[cl[0], 'en-US'], [cl[1], 'en-US']], 'sangsang-dohwaji'); checkAsk(def.id); return }
-    if (!m && !joke && sayWord(def.id, name)) { checkAsk(def.id); return }
+    if (cl && seeWord(enOf(def.id), 'dohwaji')) { void speakParts([[cl[0], 'en-US'], [cl[1], 'en-US']], 'sangsang-dohwaji'); checkAsk(def.id, p); return }
+    if (!m && !joke && sayWord(def.id, name)) { checkAsk(def.id, p); return }
     if (joke === 'sky-car') void say('dh_sky_car')
     else if (def.siren) void say('dh_add', { text: `${name} 출동!` })
     else if (def.drawer === 'animal' || def.person || m) void say('dh_add', { text: `${josa(name, '이')} 왔어!` })
@@ -161,7 +174,7 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, mons
       const h = habitat(def, scene.world)
       if (h && h !== 'happy') setTimeout(() => alive() && void say('dh_habitat', { text: habitatLine(def, scene.world, h) }), 1300)
     }
-    checkAsk(def.id)
+    checkAsk(def.id, p)
   }
 
   const selP = scene.stickers.find((s) => s.u === sel)

@@ -4,6 +4,7 @@ import { areaStage, learnState, recordAnswer } from '../../shared/learn/engine'
 import { prefetchSay, say, sayText, stopVoice } from '../../shared/useVoice'
 import { sfx } from '../../shared/sfx'
 import { shuffle, sleep } from '../../shared/storage'
+import { preferToday, todayTwo } from './todayTwo'
 import { useAlive } from '../../shared/useAlive'
 import { useComplete } from '../../shared/useComplete'
 import { Pic } from '../../shared/art/Pic'
@@ -76,8 +77,14 @@ export function Count({ onExit, onDone }: PlayProps) {
 
 /* ---------- 많다·적다 ---------- */
 const Bunch = ({ e, n }: { e: string; n: number }) => <span className={css.bunch} data-n={n}>{Array.from({ length: n }, (_, i) => <Pic key={i} e={e} />)}</span>
+/** 19차 오늘의 낱말 — 말놀이에서 만난 먹을 것·동물·탈것·물건이면 그 그림으로 먼저 */
+const NOT_MANY = ['아빠', '엄마', '아기', '할머니', '할아버지', '눈', '코', '입', '귀', '손', '발', '머리']
+const manyList = () => {
+  const extra = todayTwo().filter((w) => !NOT_MANY.includes(w)).map((w) => bword(w)?.e).filter((e): e is string => !!e)
+  return [...extra, ...shuffle(MANY.filter((e) => !extra.includes(e)))]
+}
 export function Many({ onExit, onDone }: PlayProps) {
-  return <Round onExit={onExit} onDone={onDone} game="bn-many" scene="market" make={() => shuffle(MANY).slice(0, 3).map((e, i): Q => {
+  return <Round onExit={onExit} onDone={onDone} game="bn-many" scene="market" make={() => manyList().slice(0, 3).map((e, i): Q => {
     /* 「많은 쪽」부터 — 익숙해지면 「적은 쪽」도 */
     const few = good('num.baby.many', 4) && i === 1
     return { skill: 'num.baby.many', item: (few ? '적다' : '많다') + i, ask: () => sayText(few ? T.few : T.many), ans: few ? 'one' : 'many', cols: 2,
@@ -88,7 +95,7 @@ export function Many({ onExit, onDone }: PlayProps) {
 
 /* ---------- 똑같은 것 ---------- */
 export function Same({ onExit, onDone }: PlayProps) {
-  return <Round onExit={onExit} onDone={onDone} game="bn-same" make={() => shuffle(TWINS).slice(0, 3).map((w): Q => {
+  return <Round onExit={onExit} onDone={onDone} game="bn-same" make={() => preferToday(shuffle(TWINS), (w) => w).slice(0, 3).map((w): Q => {
     const n = areaStage('think') >= 1 ? 2 : 1
     const far = shuffle(TWINS.filter((x) => x !== w)).slice(0, n)
     return { skill: 'think.baby.same', item: w, top: <Pic e={bword(w).e} className={css.topPic} />, ask: () => sayText(T.same), ans: w, cols: n + 1, after: () => sayText(T.word(w)), opts: shuffle([w, ...far]).map((x) => ({ id: x, pic: <Pic e={bword(x).e} />, })), nameOf: (id) => id }

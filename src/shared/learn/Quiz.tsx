@@ -12,7 +12,11 @@ import { useAlive } from '../useAlive'
 import { takeYawn } from './learnClock'
 import { kidConfig } from '../kidConfig'
 import { pick } from '../storage'
-import { recordAnswer } from './engine'
+import { mastered, recordAnswer } from './engine'
+import { firstToday } from '../onceToday'
+/* 19차 4-2 한 판의 짜임 (형 방 고르기 놀이): ① 알아보기 — 아직 못 해낸 기술이면 그날 처음 한 판에 든든이가 첫 문제를 먼저 풀어 보임(5초 안, 기록 안 함)
+   ② 익히기 — 그대로 ③ 써 보기 — 마지막 문제는 다른 장면에서 「이번엔 다른 곳에서!」 */
+const OTHER: Record<Scene, Scene> = { field: 'market', market: 'field', river: 'field', volcano: 'field', night: 'room', sea: 'river', room: 'field' }
 import css from './quiz.module.css'
 import { useClay } from '../art/clay'
 import { picURL } from '../art/pics'
@@ -114,6 +118,10 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
   const idle = useRef({ t: 0, n: 0 })
   /* 19차 4-5: 찍기 가려내기 — 나온 지 1초 안에 누르거나 3문제 내리 같은 자리를 누른 답은 「해냈다」 계산에서 뺌(quick). 두 번 이어지면 「같이 들어 볼까?」 */
   const shownAt = useRef(0), firstPick = useRef(true), quick = useRef(false), quickRun = useRef(0), posHist = useRef<number[]>([]), listen = useRef(false)
+  const shape = !baby && !embed && qs.length >= 4
+  const demo = useRef<boolean | null>(null)
+  if (demo.current === null) demo.current = shape && !mastered(qs[0].skill) && firstToday('demo:' + game)
+  const useLast = shape && i === qs.length - 1
   const q = qs[i]
   const isAns = (id: string) => (typeof q.ans === 'function' ? q.ans(id) : q.ans === id)
 
@@ -121,7 +129,24 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
     if (!q) return
     miss.current = 0; busy.current = false; setDim(new Set()); setGlow(undefined); setRight(undefined); setWig(false); setPoint(undefined)
     shownAt.current = Date.now(); firstPick.current = true; quick.current = false
-    const ask = () => { if (listen.current) { listen.current = false; return say('lq_listen').then(() => (alive() ? q.ask() : undefined)) } return q.ask() }
+    const ask = () => {
+      if (listen.current) { listen.current = false; return say('lq_listen').then(() => (alive() ? q.ask() : undefined)) }
+      if (useLast) return say('lq_use').then(() => (alive() ? q.ask() : undefined))
+      if (i === 0 && demo.current) {
+        busy.current = true
+        return Promise.resolve(q.ask()).then(async () => {
+          if (!alive()) return
+          const rid = q.opts.find((o) => isAns(o.id))?.id
+          await say('lq_demo'); if (!alive()) return
+          setGlow(rid); void dun.current?.play('point')
+          await new Promise((r) => setTimeout(r, 900)); if (!alive()) return
+          setGlow(undefined); setRight(rid); sfx.ding()
+          await say('lq_demo_ok'); if (!alive()) return
+          demo.current = false; setI(1)
+        })
+      }
+      return q.ask()
+    }
     const t = setTimeout(() => { asking.current = true; void Promise.resolve(ask()).finally(() => { asking.current = false }); if (q.hero) void hero.current?.play(q.hero.rest === 'cry' ? 'cry' : 'talk') }, 350)
     const nq = qs[i + 1]
     probeAsk(q, nq)
@@ -228,7 +253,7 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
   /* 14차 F: 형 방 공통 놀이 틀 — 가운데 위 별 진행(글자 제목 없음) · 오른쪽 위 듣기 140px · 가운데 장면 · 아래 큰 카드 */
   if (hy) return (
     <div className={css.quiz + ' ' + css.hy + (q.box ? ' ' + q.box : '') + ((q.cols ?? 0) > 4 ? ' ' + css.many : '')}>
-      <SceneBg scene={scene} />
+      <SceneBg scene={useLast ? OTHER[scene] : scene} />
       {baby && <span className={css.pale} data-on={q.hero?.pale && !right ? '' : undefined} aria-hidden="true" />}
       {!baby && <div className={css.stars} aria-label={`${qs.length}문제 중 ${i + 1}번째`}>{qs.map((_, k) => <img key={k} src={star()} alt="" draggable={false} className={k < i ? css.sOn : k === i ? css.sNow : css.sOff} />)}</div>}
       <ListenButton wiggle={wig} onTap={() => { idle.current.t = Date.now(); setWig(false); void q.ask() }} />

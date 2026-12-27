@@ -4,6 +4,7 @@ import { areaStage, learnState, nextItems, recordAnswer, type Cand } from '../..
 import { say, sayText, stopVoice, prefetchSay } from '../../shared/useVoice'
 import { sfx } from '../../shared/sfx'
 import { shuffle, sleep, todayKey } from '../../shared/storage'
+import { noteTodayWord } from './todayTwo'
 import { useAlive } from '../../shared/useAlive'
 import { useComplete } from '../../shared/useComplete'
 import { useSettings } from '../../shared/settings'
@@ -39,13 +40,18 @@ export function Find({ onExit, onDone }: PlayProps) {
   const tapped = useRef<() => void>(() => {})
   /** 맞힌 낱말을 크게: 「사과!」 → 3초 기다림(따라 말해도, 안 해도) → 「빨간 사과!」. 그림을 누르면 영어로 한 번 */
   const reveal = async (w: string) => {
-    setShow(w)
+    setShow(w); noteTodayWord(w)
     await sayText(T.word(w)); if (!alive()) return
     const hit = await Promise.race([new Promise<boolean>((r) => { tapped.current = () => r(true) }), sleep(3000).then(() => false)])
     if (!alive()) return
     if (hit && en) await say('__en__', { text: enSay(bword(w).en), lang: 'en-US' })
     if (!alive()) return
     await sayText(T.adj(w))
+    /* 19차 4-4 꾸미는 말 늘리기: 한 번 더 누르면 「사과 먹어!」 (세 번까지) */
+    if (alive() && T.verb(w)) {
+      const hit2 = await Promise.race([new Promise<boolean>((r) => { tapped.current = () => r(true) }), sleep(3000).then(() => false)])
+      if (alive() && hit2) await sayText(T.verb(w))
+    }
     if (alive()) setShow(null)
   }
   return (

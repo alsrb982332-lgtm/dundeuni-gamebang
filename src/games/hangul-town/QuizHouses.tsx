@@ -82,11 +82,19 @@ export function Pond({ onExit }: { onExit: () => void }) {
   const [n, setN] = useState(0)
   const qs = useMemo(() => {
     const st = areaStage('ko')
-    const kinds = st <= 2 ? ['riddle', 'same', 'riddle', 'same', 'opp'] : ['same', 'riddle', 'chain', 'opp', 'chain']
+    const kinds = st <= 2 ? ['riddle', 'same', 'riddle', 'same', 'opp'] : ['same', 'find', 'chain', 'opp', 'find'] /* 19차 4-3: 낱말 속 글자 찾기 */
     const out: Q[] = []
     const used = new Set<string>()
     for (const k of shuffle(kinds)) {
-      if (k === 'riddle') {
+      if (k === 'find') {
+        /* 19차 4-3 낱말 속 글자 찾기: 위 글자가 든 낱말 둘 + 안 든 낱말 둘 → 하나를 고르면 든 낱말을 모두 읽어 줌(「가방! 가지!」) */
+        const syls = [...new Set(WORDS.flatMap((x) => [...x.w]))].filter((s) => !used.has('f' + s) && WORDS.filter((y) => y.w.includes(s)).length >= 2)
+        const s = shuffle(syls)[0]; used.add('f' + s)
+        const yes = shuffle(WORDS.filter((y) => y.w.includes(s))).slice(0, 2)
+        const no = shuffle(WORDS.filter((y) => !y.w.includes(s) && !yes.some((z) => z.e === y.e))).slice(0, 2)
+        out.push({ skill: 'ko.wordplay', item: 'find:' + s, top: <span className={css.findSyl}>{s}</span>, ask: () => say('ht_p_find'), cols: 2, opts: shuffle([...yes, ...no]).map((x) => ({ id: x.w, pic: x.e, label: x.w })), ans: (id: string) => yes.some((y) => y.w === id),
+          after: async () => { for (const y of yes) await talk(T.word(y.w)) } })
+      } else if (k === 'riddle') {
         const r = shuffle(POND.riddles).find((x) => !used.has(x.a))!; used.add(r.a)
         const w = wordOf(r.a)!
         out.push({ skill: 'ko.wordplay', item: 'riddle:' + r.a, ask: () => talk(r.q), cols: 2, opts: optsOf(w, others(w, 3), 3).map((x) => ({ id: x.w, pic: x.e, label: x.w })), ans: w.w, after: () => talk(T.word(w.w)) })

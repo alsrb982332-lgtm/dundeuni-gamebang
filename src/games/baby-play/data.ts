@@ -14,6 +14,13 @@ export type BWord = Word & { en: string }
 /** 48개 (신체 「눈」처럼 같은 글자가 둘이면 먼저 나온 것) */
 export const BWORDS: BWord[] = Object.entries(PICK).map(([w, en]) => ({ ...WORDS.find((x) => x.w === w)!, en }))
 export const bword = (w: string) => BWORDS.find((x) => x.w === w)!
+const VERB: Record<string, string> = Object.fromEntries([
+  ...['밥', '빵', '달걀', '과자', '사과', '바나나', '포도', '딸기', '수박', '귤', '당근'].map((w) => [w, '먹어']), ['우유', '마셔'],
+  ...['토끼', '강아지', '고양이', '곰', '사자', '코끼리', '돼지', '소', '오리', '병아리', '개구리', '물고기'].map((w) => [w, '안녕']),
+  ...['자동차', '버스', '기차', '비행기', '소방차'].map((w) => [w, '타']),
+  ...['아빠', '엄마', '아기', '할머니', '할아버지'].map((w) => [w, '안아']),
+  ['공', '던져'], ['풍선', '날려'], ['모자', '써'], ['신발', '신어'], ['양말', '신어'], ['컵', '들어'], ['책', '읽어'],
+])
 export const enSay = (en: string) => en[0].toUpperCase() + en.slice(1) + '!'
 /** 처음부터 아는 낱말로 침 (첫날에도 아는 낱말이 섞이게) */
 export const KNOWN = ['엄마', '아빠', '밥', '우유', '사과', '강아지', '고양이', '자동차', '공', '손', '코', '빵']
@@ -47,6 +54,8 @@ export const T = {
   find: (w: string) => w + ' 어디 있지?',
   word: (w: string) => w + '!',
   adj: (w: string) => bword(w).adj + '!',
+  /** 19차 4-4 꾸미는 말 늘리기 세 번째: 「사과 먹어!」 (어울리는 말이 없는 낱말은 없음) */
+  verb: (w: string) => (VERB[w] ? w + ' ' + VERB[w] + '!' : ''),
   two: (a: string, b: string) => `${a} ${b}!`,
   give: (w: string) => w + ' 주세요!',
   giveTo: (w: string, to: string) => `${to}한테 ${w}!`,
@@ -58,7 +67,7 @@ export const T = {
 export function allLines(): { text: string; lang: string }[] {
   const out: { text: string; lang: string }[] = []
   const KO = (...l: string[]) => l.forEach((text) => out.push({ text, lang: 'ko-KR' }))
-  for (const x of BWORDS) { KO(T.word(x.w), T.find(x.w), T.adj(x.w)); out.push({ text: enSay(x.en), lang: 'en-US' }) }
+  for (const x of BWORDS) { KO(T.word(x.w), T.find(x.w), T.adj(x.w)); if (T.verb(x.w)) KO(T.verb(x.w)); out.push({ text: enSay(x.en), lang: 'en-US' }) }
   for (const [w] of MIM) KO(mimWord(w).mim + '!')
   for (const a of WHOS) { KO(T.word(a.w)); for (const d of DOES) KO(T.two(a.w, d.w)) }
   for (const d of DOES) KO(T.word(d.w))

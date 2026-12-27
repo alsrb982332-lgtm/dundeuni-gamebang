@@ -79,6 +79,18 @@ function TrainRound({ lv, onExit, onAgain }: { lv: number; onExit: () => void; o
   const [fin, setFin] = useState(false)
   const tries = useRef(0)
   const N = 3
+  const made = useRef<{ e: string; ps: [string, string][] }[]>([])
+  const [recap, setRecap] = useState(false)
+  const [on, setOn] = useState(-1)
+  useEffect(() => {
+    if (!recap) return
+    void (async () => {
+      await say('ht_t_story')
+      for (let j = 0; j < made.current.length; j++) { if (!alive()) return; setOn(j); await speakParts(made.current[j].ps, 'hangul-town'); await sleep(400) }
+      if (!alive()) return
+      setOn(-1); setRecap(false); setFin(true); complete({ type: 'confetti', big: true, sound: 'clap', say: () => say('lq_done') })
+    })()
+  }, [recap]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const t = setTimeout(() => void say('ht_t_pick'), 300); return () => clearTimeout(t) }, [k])
   const roleFull = (r: Card['role']) => cars.some((c) => c.role === r)
   const tap = async (c: Card) => {
@@ -115,10 +127,20 @@ function TrainRound({ lv, onExit, onAgain }: { lv: number; onExit: () => void; o
     if (!alive()) return
     if (first) htStore.set((st) => { const ok = st.trainOk + 1; return ok >= 2 ? { ...st, trainOk: 0, trainLv: Math.min(maxLv(), st.trainLv + 1) } : { ...st, trainOk: ok } })
     tries.current = 0
-    if (k + 1 >= N) { setFin(true); complete({ type: 'confetti', big: true, sound: 'clap', say: () => say('lq_done') }); return }
+    made.current.push({ e: [s.e, o?.e ?? '', next.find((x) => x.role === 'P')?.e ?? ''].join(''), ps })
+    if (k + 1 >= N) {
+      if (lv >= 4) { setRecap(true); return } /* 19차 4-3 세 낱말 이야기: 4칸부터는 만든 문장 셋을 그림 이야기로 이어 읽음 */
+      setFin(true); complete({ type: 'confetti', big: true, sound: 'clap', say: () => say('lq_done') }); return
+    }
     setK(k + 1); setCards(deal(lv)); setCars([]); setGo('')
   }
   if (fin) return <Finish onAgain={onAgain} onExit={onExit} />
+  if (recap) return (
+    <div className={css.build}>
+      <div className={css.bHead}><span className={css.qTitle}>📖 세 낱말 이야기</span></div>
+      <div className={css.story3}>{made.current.map((m, j) => <span key={j} className={css.panel + (j === on ? ' ' + css.panelOn : '')}><b>{j + 1}</b><span className={css.emo}>{m.e}</span><small>{m.ps.map((p) => p[0]).join(' ')}</small></span>)}</div>
+    </div>
+  )
   const s = cars.find((x) => x.role === 'S')?.ref as Subj | undefined
   const v = cars.find((x) => x.role === 'V')?.ref as Verb | undefined
   const o = cars.find((x) => x.role === 'O')?.ref as Obj | undefined

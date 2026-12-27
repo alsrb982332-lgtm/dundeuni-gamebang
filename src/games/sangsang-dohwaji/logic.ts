@@ -42,7 +42,7 @@ for (const f of FISH) {
 export const STICKERS = STICKER_DATA.stickers
 export const stickerById = (id: string) => STICKERS.find((s) => s.id === id)
 
-export type Ask = { drawer: string; want: string[]; line: string }
+export type Ask = { drawer: string; want: string[]; line: string; /** 19차 4-3: 이 스티커 옆에 놓아야 함 (위치말 「옆에」) */ near?: string }
 export type Project = {
   id: string; name: string; icon: string; badge: string; world: World
   preset: { id: string; x: number; y: number }[]; asks: Ask[]; dong?: number[]

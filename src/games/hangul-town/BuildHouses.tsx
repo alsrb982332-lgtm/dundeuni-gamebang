@@ -142,7 +142,35 @@ export function Bridge({ onExit }: { onExit: () => void }) {
   return <BridgeRound key={n} onExit={onExit} onAgain={() => setN(n + 1)} />
 }
 const ALL_JONG = ['ㅁ', 'ㅇ', 'ㄱ', 'ㄴ', 'ㅂ', 'ㄹ', 'ㅅ']
+/* 19차 4-3 받침 바꾸기 (받침 다리 마지막): 같은 글자에 받침만 바꿔 끼우면 낱말과 그림이 바뀜 — 부 → 불·붓·북 */
+const SWAPS: { base: string; js: [string, string, string][] }[] = [
+  { base: '부', js: [['ㄹ', '불', '🔥'], ['ㅅ', '붓', '🖌️'], ['ㄱ', '북', '🥁']] },
+  { base: '고', js: [['ㅁ', '곰', '🐻'], ['ㅇ', '공', '⚽']] },
+  { base: '무', js: [['ㄴ', '문', '🚪'], ['ㄹ', '물', '💧']] },
+]
+function JongSwap({ onDone }: { onDone: () => void }) {
+  const alive = useAlive()
+  const set = useMemo(() => SWAPS[Math.floor(Math.random() * SWAPS.length)], [])
+  const [cur, setCur] = useState<[string, string, string] | null>(null)
+  const [tried, setTried] = useState<string[]>([])
+  useEffect(() => { const t = setTimeout(() => void say('ht_b_swap'), 300); return () => clearTimeout(t) }, [])
+  const tap = async (j: [string, string, string]) => {
+    sfx.thunk(); stopVoice(); setCur(j)
+    const nt = tried.includes(j[0]) ? tried : [...tried, j[0]]
+    setTried(nt)
+    await say('ht_sw_' + j[1])
+    if (alive() && nt.length >= set.js.length) { await sleep(600); if (alive()) onDone() }
+  }
+  return (
+    <div className={css.line + ' ' + css.swapLine}>
+      <span className={css.wpic}>{cur ? <Pic e={cur[2]} className={css.emo} key={cur[1]} /> : <span className={css.emo}>❔</span>}</span>
+      <span className={css.made + ' ' + css.small + ' ' + css.jBox + (cur ? ' ' + css.jPut : '')} key={cur?.[1] ?? 'b'}>{cur ? cur[1] : <><span className={css.jTop}>{set.base}</span><span className={css.jHole} aria-hidden="true" /></>}</span>
+      <div className={css.trayRow}>{set.js.map((j) => <Tap key={j[0]} className={css.block + ' ' + css.jTile + (tried.includes(j[0]) ? ' ' + css.tried : '')} onTap={() => void tap(j)}>{j[0]}</Tap>)}</div>
+    </div>
+  )
+}
 function BridgeRound({ onExit, onAgain }: { onExit: () => void; onAgain: () => void }) {
+  const [swap, setSwap] = useState(false)
   const alive = useAlive()
   const complete = useComplete()
   const coach = useCoachMiss()
@@ -182,10 +210,16 @@ function BridgeRound({ onExit, onAgain }: { onExit: () => void; onAgain: () => v
       htStore.set((s) => ({ ...s, bridge: s.bridge + 1 }))
       setI(i + 1); setWalk(true); await say('ht_b_go'); await sleep(2200)
       if (!alive()) return
-      setFin(true); complete({ type: 'confetti', big: true, sound: 'clap', say: () => say('lq_done') })
+      setSwap(true)
     } else setI(i + 1)
   }
   if (fin) return <Finish onAgain={onAgain} onExit={onExit} />
+  if (swap) return (
+    <div className={css.build}>
+      <div className={css.bHead}><span className={css.qTitle}>🪵 받침 바꾸기</span></div>
+      <JongSwap onDone={() => { setSwap(false); setFin(true); complete({ type: 'confetti', big: true, sound: 'clap', say: () => say('lq_done') }) }} />
+    </div>
+  )
   return (
     <div className={css.build}>
       <div className={css.bHead}>
