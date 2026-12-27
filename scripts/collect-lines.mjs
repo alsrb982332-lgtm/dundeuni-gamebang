@@ -241,6 +241,10 @@ async function extraLines(load) {
     const jo = (w, t) => { const c = w.charCodeAt(w.length - 1) - 0xac00; const has = c >= 0 && c <= 11171 && c % 28 > 0; const P = { 을: ['을', '를'], 이: ['이', '가'] }[t]; return w + (P ? (has ? P[0] : P[1]) : t) }
     for (const ms of DE.MISSIONS) { out.push([DE.missionEn(ms), 'en-US']); KO(DE.missionKo(ms, nm, jo)) }
     out.push(['Great job!', 'en-US']); KO('잘했어!')
+    /* 21차 4장: 든든이 부탁 (만들기 놀이의 규칙 부탁까지) · 내 그림으로 이야기 만들기 */
+    const AK = await load('/src/games/sangsang-dohwaji/asks.ts')
+    for (const [t, lang] of AK.askLines(SD.PROJECTS.flatMap((p) => p.asks.flatMap((a) => (a.rule ? [a.rule] : []))))) out.push([t, lang])
+    for (const t of (await load('/src/games/sangsang-dohwaji/tell.ts')).tellLines()) KO(t)
   }
   /* 2026-12-25: 마음 날씨 감정 영어 이름 */
   for (const [ko, en] of [['기뻐요', 'happy'], ['슬퍼요', 'sad'], ['화나요', 'angry'], ['무서워요', 'scared'], ['놀라요', 'surprised'], ['속상해요', 'upset']]) { KO(ko + ','); out.push([en + '!', 'en-US']) }

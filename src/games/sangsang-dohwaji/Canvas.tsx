@@ -74,7 +74,7 @@ export const InkLayer = memo(function InkLayer({ ink }: { ink: Ink[] }) {
 })
 
 /** 스티커 하나. 위치 g(transform) → 움직임 g(CSS) → 크기·방향 g(transform) 로 나눠서 CSS 움직임이 위치를 덮어쓰지 않게 */
-function PlacedSticker({ p, ctx, moving, sel, hl, names }: { p: Placed; ctx: ArtCtx; moving: boolean; sel: boolean; hl: boolean; names?: Record<string, string> }) {
+function PlacedSticker({ p, ctx, moving, sel, hl, names, act }: { p: Placed; ctx: ArtCtx; moving: boolean; sel: boolean; hl: boolean; act?: string; names?: Record<string, string> }) {
   const def = stickerById(p.m ? 'monster' : p.id) ?? stickerById(p.id)
   const h = (p.b ? (p.m ? 330 : BABY_ART[p.id]?.h ?? 230) : def?.h ?? 150) * (p.k ?? 1)
   const k = (h / 200) * SIZES[p.s]
@@ -84,25 +84,26 @@ function PlacedSticker({ p, ctx, moving, sel, hl, names }: { p: Placed; ctx: Art
   const style = { '--d': dir * dist + 'px' } as CSSProperties
   return (
     <g data-u={p.u} transform={`translate(${p.x} ${p.y})`}><g className={hl ? css.hl : undefined}>
-      <g className={moving ? css['mv_' + motion] : undefined} style={style}>
+      <g className={act ? css['act_' + act] : moving ? css['mv_' + motion] : undefined} style={style}>
         <g transform={`scale(${k * dir} ${k}) translate(-100 -200)`}>
           {p.b && !p.m ? <BabySticker id={p.id} /> : <StickerArt id={p.m ? 'monster' : p.id} ctx={p.m ? { ...ctx, monster: p.m } : ctx} names={names} />}
         </g>
       </g>
+      {p.t && <g className={css.nameTag}><rect x={-22 - p.t.length * 22} y={6} width={44 + p.t.length * 44} height={62} rx={24} fill="#fff" stroke="#FFCB2F" strokeWidth={6} /><text x={0} y={51} textAnchor="middle" fontSize={42} fontFamily="Jua, sans-serif" fill="#3B3651">{p.t}</text></g>}
       {sel && <rect x={-110 * k} y={-210 * k} width={220 * k} height={220 * k} rx={18} fill="none" stroke="#FFCB2F" strokeWidth="8" strokeDasharray="20 14" className={css.selBox} />}
     </g></g>
   )
 }
 
-export const StickerLayer = memo(function StickerLayer({ list, ctx, moving, sel, hl, names }: { list: Placed[]; ctx: ArtCtx; moving: boolean; sel?: number | null; hl?: number[]; names?: Record<string, string> }) {
-  return <g>{depthSort(list).map((p) => <PlacedSticker key={p.u} p={p} ctx={ctx} moving={moving} sel={sel === p.u} hl={!!hl?.includes(p.u)} names={names} />)}</g>
+export const StickerLayer = memo(function StickerLayer({ list, ctx, moving, sel, hl, names, acts }: { acts?: Record<number, string>; list: Placed[]; ctx: ArtCtx; moving: boolean; sel?: number | null; hl?: number[]; names?: Record<string, string> }) {
+  return <g>{depthSort(list).map((p) => <PlacedSticker key={p.u} p={p} ctx={ctx} moving={moving} sel={sel === p.u} hl={!!hl?.includes(p.u)} names={names} act={acts?.[p.u]} />)}</g>
 })
 
 /** 장면 그림 (갤러리·액자·점검 페이지에서도 씀) */
 export const SceneView = forwardRef<SVGSVGElement, {
-  scene: Scene; ctx: Omit<ArtCtx, 'season' | 'night' | 'rain'>; moving?: boolean; sel?: number | null; hl?: number[]; live?: ReactNode
+  scene: Scene; ctx: Omit<ArtCtx, 'season' | 'night' | 'rain'>; moving?: boolean; sel?: number | null; hl?: number[]; live?: ReactNode; /** 21차: 스티커 하나만 움직이기 (이야기) · 맨 위 덧그림 (놓을 곳 반짝) */ acts?: Record<number, string>; over?: ReactNode
   className?: string; names?: Record<string, string>
-} & Omit<SVGProps<SVGSVGElement>, 'ref'>>(function SceneView({ scene, ctx, moving = false, sel, hl, live, className, names, ...rest }, ref) {
+} & Omit<SVGProps<SVGSVGElement>, 'ref'>>(function SceneView({ scene, ctx, moving = false, sel, hl, live, className, names, acts, over, ...rest }, ref) {
   const w = scene.world
   const full: ArtCtx = { ...ctx, season: w.season, night: w.sky === 'night', rain: scene.weather === 'rain' }
   const sp = specialOf(w)
@@ -114,9 +115,10 @@ export const SceneView = forwardRef<SVGSVGElement, {
       <AmbientFx w={w} special={sp?.fx ?? null} weather={scene.weather} layer="back" />
       <InkLayer ink={scene.ink} />
       {live}
-      <g data-anim-scope={moving ? '' : undefined} className={!moving && kidConfig().dohwaji.pauseIdle ? css.still : undefined}><StickerLayer list={scene.stickers} ctx={full} moving={moving} sel={sel} hl={hl} names={names} /></g>
+      <g data-anim-scope={moving || acts ? '' : undefined} className={!moving && !acts && kidConfig().dohwaji.pauseIdle ? css.still : undefined}><StickerLayer list={scene.stickers} ctx={full} moving={moving} sel={sel} hl={hl} names={names} acts={acts} /></g>
       <AmbientFx w={w} special={sp?.fx ?? null} weather={scene.weather} layer="front" />
       <WeatherFx weather={scene.weather} w={w} />
+      {over}
     </svg>
   )
 })
@@ -137,9 +139,10 @@ type BoardProps = {
   onCommit: (next: Scene) => void // 되돌리기 기록과 함께 장면 바꾸기
   onDropSticker?: (u: number, x: number, y: number) => void
   className?: string
+  over?: ReactNode
 }
 
-export function Board({ scene, ctx, names, tool, color, width, stamp, canDrag, moving, sel, hl, onSel, onTapSticker, onCommit, onDropSticker, className }: BoardProps) {
+export function Board({ over, scene, ctx, names, tool, color, width, stamp, canDrag, moving, sel, hl, onSel, onTapSticker, onCommit, onDropSticker, className }: BoardProps) {
   const svg = useRef<SVGSVGElement>(null)
   const [line, setLine] = useState<number[] | null>(null)
   const act = useRef<{ kind: 'line' | 'erase' | 'drag'; pid: number; u?: number; dx?: number; dy?: number; x0?: number; y0?: number; nx?: number; ny?: number; moved?: boolean; ink?: Ink[] } | null>(null)
@@ -217,7 +220,7 @@ export function Board({ scene, ctx, names, tool, color, width, stamp, canDrag, m
 
   return (
     <SceneView
-      ref={svg} scene={scene} ctx={ctx} names={names} moving={moving} sel={moving ? null : sel} hl={hl}
+      ref={svg} scene={scene} ctx={ctx} names={names} moving={moving} sel={moving ? null : sel} hl={hl} over={over}
       className={[css.board, css['tool_' + tool], className].filter(Boolean).join(' ')}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
       live={line && <path d={linePath(line)} fill="none" stroke={color === 'rainbow' ? 'url(#dhRainbow)' : color} strokeWidth={INK_W[width]} strokeLinecap="round" strokeLinejoin="round" opacity=".92" />}

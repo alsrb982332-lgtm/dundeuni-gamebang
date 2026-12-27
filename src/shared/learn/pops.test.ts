@@ -3,8 +3,8 @@ import { MAKERS, POP_KINDS, popLines } from './pops'
 import { skillById } from './engine'
 
 describe('13번 E 원래 게임 안 배움 질문', () => {
-  it('게임 8개(괴물은 16차에서 손님 주문으로) · 질문마다 정답이 보기 안에 · 말은 모두 미리 만들어 둠', () => {
-    expect(Object.keys(POP_KINDS).length).toBeGreaterThanOrEqual(8)
+  it('게임 7개(괴물은 16차에서 손님 주문으로, 상상도화지는 21차에서 든든이 부탁으로) · 질문마다 정답이 보기 안에 · 말은 모두 미리 만들어 둠', () => {
+    expect(Object.keys(POP_KINDS).length).toBeGreaterThanOrEqual(7)
     const lines = new Set(popLines())
     for (const kinds of Object.values(POP_KINDS)) for (const k of kinds) {
       for (let s = 0; s < 40; s++) {

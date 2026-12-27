@@ -59,6 +59,9 @@ const secs = await walkAll({ rooms: only ? [only] : undefined, words, dist, lane
     }
     if (!j.hub) await measure(b, j.room, where, '칭찬', true) /* 고르기 화면에서는 칭찬이 안 나옴 */
   } })
+/* 놀이가 20개로 늘어도 메뉴가 겹치지 않나 */
+if (only !== 'dong' && (!words.length || words.includes('num-think'))) await walkAll({ rooms: ['hyeong'], words: ['num-think'], dist, lanes: 4, max: 0, onStart: (b) => b.send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.__ntMore=20' }), onOpen: (b) => b.ev(NEW),
+  onFail: (j, where, why) => rows.push([j.room, where + ' (놀이 20개)', '-', '-', why]), visit: (b, j, where) => measure(b, j.room, where + ' (놀이 20개)', '처음') })
 /* 같은 잘못은 한 줄로 (어느 때·어느 크기) */
 const group = new Map()
 for (const [room, where, state, size, x] of rows) { const k = [room === 'dong' ? '동생' : '형', where, x.replace(/\d+px/, 'px')].join(' · '); const g = group.get(k) ?? { max: 0, at: new Set() }; g.max = Math.max(g.max, +(/(\d+)px/.exec(x)?.[1] ?? 0)); g.at.add(state + ' ' + size); group.set(k, g) }

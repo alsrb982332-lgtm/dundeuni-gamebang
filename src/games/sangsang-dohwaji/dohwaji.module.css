@@ -143,7 +143,7 @@
 .preview { width: 100%; max-width: 820px; padding-left: var(--home-space) }
 .preview .scene { box-shadow: var(--sh-2) }
 .pickRow { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center }
-.pickCard { width: clamp(96px, 14vw, 120px); height: clamp(96px, 14vw, 120px); border-radius: 26px; background: #fff; box-shadow: var(--sh-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 20px }
+.pickCard { width: clamp(96px, 14vw, 120px); height: clamp(96px, 14vw, 120px); border-radius: 26px; background: #fff; box-shadow: var(--sh-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 24px; white-space: nowrap }
 .pickCard:global(.pressing) { transform: translateY(4px) }
 .pickIc { font-size: 44px; line-height: 1 }
 .pickOn { box-shadow: var(--sh-2), inset 0 0 0 6px var(--kc); background: #F1FAEE }
@@ -174,14 +174,18 @@
 .chipOn { box-shadow: var(--sh-1), inset 0 0 0 5px var(--kc) }
 .color { width: 64px; height: 64px; border-radius: 50%; box-shadow: var(--sh-1), inset 0 0 0 4px rgba(255,255,255,.6) }
 .colorOn { box-shadow: var(--sh-1), 0 0 0 6px #fff, 0 0 0 10px var(--kc) }
-.cardStrip { display: flex; gap: 10px; width: 100%; max-width: 900px; overflow-x: auto; overflow-y: hidden; touch-action: pan-x; padding: 4px 4px 10px; animation: stripIn .25s ease both; scrollbar-width: none }
+/* 21차 4-6: 스티커 2줄 × 5개, 더 있으면 옆으로 밀기 (화살표) */
+.stripBox { position: relative; width: 100%; max-width: 900px }
+.more { position: absolute; right: -6px; top: 50%; transform: translateY(-50%); width: 64px; height: 84px; border-radius: 24px; background: rgba(255,255,255,.95); box-shadow: var(--sh-2); font-size: 40px; color: #6A3FB5; display: grid; place-items: center }
+.cardStrip { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rows, 2), auto); grid-auto-columns: calc((100% - 48px) / 5); gap: 12px; width: 100%; max-width: 900px; box-sizing: border-box; overflow-x: auto; overflow-y: hidden; touch-action: pan-x; padding: 4px 4px 10px; animation: stripIn .25s ease both; scrollbar-width: none }
 .cardStrip::-webkit-scrollbar { display: none }
 @keyframes stripIn { from { opacity: 0; transform: translateY(10px) } }
-.sCard { flex: 0 0 auto; width: clamp(112px, 9vh, 140px); height: clamp(112px, 9vh, 140px); border-radius: 24px; background: #fff; box-shadow: var(--sh-2); padding: 6px; touch-action: pan-x }
+.sCard { flex: 0 0 auto; width: 100%; height: clamp(104px, 9.6vh, 140px); border-radius: 24px; background: #fff; box-shadow: var(--sh-2); padding: 6px; touch-action: pan-x }
 .sCard svg { width: 100%; height: 100%; pointer-events: none; overflow: hidden }
 .sCard:global(.pressing) { transform: translateY(3px) }
-.toLab { display: grid; place-items: center; align-content: center; font: inherit; font-size: 17px; line-height: 1.15; width: auto; min-width: 128px; color: var(--ink) }
+.toLab { display: grid; place-items: center; align-content: center; font: inherit; font-size: 24px; line-height: 1.1; word-break: keep-all; padding: 4px; color: var(--ink) }
 .labPic { width: 56px; height: 56px }
+.labPicS { width: 46px; height: 46px }
 .drawerMon { width: 92%; height: 92%; margin: auto; display: block }
 .drawers { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center }
 .drawer { width: clamp(96px, min(8vh, calc((100vw - 90px) / 8)), 110px); height: clamp(96px, min(8vh, calc((100vw - 90px) / 8)), 110px); border-radius: 26px 26px 18px 18px; background: #F6E3C8; box-shadow: 0 6px 0 #D9B98F, inset 0 -10px 0 rgba(0,0,0,.05); font-size: 46px }
@@ -194,10 +198,53 @@
 .selBtn { pointer-events: auto; width: 96px; height: 96px; border-radius: 50%; background: #fff; box-shadow: var(--sh-2), 0 0 0 4px #FFCB2F; font-size: 40px }
 .selBtn:disabled { opacity: .4 }
 .selBtn:global(.pressing) { transform: translateY(3px) }
-.askBubble { position: absolute; left: 10px; top: 10px; display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.94); border-radius: 26px; padding: 6px 14px 6px 6px; box-shadow: var(--sh-2), inset 0 0 0 4px #FFCB2F; max-width: 70% }
-.askDun { width: 84px; aspect-ratio: 5/4 }
-.askPics { display: flex; gap: 4px }
-.askPics svg { width: 72px; height: 72px }
+/* 21차 4-2: 든든이 부탁 띠 (도화지를 가리지 않게 위에 따로) */
+.askRow { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 900px; min-height: 112px; background: rgba(255,255,255,.96); border-radius: 28px; padding: 6px 12px 6px 8px; box-shadow: var(--sh-2), inset 0 0 0 4px #FFCB2F; box-sizing: border-box }
+.askMain { flex: 0 0 auto; width: 100px; height: 100px; background: none; border: 0; padding: 0; display: grid; place-items: center }
+.askDun { width: 96px; height: 96px }
+.askBody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px }
+.askPics { display: flex; gap: 8px; align-items: center; min-height: 64px }
+.askPics svg { width: 64px; height: 64px; flex: 0 0 auto }
+.askText { font-size: clamp(24px, 2.4vh, 28px); line-height: 1.2; color: var(--ink); word-break: keep-all }
+.askMark { width: 44px; height: 44px; flex: 0 0 auto }
+.askNum { font-weight: normal; font-size: 46px; line-height: 1; color: #6A3FB5 }
+.askStack { display: flex; flex-direction: column; align-items: center }
+.askStack svg { width: 46px; height: 46px; margin: -5px 0 }
+.askCount { display: flex; gap: 6px }
+.askCount i { width: 22px; height: 22px; border-radius: 50%; background: var(--grid) }
+.askCount i.on { background: var(--kc) }
+.askWord { min-width: 120px; height: 84px; padding: 0 20px; border-radius: 24px; background: #FFF3C4; box-shadow: var(--sh-1), inset 0 0 0 4px #FFCB2F; font: inherit; font-size: 40px; color: var(--ink) }
+.askGlow { animation: invite 1s ease-in-out infinite }
+.askX { width: 34px; height: 34px }
+.planPicks { flex: 1; display: flex; gap: 14px; justify-content: center }
+.dunBtn { background: #FFF3C4; padding: 4px }
+.dunBtn img { width: 100%; height: 100%; object-fit: contain }
+.spot { animation: spotOn 1.2s ease-in-out infinite; transform-origin: 50% 50% }
+@keyframes spotOn { 50% { transform: scale(1.08); opacity: .7 } }
+/* 이야기 속 움직임 (고른 스티커 하나만) */
+.act_jump { animation: actJump .9s ease-in-out infinite; transform-origin: 50% 100% }
+@keyframes actJump { 0%, 100% { transform: translateY(0) scaleY(.94) } 50% { transform: translateY(-70px) scaleY(1.04) } }
+.act_dance { animation: actDance .9s ease-in-out infinite; transform-origin: 50% 100% }
+@keyframes actDance { 25% { transform: rotate(-12deg) } 75% { transform: rotate(12deg) } }
+.act_sleep { animation: actSleep 2.6s ease-in-out infinite; transform-origin: 50% 72% }
+@keyframes actSleep { 0%, 100% { transform: rotate(-78deg) scale(1) } 50% { transform: rotate(-78deg) scale(1.05) } }
+.act_run { animation: actRun 2.2s ease-in-out infinite }
+@keyframes actRun { 0%, 100% { transform: translateX(-50px) } 50% { transform: translateX(70px) } }
+.act_fly { animation: actFly 2.4s ease-in-out infinite }
+@keyframes actFly { 0%, 100% { transform: translate(-40px, 10px) } 50% { transform: translate(50px, -50px) } }
+.act_swim { animation: actSwim 2.4s ease-in-out infinite }
+@keyframes actSwim { 0%, 100% { transform: translateX(-40px) rotate(-5deg) } 50% { transform: translateX(50px) rotate(5deg) } }
+.act_sing { animation: actSing .8s ease-in-out infinite; transform-origin: 50% 100% }
+@keyframes actSing { 50% { transform: scale(1.1, .94) } }
+.act_stop { animation: actSing 2.6s ease-in-out infinite; transform-origin: 50% 100% }
+.tellWords { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap }
+.tellCar { min-width: 150px; min-height: 72px; box-sizing: border-box; padding: 12px 22px; border-radius: 24px; background: rgba(255,255,255,.7); box-shadow: inset 0 0 0 4px #D8D4E6; color: #8A86A0; font-size: clamp(26px, 3.2vh, 36px); line-height: 1.3; text-align: center }
+.tellOn { background: #fff; box-shadow: var(--sh-2), inset 0 0 0 5px var(--kc); color: var(--ink) }
+.tellActs { display: flex; gap: 18px; justify-content: center; align-items: center; min-height: 190px }
+.tellAct { width: clamp(150px, 26vw, 230px); height: clamp(160px, 20vh, 230px); border-radius: 30px; background: #fff; box-shadow: var(--sh-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px }
+.tellAct svg { width: 74%; flex: 1; min-height: 0 }
+.tellAct b { font-weight: normal; font-size: clamp(24px, 3vh, 32px); color: var(--ink) }
+.tellScr { padding-top: calc(var(--home-size, 100px) + 40px) }
 .askDots { display: flex; flex-direction: column; gap: 4px }
 .askDots i { width: 12px; height: 12px; border-radius: 50%; background: var(--grid) }
 .askDots i.on { background: var(--kc) }
@@ -222,7 +269,7 @@
 /* ---------- 만들기 놀이 ---------- */
 .projects { gap: 20px }
 .projGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 260px)); gap: 18px }
-.projCard { position: relative; min-height: 150px; border-radius: 32px; background: #fff; box-shadow: var(--sh-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: clamp(20px, 3vh, 26px); padding: 12px }
+.projCard { position: relative; min-height: 150px; border-radius: 32px; background: #fff; box-shadow: var(--sh-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: clamp(24px, 3vh, 28px); padding: 12px }
 .projCard:global(.pressing) { transform: translateY(4px) }
 .projIc { font-size: 64px; line-height: 1 }
 .medal { position: absolute; top: -10px; right: -6px; font-size: 40px }
@@ -252,22 +299,33 @@
   .topBtn { width: clamp(64px, 9.5vh, 84px); height: clamp(64px, 9.5vh, 84px); font-size: clamp(30px, 4.6vh, 40px) }
   .doneBtn { min-height: clamp(64px, 9.5vh, 84px) }
   .popRow { grid-area: pop }
-  .boardBox { grid-area: board; width: min(100%, calc((100dvh - 300px) * 1.6)); max-width: none; align-self: center }
+  .askRow { grid-area: pop; min-height: 84px; padding: 4px 10px }
+  .askMain, .askDun { width: 76px; height: 76px }
+  .askBody { flex-direction: row; align-items: center; gap: 14px }
+  .askPics { min-height: 0 }
+  .planPicks .sCard { width: 84px; height: 76px }
+  .askRow ~ .boardBox { width: min(100%, calc((100dvh - 316px) * 1.6)) }
+  .boardBox { grid-area: board; width: min(100%, calc((100dvh - 244px) * 1.6)); max-width: none; align-self: center }
   .tools { grid-area: tools; flex-direction: column; flex-wrap: nowrap; align-self: stretch; justify-content: center; padding-top: var(--home-space); gap: clamp(6px, 1.2vh, 10px) }
   .tool { width: clamp(70px, 10.5vh, 96px); height: clamp(70px, 10.5vh, 96px); font-size: clamp(32px, 5vh, 42px) }
   .undo { width: clamp(70px, 10.5vh, 96px); font-size: clamp(36px, 5.6vh, 50px) }
   .palette { grid-area: palette; display: grid; grid-template-columns: repeat(2, auto); align-content: center; gap: clamp(6px, 1.2vh, 10px) }
   .color { width: clamp(48px, 7.4vh, 64px); height: clamp(48px, 7.4vh, 64px) }
   .chip { width: clamp(54px, 8vh, 72px); height: clamp(54px, 8vh, 72px) }
-  .cardStrip { grid-area: strip; flex-direction: column; align-self: stretch; width: auto; max-width: none; overflow-x: hidden; overflow-y: auto; touch-action: pan-y; padding: 4px 8px 4px 4px; animation-name: stripInSide }
-  .sCard { width: clamp(96px, 15vh, 124px); height: clamp(96px, 15vh, 124px); touch-action: pan-y }
+  .stripBox { grid-area: strip; align-self: stretch; width: auto; min-height: 0; display: flex }
+  .more { right: auto; left: 50%; top: auto; bottom: 0; transform: translateX(-50%); width: 100px; height: 60px }
+  .cardStrip { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: repeat(2, auto); grid-auto-columns: auto; grid-auto-rows: max-content; align-content: start; width: auto; max-width: none; overflow-x: hidden; overflow-y: auto; touch-action: pan-y; padding: 4px 8px 4px 4px; animation-name: stripInSide }
+  .sCard { width: clamp(88px, 13.5vh, 118px); height: clamp(88px, 13.5vh, 118px); touch-action: pan-y }
+  .tellScr { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-content: center; padding-top: 60px }
+  .tellScr .frameWood { grid-row: 1 / span 2; padding: 12px; width: 100% }
+  .tellAct { width: min(13vw, 190px) }
   .drawers { grid-area: drawers; flex-wrap: nowrap }
   .drawer { width: clamp(72px, min(12vh, calc((100vw - 420px) / 9)), 104px); height: clamp(72px, min(12vh, calc((100vw - 420px) / 9)), 104px); font-size: clamp(32px, 5.6vh, 46px) }
 
   .picker { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-auto-rows: auto; align-content: center; align-items: center; column-gap: clamp(16px, 2.6vw, 34px); row-gap: clamp(8px, 1.6vh, 14px) }
   .picker > .preview { grid-column: 1; grid-row: 1 / span 5; padding-left: var(--home-space); align-self: center }
   .picker > :not(.preview) { grid-column: 2 }
-  .pickCard { width: clamp(80px, 12.5vh, 112px); height: clamp(80px, 12.5vh, 112px); font-size: clamp(16px, 2.4vh, 20px) }
+  .pickCard { width: clamp(100px, 13.5vh, 118px); height: clamp(88px, 13vh, 112px); font-size: 24px }
   .pickIc { font-size: clamp(34px, 5.4vh, 44px) }
   .pickSheet { max-width: 1100px }
   .pickSheet .preview { padding-left: 0 }
@@ -301,3 +359,12 @@
 .albumCard b { font-family: 'Jua', system-ui, sans-serif; font-weight: normal; font-size: 26px; color: #6A3FB5 }
 .albumCard small { font-size: 18px; color: #6b6880 }
 .albumEmpty { font-size: 26px; color: #6b6880; text-align: center; margin-top: 20vh }
+@media (orientation: portrait) {
+  .deco { justify-content: flex-start; gap: clamp(8px, 1.1vh, 16px) }
+  .boardBox { flex: 0 0 auto }
+  .planPicks .sCard { width: 120px; height: 100px }
+  .tool { height: clamp(80px, 7.2vh, 104px) }
+  .drawers { flex-wrap: nowrap; justify-content: space-between; width: 100%; max-width: 900px }
+  .drawer { flex: 1 1 0; min-width: 0; height: 90px; font-size: 42px }
+  .askRow { min-height: 106px }
+}

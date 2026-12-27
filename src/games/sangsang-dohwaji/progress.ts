@@ -20,7 +20,7 @@ export type DohwajiSettings = {
   level: number // 형 레벨 고정 (0 = 자동)
 }
 type KidRec = { projects: string[]; specials: string[]; drawn: number }
-type Store = { version: 1; kids: Record<KidKey, KidRec>; settings: DohwajiSettings; today: { day: string; stickers: number; drawn: number } }
+type Store = { version: 1; kids: Record<KidKey, KidRec>; settings: DohwajiSettings; today: { day: string; stickers: number; drawn: number }; /** 21차 4-2: 든든이 부탁 id → 마지막으로 해낸 날 */ asks?: Record<string, string>; /** 21차 4-3: 다 그린 뒤 놀이 (이야기 만들기 ↔ 찾기·세기, 하루씩 번갈아) */ after?: { day: string; kind: 'tell' | 'quiz' } }
 const emptyKid = (): KidRec => ({ projects: [], specials: [], drawn: 0 })
 
 export const dohwajiStore = createStore<Store>('dohwaji', {
@@ -89,4 +89,15 @@ export function foundSpecial(k: KidKey, id: string, who: Who | null) {
   const explorer = WORLDS.specials.every((sp) => after.includes(sp.id))
   if (explorer) addSticker(GAME_ID, { kind: 'gold', who, icon: '🧭', tag: 'badge:상상 탐험가' })
   return { isNew: true, explorer }
+}
+
+/** 21차 4-2: 부탁을 해냄 (사흘 안에는 같은 부탁이 안 나옴 · 해낸 것만 영어로) */
+export const askDone = (id: string) => dohwajiStore.set((s) => ({ ...s, asks: { ...s.asks, [id]: todayKey() } }))
+/** 21차 4-3: 오늘 「다 그렸어!」 뒤에 할 놀이 — 하루씩 번갈아 */
+export function afterToday(): 'tell' | 'quiz' {
+  const a = dohwajiStore.get().after, day = todayKey()
+  if (a?.day === day) return a.kind
+  const kind = a?.kind === 'tell' ? 'quiz' : 'tell'
+  dohwajiStore.set((s) => ({ ...s, after: { day, kind } }))
+  return kind
 }

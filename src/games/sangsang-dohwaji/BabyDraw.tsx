@@ -20,7 +20,8 @@ import { sharedMonsters } from '../monster-maker/progress'
 import { bring, canvasMonsters, labStore, moveOldDex } from '../monster-lab/store'
 import { FIRST, isRecipeId, parseRecipe, recipeId } from '../monster-lab/recipe'
 import { MonsterView, sayMonster } from '../monster-lab/MonsterView'
-import { BABY_ART, BABY_WORLDS, babySpot, canAdd, type BabyWorld } from './baby'
+import { recordAnswer } from '../../shared/learn/engine'
+import { addLine, BABY_ART, BABY_WORLDS, babySpot, bigLine, canAdd, smallLine, whereLine, type BabyWorld } from './baby'
 import { SceneView } from './Canvas'
 import { newScene, nextU, W, type Placed, type Scene } from './logic'
 import { finishedDrawing, galleryOf, savePicture, type Picture } from './progress'
@@ -33,14 +34,15 @@ const worldOf = (land: string) => BABY_WORLDS.find((w) => w.land === land) ?? BA
 const blank = (w: BabyWorld) => newScene({ season: w.land === 'field' ? 'spring' : 'summer', land: w.land, sky: 'day' })
 
 /** 스티커를 눌렀을 때: 소리 + 이름 */
-function hello(p: { id: string; m?: { id: string } }) {
+function hello(p: { id: string; m?: { id: string } }, line?: string) {
   if (p.m && isRecipeId(p.m.id)) { sfx.boing(); void sayMonster(p.m.id); return }
   const a = BABY_ART[p.id]
   if (p.m || !a) { sfx.boing(); return }
   const c = a.cry ? critter(a.cry) : undefined
   if (c) crySound(c); else playSfx(a.sfx)
-  void sayText(a.w + '!')
+  void sayText(line ?? a.w + '!')
 }
+const note = (skill: string, item: string, firstTry = true) => recordAnswer({ skill, item, firstTry, game: 'dohwaji' })
 
 export function BabyDraw({ openGuest: _ }: GameProps) {
   const { avatars } = useSettings()
@@ -75,6 +77,10 @@ function Draw({ w, start, ctx, onDone, hi }: { w: BabyWorld; start: Scene; hi?: 
   const [page, setPage] = useState(0)
   const [hop, setHop] = useState<number[]>([])
   const complete = useComplete()
+  /* 21차 4-5: 한 번만 부탁 「강아지 어디 있지?」 (스티커 두 개를 붙인 뒤, 지금 쪽 여섯 개 가운데서) */
+  const [seek, setSeek] = useState<{ id: string; miss: boolean } | null>(null)
+  const asked = useRef(false)
+  const hold = useRef<{ t: number; u: number; done: boolean } | null>(null)
   const t = useRef(0)
   /* 21차 1-5: 만든 괴물은 저절로 (하트 → 최근 6마리 + 예전에 보낸 것). 첫 쪽에 한 마리, 나머지는 마지막 쪽. 아직 없으면 처음 괴물 친구 */
   const sent = sharedMonsters.use().list, album = labStore.use().album
@@ -87,7 +93,9 @@ function Draw({ w, start, ctx, onDone, hi }: { w: BabyWorld; start: Scene; hi?: 
     return Array.from({ length: Math.ceil(all.length / 6) }, (_, i) => all.slice(i * 6, i * 6 + 6))
   }, [w, mons])
   const full = !canAdd(scene)
-  const ask = () => say(full ? 'bd_full' : 'bd_pick')
+  const seekT = useRef(0)
+  useEffect(() => () => clearTimeout(seekT.current), [])
+  const ask = () => (seek ? sayText(whereLine(BABY_ART[seek.id].w)) : say(full ? 'bd_full' : 'bd_pick'))
   useEffect(() => { const k = setTimeout(() => { if (hi) { jump(1); void sayMonster(hi) } else void ask() }, 350); return () => { clearTimeout(k); clearTimeout(t.current) } }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const idle = useIdle((k) => { if (k === 1) void ask() }, [scene.stickers.length, page])
   const jump = (u: number) => { setHop([]); clearTimeout(t.current); requestAnimationFrame(() => setHop([u])); t.current = window.setTimeout(() => setHop([]), 900) }
@@ -96,26 +104,51 @@ function Draw({ w, start, ctx, onDone, hi }: { w: BabyWorld; start: Scene; hi?: 
     const h = it.m ? 330 : BABY_ART[it.id].h
     const p: Placed = { u: nextU(scene), id: it.id, ...babySpot(it.id, h, scene), s: 1, f: false, b: true, ...(it.m ? { m: { id: it.m } } : {}) }
     const next = { ...scene, stickers: [...scene.stickers, p] }
-    setScene(next); jump(p.u); stopVoice(); hello(p)
+    setScene(next); jump(p.u); stopVoice()
+    const same = next.stickers.filter((x) => x.id === it.id && !x.m).length
+    hello(p, it.m ? undefined : addLine(it.id, same, w.land === 'sea'))
+    if (!it.m && same === 3) note('num.baby.many', BABY_ART[it.id].w)
+    if (seek && !it.m) {
+      if (it.id === seek.id) { note('ko.baby.word', BABY_ART[it.id].w, !seek.miss); setSeek(null); celebrate('stars') } else setSeek({ ...seek, miss: true })
+    } else if (!asked.current && next.stickers.length === 2 && canAdd(next)) {
+      asked.current = true
+      const l = pages[page].filter((x) => !x.m && !next.stickers.some((s) => s.id === x.id))
+      const c = l[Math.floor(Math.random() * l.length)]
+      if (c) { clearTimeout(seekT.current); seekT.current = window.setTimeout(() => { setSeek({ id: c.id, miss: false }); void sayText(whereLine(BABY_ART[c.id].w)) }, 1700) }
+    }
     if (!canAdd(next)) setTimeout(() => void say('bd_full'), 1400)
   }
   const touch = (e: { target: EventTarget | null }) => {
     const el = (e.target as Element | null)?.closest?.('[data-u]')
     const p = el && scene.stickers.find((x) => x.u === Number(el.getAttribute('data-u')))
-    if (p) { jump(p.u); stopVoice(); hello(p) } else sfx.pop()
+    if (!p) { sfx.pop(); return }
+    /* 누르고 있으면 커다란 것, 큰 것을 다시 누르면 작은 것 */
+    if (p.s === 2) { resize(p.u, 0); return }
+    if (hold.current) clearTimeout(hold.current.t)
+    jump(p.u); stopVoice(); hello(p)
+    if (!p.m) hold.current = { u: p.u, done: false, t: window.setTimeout(() => resize(p.u, 2), 550) }
+  }
+  const letGo = () => { if (hold.current) clearTimeout(hold.current.t); hold.current = null }
+  const resize = (u: number, s: 0 | 2) => {
+    hold.current = null
+    setScene((v) => ({ ...v, stickers: v.stickers.map((x) => (x.u === u ? { ...x, s } : x)) }))
+    const p = scene.stickers.find((x) => x.u === u)
+    if (!p || !BABY_ART[p.id]) return
+    jump(u); sfx.boing(); stopVoice(); void sayText((s === 2 ? bigLine : smallLine)(BABY_ART[p.id].w))
+    if (s === 0) note('think.baby.size', BABY_ART[p.id].w)
   }
   const turn = () => { sfx.pop(); setPage((p) => (p + 1) % pages.length) }
   return (
     <div className={css.play}>
       <SceneBg scene="field" />
       <ListenButton wiggle={idle === 1} onTap={() => { stopVoice(); void ask() }} />
-      <div className={css.paper} data-nopoke=""><SceneView scene={scene} ctx={ctx} hl={hop} onPointerDown={touch} /></div>
+      <div className={css.paper} data-nopoke=""><SceneView scene={scene} ctx={ctx} hl={hop} onPointerDown={touch} onPointerUp={letGo} onPointerCancel={letGo} onPointerLeave={letGo} /></div>
       <div className={css.side}>
         <div className={css.six}>
           {pages[page].map((it, i) => (
             <Tap key={page + '-' + i} className={css.st} data-sticker={it.id} aria-label={it.m ? '내 괴물' : BABY_ART[it.id].w} onTap={() => add(it)}>
               {it.m ? <MonsterView still recipe={parseRecipe(it.m)!} className={css.stPic} /> : <Pic e={BABY_ART[it.id].e} className={css.stPic} />}
-              {idle === 2 && i === 0 && !full && <Pic e="👆" className={css.finger} />}
+              {idle === 2 && !full && (seek && pages[page].some((x) => x.id === seek.id) ? it.id === seek.id : i === 0) && <Pic e="👆" className={css.finger} />}
             </Tap>
           ))}
         </div>
@@ -130,7 +163,19 @@ function Draw({ w, start, ctx, onDone, hi }: { w: BabyWorld; start: Scene; hi?: 
 
 function Show({ scene, ctx, made, onMore, onNew }: { scene: Scene; ctx: { avatars: ReturnType<typeof useSettings>['avatars'] }; made: boolean; onMore: () => void; onNew: () => void }) {
   const [hop, setHop] = useState<number[]>([])
-  useEffect(() => { const t = setTimeout(() => void say(made ? 'bd_wow' : 'bd_mine'), made ? 900 : 350); return () => { clearTimeout(t); stopVoice() } }, [made])
+  useEffect(() => {
+    let on = true
+    const run = async () => {
+      /* 21차 4-5: 붙인 것 세 가지를 차례로 「강아지, 꽃, 해! 다 모였네!」 */
+      const seen = made ? scene.stickers.filter((x, i, l) => !x.m && BABY_ART[x.id] && l.findIndex((y) => y.id === x.id) === i).slice(0, 3) : []
+      if (seen.length < 2) { await say(made ? 'bd_wow' : 'bd_mine'); return }
+      for (const x of seen) { if (!on) return; setHop([x.u]); await sayText(BABY_ART[x.id].w + '!') }
+      if (!on) return
+      setHop(seen.map((x) => x.u)); await sayText('다 모였네!')
+    }
+    const t = setTimeout(() => void run(), made ? 900 : 350)
+    return () => { on = false; clearTimeout(t); stopVoice() }
+  }, [made]) // eslint-disable-line react-hooks/exhaustive-deps
   const touch = (e: { target: EventTarget | null }) => {
     const p = scene.stickers.find((x) => x.u === Number((e.target as Element | null)?.closest?.('[data-u]')?.getAttribute('data-u')))
     if (p) { setHop([]); requestAnimationFrame(() => setHop([p.u])); stopVoice(); hello(p) } else celebrate('stars')

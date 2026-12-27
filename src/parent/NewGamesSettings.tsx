@@ -1,3 +1,4 @@
+import { asData } from '../games/sangsang-dohwaji/stickerPic'
 import { useRef, useState } from 'react'
 import { Tap } from '../shared/Tap'
 import { useSettings, nameOf } from '../shared/settings'
@@ -170,6 +171,8 @@ function KidGallery({ k, name, rec }: { k: KidKey; name: string; rec?: { project
 async function savePng(svg: SVGSVGElement | null | undefined, p: Picture) {
   if (!svg) return
   const clone = svg.cloneNode(true) as SVGSVGElement
+  /* 21차: 그림 파일 스티커·괴물은 바깥 주소라 한 장으로 만들 때 안 보임 → 그림 안에 넣음 */
+  await Promise.all([...clone.querySelectorAll('image')].map(async (im) => { const h = im.getAttribute('href') ?? ''; if (h && !h.startsWith('data:')) im.setAttribute('href', await asData(h)) }))
   clone.setAttribute('width', '1600'); clone.setAttribute('height', '1000')
   const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' }))
   try {

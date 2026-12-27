@@ -97,7 +97,7 @@
 .ideas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; width: min(92vw, 640px) }
 .idea { min-height: 120px; border: 0; border-radius: 28px; background: #fff; box-shadow: var(--sh-2), inset 0 0 0 4px #EFE7D8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px }
 .idea span { font-size: clamp(48px, 7vh, 72px); line-height: 1 }
-.idea b { font-weight: normal; font-size: clamp(22px, 3vh, 30px); color: #3B3651; word-break: keep-all; text-align: center }
+.idea b { font-weight: normal; font-size: clamp(24px, 3vh, 30px); color: #3B3651; word-break: keep-all; text-align: center }
 .ideaOn { box-shadow: var(--sh-2), inset 0 0 0 6px #FFD66B; transform: scale(1.04) }
 
 @keyframes pop { from { transform: scale(.6); opacity: 0 } }
@@ -309,3 +309,10 @@
 .cup { width: auto !important; aspect-ratio: 80 / 110; height: clamp(150px, 22vh, 260px) }
 .clueMon { width: clamp(170px, 25vh, 260px) }
 @media (orientation: landscape) { .tower, .cup { height: min(42vh, 330px) } .bar { width: min(46vw, 600px) !important } }
+/* 21차 5장: 쪽 넘기기가 있을 때(놀이가 8개 넘으면) 낮은 가로 화면에서도 단추와 카드가 겹치지 않게 */
+@media (orientation: landscape) {
+  .tab { min-height: 88px }
+  .grid { grid-auto-rows: minmax(0, 1fr) }
+  .card { gap: 4px; padding: 8px }
+  .cardPic { font-size: clamp(56px, 10.5vh, 104px) }
+}

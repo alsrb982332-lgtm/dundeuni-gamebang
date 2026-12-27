@@ -9,6 +9,7 @@ import { ToyFish } from './fishing/FishArt'
 import { fishById } from './fishing/logic'
 import { Cloud, O, TreeShape } from './WorldArt'
 import type { Season } from './logic'
+import { stickerPic } from './stickerPic'
 import css from './dohwaji.module.css'
 import { Cheek as SoftCheek, Eye as NewEye } from '../../shared/art/parts'
 
@@ -619,7 +620,21 @@ export function StickerArt({ id, ctx, names }: { id: string; ctx: ArtCtx; names?
     const p = parseId(ctx.monster.id)
     return p ? <Monster pick={p} color={ctx.monster.color} phase="still" x={100 - 73.5} y={0} width={147} height={200} /> : null
   }
+  const pic = stickerPic(id, ctx.season)
+  if (pic) return <PicSticker id={id} ctx={ctx} pic={pic} />
   return <>{buildings(id, ctx.night) ?? vehicles(id, ctx.night) ?? people(id, ctx.rain) ?? animals(id) ?? natureArt(id, ctx.season, ctx.night) ?? playArt(id, ctx.night) ?? <Fallback />}</>
+}
+
+/** 21차 4-6: 그림 파일 스티커 (같은 상자 200, 발 밑 맞춤, 오른쪽을 봄). 밤이면 건물·놀이기구에 불빛, 가을 나무는 단풍 */
+const GLOW = ['house', 'apartment', 'school', 'hospital', 'mart', 'castle', 'carousel', 'ferris']
+function PicSticker({ id, ctx, pic }: { id: string; ctx: ArtCtx; pic: { url: string; flip: boolean } }) {
+  return (
+    <g>
+      {ctx.night && GLOW.includes(id) && <g opacity=".3"><circle cx="100" cy="110" r="112" fill="#FFE27A" opacity=".45" /><circle cx="100" cy="110" r="86" fill="#FFE27A" opacity=".6" /></g>}
+      <image href={pic.url} x="0" y="8" width="200" height="200" preserveAspectRatio="xMidYMax meet" transform={pic.flip ? 'matrix(-1 0 0 1 200 0)' : undefined}
+        style={id === 'tree' && ctx.season === 'autumn' ? { filter: 'hue-rotate(-62deg) saturate(1.35)' } : undefined} />
+    </g>
+  )
 }
 
 /* 우리 가족: 게임방 공통 아바타 그림 (사진 사용 안 함) */

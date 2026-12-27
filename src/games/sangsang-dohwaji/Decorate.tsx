@@ -1,16 +1,22 @@
-import { recordAnswer } from '../../shared/learn/engine'
+import { areaStage, currentSkills, learnState, recordAnswer, addDays, AREAS, type Area } from '../../shared/learn/engine'
 import { isBabyRoom } from '../../shared/room'
+import { firstToday } from '../../shared/onceToday'
+import { todayKey } from '../../shared/storage'
+import { countAloud } from '../../shared/numerals'
+import { askById, askParts, begin, sizeIn, cares, goodParts, hasTag, judge, nameOf as plainName, pickAsk, records, spotFor, stageFor, tallyLine, tapHelps, type Concept, type DunAsk, type DunState, type Part } from './asks'
+import { AskOver, AskRow } from './DunAskView'
+import { askDone, dohwajiStore } from './progress'
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPE } from 'react'
 import { Tap } from '../../shared/Tap'
 import { Dundeuni } from '../../shared/Dundeuni'
-import { goThenSay, josa, say, speakParts, stopVoice } from '../../shared/useVoice'
+import { goThenSay, josa, say, sayPieces, speakParts, stopVoice } from '../../shared/useVoice'
 import { kidConfig } from '../../shared/kidConfig'
 import { learnStore, seeWord } from '../../shared/learnWords'
-import { cap, countLines, enOf, EN, MISSIONS, missionDone, missionEn, missionKo, REL_ICON, storyLines, type Mission } from './english'
+import { cap, countLines, enOf, EN, storyLines } from './english'
 import { playSfx, sfx } from '../../shared/sfx'
 import { celebrate } from '../../shared/fx'
 import { useAlive } from '../../shared/useAlive'
-import { autoPlace, drawerList, H, habitat, habitatLine, inWater, MAX_STICKERS, nextU, MON_K, placeJoke, pushUndo, STICKER_DATA, stickerById, W, type Mode, type Placed, type Project, type Scene, type StickerDef, type Weather, type World } from './logic'
+import { autoPlace, drawerList, H, habitat, landOf, habitatLine, inWater, MAX_STICKERS, nextU, MON_K, placeJoke, pushUndo, STICKER_DATA, stickerById, W, type Mode, type Placed, type Project, type Scene, type StickerDef, type Weather, type World } from './logic'
 import { Board, STAMPS, type Tool } from './Canvas'
 import { StickerArt, type ArtCtx } from './StickerArt'
 import { WorldPicker } from './WorldPicker'
@@ -20,13 +26,14 @@ import { sayMonster } from '../monster-lab/MonsterView'
 import { nowLook, type Recipe } from '../monster-lab/recipe'
 import { sentName } from '../monster-lab/store'
 import { Pic } from '../../shared/art/Pic'
+import { dunURL } from '../../shared/art/clay'
 import { useLandscape } from '../../shared/useLandscape'
 import css from './dohwaji.module.css'
 
 type Rules = ReturnType<typeof import('./logic').rules>
 const COLORS = ['#F26B6B', '#F7A541', '#F2D43C', '#5FC46B', '#4F94E8', '#9A6AE0']
 
-export function Decorate({ start, mode, level, rules, ctx, names, monsters, lastMonster = null, hello, onLab, myFish = [], habitatOn, drawersOff, off, project, onDone, onProjectDone }: {
+export function Decorate({ start, mode, level, rules, ctx, names, monsters, lastMonster = null, hello, onLab, myFish = [], habitatOn, drawersOff, off, project, plan = false, onDone, onProjectDone }: {
   start: Scene; mode: Mode; level: number; rules: Rules
   ctx: Omit<ArtCtx, 'season' | 'night' | 'rain'>; names: Record<string, string>
   monsters: SentMonster[]
@@ -35,6 +42,7 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, last
   myFish?: string[] /* 앱개선 D: 내 수족관 친구 (낚시 놀이에서 만난 물고기 id) */
   habitatOn: boolean; drawersOff: string[]; off: string[]
   project?: Project
+  /** 21차 4-3: 그리기 전에 「오늘은 누가 나올까?」 */ plan?: boolean
   onDone: (sc: Scene) => void
   onProjectDone?: (p: Project) => boolean // 기록 (처음 완성이면 true = 놀이 배지)
 }) {
@@ -52,7 +60,7 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, last
   const [ask, setAsk] = useState(0)
   const [finale, setFinale] = useState<'none' | 'ribbon' | 'done'>('none')
   const firstDrawer = asks[0]?.drawer ?? null
-  const [drawer, setDrawer] = useState<string | null>(firstDrawer)
+  const [drawer, setDrawer] = useState<string | null>(firstDrawer ?? (rules.drawers.includes('animal') && !drawersOff.includes('animal') ? 'animal' : null))
   const [panel, setPanel] = useState<'none' | 'world' | 'weather'>('none')
   const [clearArmed, setClearArmed] = useState(false)
   const [drag, setDrag] = useState<{ def: StickerDef; m?: SentMonster; x: number; y: number } | null>(null)
@@ -62,9 +70,19 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, last
   const ENG = DC.english
   const maxItems = Math.min(MAX_STICKERS, DC.maxItems)
   const [fullGlow, setFullGlow] = useState(false)
-  const [mission, setMission] = useState<Mission | null>(null)
+  /* 21차 4-2: 든든이 부탁 (한 그림에 3개까지, 안 해도 됨) */
+  const [dun, setDun] = useState<DunState | null>(null)
+  const dunN = useRef(0), dunUsed = useRef<Concept[]>([]), dunBusy = useRef(false)
+  const touched = useRef<number | null>(null)
+  const [talk, setTalk] = useState<number[]>([]) /* 하나씩 콕콕 세기 */
+  const [planOn, setPlanOn] = useState(plan)
+  const picks = useMemo(() => {
+    const l = ['animal', 'vehicle', 'people'].map((dr) => drawerList(dr, mode, [...off, ...(drawersOff.includes(dr) ? drawerList(dr, mode).map((x) => x.id) : [])])).filter((x) => x.length)
+    return l.map((x) => x[Math.floor(Math.random() * x.length)])
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const [album, setAlbum] = useState(false)
   const storyOn = useRef(false)
+  const shown = (sc: Scene) => sc.stickers.filter((x) => !stickerById(x.id)?.hidden).length
   const nameOf = (id: string) => names[id] ?? stickerById(id)?.name ?? ''
   /** 톡톡 단어: 「cat, 고양이!」 (오늘 새 낱말 자리가 없으면 아는 낱말만) */
   const sayWord = (id: string, ko: string) => {
@@ -75,29 +93,92 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, last
     void speakParts([[w + ',', 'en-US'], [k + '!', 'ko-KR']], 'sangsang-dohwaji')
     return true
   }
-  const sayMission = (ms: Mission) => void speakParts([[missionEn(ms), 'en-US'], [missionKo(ms, nameOf, josa), 'ko-KR']], 'sangsang-dohwaji')
-  const newMission = () => {
-    const ok = MISSIONS.filter((ms) => [ms.m, ms.a].every((id) => !id || drawerList(stickerById(id)?.drawer ?? '', mode, off).some((d) => d.id === id)) && !missionDone(ms, scene))
-    if (!ok.length) return
-    const ms = ok[Math.floor(Math.random() * ok.length)]
-    if (ms.a && !scene.stickers.some((x) => x.id === ms.a)) { const def = stickerById(ms.a); if (def) add(def, undefined, undefined, true) }
-    setMission(ms); setDrawer(stickerById(ms.m)?.drawer ?? drawer); setTool('hand'); if (moving) setMoving(false)
-    sayMission(ms)
+  const speak = (p: Part[]) => (p.length ? sayPieces(p.map(([t, lang]) => ({ t, lang }))) : Promise.resolve())
+  const stageOf = (a: string) => areaStage(a as Area)
+  const sayDun = (d: DunState) => void speak(askParts(d.a, d.step))
+  /** 부탁 시작: 필요한 것(나무·강아지 셋 …)을 먼저 놓고 말함 */
+  const startDun = (a: DunAsk, sc = scene, say1 = true) => {
+    const st = stageFor(a.rule, sc, nextU(sc))
+    const next: Scene = { ...sc, stickers: [...sc.stickers, ...st.add], ...(st.weather ? { weather: st.weather } : {}) }
+    if (st.add.length || st.weather) { commit(next); sfx.boing() }
+    const d = begin(a, next)
+    dunBusy.current = false; touched.current = null
+    setTalk([]); setDun(d); setTool('hand'); setSel(null); setPanel('none'); setPlanOn(false); if (moving) setMoving(false)
+    const r = a.rule
+    const first = r.k === 'rel' || r.k === 'num' || r.k === 'pair' || r.k === 'grow' ? r.m : r.k === 'adj' ? r.big : r.k === 'cause' ? r.ok[0] : r.k === 'pattern' ? r.p[r.show % r.p.length] : r.k === 'sort' ? drawers.flatMap((x) => drawerList(x.id, mode, off)).find((x) => hasTag(x.id, r.by))?.id : undefined
+    if (first) setDrawer(stickerById(first)?.drawer ?? drawer)
+    if (say1) sayDun(d)
   }
+  const newDun = () => {
+    if (dunN.current >= 3) { void say('dh_ask_rest'); return }
+    const day = todayKey(), yes = addDays(day, -1), ls = learnState.get()
+    const missed = Object.entries(ls.items).filter(([, v]) => v.miss > 0 && v.last >= yes && v.due).map(([k]) => k.slice(k.indexOf(':') + 1))
+    const avail = (id: string) => { const dr = stickerById(id)?.drawer ?? ''; return drawers.some((x) => x.id === dr) && drawerList(dr, mode, off).some((x) => x.id === id) }
+    const forced = (window as { ddDun?: string }).ddDun /* 점검용 (check:canvas): 이 부탁을 냄 */
+    const a = (forced ? askById(forced) : null) ?? pickAsk({ sc: scene, log: dohwajiStore.get().asks ?? {}, day, stage: stageOf, now: new Set(AREAS.flatMap((x) => currentSkills(x).map((s) => s.id))), missed, used: dunUsed.current, avail, room: maxItems - shown(scene) })
+    if (!a) { void say(maxItems - shown(scene) < 5 ? 'dh_full2' : 'dh_ask_rest'); return }
+    startDun(a)
+  }
+  const dunDone = async (d: DunState, hop: number[], pre: Part[] = []) => {
+    if (dunBusy.current) return
+    dunBusy.current = true
+    const r = d.a.rule
+    setHl(hop); setTimeout(() => alive() && setHl([]), 1100)
+    sfx.ding()
+    /* 두 단계 부탁: 「하나 더!」 · 「이번에는 …」 */
+    if ((r.k === 'num' && r.more && !d.step) || (r.k === 'sort' && r.then && !d.step)) {
+      const next: DunState = r.k === 'num' ? { ...d, step: 1 } : { ...d, step: 1, miss: 0, base: scene.stickers.map((s) => s.u) }
+      setDun(next)
+      await speak([...pre, ...goodParts(d.a, 0), ...askParts(d.a, 1)])
+      dunBusy.current = false
+      return
+    }
+    celebrate('stars', { big: false })
+    if (!isBabyRoom() && records(d.a, stageOf)) recordAnswer({ skill: d.a.skill, item: d.a.c === 'label' ? plainName((r as { a: string }).a) : d.a.id, firstTry: d.miss === 0, game: 'dohwaji' })
+    if (d.a.id.startsWith('pj-')) { await speak([...pre, ...goodParts(d.a, d.step)]); if (alive()) { setDun(null); dunBusy.current = false; nextAsk() } return }
+    askDone(d.a.id); dunN.current++; dunUsed.current.push(d.a.c)
+    await speak([...pre, ...goodParts(d.a, d.step)])
+    if (alive()) { setDun(null); dunBusy.current = false }
+  }
+  useEffect(() => {
+    const u = touched.current
+    if (!dun || u == null || dunBusy.current) return
+    touched.current = null
+    const got = judge(dun, scene, u)
+    if (got.ok) { void dunDone(dun, got.hop ?? [u], got.say); return }
+    if (got.miss) setDun({ ...dun, miss: dun.miss + 1 })
+    if (got.say.length) void speak(got.say)
+  }, [scene]) // eslint-disable-line react-hooks/exhaustive-deps
+  /** 글자 이름표 고르기 */
+  const pickWord = (w: string) => {
+    if (!dun || dun.a.rule.k !== 'label' || dunBusy.current) return
+    const id = dun.a.rule.a, p = [...scene.stickers].reverse().find((s) => s.id === id)
+    if (!p) return
+    if (w !== plainName(id)) { sfx.boing(); setDun({ ...dun, miss: dun.miss + 1 }); void speak([[w + '!', 'ko-KR'], [`이건 ${josa(plainName(id), '이야')}.`, 'ko-KR']]); return }
+    commit({ ...scene, stickers: scene.stickers.map((s) => (s.u === p.u ? { ...s, t: w } : s)) })
+    void dunDone(dun, [p.u])
+  }
+  /** 하나씩 콕콕 눌러 세기 (「모두 몇 마리일까?」) */
+  const tally = (u: number) => {
+    if (!dun || dunBusy.current) return
+    const pets = scene.stickers.filter((s) => hasTag(s.id, 'animal'))
+    if (!pets.some((s) => s.u === u) || talk.includes(u)) { sfx.pop(); return }
+    const n = [...talk, u]
+    setTalk(n); flash(u); sfx.pop()
+    if (n.length >= pets.length) void dunDone(dun, pets.map((s) => s.u), [[countAloud(n.length) + '!', 'ko-KR'], ...(n.length > 1 ? [[tallyLine(n.length), 'ko-KR'] as Part] : [])])
+    else void speak([[countAloud(n.length) + '!', 'ko-KR']])
+  }
+  /** 위 단추는 오늘 처음 누를 때 이름을 말해 줌 */
+  const nameBtn = (key: string) => { if (firstToday('dh:' + key)) void say(key) }
 
   const drawers = STICKER_DATA.drawers.filter((d) => rules.drawers.includes(d.id) && !drawersOff.includes(d.id) && (d.id !== 'monster' || !!onLab || monsters.length > 0) && (d.id !== 'myfish' || myFish.length)).sort((a, b) => +(b.id === 'monster') - +(a.id === 'monster')) /* 내 괴물 서랍이 맨 앞 */
 
   useEffect(() => {
-    const t = setTimeout(() => { if (hello) { flash(start.stickers[0]?.u ?? 1); void sayMonster(hello) } else void say(project ? 'dh_ask' : 'dh_drawer', project ? { text: asks[0]?.line } : undefined) }, 500)
+    const t = setTimeout(() => { if (hello) { flash(start.stickers[0]?.u ?? 1); void sayMonster(hello) } else void say(project ? 'dh_ask' : plan ? 'dh_plan' : 'dh_drawer', project ? { text: asks[0]?.line } : undefined) }, 500)
     return () => clearTimeout(t)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const commit = (next: Scene) => { setHist((h) => pushUndo(h, scene)); setScene(next) }
-  useEffect(() => {
-    if (!mission || !missionDone(mission, scene)) return
-    setMission(null); celebrate('stars', { big: false })
-    void speakParts([['Great job!', 'en-US'], ['잘했어!', 'ko-KR']], 'sangsang-dohwaji')
-  }, [scene]) // eslint-disable-line react-hooks/exhaustive-deps
   const undo = () => {
     if (!hist.length) return sfx.hmm()
     setScene(hist[hist.length - 1]); setHist((h) => h.slice(0, -1)); setSel(null); sfx.whoosh(); void say('dh_undo')
@@ -105,24 +186,36 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, last
   const flash = (u: number) => { setHl([u]); setTimeout(() => alive() && setHl([]), 1100) }
 
   /* 만들기 놀이: 부탁한 스티커를 붙이면 다음 부탁 */
-  const checkAsk = (id: string, at?: { x: number; y: number }) => {
+  const checkAsk = (id: string) => {
     if (!project || finale !== 'none' || ask >= asks.length) return
-    if (!asks[ask].want.includes(id)) return
-    /* 19차 4-3 「나무 옆에」: 옆(가로 330 안·세로 160 안)에 놓아야 다음 부탁 — 아니면 「나무 옆이야!」 하고 다시 */
-    const nr = asks[ask].near
-    if (nr && at && scene.stickers.some((s) => s.id === nr) && !scene.stickers.some((s) => s.id === nr && Math.abs(s.x - at.x) < 330 && Math.abs(s.y - at.y) < 160)) { void say('dh_ask', { text: asks[ask].line }); return }
+    if (asks[ask].rule || !asks[ask].want.includes(id)) return
     sfx.ding()
-    if (nr && !isBabyRoom()) recordAnswer({ skill: 'think.space', item: 'dohwaji-near:' + nr, firstTry: true, game: 'dohwaji' }) /* 「옆에」를 해냄 */
     const n = ask + 1
     setAsk(n)
     if (n < asks.length) {
+      const rl = asks[n].rule
       void say('dh_project_ok').then(() => { if (alive()) void say('dh_ask', { text: asks[n].line }) })
+      if (rl) rulePending.current = n
       setDrawer(asks[n].drawer)
     } else {
       setDrawer(null)
       if (project.finale === 'ribbon') { setFinale('ribbon'); void say('dh_ask', { text: project.done }) }
       else finish(project)
     }
+  }
+  /* 21차 4-4: 규칙이 있는 부탁 — 차례가 되면 필요한 것을 놓고 시작, 해내면 다음으로 */
+  const rulePending = useRef<number | null>(null)
+  useEffect(() => {
+    const n = rulePending.current
+    if (n == null || !asks[n]?.rule) return
+    rulePending.current = null
+    startDun({ c: 'space', ...asks[n].rule! }, scene, false)
+  }, [ask]) // eslint-disable-line react-hooks/exhaustive-deps
+  const nextAsk = () => {
+    const n = ask + 1
+    setAsk(n)
+    if (n < asks.length) { if (asks[n].rule) rulePending.current = n; setDrawer(asks[n].drawer); void say('dh_ask', { text: asks[n].line }) }
+    else { setDrawer(null); if (project!.finale === 'ribbon') { setFinale('ribbon'); void say('dh_ask', { text: project!.done }) } else finish(project!) }
   }
   const finish = (p: Project) => {
     setFinale('done')
@@ -140,10 +233,18 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, last
       if (DC.maxItems < MAX_STICKERS) { void say('dh_full2'); setFullGlow(true); setTimeout(() => alive() && setFullGlow(false), 4000) } else void say('dh_full')
       return
     }
+    /* 21차 4-2: 위치 부탁에서 같은 것을 또 누르면 새로 붙이지 않고 방금 붙인 것을 옮김 */
+    if (dun && !at && !m && dun.a.rule.k === 'rel' && dun.a.rule.m === def.id) {
+      const mine = scene.stickers.find((s) => s.id === def.id && !dun.base.includes(s.u))
+      const p1 = mine && (tapHelps(dun, def.id) ? spotFor(dun, scene) : autoPlace(def, scene))
+      if (mine && p1) { touched.current = mine.u; commit({ ...scene, stickers: scene.stickers.map((s) => (s.u === mine.u ? { ...s, x: Math.round(p1.x), y: Math.round(p1.y) } : s)) }); flash(mine.u); sfx.boing(); return }
+    }
     let u = nextU(scene)
     const list: Placed[] = [...scene.stickers]
     let pos: { x: number; y: number }
-    if (at) {
+    const help = dun && !at && !m && tapHelps(dun, def.id) ? spotFor(dun, scene, def.id) : null
+    if (help) pos = help
+    else if (at) {
       pos = at
       if (def.place === 'water' && !inWater(scene.world, at.x, at.y) && !scene.stickers.some((s) => s.id === 'pond' && Math.abs(s.x - at.x) < 160 && Math.abs(s.y - at.y) < 70)) {
         list.push({ u: u++, id: 'pond', x: at.x, y: at.y + 20, s: 1, f: false })
@@ -151,29 +252,24 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, last
     } else {
       const a = autoPlace(def, scene)
       pos = a
-      /* 19차 4-3: 「○○ 옆에」 부탁이면 눌러서 붙여도 그 옆에 놓임 (없으면 ○○도 같이) */
-      const nr = project && ask < asks.length && asks[ask].want.includes(def.id) ? asks[ask].near : undefined
-      if (nr) {
-        const t = scene.stickers.find((s) => s.id === nr)
-        if (t) pos = { x: Math.min(1500, t.x + 170), y: t.y }
-        else list.push({ u: u++, id: nr, x: Math.round(a.x - 170), y: Math.round(a.y), s: 1, f: false })
-      }
       if (a.extra) list.push({ u: u++, id: a.extra.id, x: Math.round(a.extra.x), y: Math.round(a.extra.y), s: 1, f: false })
     }
-    const p: Placed = { u, id: def.id, x: Math.round(pos.x), y: Math.round(pos.y), s: 1, f: false, ...(m ? { k: MON_K, m: { id: m.id, color: m.color } } : {}) }
+    const p: Placed = { u, id: def.id, x: Math.round(pos.x), y: Math.round(pos.y), s: help && dun?.a.rule.k === 'pattern' ? sizeIn(def.id) : 1, f: false, ...(m ? { k: MON_K, m: { id: m.id, color: m.color } } : {}) }
     list.push(p)
+    if (dun) touched.current = u
     commit({ ...scene, stickers: list })
-    setSel(null)
+    /* 크게·작게 부탁이면 바로 더하기·빼기 단추가 보이게 */
+    setSel(dun?.a.rule.k === 'adj' && cares(dun, def.id) ? u : null)
     flash(u)
     sfx.boing()
     const name = names[def.id] ?? def.name
     const joke = at ? placeJoke(def, at.y, scene.world) : null
-    if (quiet) return
+    if (quiet || (dun && cares(dun, def.id))) return /* 부탁 중에는 든든이가 말함 */
     if (m) { void sayMonster(m.id); return }
     const same = list.filter((s) => s.id === def.id).length
     const cl = ENG && !m ? countLines(def.id, same) : null
-    if (cl && seeWord(enOf(def.id), 'dohwaji')) { void speakParts([[cl[0], 'en-US'], [cl[1], 'en-US']], 'sangsang-dohwaji'); checkAsk(def.id, p); return }
-    if (!m && !joke && sayWord(def.id, name)) { checkAsk(def.id, p); return }
+    if (cl && seeWord(enOf(def.id), 'dohwaji')) { void speakParts([[cl[0], 'en-US'], [cl[1], 'en-US']], 'sangsang-dohwaji'); checkAsk(def.id); return }
+    if (!m && !joke && sayWord(def.id, name)) { checkAsk(def.id); return }
     if (joke === 'sky-car') void say('dh_sky_car')
     else if (def.siren) void say('dh_add', { text: `${name} 출동!` })
     else if (def.drawer === 'animal' || def.person) void say('dh_add', { text: `${josa(name, '이')} 왔어!` })
@@ -182,13 +278,14 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, last
       const h = habitat(def, scene.world)
       if (h && h !== 'happy') setTimeout(() => alive() && void say('dh_habitat', { text: habitatLine(def, scene.world, h) }), 1300)
     }
-    checkAsk(def.id, p)
+    checkAsk(def.id)
   }
 
   const selP = scene.stickers.find((s) => s.u === sel)
   const edit = (f: (p: Placed) => Placed | null) => {
     if (!selP) return
     const next = scene.stickers.flatMap((s) => (s.u === selP.u ? (f(s) ? [f(s)!] : []) : [s]))
+    if (dun && next.some((s) => s.u === selP.u)) touched.current = selP.u
     commit({ ...scene, stickers: next })
     if (!next.some((s) => s.u === selP.u)) setSel(null)
   }
@@ -214,8 +311,9 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, last
   }
 
   const pickTool = (t: Tool) => {
-    sfx.pop(); setTool(t); setSel(null)
+    sfx.pop(); setTool(t); setSel(null); setPlanOn(false)
     if (moving) setMoving(false)
+    if (t !== 'hand') setDrawer(null) /* 색 고르는 줄과 스티커 줄이 같이 나오면 좁음 */
     if (t === 'crayon') void say('dh_crayon')
     if (t === 'stamp') void say('dh_stamp')
     if (t === 'eraser') void say('dh_eraser')
@@ -267,19 +365,23 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, last
     ? monsters.map((m) => ({ def: stickerById('monster')!, m, key: m.id + (m.color ?? '') + m.at }))
     : drawer ? drawerList(drawer, mode, off).filter((d) => d.drawer !== 'myfish' || myFish.includes(d.id.slice(4))).map((d) => ({ def: d, key: d.id })) : []
 
+  const strip = useRef<HTMLDivElement>(null)
+  const [more, setMore] = useState(false)
+  const seeMore = () => { const e = strip.current; if (e) setMore(side ? e.scrollHeight - e.scrollTop - e.clientHeight > 20 : e.scrollWidth - e.scrollLeft - e.clientWidth > 20) }
+  useEffect(() => { const t = setTimeout(seeMore, 60); return () => clearTimeout(t) }, [drawer, side, cards.length]) // eslint-disable-line react-hooks/exhaustive-deps
   const cardCtx: ArtCtx = { ...ctx, season: scene.world.season }
   const showAsk = project && finale === 'none' && ask < asks.length ? asks[ask] : null
 
   return (
     <div className={css.deco}>
       <div className={css.topbar}>
-        <Tap className={css.topBtn} aria-label="나라 바꾸기" onTap={() => { sfx.pop(); setPanel(panel === 'world' ? 'none' : 'world') }}>🌍</Tap>
-        {rules.weather && <Tap className={css.topBtn} aria-label="날씨" onTap={() => { sfx.pop(); setPanel(panel === 'weather' ? 'none' : 'weather') }}>{{ clear: '☀️', rain: '🌧️', snow: '❄️', wind: '🌬️', rainbow: '🌈' }[scene.weather]}</Tap>}
+        <Tap className={css.topBtn} aria-label="나라 바꾸기" onTap={() => { sfx.pop(); nameBtn('dh_btn_world'); setPanel(panel === 'world' ? 'none' : 'world') }}>🌍</Tap>
+        {rules.weather && <Tap className={css.topBtn} aria-label="날씨" onTap={() => { sfx.pop(); nameBtn('dh_btn_weather'); setPanel(panel === 'weather' ? 'none' : 'weather') }}>{{ clear: '☀️', rain: '🌧️', snow: '❄️', wind: '🌬️', rainbow: '🌈' }[scene.weather]}</Tap>}
         <Tap className={css.topBtn + ' ' + css.moveBtn + (moving ? ' ' + css.on : '')} aria-label="움직여라" onTap={toggleMove}>{moving ? '⏸️' : '▶️'}</Tap>
-        {ENG && <Tap className={css.topBtn + (mission ? ' ' + css.on : '')} aria-label="영어 미션" onTap={() => { sfx.pop(); if (mission) sayMission(mission); else newMission() }}>🎯</Tap>}
-        {ENG && <Tap className={css.topBtn} aria-label="단어 앨범" onTap={() => { sfx.pop(); setAlbum(true) }}>📒</Tap>}
+        {!project && <Tap className={css.topBtn + ' ' + css.dunBtn + (dun ? ' ' + css.on : '')} aria-label="든든이 부탁" onTap={() => { sfx.pop(); if (dun) sayDun(dun); else newDun() }}><img src={dunURL('point')} alt="" draggable={false} /></Tap>}
+        {ENG && <Tap className={css.topBtn} aria-label="단어 앨범" onTap={() => { sfx.pop(); nameBtn('dh_btn_album'); setAlbum(true) }}>📒</Tap>}
         <Tap className={'big-btn ' + css.doneBtn} onTap={() => {
-          setMoving(false)
+          setMoving(false); setDun(null)
           /* 내 그림 이야기: 「I see a cat. I see a tree.」 들려준 뒤 (한 번 더 누르면 바로) */
           const lines = ENG && !storyOn.current ? storyLines(scene) : []
           if (!lines.length) { stopVoice(); onDone(scene); return }
@@ -296,39 +398,42 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, last
         </div>
       )}
 
+      {(dun || showAsk) && panel !== 'weather' && (dun
+        ? <AskRow d={dun} ctx={cardCtx} count={dun.a.rule.k === 'num' ? scene.stickers.filter((x) => !dun.base.includes(x.u) && x.id === (dun.a.rule as { m: string }).m).length : dun.a.rule.k === 'sort' ? scene.stickers.filter((x) => !dun.base.includes(x.u) && hasTag(x.id, dun.a.rule.k === 'sort' ? (dun.step && dun.a.rule.then ? dun.a.rule.then : dun.a.rule.by) : 'sky')).length : 0}
+            onAgain={() => sayDun(dun)} onStop={project ? undefined : () => { stopVoice(); setDun(null) }} onWord={pickWord} />
+        : showAsk && (
+          <div className={css.askRow}>
+            <Tap className={css.askMain} aria-label="든든이 부탁 다시 듣기" onTap={() => void say('dh_ask', { text: showAsk.line })}><Dundeuni face="joy" className={css.askDun} /></Tap>
+            <span className={css.askBody}>
+              <span className={css.askPics}>{showAsk.want.slice(0, 3).map((id) => <svg key={id} viewBox="-30 -20 260 230"><StickerArt id={id} ctx={cardCtx} /></svg>)}</span>
+              <span className={css.askText}>{showAsk.line}</span>
+            </span>
+            <span className={css.askDots}>{asks.map((_, i) => <i key={i} className={i < ask ? css.on : ''} />)}</span>
+          </div>
+        ))}
+      {planOn && !dun && !showAsk && (
+        <div className={css.askRow}>
+          <Tap className={css.askMain} aria-label="다시 듣기" onTap={() => void say('dh_plan')}><Dundeuni face="joy" className={css.askDun} /></Tap>
+          <span className={css.planPicks}>{picks.map((x) => <Tap key={x.id} className={css.sCard} aria-label={names[x.id] ?? x.name} onTap={() => { setPlanOn(false); setDrawer(x.drawer); add(x, undefined, { x: W / 2, y: x.place === 'sky' ? 330 : x.place === 'water' ? (landOf(scene.world.land).water ? 840 : 820) : 800 }); if (records({ skill: 'think.plan' }, stageOf)) recordAnswer({ skill: 'think.plan', item: 'dohwaji:' + x.id, firstTry: true, game: 'dohwaji' }) }}><svg viewBox="-30 -20 260 230"><StickerArt id={x.id} ctx={cardCtx} /></svg></Tap>)}</span>
+          <Tap className={css.missionX} aria-label="그냥 그리기" onTap={() => { stopVoice(); setPlanOn(false) }}><Pic e="✖️" className={css.askX} /></Tap>
+        </div>
+      )}
+
       <div className={css.boardBox} ref={boardBox}>
         <Board scene={scene} ctx={ctx} names={names} tool={tool} color={color} width={width} stamp={stamp}
-          canDrag={rules.drag} moving={moving} sel={sel} hl={hl} onSel={(u) => { if (u != null) { sfx.pop(); const p = scene.stickers.find((x) => x.u === u); if (p?.m) { flash(p.u); void sayMonster(p.m.id) } else if (p && u !== sel) sayWord(p.id, nameOf(p.id)) } setSel(u) }}
+          canDrag={rules.drag} moving={moving} sel={sel} hl={hl} over={dun ? <AskOver d={dun} sc={scene} /> : undefined} onSel={(u) => { if (dun?.a.rule.k === 'tally') { if (u != null) tally(u); return } if (u != null) { sfx.pop(); const p = scene.stickers.find((x) => x.u === u); if (p?.m) { flash(p.u); void sayMonster(p.m.id) } else if (p && u !== sel) sayWord(p.id, nameOf(p.id)) } setSel(u) }}
           onTapSticker={moving ? tapMoving : undefined}
           onCommit={(n) => { commit(n); if (tool === 'crayon') sfx.crayon(); if (tool === 'stamp') sfx.stamp() }}
           onDropSticker={(u, x, y) => {
             const p = scene.stickers.find((s) => s.u === u)!
             const def = stickerById(p.id)
+            if (dun) touched.current = u
             commit({ ...scene, stickers: scene.stickers.map((s) => (s.u === u ? { ...s, x, y } : s)) })
             sfx.pop()
-            if (def && placeJoke(def, y, scene.world)) void say('dh_sky_car')
+            if (def && !dun && placeJoke(def, y, scene.world)) void say('dh_sky_car')
           }}
         />
         {selP && !moving && <SelButtons p={selP} resize={rules.resize} onEdit={edit} />}
-        {showAsk && (
-          <Tap className={css.askBubble} aria-label="든든이 부탁 다시 듣기" onTap={() => void say('dh_ask', { text: showAsk.line })}>
-            <Dundeuni face="joy" className={css.askDun} />
-            <span className={css.askPics}>{showAsk.want.slice(0, 2).map((id) => <svg key={id} viewBox="-30 -20 260 230"><StickerArt id={id} ctx={cardCtx} /></svg>)}</span>
-            <span className={css.askDots}>{asks.map((_, i) => <i key={i} className={i < ask ? css.on : ''} />)}</span>
-          </Tap>
-        )}
-        {mission && !showAsk && (
-          <div className={css.askBubble + ' ' + css.missionBubble}>
-            <Tap className={css.missionMain} aria-label="미션 다시 듣기" onTap={() => sayMission(mission)}>
-              <span className={css.missionEn} lang="en">🎯 {missionEn(mission)}</span>
-              <span className={css.askPics}>
-                <svg viewBox="-30 -20 260 230"><StickerArt id={mission.m} ctx={cardCtx} /></svg>
-                {mission.n ? <b className={css.missionRel}>× {mission.n}</b> : <><b className={css.missionRel}>{REL_ICON[mission.r!]}</b><svg viewBox="-30 -20 260 230"><StickerArt id={mission.a!} ctx={cardCtx} /></svg></>}
-              </span>
-            </Tap>
-            <Tap className={css.missionX} aria-label="미션 그만" onTap={() => { stopVoice(); setMission(null) }}>✖</Tap>
-          </div>
-        )}
         {finale === 'ribbon' && (
           <Tap className={css.ribbon} aria-label="리본 자르기" onTap={() => { sfx.click(); finish(project!) }}>
             <span>🎀</span><span className={css.scissors}>✂️</span>
@@ -363,7 +468,7 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, last
       )}
 
       {drawer && (
-        <div className={css.cardStrip} key={drawer}>
+        <div className={css.stripBox} key={drawer}><div className={css.cardStrip} ref={strip} onScroll={seeMore} style={{ ['--rows' as string]: cards.length + (drawer === 'monster' ? 1 : 0) > 5 ? 2 : 1 }}>
           {cards.map((c) => (
             <button key={c.key} type="button" className={css.sCard} aria-label={c.m ? sentName(c.m.id) : names[c.def.id] ?? c.def.name}
               onPointerDown={(e) => cDown(e, c.def, c.m)} onPointerMove={cMove} onPointerUp={cUp}
@@ -372,7 +477,9 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, last
               <svg viewBox="-30 -20 260 230"><StickerArt id={c.m ? 'monster' : c.def.id} ctx={c.m ? { ...cardCtx, monster: c.m } : cardCtx} /></svg>
             </button>
           ))}
-          {drawer === 'monster' && onLab && <Tap className={css.sCard + ' ' + css.toLab} aria-label="괴물 만들러 갈까?" onTap={() => { sfx.pop(); void goThenSay(() => onLab(scene), 'dh_go_lab') }}><Pic e="🧪" className={css.labPic} /><span>{cards.length ? '더 만들기' : '괴물 만들러 갈까?'}</span></Tap>}
+          {drawer === 'monster' && onLab && <Tap className={css.sCard + ' ' + css.toLab} aria-label="괴물 만들러 갈까?" onTap={() => { sfx.pop(); void goThenSay(() => onLab(scene), 'dh_go_lab') }}><Pic e="🧪" className={css.labPicS} /><span>{cards.length ? '더 만들기' : '괴물 만들기'}</span></Tap>}
+        </div>
+        {more && <Tap className={css.more} aria-label="스티커 더 보기" onTap={() => { sfx.pop(); const e = strip.current; if (e) e.scrollBy(side ? { top: e.clientHeight * 0.8, behavior: 'smooth' } : { left: e.clientWidth * 0.8, behavior: 'smooth' }) }}>{side ? '▼' : '▶'}</Tap>}
         </div>
       )}
       <div className={css.drawers}>

@@ -95,7 +95,7 @@ const FEEL_POS = ['기뻐요', '신나요', '뿌듯해요', '고마워요', '놀
 /** 게임마다 낼 수 있는 질문 (번갈아) */
 export const POP_KINDS: Record<string, string[]> = {
   dino: ['ordinal', 'share3', 'bigSmall'],
-  'sangsang-dohwaji': ['ladder'],
+  /* 상상도화지: 21차부터 질문 창 없음 — 배움은 든든이 부탁·이야기 만들기로 (그리는 중에 창을 띄우지 않음) */
   puzzle: ['position'],
   'sound-quiz': ['mim'],
   'dance-party': ['leftRight', 'clap3'],

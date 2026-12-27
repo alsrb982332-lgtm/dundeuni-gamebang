@@ -3,6 +3,7 @@ import WORLDS_JSON from './data/worlds.json'
 import STICKERS_JSON from './data/stickers.json'
 import PROJECTS_JSON from './data/projects.json'
 import { FISH } from './fishing/logic'
+import type { DunAsk } from './asks'
 
 /* 상상도화지 규칙 (화면과 분리된 순수 함수 — Vitest 로 시험)
    기준: 추가 개발 앱/06_상상도화지_앱제작의뢰서.md
@@ -44,7 +45,8 @@ for (const f of FISH) {
 export const STICKERS = STICKER_DATA.stickers
 export const stickerById = (id: string) => STICKERS.find((s) => s.id === id)
 
-export type Ask = { drawer: string; want: string[]; line: string; /** 19차 4-3: 이 스티커 옆에 놓아야 함 (위치말 「옆에」) */ near?: string }
+/** 21차 4-4: rule 이 있으면 「든든이 부탁」과 같은 규칙으로 (asks.ts) */
+export type Ask = { drawer: string; want: string[]; line: string; rule?: Omit<DunAsk, 'c'> }
 export type Project = {
   id: string; name: string; icon: string; badge: string; world: World
   preset: { id: string; x: number; y: number }[]; asks: Ask[]; dong?: number[]
@@ -70,11 +72,11 @@ export function traitsOf(w: World) {
 }
 
 /* ---------- 장면 ---------- */
-export type Placed = { u: number; id: string; x: number; y: number; s: 0 | 1 | 2; f: boolean; m?: { id: string; color?: string }; /** 17차: 아기 도화지에서 붙인 것 (그림 파일) */ b?: true; /** 21차: 붙일 때 크기 배수 (괴물은 1.5배, 예전 그림 속 괴물은 그대로) */ k?: number }
+export type Placed = { u: number; id: string; x: number; y: number; s: 0 | 1 | 2; f: boolean; m?: { id: string; color?: string }; /** 17차: 아기 도화지에서 붙인 것 (그림 파일) */ b?: true; /** 21차 4-2: 붙여 준 글자 이름표 */ t?: string; /** 21차: 붙일 때 크기 배수 (괴물은 1.5배, 예전 그림 속 괴물은 그대로) */ k?: number }
 export type Ink =
   | { t: 'line'; c: string; w: 1 | 2; p: number[] } // p = [x0,y0,x1,y1,…] (정수)
   | { t: 'stamp'; k: string; c: string; x: number; y: number }
-export type Scene = { v: 1; world: World; weather: Weather; stickers: Placed[]; ink: Ink[]; project?: string; done?: number }
+export type Scene = { v: 1; world: World; weather: Weather; stickers: Placed[]; ink: Ink[]; project?: string; done?: number; /** 21차 4-3: 내 그림으로 만든 문장 (마디마디) */ tell?: string[] }
 export const MAX_STICKERS = 60
 export const SIZES = [0.72, 1, 1.4] as const
 

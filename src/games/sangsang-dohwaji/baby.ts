@@ -1,3 +1,4 @@
+import { josa } from '../../shared/useVoice'
 import { landOf, stickerById, W, type LandId, type Placed, type Rnd, type Scene } from './logic'
 
 /* 17차 D-6 아기 도화지 자료·규칙 (React 없이 — 시험·scripts/collect-lines.mjs 도 불러 씀)
@@ -48,4 +49,15 @@ export const BABY_FISH: { id: string; w: string; e: string }[] = [
   { id: 'dongle', w: '물고기', e: '🐟' }, { id: 'clownfish', w: '물고기', e: '🐠' }, { id: 'puffer', w: '복어', e: '🐡' }, { id: 'octopus', w: '문어', e: '🐙' }, { id: 'crab', w: '꽃게', e: '🦀' },
   { id: 'turtle', w: '거북이', e: '🐢' }, { id: 'squid', w: '오징어', e: '🦑' }, { id: 'shrimp', w: '새우', e: '🦐' }, { id: 'starfish', w: '별', e: '⭐' }, { id: 'babywhale', w: '고래', e: '🐳' },
 ]
+/* 21차 4-5: 말이 길어지기 (「강아지!」 → 「강아지가 둘!」 → 「강아지가 많다!」) · 하늘·물은 자리까지 · 누르고 있으면 큰 것, 다시 누르면 작은 것 · 한 번만 「강아지 어디 있지?」 */
+/** 세 글자부터는 「코끼리 둘!」 — 아기 말은 2초 안 */
+export const twoLine = (w: string) => w.length > 2 ? `${w} 둘!` : `${josa(w, '이')} 둘!`
+export const manyLine = (w: string) => `${josa(w, '이')} 많다!`
+export const placeLine = (id: string): string | null => { const p = stickerById(id)?.place, w = BABY_ART[id]?.w; return !w || id === 'rainbow' ? null : p === 'sky' ? `${josa(w, '이')} 하늘에!` : p === 'water' ? `${josa(w, '이')} 물에!` : null }
+export const bigLine = (w: string) => `커다란 ${w}!`
+export const smallLine = (w: string) => `작은 ${w}!`
+export const whereLine = (w: string) => `${w} 어디 있지?`
+/** 붙였을 때 할 말 (n = 같은 것이 몇 개째) */
+export const addLine = (id: string, n: number, sea: boolean) => { const w = BABY_ART[id].w; return n >= 3 ? manyLine(w) : n === 2 ? twoLine(w) : (stickerById(id)?.place !== 'water' || sea ? placeLine(id) : null) ?? w + '!' }
 export const babyDrawLines = () => [...new Set([...Object.values(BABY_ART).map((x) => x.w), ...BABY_WORLDS.map((x) => x.name), ...BABY_FISH.map((x) => x.w)])].map((w) => ({ text: w + '!', lang: 'ko-KR' }))
+  .concat([...new Set(Object.values(BABY_ART).flatMap((x) => [twoLine(x.w), manyLine(x.w), placeLine(x.id) ?? '', bigLine(x.w), smallLine(x.w), whereLine(x.w)])), '다 모였네!'].filter(Boolean).map((text) => ({ text, lang: 'ko-KR' })))

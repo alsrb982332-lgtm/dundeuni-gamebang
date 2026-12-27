@@ -6,7 +6,7 @@ import { Tap } from '../../shared/Tap'
 import { useClay } from '../../shared/art/clay'
 import { WaitDun } from '../../shared/actor/Live'
 import { Dundeuni } from '../../shared/Dundeuni'
-import { josa, registerLines, say, stopVoice } from '../../shared/useVoice'
+import { josa, registerLines, say, sayPieces, stopVoice } from '../../shared/useVoice'
 import { sfx, unlockAudio } from '../../shared/sfx'
 import { celebrate } from '../../shared/fx'
 import { useProfile } from '../../shared/useProfile'
@@ -19,8 +19,10 @@ import { bring, canvasMonsters, labStore, moveOldDex, sentName } from '../monste
 import { countWord, makeQuiz, MON_K, newScene, W, PROJECTS, rules, stickerById, storyOf, type Mode, type Project, type Quiz, type Scene, type World } from './logic'
 import { SceneView } from './Canvas'
 import { Decorate } from './Decorate'
+import { TellStory } from './TellStory'
+import { canTell } from './tell'
 import { WorldPicker } from './WorldPicker'
-import { dohwajiStore, drawnToday, finishedDrawing, finishedProject, foundSpecial, galleryOf, kidKey, levelFor, savePicture, type Picture } from './progress'
+import { afterToday, dohwajiStore, drawnToday, finishedDrawing, finishedProject, foundSpecial, galleryOf, kidKey, levelFor, savePicture, type Picture } from './progress'
 import { countAloud } from '../../shared/numerals'
 import { fishingStore, seenFish } from './fishing/progress'
 import css from './dohwaji.module.css'
@@ -36,7 +38,7 @@ const Fishing = lazy(() => import('./fishing/Fishing'))
 type Screen =
   | { s: 'start' }
   | { s: 'world'; n: number }
-  | { s: 'deco'; n: number; scene: Scene; pid: string; project?: Project; hello?: string }
+  | { s: 'deco'; n: number; scene: Scene; pid: string; project?: Project; hello?: string; plan?: boolean }
   | { s: 'frame'; n: number; scene: Scene; pid: string; project?: Project }
   | { s: 'gallery' }
   | { s: 'view'; pic: Picture }
@@ -116,19 +118,20 @@ function Big({ onExit, openGuest }: GameProps) {
         <div className={css.worldScreen}>
           <WorldPicker value={world} mode={mode} level={level} onPick={setWorld} scene={newScene(world)} ctx={ctx}
             onSpecial={(id) => { const r = foundSpecial(kid, id, who); if (r.explorer) setTimeout(() => { sfx.fanfare(); void say('dh_explorer') }, 4000) }}
-            onDone={() => { void say('dh_go'); go({ s: 'deco', n: Date.now(), scene: newScene(world), pid: newId() }) }} />
+            onDone={() => { void say('dh_go'); go({ s: 'deco', n: Date.now(), scene: newScene(world), pid: newId(), plan: true }) }} />
         </div>
       )}
       {screen.s === 'deco' && (
         <Decorate key={screen.n} start={screen.scene} mode={mode} level={level} rules={R} ctx={ctx} names={names}
           monsters={monsters} lastMonster={last} hello={screen.hello} onLab={toLab && ((sc) => toLab(sc, screen.pid))} myFish={fishOn ? seenFish(kid) : []} habitatOn={st.settings.habitat}
-          drawersOff={st.settings.drawersOff} off={st.settings.off} project={screen.project}
+          drawersOff={st.settings.drawersOff} off={st.settings.off} project={screen.project} plan={screen.plan}
           onDone={(sc) => done(sc, screen.pid, screen.project)}
           onProjectDone={(p) => finishedProject(kid, p.id, p.badge, who)} />
       )}
       {screen.s === 'frame' && (
         <FrameScreen key={screen.n} scene={screen.scene} ctx={ctx} names={names} mode={mode} quizOn={st.settings.quiz && R.quiz} countOn={R.quizCount} countMax={R.countMax}
           onGallery={() => go({ s: 'gallery' })}
+          onTell={(tell) => savePicture(kid, { id: screen.pid, at: Date.now(), day: todayKey(), scene: { ...screen.scene, done: Date.now(), tell } })}
           onContinue={() => go({ s: 'deco', n: Date.now(), scene: screen.scene, pid: screen.pid, project: undefined })}
           onBye={() => go({ s: 'finish' })} />
       )}
@@ -175,15 +178,16 @@ function StartScreen({ mode, onDraw, onProjects, onGallery, onFishing, onBye }: 
 }
 
 /* ---------- 다 그렸어! 액자 → 이야기 → (형) 이름 짓기 · 찾기·세기 ---------- */
-function FrameScreen({ scene, ctx, names, mode, quizOn, countOn, countMax, onGallery, onContinue, onBye }: {
+function FrameScreen({ scene, ctx, names, mode, quizOn, countOn, countMax, onGallery, onTell, onContinue, onBye }: {
   scene: Scene; ctx: { avatars: ReturnType<typeof useProfile>['avatars'] }; names: Record<string, string>; mode: Mode
   quizOn: boolean; countOn: boolean; countMax: number
-  onGallery: () => void; onContinue: () => void; onBye: () => void
+  onGallery: () => void; onTell: (tell: string[]) => void; onContinue: () => void; onBye: () => void
 }) {
   const alive = useAlive()
   const story = useMemo(() => storyOf(scene, names), [scene, names])
   const [line, setLine] = useState(0)
-  const [phase, setPhase] = useState<'story' | 'name' | 'quiz' | 'end'>('story')
+  const [phase, setPhase] = useState<'story' | 'name' | 'quiz' | 'tell' | 'end'>('story')
+  const [told, setTold] = useState<string[] | null>(null)
   const [moving, setMoving] = useState(false)
   const [hl, setHl] = useState<number[]>([])
   const [q, setQ] = useState<Quiz | null>(null)
@@ -205,6 +209,8 @@ function FrameScreen({ scene, ctx, names, mode, quizOn, countOn, countMax, onGal
       if (mode === 'hyeong') {
         setPhase('name'); await say('dh_name_ask'); await sleep(5000); if (!alive()) return
       }
+      /* 21차 4-3: 하루는 이야기 만들기, 하루는 찾기·세기 (끝나고 할 것이 길어지지 않게) */
+      if (quizOn && canTell(scene) && afterToday() === 'tell') { setPhase('tell'); return }
       qs.current = quizOn ? makeQuiz(scene, { count: countOn, max: countMax, names }) : []
       if (qs.current.length) { setPhase('quiz'); ask(0) } else setPhase('end')
     })()
@@ -251,6 +257,7 @@ function FrameScreen({ scene, ctx, names, mode, quizOn, countOn, countMax, onGal
     }
   }
 
+  if (phase === 'tell') return <TellStory scene={scene} ctx={ctx} names={names} onDone={(t) => { if (t) { setTold(t); onTell(t) } setPhase('end') }} />
   return (
     <div className={css.frameScr}>
       <div className={css.frameWood}>
@@ -260,7 +267,7 @@ function FrameScreen({ scene, ctx, names, mode, quizOn, countOn, countMax, onGal
       <div className={css.storyBox}>
         {phase === 'quiz' && q ? <p className={css.storyLine}>{q.kind === 'find' ? `🔍 ${q.name}` : `🔢 ${q.name}`}</p>
           : phase === 'name' ? <p className={css.storyLine}>✨ 이 나라 이름은?</p>
-          : <p className={css.storyLine}>{story[line]}</p>}
+          : <p className={css.storyLine}>{told ? told.join(' ') : story[line]}</p>}
       </div>
       <div className="start-row">
         <Tap className={'big-btn soft ' + css.small} aria-label="움직여라" onTap={() => { sfx.boing(); setMoving(!moving) }}>{moving ? '⏸️' : '▶️'}</Tap>
@@ -297,11 +304,12 @@ function Gallery({ kid, ctx, names, onOpen, onBack }: { kid: ReturnType<typeof k
 function ViewPic({ pic, ctx, names, onBack, onContinue }: { pic: Picture; ctx: { avatars: ReturnType<typeof useProfile>['avatars'] }; names: Record<string, string>; onBack: () => void; onContinue: () => void }) {
   const [moving, setMoving] = useState(false)
   const story = useMemo(() => storyOf(pic.scene, names), [pic, names])
-  const tell = async () => { for (const s of story) await say('dh_story', { text: s }) }
+  const tell = async () => { for (const s of story) await say('dh_story', { text: s }); if (pic.scene.tell) await sayPieces(pic.scene.tell) }
   useEffect(() => { void tell() }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className={css.frameScr}>
       <div className={css.frameWood}><SceneView scene={pic.scene} ctx={ctx} names={names} moving={moving} /></div>
+      {pic.scene.tell && <p className={css.storyLine}>{pic.scene.tell.join(' ')}</p>}
       <div className="start-row">
         <Tap className={'big-btn soft ' + css.small} aria-label="움직여라" onTap={() => { sfx.boing(); setMoving(!moving) }}>{moving ? '⏸️' : '▶️'}</Tap>
         <Tap className={'big-btn soft ' + css.small} aria-label="이야기 다시 듣기" onTap={() => void tell()}>🔈 이야기</Tap>
