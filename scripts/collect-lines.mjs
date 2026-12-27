@@ -118,6 +118,8 @@ async function extraLines(load) {
   /* 마음 날씨 */
   for (const s of JSON.parse(fs.readFileSync('src/games/maeum-nalssi/data/situations.json', 'utf8'))) { const FV = (t) => KO(t && V.fill(t)); FV(s.story); FV(s.ask); FV(s.badReply); for (const a of s.actions ?? []) FV(a.reply) } /* 2026-12-25: {형}{동생} 채움 (예전엔 빠졌음) */
   /* 쏙쏙 퍼즐 */
+  /* 18차 11번: 쓰기 미션 단계 글자·이어 읽기·세기 */
+  out.push(...(await load('/src/shared/mission.ts')).missionLines())
   for (const p of (await load('/src/games/puzzle/pictures.tsx')).PICTURES) { KO(`${p.name} 그림이야. 앗, 조각조각 흩어진대! 다시 맞춰 줄까?`); KO(`${J(p.name, '을')} 완성했어!`); KO(p.sound); KO(p.fact) }
   KO('와~ 다 맞췄다!')
   /* 숫자 친구 카드 (따라 쓰기 복사본 · 낚시) */
@@ -202,7 +204,8 @@ async function extraLines(load) {
   /* 16차: 형 방 괴물 연구소 — 부품 이름·주문 조각·자기소개 조각(목소리 3종)·영어 조각 */
   for (const l of (await load('/src/games/monster-lab/lines.ts')).allLines()) out.push([l.text, l.lang, l.tone])
   { const HT = await load('/src/games/hangul-town/lines.ts'); for (const t of HT.allLines()) KO(t) }
-  { const NT = await load('/src/games/num-think/lines.ts'); for (const t of NT.allLines()) KO(t) }
+  { const NT = await load('/src/games/num-think/lines.ts'); for (const t of NT.allLines()) KO(t); for (const t of NT.openEnLines()) out.push([t, 'en-US']) }
+  for (const [t, l] of (await load('/src/games/num-think/plusData.ts')).plusLines()) out.push([t, l]) /* 18차 4번 */
   /* 13차 E: 원래 게임 안 배움 질문 */
   { const PO = await load('/src/shared/learn/pops.ts'); for (const t of PO.popLines()) KO(t) }
   /* 13차 D: 스펠링 가게 — 낱말·문장 (따라 쓰기 심화 영어도 같은 낱말) */

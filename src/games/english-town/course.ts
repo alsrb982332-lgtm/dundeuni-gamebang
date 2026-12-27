@@ -82,9 +82,9 @@ export function bookQuiz(b: Book, rng: () => number = Math.random): { answer: Wo
   for (const p of b.pages) add(wordByEn(p.blank))
   /* 빈칸 말고 그림에 나온 낱말도 (날씨 책처럼 빈칸이 대부분 그림 없는 낱말일 때) */
   for (const p of b.pages) for (const a of [...p.art, ...(p.into ?? [])]) if (hasWord(a)) add(word(a))
-  const pool = inBook.length >= 3 ? inBook : [...inBook, ...WORD_LIST.filter((w) => w.category === 'animal')]
+  const pool = inBook.length >= 4 ? inBook : [...inBook, ...WORD_LIST.filter((w) => w.category === 'animal')]
   return shuffleR(inBook, rng).slice(0, 3).map((answer) => {
-    const others = shuffleR(pool.filter((w) => w.id !== answer.id && w.pic !== answer.pic), rng).slice(0, 2)
+    const others = shuffleR(pool.filter((w) => w.id !== answer.id && w.pic !== answer.pic), rng).slice(0, 3) /* 18차 9번: 보기 4개 */
     return { answer, options: shuffleR([answer, ...others], rng) }
   })
 }
@@ -151,7 +151,7 @@ export function blendRound(stage: number, vowels: number, rng: () => number = Ma
         if (stage === 3) {
           if (prev && prev.endsWith(f.rime) && prev !== w) {
             q.swapFrom = prev
-            q.options = shuffleR([onset, ...shuffleR(CONS.filter((c) => c !== onset && c !== prev![0]), rng).slice(0, 2)], rng)
+            q.options = shuffleR([onset, ...shuffleR(CONS.filter((c) => c !== onset && c !== prev![0]), rng).slice(0, 3)], rng) /* 18차 9번 */
           }
           q.parts = w.split('')
         }

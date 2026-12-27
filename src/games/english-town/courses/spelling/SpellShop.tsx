@@ -7,7 +7,7 @@ import { useAlive } from '../../../../shared/useAlive'
 import { useComplete } from '../../../../shared/useComplete'
 import { kidConfig } from '../../../../shared/kidConfig'
 import { recordAnswer } from '../../../../shared/learn/engine'
-import { Choices } from '../../../../shared/learn/Quiz'
+import { Choices, retryKey } from '../../../../shared/learn/Quiz'
 import { finishPlay, type KidId } from '../../progress'
 import { WORD_LIST, EXTRA_LIST, type Word } from '../../logic'
 import { hushEnglish, sayEn, sayKo, sayPhonics } from '../../voice'
@@ -107,7 +107,7 @@ export default function SpellShop({ who, onDone }: PlayProps) {
     const isLetter = it.step === 1 || it.step === 3
     const ans = it.step === 1 ? w[0] : it.step === 3 ? w[blankAt(it.sub)] : w
     if (isLetter) await sayPhonics(id)
-    if (id !== ans) { if (wrong(id)) setGlow(ans); if (!isLetter) void sayKo('lq_again'); return }
+    if (id !== ans) { if (wrong(id)) setGlow(ans); if (!isLetter) void sayKo(retryKey()); return }
     setRight(id)
     await finish(el)
   }

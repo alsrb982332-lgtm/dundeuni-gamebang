@@ -1,3 +1,4 @@
+import { markPlayed } from './playedToday'
 import { cheerOnce, jingle, playMelody, sfx } from './sfx'
 import { isStrictAudio } from './audioBus'
 import { burst, type FxType } from './effects'
@@ -21,6 +22,7 @@ export function celebrate(a: Legacy | FxType = {}, o: Opts = {}) {
   const type: FxType = typeof a === 'string' ? a : 'confetti'
   const opt: Opts = typeof a === 'string' ? o : { ...a, sound: a.sound ?? true }
   const big = opt.big ?? (typeof a !== 'string')
+  if (big) markPlayed() /* 18차 7번: 한 판 끝 = 오늘 한 놀이 */
   /* 14차 A-3 (형 방): 박수 여러 번 + 가락 + 환호 목소리 + 칭찬이 한꺼번에 터지던 것 → 미리 섞은 축하 소리 한 덩어리 + 색종이만
      (칭찬 말은 게임이 한마디만). 큰 축하 색종이 16개 · 작은 축하 별 6개 */
   if (isStrictAudio()) {

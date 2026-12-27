@@ -22,7 +22,9 @@
     "check:update": "node scripts/check-update.mjs",
     "check:art": "node scripts/check-rooms.mjs art",
     "check:baby": "node scripts/check-baby.mjs",
-    "check:quiet": "node scripts/check-quiet.mjs"
+    "check:quiet": "node scripts/check-quiet.mjs",
+    "check:items": "vitest run src/shared/learn/items.test.ts",
+    "check:strokes": "node scripts/check-strokes.mjs"
   },
   "dependencies": {
     "@fontsource/jua": "5.3.0",

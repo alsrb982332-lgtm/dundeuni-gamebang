@@ -33,8 +33,10 @@
   "nt_plan_fit": "딱 맞았다!",
   "nt_plan_other": "다른 방법도 있을까? 한 번 더 놓아 볼까?",
   "nt_plan_long": "조각이 조금 길어. 다른 조각을 골라 볼까?",
+  "nt_bridge": "다리를 이어 줘!",
   "nt_plan_same": "아까랑 같은 방법이야. 다르게도 놓아 볼까?",
   "nt_open_ok": "와, 멋진 생각이야!",
+  "nt_open_tap": "그림을 눌러 봐!",
   "game_num-think": "수·생각 놀이터",
   "nt_bus_count": "버스에 몇 명이 탔을까?"
 }

@@ -39,7 +39,7 @@ export const MAKERS: Record<string, (rnd: () => number) => PopQ> = {
   /* 상상도화지: 문장 사다리 (누가 → 무엇을 해요) — 그럴듯하면 모두 맞음 */
   ladder: (rnd) => {
     const L = ladderWords(), w = pick(L, rnd)
-    const others = distinct(shuffle(L, rnd), (x) => predOf(x)!, 2, [predOf(w)!])
+    const others = distinct(shuffle(L, rnd), (x) => predOf(x)!, 3, [predOf(w)!])
     const opts = shuffle([w, ...others], rnd).map((x) => ({ id: predOf(x)!, label: predOf(x)!.replace(/[.!]$/, ''), pic: x.e }))
     return { kind: 'ladder', skill: 'ko.sentence.3', item: 'pop-ladder:' + w.w, top: w.e, ask: [josa(w.w, '이') + ' 무엇을 할까?'], opts, ans: opts.map((o) => o.id), after: [josa(w.w, '이') + ','], noRecord: true }
   },
@@ -51,13 +51,13 @@ export const MAKERS: Record<string, (rnd: () => number) => PopQ> = {
   /* 괴물 그림판: 꾸미는 말 */
   adj: (rnd) => {
     const w = pick(WORDS.filter((x) => x.adj), rnd)
-    const others = distinct(shuffle(WORDS.filter((x) => x.adj && x.theme !== w.theme && x.adj !== w.adj), rnd), (x) => x.w, 2, [w.w])
+    const others = distinct(shuffle(WORDS.filter((x) => x.adj && x.theme !== w.theme && x.adj !== w.adj), rnd), (x) => x.w, 3, [w.w])
     return { kind: 'adj', skill: 'ko.adj', item: 'pop-adj:' + w.w, top: w.e, ask: [`${josa(w.w, '은')} 어떨까?`], opts: shuffle([w, ...others], rnd).map((x) => ({ id: x.w, label: x.adj })), ans: w.w, after: [w.adj + '!'], cols: 1 }
   },
   /* 누구 소리일까: 흉내 말 짝 */
   mim: (rnd) => {
     const A = animals(), w = pick(A, rnd)
-    const others = distinct(shuffle(A.filter((x) => x.mim !== w.mim), rnd), (x) => x.mim, 2, [w.mim])
+    const others = distinct(shuffle(A.filter((x) => x.mim !== w.mim), rnd), (x) => x.mim, 3, [w.mim])
     return { kind: 'mim', skill: 'ko.onomat', item: 'pop-mim:' + w.w, ask: [`${w.mim}! 누구일까?`], opts: shuffle([w, ...others], rnd).map((x) => ({ id: x.w, pic: x.e, label: x.w })), ans: w.w, after: [`${w.mim}, ${w.w}!`] }
   },
   /* 댄스파티: 왼쪽·오른쪽 · 셋에 박수 */
@@ -65,11 +65,13 @@ export const MAKERS: Record<string, (rnd: () => number) => PopQ> = {
     const r = rnd() < 0.5
     return { kind: 'leftRight', skill: 'think.space', item: r ? 'pop-right' : 'pop-left', top: '🕺', ask: [r ? '오른쪽으로 쿵! 어느 쪽일까?' : '왼쪽으로 쿵! 어느 쪽일까?'], opts: [{ id: 'l', pic: '⬅️' }, { id: 'r', pic: '➡️' }], ans: r ? 'r' : 'l', cols: 2 }
   },
-  clap3: () => ({ kind: 'clap3', skill: 'num.ordinal', item: 'pop-clap3', top: '👏', ask: ['하나, 둘, 셋! 셋에 박수를 쳐 볼까?', '박수는 몇에 칠까?'], opts: [1, 2, 3].map((n) => ({ id: String(n), pic: '●'.repeat(n), label: KOR_N[n] })), ans: '3', after: ['셋에 짝!'], cols: 3 }),
+  clap3: () => ({ kind: 'clap3', skill: 'num.ordinal', item: 'pop-clap3', top: '👏', ask: ['하나, 둘, 셋! 셋에 박수를 쳐 볼까?', '박수는 몇에 칠까?'], opts: [1, 2, 3, 4].map((n) => ({ id: String(n), pic: '●'.repeat(n), label: KOR_N[n] })), ans: '3', after: ['셋에 짝!'], cols: 2 }),
   /* 마음 날씨: 「~해서 ~해요」 (기분 12가지) */
   feelCause: (rnd) => {
     const [c, e, f] = pick(P.causes, rnd)
-    const others = shuffle(P.feelings.filter(([x]) => x !== f), rnd).slice(0, 2)
+    /* 18차 9번: 보기 4개 — 헷갈리지 않게 다른 쪽 기분에서 (슬퍼요 ↔ 걱정돼요 같은 것이 같이 나오면 정답이 둘) */
+    const pos = (x: string) => FEEL_POS.includes(x)
+    const others = shuffle(P.feelings.filter(([x]) => x !== f && pos(x) !== pos(f)), rnd).slice(0, 3)
     return { kind: 'feelCause', skill: 'ko.sentence.2', item: 'pop-feel:' + f, top: e, ask: [`${c} 기분이 어떨까?`], opts: shuffle([P.feelings.find(([x]) => x === f)!, ...others], rnd).map(([x, fe]) => ({ id: x, pic: fe, label: x })), ans: f, after: [`${c} ${f}.`] }
   },
   /* 습관 놀이: 먼저 · 다음 · 마지막 */
@@ -84,10 +86,12 @@ export const MAKERS: Record<string, (rnd: () => number) => PopQ> = {
   },
   firstSyl: (rnd) => {
     const w = pick(WORDS.filter((x) => x.w.length >= 2), rnd)
-    const others = shuffle([...new Set(WORDS.map((x) => x.w[0]))].filter((s) => s !== w.w[0]), rnd).slice(0, 2)
-    return { kind: 'firstSyl', skill: 'ko.word.whole', item: 'pop-syl:' + w.w, top: w.e, ask: [`${josa(w.w, '은')} 어떤 글자로 시작할까?`], opts: shuffle([w.w[0], ...others], rnd).map((s) => ({ id: s, label: s })), ans: w.w[0], after: [w.w + '!'], cols: 3 }
+    const others = shuffle([...new Set(WORDS.map((x) => x.w[0]))].filter((s) => s !== w.w[0]), rnd).slice(0, 3)
+    return { kind: 'firstSyl', skill: 'ko.word.whole', item: 'pop-syl:' + w.w, top: w.e, ask: [`${josa(w.w, '은')} 어떤 글자로 시작할까?`], opts: shuffle([w.w[0], ...others], rnd).map((s) => ({ id: s, label: s })), ans: w.w[0], after: [w.w + '!'], cols: 2 }
   },
 }
+/** 18차 9번: 기분 고르기 보기 — 좋은 기분 쪽 (나머지는 힘든 기분·졸려요·심심해요) */
+const FEEL_POS = ['기뻐요', '신나요', '뿌듯해요', '고마워요', '놀라워요']
 /** 게임마다 낼 수 있는 질문 (번갈아) */
 export const POP_KINDS: Record<string, string[]> = {
   dino: ['ordinal', 'share3', 'bigSmall'],

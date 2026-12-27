@@ -10,7 +10,7 @@ import { useComplete } from '../../shared/useComplete'
 import { shuffle, sleep, todayKey } from '../../shared/storage'
 import { countAloud } from '../../shared/numerals'
 import { areaStage, recordAnswer } from '../../shared/learn/engine'
-import { LearnEmbed, optsOf, QuizRun, type Q } from '../../shared/learn/Quiz'
+import { LearnEmbed, optsOf, QuizRun, retryKey, type Q } from '../../shared/learn/Quiz'
 import { noteUse } from '../../parent/usage'
 import { MonsterView, type MonsterHandle } from './MonsterView'
 import { LookPic, PartPic } from './Cards'
@@ -157,7 +157,7 @@ function Count({ mon, onDone }: P) {
   const all = hit.length === total
   const pick = async (n: number) => {
     if (done) return
-    if (n !== total) { sfx.boing(); setDim((d) => [...d, n]); void say('lq_again'); return }
+    if (n !== total) { sfx.boing(); setDim((d) => [...d, n]); void say(retryKey()); return }
     setDone(true); sfx.ding()
     recordAnswer({ skill: st >= 4 ? 'num.add10' : total <= 5 ? 'num.count5' : 'num.count10', item: String(total), firstTry: dim.length === 0, game: 'monster-lab' })
     complete({ type: 'sparkle', big: false, sound: false })

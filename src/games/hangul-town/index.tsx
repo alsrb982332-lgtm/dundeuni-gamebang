@@ -25,6 +25,7 @@ const Pond = lazy(() => import('./QuizHouses').then((m) => ({ default: m.Pond })
 const Factory = lazy(() => import('./BuildHouses').then((m) => ({ default: m.Factory })))
 const Bridge = lazy(() => import('./BuildHouses').then((m) => ({ default: m.Bridge })))
 const TrainH = lazy(() => import('./Train').then((m) => ({ default: m.Train })))
+const Errand = lazy(() => import('../num-think/Plus').then((m) => ({ default: ({ onExit }: { onExit: () => void }) => <m.PlusPlay game="errand" onExit={onExit} /> })))
 
 export const HOUSES: { id: HouseId; name: string; color: string }[] = [
   { id: 'write', name: '쓰기 집', color: '#7FB5E8' },
@@ -34,8 +35,9 @@ export const HOUSES: { id: HouseId; name: string; color: string }[] = [
   { id: 'bridge', name: '받침 다리', color: '#F3C38F' },
   { id: 'train', name: '문장 기차', color: '#F47C7C' },
   { id: 'pond', name: '말놀이 연못', color: '#9CCB7E' },
+  { id: 'errand', name: '심부름 가게', color: '#C9A7E8' }, /* 18차 4번: 동생 방 심부름의 형 버전 (그림 → 한글 → 영어) */
 ]
-const COMP: Partial<Record<HouseId, ComponentType<{ onExit: () => void }>>> = { market: Market, expr: Expr, pond: Pond, factory: Factory, bridge: Bridge, train: TrainH }
+const COMP: Partial<Record<HouseId, ComponentType<{ onExit: () => void }>>> = { market: Market, expr: Expr, pond: Pond, factory: Factory, bridge: Bridge, train: TrainH, errand: Errand }
 /** 오늘 갈 길 (한글 단계별) */
 export const todayPath = (st = areaStage('ko')): HouseId[] => (st <= 1 ? ['market', 'expr', 'pond'] : st === 2 ? ['market', 'expr', 'factory'] : st === 3 ? ['factory', 'train', 'pond'] : ['bridge', 'train', 'pond'])
 
@@ -79,7 +81,7 @@ export default function HangulTown({ openGuest }: GameProps) {
       </section>
       <main className={css.map}>
         {HOUSES.map((h) => (
-          <Tap key={h.id} className={css.house + (h.id === 'write' ? ' ' + css.first : '')} style={{ ['--hc' as string]: h.color }} onTap={() => void open(h.id)}>
+          <Tap key={h.id} className={css.house + (h.id === 'write' || h.id === 'errand' ? ' ' + css.first : '')} style={{ ['--hc' as string]: h.color }} onTap={() => void open(h.id)}>
             <HouseArt id={h.id} className={css.houseArt} />
             <span className={css.houseName}>{h.id === 'write' ? '✏️ ' : ''}{h.name}</span>
             {done.includes(h.id) && <span className={css.star}>⭐</span>}

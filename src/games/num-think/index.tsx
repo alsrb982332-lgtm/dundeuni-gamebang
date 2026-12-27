@@ -9,6 +9,7 @@ import { noteUse } from '../../parent/usage'
 import { todayKey } from '../../shared/storage'
 import VOICE from './voice.json'
 import css from './numthink.module.css'
+import type { PlusGame } from './plusData'
 
 /* 13번 의뢰서 C (2026-12-25): 「수·생각 놀이터」 — 형 방 메인 카드 (예전 「블록 놀이」 카드를 넓힘, 블록 놀이 5개는 안쪽 첫 칸)
    수: 하나 더 하나 덜 · 열 칸 버스 · 몇 번째 줄 · 이야기 셈 · 재어 보기
@@ -36,12 +37,15 @@ const COMP = Object.fromEntries(Object.entries(GAMES).map(([id, g]) => [id, L(g.
 const NUM_IDS: Id[] = ['more', 'bus', 'ord', 'story', 'measure']
 const THINK_IDS: Id[] = ['sort', 'pattern', 'cause', 'clue', 'plan']
 /** 요일마다 수(월·수·금)·생각(화·목·토) 번갈아 먼저 보여 줌 — 오늘의 학습과 같은 규칙 */
+const PlusPlay = lazy(() => import('./Plus').then((m) => ({ default: m.PlusPlay })))
+const PLUS: { id: PlusGame; pic: string; name: string }[] = [{ id: 'color', pic: '🧺', name: '색깔 바구니' }, { id: 'shape', pic: '🔺', name: '모양 쏙' }, { id: 'same', pic: '🧦', name: '똑같은 것' }]
 export const mathDay = (d = new Date()) => d.getDay() % 2 === 1
 
 export default function NumThink({ openGuest }: GameProps) {
   const alive = useAlive()
   const [cur, setCur] = useState<Id | null>(null)
   const [openDone, setOpenDone] = useState(false)
+  const [plus, setPlus] = useState<PlusGame | null>(null)
   useEffect(() => { const f = () => { stopVoice(); setCur(null) }; window.addEventListener('nt:back', f); return () => window.removeEventListener('nt:back', f) }, [])
   useEffect(() => {
     if (cur) return
@@ -54,6 +58,12 @@ export default function NumThink({ openGuest }: GameProps) {
     noteUse('num-think', id, GAMES[id].name)
     await goThenSay(() => { if (alive()) setCur(id) }, 'nt_' + id)
   }
+  if (plus) return (
+    <div className={css.room}>
+      <Tap className={css.homeBtn} aria-label="놀이터로" onTap={() => { stopVoice(); setPlus(null) }}>🎪</Tap>
+      <Suspense fallback={<WaitDun />}><PlusPlay game={plus} onExit={() => { stopVoice(); setPlus(null) }} /></Suspense>
+    </div>
+  )
   if (cur) {
     const C = COMP[cur]
     return (
@@ -89,7 +99,13 @@ export default function NumThink({ openGuest }: GameProps) {
   return (
     <div className={css.room}>
       <h1 className={css.title}><TitleFriend />수·생각 놀이터</h1>
-      <main className={css.secs}>{mathDay() ? [secNum, secThink] : [secThink, secNum]}</main>
+      <main className={css.secs}>{mathDay() ? [secNum, secThink] : [secThink, secNum]}
+        {/* 18차 4번: 동생 방 놀이의 형 버전 (3단계) */}
+        <section className={css.sec + ' ' + css.secPlus} aria-label="더 놀기">
+          <h2>🧸 더 놀기</h2>
+          <div className={css.grid}>{PLUS.map((p) => <Tap key={p.id} className={css.card} onTap={() => { sfx.pop(); stopVoice(); noteUse('num-think', 'plus-' + p.id, p.name); setPlus(p.id) }}><span className={css.cardPic}>{p.pic}</span><span className={css.cardName}>{p.name}</span></Tap>)}</div>
+        </section>
+      </main>
     </div>
   )
 }

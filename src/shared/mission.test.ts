@@ -25,7 +25,7 @@ describe('쓰기 미션 (13번 A-2)', () => {
     expect(M.nameLeft(now)).toBe(1)
     M.startName(now)
     expect(M.missionStore.get().cur?.done).toBe(2)
-    expect(M.missionStore.get().cur?.items[2].hint).toBe(2) /* 3번째 = 흐린 글자만 */
+    expect(M.missionStore.get().cur?.items[2].stage).toBe(3) /* 3단계 = 성+이름 */
     const r = M.missionStep(now)
     expect(r?.finished).toBe(true)
     expect(M.nameLeft(now)).toBe(0)
@@ -39,7 +39,7 @@ describe('쓰기 미션 (13번 A-2)', () => {
     M.startMix('/play/dino', t0)
     const c = M.missionStore.get().cur!
     expect(c.area).toBe('ko')
-    expect(c.items.length).toBe(3)
+    expect(c.items.length).toBe(3) /* 낱말 하나 = 3단계 */
     expect(c.back).toBe('/play/dino')
     M.missionStep(t0); M.missionStep(t0)
     expect(M.missionStep(t0)?.finished).toBe(true)
@@ -49,8 +49,49 @@ describe('쓰기 미션 (13번 A-2)', () => {
     expect(M.missionStore.get().cur!.area).toBe('num')
     expect(M.missionStore.get().cur!.items.map((i) => +i.v)).toEqual(expect.arrayContaining([expect.any(Number)]))
   })
-  it('영어 미션은 세 글자 낱말의 글자들', () => {
-    const it = M.makeMix('en', 3)
-    expect(it.every((x) => /^[a-z]$/.test(x.v))).toBe(true)
+  it('영어 미션은 c → ca → cat', () => {
+    const it = M.makeMix('en', 1)
+    expect(it.length).toBe(3)
+    expect(it[0].v.length).toBe(1)
+    expect(it[1].v).toBe(it[2].v.slice(0, 2))
+    expect(M.hasPicEn(it[2].v)).toBe(true)
+  })
+})
+
+describe('18차 11번: 쓰기 미션 1 → 2 → 3단계', () => {
+  it('산 · 소 · 시소 · 바나나', () => {
+    expect(M.stagesKo('산')).toEqual(['ㅅ', '사', '산'])
+    expect(M.stagesKo('소')).toEqual(['ㅅ', 'ㅗ', '소'])
+    expect(M.stagesKo('시소')).toEqual(['시', '소', '시소'])
+    expect(M.stagesKo('바나나')).toEqual(['바', '바나', '바나나'])
+    expect(M.finalKo('산')).toBe('사, 산! 산이 됐네!')
+    expect(M.finalKo('소')).toBe('소! 소가 됐네!')
+    expect(M.finalKo('시소')).toBe('시, 소, 시소!')
+    expect(M.finalKo('바나나')).toBe('바, 바나, 바나나!')
+  })
+  it('cat · 3 · 7 · 1 · 2', () => {
+    expect(M.stagesEn('cat')).toEqual(['c', 'ca', 'cat'])
+    expect(M.stagesNum(3)).toEqual(['3', '3', '1,2,3'])
+    expect(M.stagesNum(7)).toEqual(['7', '7', '5,6,7'])
+    expect(M.stagesNum(1)[2]).toBe('1,2,3')
+    expect(M.stagesNum(2)[2]).toBe('1,2,3')
+    expect(M.finalNum(3)).toBe('하나, 둘, 셋!')
+    expect(M.finalNum(7)).toBe('다섯, 여섯, 일곱!')
+    const n = M.wordItems('num', '3', 'num.write')
+    expect(n.map((x) => x.t)).toEqual(['num', 'count', 'num'])
+  })
+  it('이름: 성 → 이름 → 성+이름 (예: 김 → 하늘 → 김하늘), 성이 없으면 글자를 늘려 가며, 두 글자 성', () => {
+    expect(M.nameStages('김하늘', 1)).toEqual(['김', '하늘', '김하늘'])
+    expect(M.nameStages('남궁하늘', 2)).toEqual(['남궁', '하늘', '남궁하늘'])
+    expect(M.nameStages('하늘', 0)).toEqual(['하', '늘', '하늘'])
+    expect(M.nameStages('김하늘', 0)).toEqual(['김', '김하', '김하늘'])
+    expect(M.surnameLen('김하늘')).toBe(1)
+  })
+  it('미션 낱말은 모두 맞는 그림이 있음', () => {
+    for (let i = 0; i < 40; i++) {
+      const k = M.makeMix('ko', 1)
+      expect(M.hasPicKo(k[2].word!)).toBe(true)
+      expect(k[2].say?.[0][0]).toContain(k[2].word!)
+    }
   })
 })

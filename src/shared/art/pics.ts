@@ -125,3 +125,6 @@ export function installPics() {
   new MutationObserver((ms) => { for (const m of ms) for (const n of Array.from(m.addedNodes)) { if (n instanceof HTMLIFrameElement) hook(n); else if (n instanceof Element) n.querySelectorAll('iframe').forEach(hook) } })
     .observe(document.body, { childList: true, subtree: true })
 }
+
+/* 18차 11번: 따라 쓰기 복사본·쓰기 미션이 낱말 그림 주소를 물을 때 */
+if (typeof window !== 'undefined') (window as unknown as { ddPicURL?: (e: string) => string | null }).ddPicURL = picURL

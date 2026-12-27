@@ -56,6 +56,7 @@ const ART: Record<HouseId, () => ReactNode> = {
     {[18, 34, 54, 82].map((x) => <circle key={x} cx={x} cy="76" r="7" fill="#5A5670" {...S} />)}
     <path d="M4 86 H96" stroke={O} strokeWidth="3" />
   </>,
+  errand: () => ART.market(),
   pond: () => <>
     <ellipse cx="50" cy="66" rx="42" ry="22" fill="#8FD0F2" {...S} />
     <ellipse cx="34" cy="64" rx="14" ry="7" fill="#7CC47F" {...S} />
@@ -69,7 +70,7 @@ const ART: Record<HouseId, () => ReactNode> = {
   </>,
 }
 /* 14차 E-3: 형 방 = Fluent 그림 (코드로 그린 집 대신) */
-const PIC: Record<HouseId, string> = { write: '✏️', market: '🧺', expr: '🎈', factory: '🏭', bridge: '🪵', train: '🚂', pond: '🐸' }
+const PIC: Record<HouseId, string> = { write: '✏️', market: '🧺', expr: '🎈', factory: '🏭', bridge: '🪵', train: '🚂', pond: '🐸', errand: '🛍️' }
 export const HouseArt = ({ id, className }: { id: HouseId; className?: string }) => (
   <Pic e={PIC[id]} className={className} fallback={<svg viewBox="0 0 100 100" className={className} aria-hidden="true">{ART[id]()}</svg>} />
 )

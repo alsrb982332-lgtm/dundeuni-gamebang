@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { GAMES, MAIN_GAMES } from '../games/registry'
+import { GAMES, MAIN_GAMES, gameById, hostOf } from '../games/registry'
+import { playedStore, playedToday } from '../shared/playedToday'
 import { Card } from '../shared/BigButton'
 import { GameArt, StarSticker } from '../shared/art/Art'
 import { Dundeuni } from '../shared/Dundeuni'
@@ -57,6 +58,10 @@ export function Main() {
   const pathOn = ROOM === 'dong' && !over && !pathDone(ps) && !s.gamesOff.includes('play-path')
   const locked = (id: string) => (left > 0 && id !== WRITE_GAME) || (nameL > 0 && id !== WRITE_GAME && id !== 'maeum-ilgi')
   const list = MAIN_GAMES.filter((g) => !s.gamesOff.includes(g.id))
+  /* 18차 7번: 오늘 한 놀이 (묶음 카드는 안의 놀이 하나라도) — 메인을 볼 때마다 날짜를 다시 봄 */
+  playedStore.use()
+  const done = new Set<string>()
+  for (const id of playedToday()) { let g = gameById(id); for (let k = 0; g && k < 4; k++) { done.add(g.id); const h = hostOf(g); g = h && h !== '__main' ? gameById(h) : undefined } }
   /* 넓은 카드는 나머지 카드가 짝수일 때만 (홀수면 빈칸이 생겨서 보통 카드로) */
   const narrow = list.filter((g) => !g.wide).length
   const wideOk = !ROOM && narrow % 2 === 0 /* 18차: 방에서는 2열 카드만 (넓은 카드 없음) */
@@ -149,6 +154,7 @@ export function Main() {
             badge={(over && !timeFree(g.id, ROOM)) || locked(g.id) ? '🔒' : undefined}
             className={[busy === g.id && css.picked, five && g.wide && css.wide].filter(Boolean).join(' ') || undefined}
             style={{ '--kc': g.color } as CSSProperties}
+            today={done.has(g.id)}
             onTap={() => open(g.id)}
           />
         ))}

@@ -178,6 +178,8 @@ h1,h2,h3,p{margin:0;font-weight:normal}
 .num:disabled{opacity:.3;cursor:default}
 .num.right{opacity:1;box-shadow:0 7px 0 var(--toy),inset 0 0 0 6px var(--green);transform:scale(1.1)}
 .wrong{animation:shake .45s}
+.ddgray{filter:grayscale(1);opacity:.6;pointer-events:none}.ddhere{animation:ddHere .6s ease-in-out infinite alternate}@keyframes ddHere{from{transform:translateY(0)}to{transform:translateY(-12px)}}@media (prefers-reduced-motion: reduce){.ddhere{animation:none;outline:6px solid #ffd54a}}
+
 @keyframes shake{20%{translate:-10px 0}40%{translate:10px 0}60%{translate:-6px 0}80%{translate:6px 0}}
 .eq{display:flex;align-items:center;gap:.35em;font-size:clamp(30px,6vh,52px);line-height:1;width:100%;justify-content:center}
 .eq .q{color:var(--kc)}
@@ -692,8 +694,12 @@ function numChoices(correct,onRight,onWrong){
   });
 }
 
+/* 18차 10번: 틀린 카드는 회색(다시 눌러도 소리 없음) — 하나만 남으면 그 카드가 통통 + 「여기 있네! 같이 눌러 보자!」. 카드는 다음 문제에서 새로 만들어져 저절로 풀림 */
+function ddMiss(el){if(!el||!el.parentElement)return;el.classList.add('ddgray');el.setAttribute('aria-disabled','true');
+  const k=el.tagName,c=(el.className.split(' ')[0]||''),sib=[...el.parentElement.children].filter(x=>x.tagName===k&&(x.className.split(' ')[0]||'')===c&&x.offsetParent!==null),left=sib.filter(x=>!x.classList.contains('ddgray'));
+  if(sib.length>=3&&left.length===1){left[0].classList.add('ddhere');setTimeout(()=>{if(left[0].isConnected)speak('여기 있네! 같이 눌러 보자!');},900);}}
 function wrong(el){
-  if(el){el.classList.remove('wrong');void el.offsetWidth;el.classList.add('wrong');}
+  if(el){el.classList.remove('wrong');void el.offsetWidth;el.classList.add('wrong');ddMiss(el);}
   boing();
   buddy(pickOne(['다시 세어 보자!','천천히 해 봐!','괜찮아, 같이 하자!']),'lean');
   $('#feedback').textContent='괜찮아요! 같이 세어 볼까요? 🌟';

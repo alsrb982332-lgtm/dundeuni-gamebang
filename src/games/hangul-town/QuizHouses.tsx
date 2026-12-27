@@ -32,7 +32,7 @@ export function Market({ onExit }: { onExit: () => void }) {
       const kind = c.skill === 'ko.word.picture' ? 'listen' : kinds[i % kinds.length] === 'listen' ? 'read' : kinds[i % kinds.length]
       const opts = optsOf(w, others(w, 3), 3)
       if (kind === 'card') return { skill: 'ko.word.whole', item: w.w, text: true, cols: 2, top: <Pic w={w} />, ask: () => talk(['ht_m_card']),
-        opts: optsOf(w, others(w, 2, (x) => x.w.length === w.w.length || x.w[0] !== w.w[0]), 2).map((x) => ({ id: x.w, label: x.w })), ans: w.w, after: () => talk(T.word(w.w)) }
+        opts: optsOf(w, others(w, 3, (x) => x.w.length === w.w.length || x.w[0] !== w.w[0]), 3).map((x) => ({ id: x.w, label: x.w })), ans: w.w, after: () => talk(T.word(w.w)) }
       if (kind === 'read') return { skill: 'ko.word.whole', item: w.w, top: <span className={css.bigWord}>{w.w}</span>, ask: () => talk(['ht_m_read']),
         opts: opts.map((x) => ({ id: x.w, pic: x.e })), ans: w.w, after: () => talk(T.word(w.w)) }
       return { skill: 'ko.word.picture', item: w.w, ask: () => talk(T.find(w.w)), opts: opts.map((x) => ({ id: x.w, pic: x.e, label: x.w })), ans: w.w, after: () => talk(T.word(w.w)) }
@@ -51,11 +51,11 @@ export function Expr({ onExit }: { onExit: () => void }) {
     return picks.map((c, i): Q => {
       const w = wordOf(c.item)!
       const kind = (['mim', 'adj', 's'] as const)[(i + n) % 3]
-      const opts = optsOf(w, others(w, 2, (x) => x.mim !== w.mim && x.adj !== w.adj), 2)
+      const opts = optsOf(w, others(w, 3, (x) => x.mim !== w.mim && x.adj !== w.adj), 3)
       /* 24차: 듣는 말을 한 문장으로 (「폭신폭신! 폭신폭신이랑 어울리는 그림은 뭘까?」) + 그 말을 글자로도 위에 */
       const ask = kind === 'mim' ? () => talk(T.mimAsk(w.mim)) : kind === 'adj' ? () => talk(T.adjFind(w.adj)) : () => talk(T.sAsk(w.s))
       const top = <span className={css.askLine}>{kind === 'mim' ? <><b>{w.mim}</b>{T.rang(w.mim)}<br />어울리는 그림은?</> : kind === 'adj' ? <><b>{w.adj}</b><br />찾아봐!</> : <>“{w.s}”<br />어떤 그림 이야기일까?</>}</span>
-      return { skill: kind === 'mim' ? 'ko.onomat' : 'ko.adj', item: w.w, ask, top, cols: 3, opts: opts.map((x) => ({ id: x.w, pic: x.e, label: x.w })), ans: w.w,
+      return { skill: kind === 'mim' ? 'ko.onomat' : 'ko.adj', item: w.w, ask, top, cols: 2, opts: opts.map((x) => ({ id: x.w, pic: x.e, label: x.w })), ans: w.w,
         after: () => new Promise<void>((res) => { done.current = res; setCard(w); void talk(T.word(w.w), ['ht_e_more']) }) }
     })
   }, [n])
@@ -89,22 +89,22 @@ export function Pond({ onExit }: { onExit: () => void }) {
       if (k === 'riddle') {
         const r = shuffle(POND.riddles).find((x) => !used.has(x.a))!; used.add(r.a)
         const w = wordOf(r.a)!
-        out.push({ skill: 'ko.wordplay', item: 'riddle:' + r.a, ask: () => talk(r.q), cols: 3, opts: optsOf(w, others(w, 2), 2).map((x) => ({ id: x.w, pic: x.e, label: x.w })), ans: w.w, after: () => talk(T.word(w.w)) })
+        out.push({ skill: 'ko.wordplay', item: 'riddle:' + r.a, ask: () => talk(r.q), cols: 2, opts: optsOf(w, others(w, 3), 3).map((x) => ({ id: x.w, pic: x.e, label: x.w })), ans: w.w, after: () => talk(T.word(w.w)) })
       } else if (k === 'same') {
         const w = shuffle(WORDS).find((x) => !used.has(x.w) && WORDS.some((y) => y.w !== x.w && firstSound(y.w) === firstSound(x.w)))!; used.add(w.w)
         const a = shuffle(WORDS.filter((y) => y.w !== w.w && y.e !== w.e && firstSound(y.w) === firstSound(w.w)))[0]
-        const opts = optsOf(a, others(w, 6, (x) => firstSound(x.w) !== firstSound(w.w)), 2)
-        out.push({ skill: 'ko.wordplay', item: 'same:' + w.w, top: <Pic w={w} label />, ask: () => talk(T.word(w.w), ['ht_p_same']), cols: 3, opts: opts.map((x) => ({ id: x.w, pic: x.e, label: x.w })), ans: a.w, after: () => talk(T.word(a.w)) })
+        const opts = optsOf(a, others(w, 6, (x) => firstSound(x.w) !== firstSound(w.w)), 3)
+        out.push({ skill: 'ko.wordplay', item: 'same:' + w.w, top: <Pic w={w} label />, ask: () => talk(T.word(w.w), ['ht_p_same']), cols: 2, opts: opts.map((x) => ({ id: x.w, pic: x.e, label: x.w })), ans: a.w, after: () => talk(T.word(a.w)) })
       } else if (k === 'chain') {
         const w = shuffle(CHAIN).find((x) => !used.has(x.w))!; used.add(w.w)
         const a = shuffle(nextWords(w.w))[0]
-        const opts = optsOf(a, others(w, 6, (x) => x.w[0] !== w.w.at(-1)), 2)
-        out.push({ skill: 'ko.wordplay', item: 'chain:' + w.w, top: <span className={css.wpic}><span className={css.emo}>{w.e}</span><b>{w.w.slice(0, -1)}<em className={css.last}>{w.w.at(-1)}</em></b></span>, ask: () => talk(T.word(w.w), T.chainAsk(w.w)), cols: 3, opts: opts.map((x) => ({ id: x.w, pic: x.e, label: x.w })), ans: (id) => id[0] === w.w.at(-1), after: (id) => talk(T.word(id)) })
+        const opts = optsOf(a, others(w, 6, (x) => x.w[0] !== w.w.at(-1)), 3)
+        out.push({ skill: 'ko.wordplay', item: 'chain:' + w.w, top: <span className={css.wpic}><span className={css.emo}>{w.e}</span><b>{w.w.slice(0, -1)}<em className={css.last}>{w.w.at(-1)}</em></b></span>, ask: () => talk(T.word(w.w), T.chainAsk(w.w)), cols: 2, opts: opts.map((x) => ({ id: x.w, pic: x.e, label: x.w })), ans: (id) => id[0] === w.w.at(-1), after: (id) => talk(T.word(id)) })
       } else {
         const pair = shuffle(POND.opposites).find((p) => !used.has(p[0][0]))!; used.add(pair[0][0])
         const [a, b] = Math.random() < 0.5 ? pair : [pair[1], pair[0]]
-        const wrong = shuffle(POND.opposites.filter((p) => p !== pair).flat()).slice(0, 2)
-        out.push({ skill: 'ko.wordplay', item: 'opp:' + a[0], top: <span className={css.wpic}><span className={css.emo}>{a[1]}</span><b>{a[0]}</b></span>, ask: () => talk(T.opp(a[0])), cols: 3,
+        const wrong = shuffle(POND.opposites.filter((p) => p !== pair).flat()).slice(0, 3)
+        out.push({ skill: 'ko.wordplay', item: 'opp:' + a[0], top: <span className={css.wpic}><span className={css.emo}>{a[1]}</span><b>{a[0]}</b></span>, ask: () => talk(T.opp(a[0])), cols: 2,
           opts: shuffle([b, ...wrong]).map(([t, e]) => ({ id: t, pic: e, label: t })), ans: b[0], after: () => talk(T.word(b[0])) })
       }
     }

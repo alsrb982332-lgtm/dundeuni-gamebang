@@ -1,7 +1,7 @@
 import { ListenButton } from '../../shared/ListenButton'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Tap } from '../../shared/Tap'
-import { Finish } from '../../shared/learn/Quiz'
+import { Finish, retryKey } from '../../shared/learn/Quiz'
 import { mastered, nextItems, recordAnswer } from '../../shared/learn/engine'
 import { say, sayText, stopVoice } from '../../shared/useVoice'
 import { sfx } from '../../shared/sfx'
@@ -29,7 +29,7 @@ function useCoachMiss() {
   const cfg = kidConfig().coach
   const [glow, setGlow] = useState('')
   const miss = useRef(0)
-  return { glow, miss, reset: () => { miss.current = 0; setGlow('') }, wrong: (ans: string) => { miss.current++; sfx.boing(); void say('lq_again'); if (miss.current >= cfg.glowAt) setGlow(ans) } }
+  return { glow, miss, reset: () => { miss.current = 0; setGlow('') }, wrong: (ans: string) => { miss.current++; sfx.boing(); void say(retryKey()); if (miss.current >= cfg.glowAt) setGlow(ans) } }
 }
 
 /* ---------- 3. 글자 공장 ---------- */

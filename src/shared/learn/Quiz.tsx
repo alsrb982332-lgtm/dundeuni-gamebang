@@ -30,6 +30,8 @@ const star = () => picURL('⭐') ?? ''
 
 export type Opt = { id: string; pic?: ReactNode; label?: string; style?: CSSProperties }
 export type Q = {
+  /** 18차 10번: 두 번째로 틀렸을 때 들려줄 힌트 (없으면 「다시 잘 들어 볼까?」 + 문제) */
+  hint?: () => unknown
   skill: string
   item: string
   ask: () => unknown
@@ -147,15 +149,24 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
     void onPick(right, null)
   }
   const onPick = async (id: string, el: HTMLElement | null) => {
-    if (busy.current || dim.has(id)) return
+    if (busy.current || dim.has(id)) return /* 회색 카드는 또 눌러도 아무 소리 없음 */
     idle.current.t = Date.now(); setWig(false)
     if (!isAns(id)) {
       miss.current++
-      if (baby) { void babyWrong(id); return }
+      if (baby) { setDim((d) => new Set(d).add(id)); void babyWrong(id); return }
       sfx.boing()
-      setDim((d) => new Set(d).add(id))
-      if (miss.current >= cfg.glowAt) setGlow(q.opts.find((o) => isAns(o.id))?.id)
-      void say('lq_again')
+      /* 18차 10번: 틀린 카드는 한 번 흔들리고 회색 (그림은 알아보게) · 처음 = 다시 해 보자는 말(6가지, 연달아 같은 말 없음) · 두 번째 = 문제에 맞는 힌트 · 세 번째 = 정답 하나만 남고 통통 */
+      const rightId = q.opts.find((o) => isAns(o.id))?.id
+      if (miss.current >= 3) {
+        setDim(new Set(q.opts.map((o) => o.id).filter((x) => x !== rightId)))
+        setGlow(rightId)
+        void say('lq_here')
+      } else {
+        setDim((d) => new Set(d).add(id))
+        if (miss.current >= cfg.glowAt) setGlow(rightId)
+        if (miss.current === 2) void (q.hint ? q.hint() : say('lq_hint').then(() => { if (alive()) void q.ask() }))
+        else void say(retryKey())
+      }
       void dun.current?.play('tilt') /* 갸웃 → 다시 가리키며 말하기. 울지 않음 */
       void bud.current?.play(buddy?.wrong ?? 'tilt')
       return
@@ -239,6 +250,14 @@ export function Finish({ onAgain, onExit, text = '다 했다!', bare }: { onAgai
 }
 
 /** 보기 섞기 (정답 + 오답 k 개) */
+/* 18차 10번: 다시 해 보자는 말 6가지 — 같은 말이 연달아 나오지 않게 */
+const RETRY = ['lq_again', 'lq_again2', 'lq_again3', 'lq_again4', 'lq_again5', 'lq_again6']
+let lastRetry = ''
+export function retryKey() {
+  const k = pick(RETRY.filter((x) => x !== lastRetry))
+  lastRetry = k
+  return k
+}
 export function optsOf<T>(ans: T, others: T[], k: number, rnd = Math.random): T[] {
   const pool = others.filter((o) => o !== ans)
   const out: T[] = [ans]

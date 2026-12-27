@@ -298,9 +298,9 @@ export function traceStep(stars: Pt[], lit: number, p: Pt, tol = 12): number {
   return n
 }
 export const CVC = WORD_LIST.filter((w) => w.cvc && !['color'].includes(w.category))
-/** 첫 글자 카드 3장 (정답 + 헷갈리지 않는 다른 글자 2개) */
+/** 첫 글자 카드 4장 (정답 + 헷갈리지 않는 다른 글자 3개) */
 export function letterCards(w: Word, rng: () => number = Math.random): string[] {
   const t = w.en[0].toUpperCase()
   const pool = 'ABCDEFGHIJKLMNOPRSTUVWYZ'.split('').filter((l) => !confusable(l.toLowerCase(), t.toLowerCase()))
-  return shuffleR([t, ...shuffleR(pool, rng).slice(0, 2)], rng)
+  return shuffleR([t, ...shuffleR(pool, rng).slice(0, 3)], rng) /* 18차 9번: 보기 4개 */
 }

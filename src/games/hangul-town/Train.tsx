@@ -147,9 +147,9 @@ function TrainRound({ lv, onExit, onAgain }: { lv: number; onExit: () => void; o
 /* 칸 5: 두 문장 잇기 — 「배가 고파서」 + 「밥을 먹어요」 (공통 고르기 판) */
 function LinkRound({ onExit, onAgain }: { onExit: () => void; onAgain: () => void }) {
   const qs = useMemo(() => shuffle(TRAIN.links).slice(0, 4).map((l): Q => {
-    const wrong = shuffle(TRAIN.links.filter((x) => x !== l)).slice(0, 2)
+    const wrong = shuffle(TRAIN.links.filter((x) => x !== l)).slice(0, 3) /* 18차 9번: 보기 4개 */
     return {
-      skill: 'ko.sentence.2', item: l.why, cols: 3,
+      skill: 'ko.sentence.2', item: l.why, cols: 2,
       top: <span className={css.wpic}><span className={css.emo}>{l.e}</span><b>{l.why}</b></span>,
       ask: async () => { await speakParts([[T.why(l.why), 'ko-KR']], 'hangul-town'); await say('ht_t_why') },
       opts: shuffle([l, ...wrong]).map((x) => ({ id: x.then, pic: TRAIN.thenPic[x.then], label: x.then })),

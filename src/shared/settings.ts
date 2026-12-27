@@ -52,6 +52,9 @@ export type Settings = {
   babyAllDinos?: boolean
   babyPuzzle5?: boolean
   /** 18차 12번: 조용한 시간 — 저절로 나오는 말은 그림만 (누른 소리는 남) */
+  /** 18차 11번: 한 번에 쓸 낱말 수 (1·2·3, 기본 1 — 낱말마다 3단계) · 이름의 성 글자 수 (방마다, 없으면 세 글자 이름이면 1) */
+  missionWords?: number
+  surname?: Partial<Record<Role, number>>
   quietOn?: boolean
   quietFrom?: string
   quietTo?: string
@@ -118,6 +121,7 @@ export const DEFAULT_SETTINGS: Settings = {
   babyEn: true,
   babyAllDinos: false,
   babyPuzzle5: false,
+  missionWords: 1,
   quietOn: true,
   quietFrom: '22:00',
   quietTo: '07:00',
@@ -126,7 +130,7 @@ export const DEFAULT_SETTINGS: Settings = {
 /* 18차: 형제별 방 — 설정을 둘로 나눠 저장 (화면 코드는 지금처럼 settingsStore 하나만 봄)
    - 기기 공통 dundeuni:settings : 아이 이름·아바타·목소리·소리 크기·축하 효과·화면 고정 안내 …
    - 방별 dundeuni:<방>:roomSettings : 하루 놀이 시간·쉬는 시간·켜고 끈 게임·쓰기 먼저 (처음엔 예전 설정값으로 시작) */
-export const ROOM_FIELDS = ['dailyLimitMin', 'restReminder', 'gamesOff', 'writeFirst', 'writeGoal', 'writeEveryMin', 'missionName'] as const
+export const ROOM_FIELDS = ['dailyLimitMin', 'restReminder', 'gamesOff', 'writeFirst', 'writeGoal', 'writeEveryMin', 'missionName', 'missionWords'] as const
 type RoomField = (typeof ROOM_FIELDS)[number]
 type RoomPart = { version: 1 } & Pick<Settings, RoomField>
 const pickRoom = (v: Settings): Pick<Settings, RoomField> => Object.fromEntries(ROOM_FIELDS.map((f) => [f, v[f]])) as Pick<Settings, RoomField>

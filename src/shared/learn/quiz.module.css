@@ -17,7 +17,7 @@
 .pic svg { width: clamp(80px, 13vh, 150px); height: auto }
 .lab { font-size: clamp(26px, 3.8vh, 40px); color: var(--ink, #3B3651); word-break: keep-all; text-align: center }
 .textOpts .lab { font-size: clamp(40px, 6.4vh, 70px) }
-.dim { opacity: .35; animation: wob .4s ease }
+.dim { opacity: .55; filter: grayscale(1); animation: wob .4s ease } /* 18차 10번: 틀린 카드는 회색 (그림은 알아보게) */
 .glow { box-shadow: var(--sh-2), inset 0 0 0 6px #FFD66B, 0 0 0 8px rgba(255, 214, 107, .45); animation: breathe 1.4s ease-in-out infinite }
 .right { box-shadow: var(--sh-2), inset 0 0 0 6px #8CCB7E; transform: scale(1.05) }
 
@@ -67,7 +67,7 @@
 .hy .lab { font-size: 34px; color: #4a3426 }
 .hy.textOpts .lab, .hy .textOpts .lab { font-size: 110px; line-height: 1 }
 .hy .right { box-shadow: 0 14px 0 #7fbf6c, 0 24px 26px rgba(40, 110, 20, .25), inset 0 0 0 6px #8CCB7E; animation: ddHop .5s ease }
-.hy .dim { opacity: .45; animation: wob .3s ease }
+.hy .dim { opacity: .6; filter: grayscale(1); animation: wob .3s ease }
 @keyframes ddHop { 40% { transform: translateY(-18px) scale(1.04) } }
 @media (orientation: landscape) {
   .hy { padding-top: calc(120px + env(safe-area-inset-top, 0px)); flex-direction: row; flex-wrap: nowrap; align-items: flex-end }

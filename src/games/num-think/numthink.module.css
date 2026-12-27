@@ -101,3 +101,101 @@
   .river { width: min(80vw, 900px) }
   .cross { transform: translate(min(66vw, 700px), -34%) }
 }
+
+/* 18차 8번: 몇 번째 줄 — 점토 공룡이 모두 앞(깃발 쪽, 왼쪽)을 봄 · 맞히면 앞에서부터 통통 */
+.frontRow { display: flex; align-items: center; gap: 12px; width: min(94vw, 1100px); font-size: 30px; font-weight: 700; color: #3B3651 }
+.frontRow i { flex: 1; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #F2B84B, #EADFCB) }
+.ordDino { width: 100%; height: auto; max-height: 120px; object-fit: contain; transform: scaleX(-1) }
+.hop { animation: ordHop .42s ease }
+@keyframes ordHop { 0%, 100% { transform: none } 45% { transform: translateY(-26px) } }
+/* 18차 1번: 옆에서 본 버스 — 맞히면 「부릉!」 오른쪽으로 달려 나감 */
+.busArt { width: min(94vw, 640px); height: auto; max-height: 38vh; overflow: visible; display: block; margin: 0 auto }
+.rider { transform-box: fill-box; transform-origin: 50% 100% }
+.busArt .wheel { transform-box: view-box }
+.busArt .puff { opacity: 0 }
+.go { animation: busGo 1.5s cubic-bezier(.5, 0, .8, .4) .2s forwards }
+.go .busBody { animation: busRumble .18s linear 6 }
+.go .wheel { animation: wheelSpin .5s linear infinite }
+.go .puff { animation: puff .9s ease-out 2 }
+.go .rider { animation: riderBob .35s ease-in-out 4 alternate }
+@keyframes busGo { 0% { transform: none } 15% { transform: translateX(-3%) } 100% { transform: translateX(120vw) } }
+@keyframes busRumble { 50% { transform: translateY(-3px) } }
+@keyframes wheelSpin { to { transform: rotate(360deg) } }
+@keyframes puff { 0% { opacity: .9; transform: translate(10px, 0) scale(.6) } 100% { opacity: 0; transform: translate(-40px, -16px) scale(1.4) } }
+@keyframes riderBob { to { transform: translateY(-6px) } }
+@media (prefers-reduced-motion: reduce) { .go, .go .busBody, .go .wheel, .go .rider { animation: none } }
+@media (orientation: landscape) { .busArt { max-height: 34vh; width: auto } }
+/* 18차 3번: 오늘의 생각 이야기 */
+.osStage { position: relative; display: flex; align-items: center; justify-content: center; min-height: clamp(180px, 26vh, 300px); width: min(92vw, 620px) }
+.osFrom { position: absolute; font-size: clamp(80px, 13vh, 140px); animation: osOut .7s ease forwards; pointer-events: none }
+.osPic { border: 0; background: radial-gradient(circle at 50% 40%, #fff 0%, #FFF6D6 60%, #FFE9A8 100%); border-radius: 50%; width: clamp(200px, 26vh, 290px); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; box-shadow: var(--sh-2), 0 0 0 10px #FFF3C4; animation: osIn .8s cubic-bezier(.3, 1.5, .5, 1) .45s both }
+.osPic span { font-size: clamp(110px, 16vh, 180px); line-height: 1 }
+.osTapMe { box-shadow: var(--sh-2), 0 0 0 10px #FFE27A, 0 0 40px 10px #FFE27A88 }
+.osHop span { display: inline-block; animation: osHop .9s ease }
+.osSpin span { display: inline-block; animation: osSpin 1s ease }
+.osEn { border: 0; background: #fff; border-radius: 999px; padding: 10px 30px; min-height: 96px; min-width: 220px; display: inline-flex; align-items: center; gap: 14px; box-shadow: var(--sh-2), inset 0 0 0 4px #CFE6FA; animation: pop .5s ease }
+.osEn b { font-family: 'Jua', sans-serif; font-weight: normal; font-size: clamp(40px, 6vh, 60px); color: #3A6FB0; letter-spacing: 1px }
+.osEn span { font-size: 40px }
+.osHint { margin: 0; font-size: clamp(26px, 3.6vh, 36px); color: #8A6A1E; animation: pop .4s ease }
+.osMore { grid-template-columns: repeat(3, 1fr) }
+.osBox { display: flex; align-items: center; gap: 14px; background: #FFF8E6; border-radius: 28px; padding: 10px 20px; box-shadow: var(--sh-1); animation: pop .5s ease }
+.osChest { font-size: 72px; animation: osHop .8s ease }
+.osIn { display: flex; flex-wrap: wrap; gap: 6px; max-width: 420px }
+.osIn i { font-style: normal; font-size: 40px; animation: pop .5s ease both }
+.osIn i:nth-last-child(-n+2) { animation: osDrop .8s ease both }
+@keyframes osOut { to { transform: scale(.2) rotate(-30deg); opacity: 0 } }
+@keyframes osIn { from { transform: scale(.2) rotate(20deg); opacity: 0 } }
+@keyframes osHop { 0%, 100% { transform: none } 30% { transform: translateY(-40px) scale(1.06) } 55% { transform: translateY(0) scale(1.1, .9) } 75% { transform: translateY(-14px) } }
+@keyframes osSpin { 0% { transform: none } 50% { transform: rotate(180deg) scale(1.2) } 100% { transform: rotate(360deg) } }
+@keyframes osDrop { from { transform: translateY(-120px) scale(1.4); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .osFrom, .osPic, .osHop span, .osSpin span, .osChest, .osIn i { animation: none } .osFrom { display: none } }
+@media (orientation: landscape) { .osStage { min-height: 22vh } .osPic { width: clamp(160px, 24vh, 240px) } .osPic span { font-size: clamp(90px, 14vh, 150px) } .osMore { grid-template-columns: repeat(3, 1fr); width: min(80vw, 760px) } }
+/* 18차 6번: 다리 놓기 — 공룡 · 점선 칸 · 눈금 판자 · 과일 */
+.river2 { position: relative; padding: 26px 10px; background: linear-gradient(#A9DAF5, #7BBFE6 60%, #6AB2DD); box-shadow: inset 0 6px 0 rgba(255, 255, 255, .35), var(--sh-1) }
+.bankL, .bankR { background: linear-gradient(#B7E09A, #8CC66E); box-shadow: inset 0 -6px 0 rgba(0, 0, 0, .08); min-width: 1.3em; display: flex; justify-content: center; align-items: flex-end; min-height: 1.3em }
+.dinoA { width: 1.2em; height: 1.2em; z-index: 3; position: relative; transition: transform 1.6s cubic-bezier(.4, 0, .6, 1) }
+.cross2 { transform: translate(calc(min(96vw, 900px) - 1.75em), -22%) }
+.fruit { font-size: .9em; display: inline-block; transition: transform .4s ease, opacity .4s ease 1.6s }
+.fruitEat { transform: scale(.4); opacity: 0 }
+.river2 .gap > i { background: rgba(255, 255, 255, .08); transition: background .3s }
+.gapGlow { animation: gapGlow .7s ease-in-out 3 alternate; border-color: #FFE27A !important }
+@keyframes gapGlow { to { background: rgba(255, 238, 150, .75) } }
+.planks b i { flex: 1; align-self: stretch; border-right: 3px solid rgba(255, 255, 255, .55) }
+.planks b i:last-child { border-right: 0 }
+.planks b { animation: plankIn .35s cubic-bezier(.3, 1.4, .5, 1) }
+@keyframes plankIn { from { transform: translateY(70%) scale(.9); opacity: 0 } }
+.planksBack { pointer-events: none }
+.slideBack { animation: slideBack 1s ease forwards !important; opacity: .95 }
+@keyframes slideBack { 0% { transform: translateY(70%); opacity: 0 } 25% { transform: none; opacity: 1 } 45% { transform: translateX(6%) } 100% { transform: translateY(160%); opacity: 0 } }
+.eqCard { font-family: 'Jua', sans-serif; font-size: clamp(40px, 6vh, 64px); color: #3B3651; background: #fff; border-radius: 28px; padding: 8px 34px; box-shadow: var(--sh-2); animation: pop .5s ease; letter-spacing: 2px }
+.planSay { margin: 0; min-height: 10px }
+.piece { position: relative }
+.finger { position: absolute; font-style: normal; font-size: 64px; left: 50%; top: 40%; pointer-events: none; animation: finger 1.4s ease-in-out 3 }
+@keyframes finger { 0% { transform: translate(-50%, 0) } 40% { transform: translate(-50%, -30px) scale(.9) } 55% { transform: translate(-50%, -30px) scale(.8) } 100% { transform: translate(-50%, -260px); opacity: .2 } }
+.goBtn { min-width: 120px; height: 110px; border-radius: 30px; border: 0; background: #FFF3C4; box-shadow: var(--sh-2); font-size: 44px }
+@media (prefers-reduced-motion: reduce) { .dinoA { transition: none } .planks b, .slideBack, .finger, .gapGlow { animation: none !important } }
+@media (orientation: landscape) { .cross2 { transform: translate(calc(min(80vw, 900px) - 1.75em), -22%) } }
+.river2 ~ .pieceRow .piece { min-height: 140px; padding: 14px 18px }
+.river2 ~ .pieceRow .piece b { height: 64px; width: calc(var(--w) * 70px) }
+.river2 ~ .pieceRow .piece span { font-size: 34px }
+.river2 ~ .pieceRow .piece b i { border-right: 3px solid rgba(255, 255, 255, .75) }
+.river2 ~ .pieceRow .undo { width: 120px; height: 120px }
+.river2 .gap { height: clamp(90px, 12vh, 120px) }
+/* 18차 4번: 동생 놀이 형 버전 */
+.plusTop { display: inline-flex; align-items: center; justify-content: center; width: clamp(150px, 20vh, 220px); aspect-ratio: 1; background: #fff; border-radius: 40px; box-shadow: var(--sh-2) }
+.plusTop img, .plusTop > span { width: 72%; height: 72% }
+.plusWord { font-family: 'Jua', sans-serif; font-weight: normal; font-size: clamp(48px, 7vh, 72px); color: #3B3651 }
+.plusBasket { position: relative; display: inline-flex; width: 100%; height: 100%; align-items: center; justify-content: center; background: var(--bc); border-radius: 24px }
+.plusBasket > img:first-child { width: 70%; height: 70% }
+.plusMark { position: absolute; width: 34% !important; height: 34% !important; right: 10%; top: 8% }
+.plusHole { display: inline-flex; width: 100%; height: 100%; align-items: center; justify-content: center; background: #E9E1D2; border-radius: 24px; box-shadow: inset 0 8px 16px rgba(0, 0, 0, .18) }
+.plusHole img { width: 62%; filter: brightness(0) opacity(.45) }
+.stagePick { display: flex; flex-direction: column; gap: 22px; width: min(90vw, 560px) }
+.stageBtn { display: grid; grid-template-columns: 120px 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 20px; min-height: 150px; border: 0; border-radius: 34px; background: #fff; box-shadow: var(--sh-2); padding: 14px 26px; text-align: left }
+.stageIco { grid-row: span 2; width: 110px; height: 110px; border-radius: 30px; background: #FFF3C4; display: flex; align-items: center; justify-content: center; font-family: 'Jua', sans-serif; font-size: 64px; color: #3B3651 }
+.stageIco img { width: 76% }
+.stageBtn b { font-weight: normal; font-family: 'Jua', sans-serif; font-size: 30px; color: #8A6A1E }
+.stageBtn > span:last-child { font-size: clamp(26px, 3.6vh, 36px); color: #3B3651 }
+.stageNext { box-shadow: var(--sh-2), 0 0 0 6px #FFE27A, 0 0 30px 6px #FFE27A88 }
+@media (orientation: landscape) { .stagePick { flex-direction: row; width: min(96vw, 1100px) } .stageBtn { flex: 1; grid-template-columns: 1fr; text-align: center; justify-items: center } .stageIco { grid-row: auto } }
+.secPlus { flex: .5 1 0 } .secPlus .grid { grid-template-rows: 1fr }

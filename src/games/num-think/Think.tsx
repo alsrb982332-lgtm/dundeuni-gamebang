@@ -12,6 +12,8 @@ import { Dundeuni } from '../../shared/Dundeuni'
 import { Actor, type ActorHandle } from '../../shared/actor/Actor'
 import { useClay } from '../../shared/art/clay'
 import D from './data.json'
+import OS from './openStory.json'
+import { levelOf, makeBridges } from './bridge'
 import { COLOR_CLUE, FEAT, T } from './lines'
 import css from './numthink.module.css'
 
@@ -85,8 +87,8 @@ export function Pattern() {
     }, 5).map(({ unit, len }): Q => {
       const seq = Array.from({ length: len }, (_, i) => unit[i % unit.length])
       const ans = unit[len % unit.length]
-      const opts = shuffle([...new Set([ans, ...shuffle(Object.keys(BEADS)).filter((x) => x !== ans)])].slice(0, 3))
-      return { skill: 'think.pattern', item: unit.join(''), cols: 3, top: <span className={css.string}>{seq.map((b, i) => <Bead key={i} b={b} />)}<Bead b="" q /></span>, ask: () => say('nt_pat_ask'), opts: opts.map((b) => ({ id: b, pic: <Bead b={b} /> })), ans }
+      const opts = shuffle([...new Set([ans, ...shuffle(Object.keys(BEADS)).filter((x) => x !== ans)])].slice(0, 4)) /* 18차 9번: 보기 4개 */
+      return { skill: 'think.pattern', item: unit.join(''), cols: 2, top: <span className={css.string}>{seq.map((b, i) => <Bead key={i} b={b} />)}<Bead b="" q /></span>, ask: () => say('nt_pat_ask'), opts: opts.map((b) => ({ id: b, pic: <Bead b={b} /> })), ans }
     })
   }} />
 }
@@ -176,71 +178,99 @@ export function Clue() {
   }} />
 }
 
-/* ---------- 다리 놓기 (여러 방법) ---------- */
+/* ---------- 다리 놓기 ----------
+   18차 6번 새로 만듦: 한쪽엔 공룡, 강 건너엔 과일, 강은 점선 칸. 눈금 있는 판자(1~4칸)를 누르면 강에 착 붙으며 「두 칸!」.
+   꼭 맞으면 공룡이 건너가 과일을 먹고 그다음 식(2 + 3 = 5). 모자란 채로 「건너기」 → 「한 칸이 비었네!」 빈칸이 반짝, 넘치면 판자가 미끄러져 돌아옴.
+   처음 한 번은 손가락 시범 + 「다리를 이어 줘!」. 단계 = 3칸 / 4~5칸 / 6~8칸 / 10칸 (bridge.ts, 모든 문제가 풀리는지 bridge.test.ts) */
 const PIECE_C = ['', '#F28B82', '#F7D154', '#6FA8E0', '#7CC47F']
+const demoStore = createStore<{ version: 1; seen: boolean }>('bridgeDemo', { version: 1, seen: false })
 export function Plan() {
   const alive = useAlive()
   const complete = useComplete()
-  const st = Math.max(3, areaStage('think'))
-  /* 문제 = 강 길이 × 조각 묶음 (3단계 8가지 · 4단계 15가지) — 한 판 3개, 겹치지 않음 */
-  const probs = useMemo(() => { const sets = st >= 4 ? [[1, 2, 3, 4], [2, 3, 4], [2, 3]] : [[1, 2, 3], [2, 3]]; const all: { gap: number; sizes: number[] }[] = []; for (const g of st >= 4 ? [4, 5, 6, 7, 8] : [3, 4, 5, 6]) for (const z of sets) all.push({ gap: g, sizes: z }); return shuffle(all).slice(0, 3) }, [st])
-  const gaps = probs.map((p) => p.gap)
+  const level = levelOf(areaStage('think'))
+  const probs = useMemo(() => makeBridges(level), [level])
   const [gi, setGi] = useState(0)
   const [put, setPut] = useState<number[]>([])
   const [fit, setFit] = useState(false)
+  const [eq, setEq] = useState('')
   const [ways, setWays] = useState<string[]>([])
   const [miss, setMiss] = useState(0)
   const [fin, setFin] = useState(false)
-  const gap = gaps[gi]
-  /* 15차 E: 다리가 꼭 맞으면 곰이 판자 위를 걸어 집까지 */
-  const bear = useRef<ActorHandle>(null)
+  const [back1, setBack1] = useState<{ n: number; k: number } | null>(null)
+  const [glow, setGlow] = useState(false)
+  const [demo, setDemo] = useState(() => !demoStore.get().seen)
+  const pb = probs[gi], gap = pb.gap, sizes = pb.sizes
+  const dino = useRef<ActorHandle>(null)
   const clay = useClay()
-  useEffect(() => { if (!fit) return; const t = setTimeout(async () => { await bear.current?.play('walk'); void bear.current?.play('wave') }, 250); return () => clearTimeout(t) }, [fit])
-  const sizes = probs[gi].sizes
   const sum = put.reduce((a, b) => a + b, 0)
-  useEffect(() => { void (async () => { if (gi === 0) await say('nt_plan_ask'); if (alive()) await sayText(T.gap(gap)) })() }, [gi]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    void (async () => {
+      if (gi === 0) await say('nt_bridge'); if (!alive()) return
+      await sayText(T.gap(gap))
+    })()
+    if (demo) { const t = setTimeout(() => { setDemo(false); demoStore.set((x) => ({ ...x, seen: true })) }, 4200); return () => clearTimeout(t) }
+  }, [gi]) // eslint-disable-line react-hooks/exhaustive-deps
   const add = async (n: number) => {
-    if (fit) return
-    stopVoice()
-    if (sum + n > gap) { sfx.boing(); setMiss((m) => m + 1); void say('nt_plan_long'); return }
+    if (fit || back1) return
+    stopVoice(); setDemo(false)
+    if (sum + n > gap) {
+      sfx.boing(); setMiss((m) => m + 1)
+      setBack1({ n, k: Date.now() }); setTimeout(() => setBack1(null), 1000)
+      void say('nt_plan_long'); return
+    }
     sfx.pop()
     const p = [...put, n]; setPut(p)
-    if (sum + n < gap) return
+    if (sum + n < gap) { void sayText(T.plank(n)); return }
     setFit(true)
-    const way = [...p].sort().join('+')
+    const sorted = [...p].sort((a, b) => a - b), way = sorted.join('+')
     const same = ways.includes(way)
     if (!ways.length) recordAnswer({ skill: 'think.plan', item: 'gap' + gap + ':' + sizes.join(''), firstTry: miss === 0, game: 'nt-plan' })
     setWays((w) => (same ? w : [...w, way]))
-    complete({ type: 'sparkle', big: false, sound: false })
+    await sayText(T.plank(n)); if (!alive()) return
     await say('nt_plan_fit'); if (!alive()) return
+    await Promise.all([dino.current?.play('walk'), new Promise((r) => setTimeout(r, 1600))]); if (!alive()) return
+    void dino.current?.play('eat')
+    setEq(sorted.join(' + ') + ' = ' + gap)
+    complete({ type: 'sparkle', big: false, sound: false })
+    await sayText(T.bridgeEq(sorted)); if (!alive()) return
     await say(same ? 'nt_plan_same' : 'nt_plan_other')
   }
-  const again = () => { setPut([]); setFit(false); void sayText(T.gap(gap)) }
-  const next = () => {
-    if (gi + 1 >= gaps.length) { setFin(true); complete({ type: 'confetti', big: true, sound: 'clap', say: () => say('lq_done') }); return }
-    setGi(gi + 1); setPut([]); setFit(false); setWays([]); setMiss(0)
+  const tryCross = () => {
+    if (fit || !put.length) return
+    stopVoice(); setMiss((m) => m + 1)
+    setGlow(true); setTimeout(() => setGlow(false), 2200)
+    void sayText(T.empty(gap - sum))
   }
-  if (fin) return <Finish onAgain={() => { setGi(0); setPut([]); setFit(false); setWays([]); setMiss(0); setFin(false) }} onExit={back} />
+  const reset = () => { setPut([]); setFit(false); setEq('') }
+  const again = () => { reset(); void sayText(T.gap(gap)) }
+  const next = () => {
+    if (gi + 1 >= probs.length) { setFin(true); complete({ type: 'confetti', big: true, sound: 'clap', say: () => say('lq_done') }); return }
+    setGi(gi + 1); reset(); setWays([]); setMiss(0)
+  }
+  if (fin) return <Finish onAgain={() => { setGi(0); reset(); setWays([]); setMiss(0); setFin(false) }} onExit={back} />
   return (
     <div className={css.maker}>
       <div className={css.planHead}>
         <span className={css.qTitle}>🪵 다리 놓기</span>
-        <span className={css.dotsRow}>{gaps.map((_, k) => <i key={k} className={k < gi ? css.on : k === gi ? css.now : ''} />)}</span>
+        <span className={css.dotsRow}>{probs.map((_, k) => <i key={k} className={k < gi ? css.on : k === gi ? css.now : ''} />)}</span>
         <ListenButton onTap={() => void sayText(T.gap(gap))} />
       </div>
-      <div className={css.river}>
-        <span className={css.bank}>{clay ? <Actor ref={bear} who="bear" className={css.bearA + (fit ? ' ' + css.cross : '')} /> : '🧸'}</span>
-        <span className={css.gap} style={{ ['--n' as string]: gap }}>
-          {Array.from({ length: gap }, (_, k) => <i key={k} />)}
-          <span className={css.planks}>{put.map((n, k) => <b key={k} style={{ flex: n, background: PIECE_C[n] }}>{n}</b>)}</span>
+      <div className={css.river + ' ' + css.river2} style={{ ['--n' as string]: gap }}>
+        <span className={css.bank + ' ' + css.bankL}>{clay ? <Actor ref={dino} who={`dino:${pb.dino}`} className={css.dinoA + (fit ? ' ' + css.cross2 : '')} /> : '🦕'}</span>
+        <span className={css.gap}>
+          {Array.from({ length: gap }, (_, k) => <i key={k} className={glow && k >= sum ? css.gapGlow : ''} />)}
+          <span className={css.planks}>{put.map((n, k) => <b key={k} style={{ flex: 'none', width: `calc(${n} / var(--n) * 100% - 4px)`, background: PIECE_C[n] }}>{Array.from({ length: n }, (_, t) => <i key={t} />)}</b>)}</span>
+          {back1 && <span className={css.planks + ' ' + css.planksBack}><b key={back1.k} className={css.slideBack} style={{ ['--from' as string]: sum, flex: 'none', width: `calc(${back1.n} / var(--n) * 100%)`, marginLeft: `calc(${sum} / var(--n) * 100%)`, background: PIECE_C[back1.n] }}>{Array.from({ length: back1.n }, (_, t) => <i key={t} />)}</b></span>}
         </span>
-        <span className={css.bank}>🏠</span>
+        <span className={css.bank + ' ' + css.bankR}><span className={css.fruit + (fit ? ' ' + css.fruitEat : '')}>{pb.fruit}</span></span>
       </div>
-      {ways.length > 0 && <div className={css.ways}>{ways.map((w) => <span key={w}>✔️ {w.split('+').map((n, k) => <b key={k} style={{ background: PIECE_C[+n], flex: +n }}>{n}</b>)}</span>)}</div>}
+      {eq ? <div className={css.eqCard}>{eq}</div> : <p className={css.planSay} />}
+      {ways.length > 1 && <div className={css.ways}>{ways.map((w) => <span key={w}>✔️ {w.split('+').map((n, k) => <b key={k} style={{ background: PIECE_C[+n], flex: +n }}>{n}</b>)}</span>)}</div>}
       {!fit ? (
         <div className={css.pieceRow}>
-          {sizes.map((n) => <Tap key={n} className={css.piece} style={{ ['--w' as string]: n }} aria-label={n + '칸 조각'} onTap={() => void add(n)}><b style={{ background: PIECE_C[n] }}>{Array.from({ length: n }, (_, k) => <i key={k} />)}</b><span>{n}</span></Tap>)}
+          {sizes.map((n, k) => <Tap key={n} className={css.piece} style={{ ['--w' as string]: n }} aria-label={n + '칸 판자'} onTap={() => void add(n)}><b style={{ background: PIECE_C[n] }}>{Array.from({ length: n }, (_, t) => <i key={t} />)}</b><span>{n}칸</span>{demo && k === 0 && <em className={css.finger} aria-hidden="true">👆</em>}</Tap>)}
           {put.length > 0 && <Tap className={css.undo} aria-label="하나 빼기" onTap={() => setPut(put.slice(0, -1))}>↩️</Tap>}
+          {put.length > 0 && <Tap className={css.goBtn} aria-label="건너 보기" onTap={tryCross}>🦖➡️</Tap>}
         </div>
       ) : (
         <div className={css.pieceRow}>
@@ -252,8 +282,14 @@ export function Plan() {
   )
 }
 
-/* ---------- 오늘의 생각 질문 (하루 하나 · 녹음·판단 없음) ---------- */
-export const ntStore = createStore<{ version: 1; open: { day: string; idx: number; done: boolean } }>('numThink', { version: 1, open: { day: '', idx: -1, done: false } })
+/* ---------- 오늘의 생각 질문 (하루 하나 · 녹음·판단 없음) ----------
+   18차 3번: 고르면 이야기가 이어짐(약 15초) — 변신·등장 → 영어 낱말(누르면 다시) → 그림을 두 번 눌러 움직이기 → 「생각 하나 더」(정답 없음)
+   → 「멋진 생각이야!」 보물 상자에 쏙. 이야기는 openStory.json(질문·보기마다), 고르지 않은 보기도 회색으로 바꾸지 않음 */
+type Story = { say: string; pic: string; en: string; taps: string[]; more: { q: string; ideas: string[][] } }
+const STORIES = OS.stories as unknown as Record<string, Story>[]
+export const openStory = (idx: number, w: string): Story | undefined => STORIES[idx]?.[w]
+const enCap = (w: string) => w[0].toUpperCase() + w.slice(1) + '!'
+export const ntStore = createStore<{ version: 1; open: { day: string; idx: number; done: boolean }; box?: { e: string; w: string }[] }>('numThink', { version: 1, open: { day: '', idx: -1, done: false } })
 export function openToday() {
   const s = ntStore.get(), day = todayKey()
   if (s.open.day === day) return s.open
@@ -262,27 +298,70 @@ export function openToday() {
   ntStore.set((x) => ({ ...x, open: o }))
   return o
 }
+type Phase = 'ask' | 'story' | 'tap' | 'more' | 'box'
 export function OpenQ() {
   const alive = useAlive()
   const complete = useComplete()
   const o = useMemo(openToday, [])
   const q = D.open[o.idx]
   const [picked, setPicked] = useState<string>()
+  const [phase, setPhase] = useState<Phase>('ask')
+  const [taps, setTaps] = useState(0)
+  const [more, setMore] = useState<string>()
+  const [anim, setAnim] = useState('')
+  const st = picked ? openStory(o.idx, picked) : undefined
+  const pic = picked ? q.ideas.find(([w]) => w === picked)?.[1] ?? '' : ''
   useEffect(() => { void sayText(q.q) }, [q])
+  const en = () => (st ? say('__text__', { text: enCap(st.en), lang: 'en-US' }) : undefined)
   const pick = async (w: string) => {
     if (picked) return
     stopVoice(); setPicked(w)
     ntStore.set((x) => ({ ...x, open: { ...x.open, done: true } }))
+    const s = openStory(o.idx, w)
     await sayText(T.idea(w)); if (!alive()) return
+    if (!s) { complete({ type: 'sparkle', big: true, sound: false, say: () => say('nt_open_ok') }); return }
+    setPhase('story'); sfx.pop()
+    await sayText(s.say); if (!alive()) return
+    await say('__text__', { text: enCap(s.en), lang: 'en-US' }); if (!alive()) return
+    setPhase('tap'); void say('nt_open_tap')
+  }
+  const tapPic = async () => {
+    if (!st || phase !== 'tap' || taps >= 2) return
+    const n = taps + 1
+    setTaps(n); setAnim(''); requestAnimationFrame(() => setAnim(n === 1 ? css.osHop : css.osSpin))
+    stopVoice(); await sayText(st.taps[n - 1]); if (!alive()) return
+    if (n === 2) { setPhase('more'); void sayText(st.more.q) }
+  }
+  const pickMore = async (w: string, e: string) => {
+    if (more || !st) return
+    stopVoice(); setMore(w)
+    await sayText(T.idea(w)); if (!alive()) return
+    setPhase('box')
+    ntStore.set((x) => ({ ...x, box: [...(x.box ?? []), { e: pic, w: picked! }, { e, w }].slice(-24) }))
     complete({ type: 'sparkle', big: true, sound: false, say: () => say('nt_open_ok') })
   }
+  const box = ntStore.get().box ?? []
+  const listen = () => void (phase === 'ask' || !st ? sayText(q.q) : phase === 'more' || phase === 'box' ? sayText(st.more.q) : phase === 'tap' ? en() : sayText(st.say))
   return (
     <div className={css.maker}>
-      <div className={css.planHead}><span className={css.qTitle}>💭 오늘의 생각 질문</span><ListenButton onTap={() => void sayText(q.q)} /></div>
-      <span className={css.scene}>{q.pic}</span>
-      <p className={css.openQ}>{q.q}</p>
-      <div className={css.ideas}>{q.ideas.map(([w, e]) => <Tap key={w} className={css.idea + (picked === w ? ' ' + css.ideaOn : '')} onTap={() => void pick(w)}><span>{e}</span><b>{w}</b></Tap>)}</div>
-      {picked && <Tap className="big-btn soft" onTap={back}>⬅️ 돌아가기</Tap>}
+      <div className={css.planHead}><span className={css.qTitle}>💭 오늘의 생각 질문</span><ListenButton onTap={listen} /></div>
+      {phase === 'ask' && <>
+        <span className={css.scene}>{q.pic}</span>
+        <p className={css.openQ}>{q.q}</p>
+        <div className={css.ideas}>{q.ideas.map(([w, e]) => <Tap key={w} className={css.idea + (picked === w ? ' ' + css.ideaOn : '')} onTap={() => void pick(w)}><span>{e}</span><b>{w}</b></Tap>)}</div>
+      </>}
+      {st && phase !== 'ask' && <>
+        <div className={css.osStage}>
+          <span className={css.osFrom} aria-hidden="true">{q.pic}</span>
+          <Tap className={css.osPic + ' ' + anim + (phase === 'tap' ? ' ' + css.osTapMe : '')} onTap={() => void tapPic()} aria-label={picked}><span>{st.pic}</span></Tap>
+        </div>
+        <p className={css.openQ}>{phase === 'more' || phase === 'box' ? st.more.q : st.say}</p>
+        {phase !== 'story' && <Tap className={css.osEn} onTap={() => void en()}><b>{st.en}</b><span aria-hidden="true">🔊</span></Tap>}
+        {phase === 'tap' && <p className={css.osHint}>👆 {taps === 0 ? '그림을 눌러 봐!' : '한 번 더!'}</p>}
+        {(phase === 'more' || phase === 'box') && <div className={css.ideas + ' ' + css.osMore}>{st.more.ideas.map(([w, e]) => <Tap key={w} className={css.idea + (more === w ? ' ' + css.ideaOn : '')} onTap={() => void pickMore(w, e)}><span>{e}</span><b>{w}</b></Tap>)}</div>}
+        {phase === 'box' && <div className={css.osBox}><span className={css.osChest} aria-hidden="true">🎁</span><span className={css.osIn}>{box.slice(-8).map((x, k) => <i key={k} title={x.w}>{x.e}</i>)}</span></div>}
+      </>}
+      {(phase === 'box' || (picked && !st)) && <Tap className="big-btn soft" onTap={back}>⬅️ 돌아가기</Tap>}
     </div>
   )
 }

@@ -4,7 +4,9 @@ import { areaStage } from '../../shared/learn/engine'
 import { say, sayText, speakParts } from '../../shared/useVoice'
 import { shuffle } from '../../shared/storage'
 import D from './data.json'
+import { dinoURL } from '../../shared/art/clay'
 import { T } from './lines'
+import { BusArt, RIDERS } from './BusArt'
 import css from './numthink.module.css'
 
 /* 13번 C 수 놀이 5개 — 셈은 늘 물건 → 점·블록 → 숫자 순서로 보여 줌 (한 판 앞쪽 문제는 보기가 물건, 가운데는 점, 뒤쪽은 숫자)
@@ -27,7 +29,12 @@ function numOpt(n: number, mode: Mode, e = '🍪') {
   const pic: ReactNode = mode === 'obj' ? <Objs n={n} e={e} /> : mode === 'dots' ? <Dots n={n} size={0.9} /> : <span className={css.numeral}>{n}</span>
   return { id: String(n), pic, label: mode === 'num' ? undefined : String(n) }
 }
-const near = (ans: number, lo: number, hi: number) => shuffle([...new Set([ans, ...shuffle([ans - 1, ans + 1, ans - 2, ans + 2].filter((x) => x >= lo && x <= hi))].slice(0, 3))])
+/* 18차 9번: 보기 4개 (가까운 수에서 — 범위 끝이면 ±3 까지) */
+const near = (ans: number, lo: number, hi: number) => {
+  const c = [ans - 1, ans + 1, ans - 2, ans + 2, ans - 3, ans + 3].filter((x) => x >= lo && x <= hi)
+  const pick = [...shuffle(c.slice(0, 4)), ...c.slice(4)].slice(0, 3)
+  return shuffle([ans, ...pick])
+}
 function uniq<T>(make: () => [string, T], n: number) { const seen = new Set<string>(); const out: T[] = []; for (let t = 0; t < 200 && out.length < n; t++) { const [k, v] = make(); if (!seen.has(k)) { seen.add(k); out.push(v) } } return out }
 
 /** 잠깐 보여 주고 덮는 점 (세지 않고 알아보기) */
@@ -63,33 +70,43 @@ export function MoreLess() {
   }} />
 }
 
-/* ---------- 열 칸 버스 (빈자리 = 10 만들기 / 5 가르기) ---------- */
-const KIDS = ['🧒', '👧', '👦', '🐻', '🐰', '🐶', '🐱', '🐵', '🐸', '🐷']
+/* ---------- 열 칸 버스 (빈자리 = 10 만들기 / 5 가르기) — 18차 1번: 옆에서 본 진짜 버스(BusArt) ---------- */
 export function Bus() {
   return <Wrap title="🚌 열 칸 버스" game="nt-bus" make={() => {
     const st = areaStage('num'), seats = st <= 2 ? 5 : 10, N = 6
     return uniq(() => { const count = Math.random() < 0.35; const n = rnd(1, seats - 1); return [(count ? 'c' : 'e') + n, { count, n }] }, N).map(({ count, n }, i): Q => {
       const ans = count ? n : seats - n
-      const kids = shuffle(KIDS)
+      const riders = shuffle(RIDERS).slice(0, n)
       return {
         skill: count ? 'num.count10' : seats === 5 ? 'num.split' : 'num.make10', item: `bus${seats}${count ? 'c' : 'e'}${n}`,
-        top: <span className={css.bus} style={{ ['--seats' as string]: seats / (seats === 10 ? 2 : 1) }}>{Array.from({ length: seats }, (_, k) => <i key={k}>{k < n ? kids[k % kids.length] : ''}</i>)}</span>,
-        ask: () => (count ? say('nt_bus_count') : sayText(T.bus(seats, n))), opts: near(ans, 0, seats).map((x) => numOpt(x, modeAt(i, N), '💺')), ans: String(ans), after: () => sayText(T.n(ans)),
+        top: <BusArt seats={seats as 5 | 10} riders={riders} />,
+        ask: () => (count ? say('nt_bus_count') : sayText(T.bus(seats, n))), opts: near(ans, 0, seats).map((x) => numOpt(x, modeAt(i, N), '💺')), ans: String(ans),
+        after: () => sayText(T.n(ans)).then(() => { document.querySelector('.' + css.busArt)?.classList.add(css.go); return sayText(T.vroom) }),
       }
     })
   }} />
 }
 
-/* ---------- 몇 번째 줄 ---------- */
-const LINE = ['🦖', '🦕', '🐊', '🦎', '🐢', '🐸', '🐉', '🐲']
+/* ---------- 몇 번째 줄 ----------
+   18차 8번: 예전 줄 그림(LINE)이 「초록 동물」 이모지 모음(🐊 악어 · 🦎 · 🐢 · 🐸 개구리 · 🐉)이라 「공룡」을 물어도 다른 동물이 섞여 나옴
+   → 줄에 선 것은 모두 점토 공룡 (땅에 사는 공룡 중 서로 다르게 생긴 15마리 — 바다 파충류·익룡은 뺌), 모두 앞(깃발 쪽)을 봄.
+   맞히면 앞에서부터 「하나, 둘, 셋! 셋째!」 하며 차례로 통통 */
+export const ORD_DINOS = [14, 20, 23, 26, 50, 56, 57, 67, 71, 80, 82, 85, 101, 102, 103]
+function hopRow(upto: number, back: boolean) {
+  const els = [...document.querySelectorAll<HTMLElement>('[data-opt]')]
+  const order = back ? els.slice().reverse() : els
+  order.slice(0, upto).forEach((el, k) => setTimeout(() => { el.classList.remove(css.hop); void el.offsetWidth; el.classList.add(css.hop) }, k * 420))
+}
 export function Ordinal() {
   return <Wrap title="🚩 몇 번째 줄" game="nt-ord" make={() => {
     const st = areaStage('num'), L = st <= 2 ? 6 : 8
     return uniq(() => { const back = st >= 3 ? Math.random() < 0.3 : Math.random() < 0.2; const k = rnd(1, back ? Math.min(5, L) : L); return [(back ? 'b' : 'f') + k, { back, k }] }, 6).map(({ back, k }): Q => {
-      const row = shuffle(LINE).slice(0, L)
+      const row = shuffle(ORD_DINOS).slice(0, L)
       const idx = back ? L - k : k - 1
-      return { skill: 'num.ordinal', item: (back ? 'b' : 'f') + k, cols: L, top: <span className={css.front}>🚩 앞 ← → 뒤</span>,
-        ask: () => sayText(T.ord(k, back)), opts: row.map((e, x) => ({ id: String(x), pic: e, label: '' })), ans: String(idx) }
+      return { skill: 'num.ordinal', item: (back ? 'b' : 'f') + k, cols: L, box: css.ordBox, top: <span className={css.frontRow}><b>🚩 앞</b><i aria-hidden="true" /><b>뒤</b></span>,
+        ask: () => sayText(T.ord(k, back)), opts: row.map((no, x) => ({ id: String(x), pic: <img className={css.ordDino} src={dinoURL(no)} alt="" />, label: '' })), ans: String(idx),
+        hint: () => sayText(T.ordHint(back)),
+        after: () => { hopRow(k, back); return sayText(T.ordCount(k, back)) } }
     })
   }} />
 }

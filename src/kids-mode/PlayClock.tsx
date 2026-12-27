@@ -1,3 +1,4 @@
+import { tickPlayed } from '../shared/playedToday'
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router'
 import { ROOM } from '../shared/room'
@@ -43,6 +44,7 @@ export function PlayClock() {
       const n = tick(p, new Date(), ref.current && !timeFree(idRef.current, ROOM), timeScale())
       if (n !== p) playTimeStore.set(n)
       tickUse(idRef.current)
+      tickPlayed(idRef.current, timeScale()) /* 18차 7번 */
     }, 1000)
     const hide = () => {
       if (document.visibilityState === 'visible') return

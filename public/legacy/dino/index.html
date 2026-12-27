@@ -147,6 +147,8 @@ svg{overflow:visible}
 .choice.txt{width:auto;min-width:min(40vw,240px);height:auto;min-height:min(20vh,120px);font-size:clamp(22px,4vh,32px);padding:14px 22px;word-break:keep-all;text-align:center;flex-direction:column;gap:4px}
 .choice.txt .em{font-size:clamp(40px,8vh,64px);line-height:1}
 .wrong{animation:shake .45s}
+.ddgray{filter:grayscale(1);opacity:.6;pointer-events:none}.ddhere{animation:ddHere .6s ease-in-out infinite alternate}@keyframes ddHere{from{transform:translateY(0)}to{transform:translateY(-12px)}}@media (prefers-reduced-motion: reduce){.ddhere{animation:none;outline:6px solid #ffd54a}}
+
 @keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
 
 /* 먹이 나누기 */
@@ -3525,6 +3527,10 @@ function dragify(el,o){
 }
 const hitAt=(x,y,els)=>els.find(b=>{const r=b.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;});
 const dotsHTML=(n,k)=>Array.from({length:n},(_,i)=>'<i class="'+(i<k?'on':'')+'"></i>').join('');
+/* 18차 10번: 틀린 카드는 회색(다시 눌러도 소리 없음) — 하나만 남으면 그 카드가 통통 + 「여기 있네! 같이 눌러 보자!」. 카드는 다음 문제에서 새로 만들어져 저절로 풀림 */
+function ddMiss(el){if(!el||!el.parentElement)return;el.classList.add('ddgray');el.setAttribute('aria-disabled','true');
+  const k=el.tagName,c=(el.className.split(' ')[0]||''),sib=[...el.parentElement.children].filter(x=>x.tagName===k&&(x.className.split(' ')[0]||'')===c&&x.offsetParent!==null),left=sib.filter(x=>!x.classList.contains('ddgray'));
+  if(sib.length>=3&&left.length===1){left[0].classList.add('ddhere');setTimeout(()=>{if(left[0].isConnected)say('여기 있네! 같이 눌러 보자!');},900);}}
 const shake=el=>{el.classList.remove('wrong');void el.offsetWidth;el.classList.add('wrong');setTimeout(()=>el.classList.remove('wrong'),500);};
 const meet=list=>{list.forEach(d=>S.met[d.id]=1);save();};
 /* 말이 끝날 때까지 기다렸다가, 화면이 그대로면 다음으로 */
@@ -3655,7 +3661,7 @@ RENDER.size=()=>{
           }
         }else{
           if(!tried){mark('size',false);tried=true;}
-          boop();shake(b);buddy(desc?'더 큰 공룡이 있어!':'더 작은 공룡이 있어!','lean');
+          boop();shake(b);ddMiss(b);buddy(desc?'더 큰 공룡이 있어!':'더 작은 공룡이 있어!','lean');
           sayV('retry',d.name+'보다'+(desc?' 더 큰 공룡이 있어! 몸길이를 봐.':' 더 작은 공룡이 있어! 몸길이를 봐.'));
         }
       });
@@ -3717,7 +3723,7 @@ RENDER.foot=()=>{
           });
         }else{
           if(!tried){mark('foot',false);tried=true;}
-          boop();shake(b);buddy('크기를 봐!','lean');
+          boop();shake(b);ddMiss(b);buddy('크기를 봐!','lean');
           sayV('retry','발자국 크기를 봐! 그리고 발가락이 몇 개일까?');
         }
       });
@@ -3797,7 +3803,7 @@ RENDER.spot=()=>{
           });
         }else{
           if(!tried){mark('spot',false);tried=true;}
-          boop();shake(b);buddy('다시 봐!','lean');
+          boop();shake(b);ddMiss(b);buddy('다시 봐!','lean');
           sayV('retry',jo(d.name,'은','는')+' 아니야. '+jo(Q.w,'을','를')+' 찾아 봐!');
         }
       });
@@ -3818,7 +3824,7 @@ RENDER.spot=()=>{
         if(busy) return;
         if(i===0){busy=true;if(!tried)mark('spot',true);b.classList.add('right');ding();q++;$('#spDots').innerHTML=dotsHTML(ROUNDS,q);
           after(cheerAct(WA).then(()=>say('맞아! '+it.why)),500,()=>{if(q>=ROUNDS)winRound('spot',{pic:art('prof'),title:'생각 탐정 성공!',sub:'공룡의 비밀을 알아냈어요.'});else next();});}
-        else{if(!tried){mark('spot',false);tried=true;}boop();shake(b);if(WA)WA.play('tilt');sayV('retry','다시 생각해 볼까? '+it.q);}
+        else{if(!tried){mark('spot',false);tried=true;}boop();shake(b);ddMiss(b);if(WA)WA.play('tilt');sayV('retry','다시 생각해 볼까? '+it.q);}
       });
       g.appendChild(b);
     });
@@ -4190,7 +4196,7 @@ RENDER.egg=()=>{
           });
         }else{
           if(!tried){mark('egg',false);tried=true;}
-          boop();shake(b);buddy('다시 불러 볼까?','lean');
+          boop();shake(b);ddMiss(b);buddy('다시 불러 볼까?','lean');
           sayV('retry','다시 불러 볼까? '+read()+'. 그 다음은?');
         }
       });

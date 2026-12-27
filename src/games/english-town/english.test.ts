@@ -133,11 +133,11 @@ describe('별 잇기 통과 판정', () => {
   it('별을 하나 건너뛰어도 이어짐', () => {
     expect(traceStep(stars, 0, stars[1] as [number, number])).toBe(2)
   })
-  it('3글자 낱말 + 첫 글자 카드 3장(정답 포함, 헷갈리는 글자 없음)', () => {
+  it('3글자 낱말 + 첫 글자 카드 4장 (18차 9번)(정답 포함, 헷갈리는 글자 없음)', () => {
     expect(CVC.length).toBeGreaterThanOrEqual(8)
     for (const w of CVC) {
       const c = letterCards(w, seeded(5))
-      expect(c).toHaveLength(3)
+      expect(c).toHaveLength(4)
       expect(c).toContain(w.en[0].toUpperCase())
       if (w.en[0] === 'c') expect(c.filter((x) => 'KQS'.includes(x))).toHaveLength(0)
     }
