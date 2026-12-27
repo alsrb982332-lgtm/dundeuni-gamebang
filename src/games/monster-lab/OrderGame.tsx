@@ -17,36 +17,36 @@ import { MonsterView } from './MonsterView'
 import { SceneBg } from '../../shared/SceneBg'
 import { PartPic } from './Cards'
 import { cardLook, loadLook } from './draw'
-import { countEnd, eyesSay, hornsSay } from './lines'
-import { autoName, eyeCount, hornCount, nameSay, type Recipe, type Slot } from './recipe'
+import { countEnd, dotsSay, hornsSay } from './lines'
+import { autoName, dotCount, hornCount, nameSay, type Recipe, type Slot } from './recipe'
 import { levelAt, makeOrder, learnPick, orderLevel, orderPieces, orderText, skillOf, startFor, type Order } from './orders'
 import { addMonster, gain, labStore, owned, pickGift, type Mon } from './store'
 import css from './lab.module.css'
 
-/* D-1 손님 주문: 한 판에 손님 넷 → 만들고 합체 → (4단계 더하기는 눈·뿔 → 점 → 숫자) → 선물 상자에서 새 부품 하나 → 다음 손님
+/* D-1 손님 주문: 한 판에 손님 넷 → 만들고 합체 → (4단계 더하기는 뿔·점 → 동그라미 → 숫자) → 선물 상자에서 새 부품 하나 → 다음 손님
    네 손님이 끝나면 만든 뒤 놀이 하나(After) → 다 했다! */
 const GUESTS: Who[] = ['dundun', 'bear', 'rabbit', 'chick']
 export const ROUND = 4
 
-/** 4단계 더하기: 눈과 뿔 → 점 → 숫자 (3+2=5) */
+/** 4단계 더하기: 뿔과 점 → 동그라미 → 숫자 (2+3=5) */
 export function SumShow({ r }: { r: Recipe }) {
-  const e = eyeCount(r), h = hornCount(r)
+  const h = hornCount(r), d = dotCount(r)
   const [step, setStep] = useState(0)
   useEffect(() => {
     let on = true
     void (async () => {
-      await sayPieces([eyesSay(e), ...(h ? [hornsSay(h)] : [])]); if (!on) return
+      await sayPieces([hornsSay(h), dotsSay(d)]); if (!on) return
       setStep(1); await sleep(700); if (!on) return
-      setStep(2); await sayPieces([countEnd(e + h)])
+      setStep(2); await sayPieces([countEnd(h + d)])
     })()
     return () => { on = false }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const dots = (n: number, k: string) => Array.from({ length: n }, (_, i) => <i key={k + i} className={css.dot + ' ' + css[k]} />)
   return (
-    <div className={css.sum} aria-label={`${e} 더하기 ${h}`}>
-      {step === 0 && <><PartPic slot="eye" id={r.eye} color={r.color} className={css.sumPic} /><b>+</b>{r.head && <PartPic slot="head" id={r.head} color={r.color} className={css.sumPic} />}</>}
-      {step === 1 && <><span className={css.dots}>{dots(e, 'dotE')}</span><b>+</b><span className={css.dots}>{dots(h, 'dotH')}</span></>}
-      {step === 2 && <><span className={css.dots}>{dots(e, 'dotE')}{dots(h, 'dotH')}</span><b className={css.sumNum}>{e} + {h} = {e + h}</b></>}
+    <div className={css.sum} aria-label={`${h} 더하기 ${d}`}>
+      {step === 0 && <>{r.head && <PartPic slot="head" id={r.head} color={r.color} className={css.sumPic} />}<b>+</b>{r.deco && <PartPic slot="deco" id={r.deco} color={r.color} className={css.sumPic} />}</>}
+      {step === 1 && <><span className={css.dots}>{dots(h, 'dotH')}</span><b>+</b><span className={css.dots}>{dots(d, 'dotE')}</span></>}
+      {step === 2 && <><span className={css.dots}>{dots(h, 'dotH')}{dots(d, 'dotE')}</span><b className={css.sumNum}>{h} + {d} = {h + d}</b></>}
     </div>
   )
 }

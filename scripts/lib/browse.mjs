@@ -39,8 +39,11 @@ export async function openBrowser({ w = 800, h = 1280 } = {}) {
   const exe = BROWSERS.find((p) => fs.existsSync(p))
   if (!exe) throw new Error('Edge/Chrome 을 찾지 못했어요 (CHROME 환경변수로 경로를 줄 수 있어요)')
   const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'ddchk-'))
-  const port = 9400 + Math.floor(Math.random() * 500)
-  const p = spawn(exe, ['--headless=new', '--disable-gpu', '--no-first-run', '--mute-audio', '--autoplay-policy=no-user-gesture-required', `--user-data-dir=${prof}`, `--remote-debugging-port=${port}`, 'about:blank'], { stdio: 'ignore' })
+  const p = spawn(exe, ['--headless=new', '--disable-gpu', '--no-first-run', '--mute-audio', '--autoplay-policy=no-user-gesture-required', `--user-data-dir=${prof}`, '--remote-debugging-port=0', 'about:blank'], { stdio: 'ignore' })
+  /* 21차: 통로 번호는 브라우저가 빈 것을 고르고 프로필 폴더에 적어 줌 (무작위로 고르면 동시에 여럿 띄울 때 부딪쳐 멈췄음) */
+  let port = 0
+  for (let i = 0; i < 150 && !port; i++) { try { port = +fs.readFileSync(path.join(prof, 'DevToolsActivePort'), 'utf8').split('\n')[0] } catch { /* 기다림 */ } if (!port) await sleep(100) }
+  if (!port) { p.kill(); throw new Error('브라우저가 켜지지 않았어요') }
   let list
   for (let i = 0; i < 60; i++) { try { list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); if (list.length) break } catch { /* 기다림 */ } await sleep(200) }
   const target = list.find((t) => t.type === 'page')

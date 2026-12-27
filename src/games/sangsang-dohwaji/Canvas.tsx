@@ -76,7 +76,7 @@ export const InkLayer = memo(function InkLayer({ ink }: { ink: Ink[] }) {
 /** 스티커 하나. 위치 g(transform) → 움직임 g(CSS) → 크기·방향 g(transform) 로 나눠서 CSS 움직임이 위치를 덮어쓰지 않게 */
 function PlacedSticker({ p, ctx, moving, sel, hl, names }: { p: Placed; ctx: ArtCtx; moving: boolean; sel: boolean; hl: boolean; names?: Record<string, string> }) {
   const def = stickerById(p.m ? 'monster' : p.id) ?? stickerById(p.id)
-  const h = p.b ? (p.m ? 330 : BABY_ART[p.id]?.h ?? 230) : def?.h ?? 150
+  const h = (p.b ? (p.m ? 330 : BABY_ART[p.id]?.h ?? 230) : def?.h ?? 150) * (p.k ?? 1)
   const k = (h / 200) * SIZES[p.s]
   const dir = p.f ? -1 : 1
   const motion = def?.motion ?? 'none'
@@ -114,7 +114,7 @@ export const SceneView = forwardRef<SVGSVGElement, {
       <AmbientFx w={w} special={sp?.fx ?? null} weather={scene.weather} layer="back" />
       <InkLayer ink={scene.ink} />
       {live}
-      <g className={!moving && kidConfig().dohwaji.pauseIdle ? css.still : undefined}><StickerLayer list={scene.stickers} ctx={full} moving={moving} sel={sel} hl={hl} names={names} /></g>
+      <g data-anim-scope={moving ? '' : undefined} className={!moving && kidConfig().dohwaji.pauseIdle ? css.still : undefined}><StickerLayer list={scene.stickers} ctx={full} moving={moving} sel={sel} hl={hl} names={names} /></g>
       <AmbientFx w={w} special={sp?.fx ?? null} weather={scene.weather} layer="front" />
       <WeatherFx weather={scene.weather} w={w} />
     </svg>

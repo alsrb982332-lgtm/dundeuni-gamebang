@@ -81,37 +81,51 @@ export default function NumThink({ openGuest }: GameProps) {
     )
   }
   const tip = suggestOther(NUM_IDS as string[]) ?? suggestOther(THINK_IDS as string[]) /* 19차 4-5: 같은 놀이 3판째면 다른 놀이를 반짝 */
-  const card = (id: Id) => (
-    <Tap key={id} className={css.card + (tip === id ? ' ' + css.tip : '')} onTap={() => void open(id)}>
-      <span className={css.cardPic}>{GAMES[id].pic}</span><span className={css.cardName}>{GAMES[id].name}</span>
-    </Tap>
-  )
-  const secNum = (
-    <section key="num" className={css.sec + ' ' + css.secNum} aria-label="수 놀이">
-      <h2>🔢 수 놀이</h2>
-      <div className={css.grid}>
-        <Tap className={css.card + ' ' + css.blocks} onTap={() => void open('blocks')}><span className={css.cardPic}>🧱</span><span className={css.cardName}>블록 놀이</span></Tap>
-        {NUM_IDS.map(card)}
-      </div>
-    </section>
-  )
-  const secThink = (
-    <section key="think" className={css.sec + ' ' + css.secThink} aria-label="생각 놀이">
-      <h2>💡 생각 놀이</h2>
-      <div className={css.grid}>
-        {THINK_IDS.map(card)}
-        <Tap className={css.card + ' ' + css.openCard + (openDone ? ' ' + css.openDone : '')} onTap={() => void open('open')}><span className={css.cardPic}>💭</span><span className={css.cardName}>오늘의 생각 질문</span>{openDone && <span className={css.star}>⭐</span>}</Tap>
-      </div>
-    </section>
-  )
+  return <Menu tip={tip} openDone={openDone} onOpen={(id) => void open(id)} onPlus={(p) => { sfx.pop(); stopVoice(); noteUse('num-think', 'plus-' + p.id, p.name); setPlus(p.id) }} />
+}
+
+/* 21차 1-1: 놀이 17개를 한 화면에 넣지 않음 — 위 큰 단추 3개(수 놀이·생각 놀이·더 놀기)로 고른 묶음만.
+   한 쪽에 8장까지(세로 2칸 × 4줄 · 가로 4칸 × 2줄), 넘치면 카드를 줄이지 않고 화살표로 넘김. 처음엔 오늘 할 놀이가 있는 묶음 */
+type Card = { key: string; pic: string; name: string; cls?: string; star?: boolean; tap: () => void }
+type Group = 'num' | 'think' | 'plus'
+export const PAGE = 8
+export const pagesOf = <T,>(l: T[]): T[][] => Array.from({ length: Math.max(1, Math.ceil(l.length / PAGE)) }, (_, k) => l.slice(k * PAGE, k * PAGE + PAGE))
+let lastGroup: Group | null = null
+function Menu({ tip, openDone, onOpen, onPlus }: { tip?: string | null; openDone: boolean; onOpen: (id: Id | 'blocks') => void; onPlus: (p: (typeof PLUS)[number]) => void }) {
+  const [g, setG] = useState<Group>(() => (tip ? ((NUM_IDS as string[]).includes(tip) ? 'num' : 'think') : lastGroup ?? (mathDay() ? 'num' : 'think')))
+  const [page, setPage] = useState(0)
+  const one = (id: Id): Card => ({ key: id, pic: GAMES[id].pic, name: GAMES[id].name, cls: tip === id ? css.tip : id === 'open' ? css.openCard : '', star: id === 'open' && openDone, tap: () => onOpen(id) })
+  const all: Record<Group, Card[]> = {
+    num: [{ key: 'blocks', pic: '🧱', name: '블록 놀이', cls: css.blocks, tap: () => onOpen('blocks') }, ...NUM_IDS.map(one)],
+    think: [...THINK_IDS.map(one), one('open')],
+    plus: PLUS.map((p) => ({ key: p.id, pic: p.pic, name: p.name, tap: () => onPlus(p) })),
+  }
+  const more = (globalThis as { __ntMore?: number }).__ntMore ?? 0 /* 점검용 (check:cover): 놀이가 20개로 늘어도 안 겹치는지 */
+  const list = more ? [...all[g], ...Array.from({ length: Math.max(0, more - all[g].length) }, (_, k) => ({ ...all[g][k % all[g].length], key: 'x' + k }))] : all[g]
+  const pages = pagesOf(list), at = Math.min(page, pages.length - 1)
+  const pick = (x: Group) => { sfx.pop(); lastGroup = x; setG(x); setPage(0) }
   return (
     <div className={css.room}>
       <h1 className={css.title}><TitleFriend />수·생각 놀이터</h1>
-      <main className={css.secs}>{mathDay() ? [secNum, secThink] : [secThink, secNum]}
-        {/* 18차 4번: 동생 방 놀이의 형 버전 (3단계) */}
-        <section className={css.sec + ' ' + css.secPlus} aria-label="더 놀기">
-          <h2>🧸 더 놀기</h2>
-          <div className={css.grid}>{PLUS.map((p) => <Tap key={p.id} className={css.card} onTap={() => { sfx.pop(); stopVoice(); noteUse('num-think', 'plus-' + p.id, p.name); setPlus(p.id) }}><span className={css.cardPic}>{p.pic}</span><span className={css.cardName}>{p.name}</span></Tap>)}</div>
+      <main className={css.secs}>
+        <div className={css.tabs} role="tablist">
+          {([['num', '🔢', '수 놀이'], ['think', '💡', '생각 놀이'], ['plus', '🧸', '더 놀기']] as [Group, string, string][]).map(([id, pic, name]) => (
+            <Tap key={id} role="tab" aria-selected={g === id} data-g={id} className={css.tab + (g === id ? ' ' + css.tabOn : '')} onTap={() => pick(id)}><span className={css.tabPic}>{pic}</span><span>{name}</span></Tap>
+          ))}
+        </div>
+        <section className={css.sec} data-g={g} aria-label={g === 'num' ? '수 놀이' : g === 'think' ? '생각 놀이' : '더 놀기'}>
+          <div className={css.grid}>
+            {pages[at].map((c) => (
+              <Tap key={c.key} className={css.card + (c.cls ? ' ' + c.cls : '')} onTap={c.tap}>
+                <span className={css.cardPic}>{c.pic}</span><span className={css.cardName}>{c.name}</span>{c.star && <span className={css.star}>⭐</span>}
+              </Tap>
+            ))}
+          </div>
+          {pages.length > 1 && <div className={css.pager}>
+            <Tap className={css.pageBtn} aria-label="앞 쪽" disabled={at === 0} onTap={() => { sfx.pop(); setPage(at - 1) }}>⬅️</Tap>
+            <span className={css.dotsRow}>{pages.map((_, k) => <i key={k} className={k === at ? css.now : ''} />)}</span>
+            <Tap className={css.pageBtn} aria-label="다음 쪽" disabled={at === pages.length - 1} onTap={() => { sfx.pop(); setPage(at + 1) }}>➡️</Tap>
+          </div>}
         </section>
       </main>
     </div>

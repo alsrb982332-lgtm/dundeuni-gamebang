@@ -1,5 +1,5 @@
 import type { Stage } from '../../shared/learn/engine'
-import { hasTail, hasWing, hornCount, eyeCount, adjOf, randomRecipe, type Owned, type Recipe } from './recipe'
+import { hasTail, hasWing, hornCount, eyeCount, dotCount, adjOf, randomRecipe, type Owned, type Recipe } from './recipe'
 import { condText, fits, type Cond } from './orders'
 import { WORDS } from './lines'
 
@@ -30,10 +30,13 @@ const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', JUNG = 
 export const joinJamo = (c: string, v: string) => String.fromCharCode(0xac00 + (CHO.indexOf(c) * 21 + JUNG.indexOf(v)) * 28)
 
 /* ---------- 괴물 친구 세기 ---------- */
-export function pairFor(r: Recipe, o: Owned, st: Stage, rnd: () => number = Math.random): Recipe {
-  const max = st === 1 ? 5 : 10
-  for (let k = 0; k < 60; k++) { const x = randomRecipe(o, rnd); if (eyeCount(x) + eyeCount(r) <= max && (x.body !== r.body || x.color !== r.color)) return x }
-  return { ...randomRecipe(o, rnd), eye: 'one' }
+/** 21차: 눈 대신 뿔을 셈 — 둘 다 뿔이 하나는 있게 (내 괴물에 뿔이 없거나 사슴뿔이면 뿔 난 친구 둘). 1단계는 모두 5개까지 */
+export function hornPair(r: Recipe, o: Owned, st: Stage, rnd: () => number = Math.random): [Recipe, Recipe] {
+  const horned = (max: number): Recipe => ({ ...randomRecipe(o, rnd), head: 'horn' + (1 + Math.floor(rnd() * max)) })
+  const a = /^horn\d$/.test(r.head ?? '') ? r : horned(3), max = Math.min(3, (st === 1 ? 5 : 6) - hornCount(a))
+  let b = horned(max)
+  for (let k = 0; k < 20 && b.body === a.body && b.color === a.color; k++) b = horned(max)
+  return [a, b]
 }
 
 /* ---------- 단서 탐정: 네 마리 가운데 두 단서에 모두 맞는 하나 ---------- */
@@ -43,7 +46,7 @@ export function clueSet(o: Owned, rnd: () => number = Math.random): { list: Reci
     const ans = Math.floor(rnd() * 4), t = list[ans]
     const a: Cond | null = hasWing(t) ? { k: 'wing' } : hasTail(t) ? { k: 'tail' } : null
     if (!a) continue
-    const h = hornCount(t), bs: Cond[] = [...(h === 0 ? [{ k: 'nohorn' } as Cond] : h <= 3 ? [{ k: 'horn', n: h } as Cond] : []), { k: 'eye', n: eyeCount(t) }]
+    const h = hornCount(t), bs: Cond[] = [...(h === 0 ? [{ k: 'nohorn' } as Cond] : h <= 3 ? [{ k: 'horn', n: h } as Cond] : []), ...(dotCount(t) ? [{ k: 'dot', n: dotCount(t) } as Cond] : [])]
     const conds = [a, bs[Math.floor(rnd() * bs.length)]]
     const hit = list.map((r) => conds.filter((c) => fits(r, c)).length)
     /* 답은 하나, 첫 단서만 맞는 친구도 하나 있어야 두 번째 단서를 듣게 됨 */
@@ -57,8 +60,8 @@ export function clueSet(o: Owned, rnd: () => number = Math.random): { list: Reci
 /* ---------- 다음은 누구? (ABAB·AAB) ---------- */
 export function turnSet(o: Owned, st: Stage, rnd: () => number = Math.random): { row: Recipe[]; opts: Recipe[]; ans: number } {
   const base = { ...randomRecipe(o, rnd), back: null, deco: 'belly' } as Recipe
-  const slot = (['head', 'eye', 'color'] as const)[Math.floor(rnd() * 3)]
-  const ids = (slot === 'head' ? ['horn1', 'horn2', 'horn3'] : slot === 'eye' ? ['one', 'two', 'three'] : ['red', 'yellow', 'blue']).map((v) => ({ v, k: rnd() })).sort((a, b) => a.k - b.k).map((x) => x.v)
+  const slot = (['head', 'deco', 'color'] as const)[Math.floor(rnd() * 3)]
+  const ids = (slot === 'head' ? ['horn1', 'horn2', 'horn3'] : slot === 'deco' ? ['belly', 'dot5', 'stripe'] : ['red', 'yellow', 'blue']).map((v) => ({ v, k: rnd() })).sort((a, b) => a.k - b.k).map((x) => x.v)
   const mk = (v: string) => ({ ...base, [slot]: v }) as Recipe
   const [A, B, C] = ids.map(mk)
   const row = st >= 3 && rnd() < 0.5 ? [A, A, B, A, A] : [A, B, A, B]

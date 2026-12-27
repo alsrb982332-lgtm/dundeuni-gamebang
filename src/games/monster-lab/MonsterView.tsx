@@ -7,7 +7,16 @@ import { stopActorSound, actorSound } from '../../shared/sfx'
 import { drawLook, isReady, loadLook, type Pose } from './draw'
 import { isBabyRoom } from '../../shared/room'
 import { babyIntro } from './baby'
-import { slotAt, TONE, introPieces, type Recipe, type Slot } from './recipe'
+import { labStore } from './store'
+import { slotAt, TONE, introPieces, parseRecipe, recipeId, type Recipe, type Slot } from './recipe'
+
+/** 도화지에 붙인 괴물이 자기소개 (21차 1-5): 이름을 지어 준 괴물은 그 이름, 아니면 「나는 파란」 + 「별 모양 괴물이야!」 */
+export function sayMonster(id: string) {
+  const r = parseRecipe(id)
+  if (!r) return Promise.resolve()
+  const name = labStore.get().album.find((m) => !m.old && recipeId(m.r) === id)?.name ?? ''
+  return sayPieces(name.length === 2 ? [...name, babyIntro(r)[1]] : babyIntro(r), { tone: TONE[r.body] ?? 'mid' })
+}
 
 /* <MonsterView recipe={…} /> — 형 방 괴물 (캔버스 하나). 움직임은 15차 배우 시계를 같이 씀
    깜빡임 0.13초(2~5초마다) · 말하기(입 1.22배) · 인사 1.5초 · 부품 바꿈 0.38초 — 모두 끝이 있음 */

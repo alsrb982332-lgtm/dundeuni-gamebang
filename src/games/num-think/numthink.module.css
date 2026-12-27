@@ -4,18 +4,26 @@
 /* 19차 1-3: 「놀이터로」는 집 버튼 옆 (오른쪽 위는 듣기 버튼 자리) */
 .homeBtn { left: calc(var(--home-size) + 24px + env(safe-area-inset-left, 0px)); top: calc(10px + env(safe-area-inset-top, 0px)); right: auto; bottom: auto; width: var(--home-size); height: var(--home-size); background: linear-gradient(#fff, #ffeccd); box-shadow: 0 8px 0 #e0b987, 0 12px 16px rgba(90, 60, 20, .22); z-index: 30 }
 .title { margin: 0; text-align: center; padding: calc(16px + env(safe-area-inset-top, 0px)) 110px 4px; font-size: clamp(36px, 5.4vh, 56px); color: #3B3651 }
-.secs { position: absolute; left: 0; right: 0; top: calc(86px + env(safe-area-inset-top, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: clamp(10px, 1.6vh, 18px); padding: 6px clamp(14px, 3vw, 36px) }
-.sec { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; border-radius: 30px; padding: 10px 14px 14px; background: rgba(255, 255, 255, .7); box-shadow: var(--sh-1) }
-.secNum { box-shadow: var(--sh-1), inset 0 0 0 4px #CFE2F6 }
-.secThink { box-shadow: var(--sh-1), inset 0 0 0 4px #F6E2B5 }
-.sec h2 { margin: 0 0 8px; font-size: clamp(24px, 3.2vh, 32px); color: #3B3651; font-weight: normal }
-.grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: clamp(10px, 1.4vh, 16px) }
-.card { position: relative; min-height: 110px; border: 0; border-radius: 26px; background: #fff; box-shadow: var(--sh-2), inset 0 0 0 3px #EFE7D8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px }
-.cardPic { font-size: clamp(48px, 7vh, 80px); line-height: 1 }
-.cardName { font-size: clamp(20px, 2.7vh, 28px); color: #3B3651; word-break: keep-all; text-align: center }
+/* 21차 1-1: 큰 단추 3개 + 고른 묶음만. 줄 수를 숫자로 못 박지 않음(grid-auto-rows) */
+.secs { position: absolute; left: 0; right: 0; top: calc(var(--home-size) + 26px + env(safe-area-inset-top, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: clamp(10px, 1.6vh, 18px); padding: 6px clamp(14px, 3vw, 36px) }
+.tabs { flex: 0 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px }
+.tab { min-height: 104px; border: 0; border-radius: 28px; background: #fff; box-shadow: var(--sh-1), inset 0 0 0 4px #EFE7D8; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px; font-size: clamp(26px, 3.6vw, 34px); color: #3B3651; white-space: nowrap }
+.tabPic { font-size: 44px; line-height: 1 }
+.tabOn[data-g=num] { background: #E3F0FC; box-shadow: var(--sh-2), inset 0 0 0 6px #7FB4E6 }
+.tabOn[data-g=think] { background: #FFF3CF; box-shadow: var(--sh-2), inset 0 0 0 6px #F2C24B }
+.tabOn[data-g=plus] { background: #FBE6DC; box-shadow: var(--sh-2), inset 0 0 0 6px #F0A98A }
+.sec { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; border-radius: 30px; padding: 16px; background: rgba(255, 255, 255, .7); box-shadow: var(--sh-1), inset 0 0 0 4px #CFE2F6 }
+.sec[data-g=think] { box-shadow: var(--sh-1), inset 0 0 0 4px #F6E2B5 }
+.sec[data-g=plus] { box-shadow: var(--sh-1), inset 0 0 0 4px #F6D3C2 }
+.grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: minmax(180px, 1fr); gap: clamp(12px, 1.6vh, 18px) }
+.card { position: relative; min-height: 0; max-height: 300px; border: 0; border-radius: 30px; background: #fff; box-shadow: var(--sh-2), inset 0 0 0 3px #EFE7D8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 12px; overflow: hidden }
+.cardPic { font-size: clamp(72px, 9vh, 104px); line-height: 1.05; display: flex }
+.cardName { font-size: clamp(24px, 3vh, 34px); line-height: 1.15; color: #3B3651; word-break: keep-all; text-align: center }
+.pager { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 24px }
+.pageBtn { width: 110px; height: 96px; border: 0; border-radius: 30px; background: #fff; box-shadow: var(--sh-2); font-size: 48px }
+.pageBtn:disabled { opacity: .3 }
 .blocks { box-shadow: var(--sh-2), inset 0 0 0 4px #9CCFDA }
 .openCard { box-shadow: var(--sh-2), inset 0 0 0 4px #FFD66B }
-.openDone { opacity: .85 }
 .star { position: absolute; right: 8px; top: 4px; font-size: 26px }
 
 /* 고르기 판 안 */
@@ -96,8 +104,8 @@
 @media (prefers-reduced-motion: reduce) { .guess, .planks b { animation: none } }
 
 @media (orientation: landscape) {
-  .secs { flex-direction: row }
-  .grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr) }
+  .grid { grid-template-columns: repeat(4, 1fr) }
+  .tab { min-height: 96px }
   .maker { padding-top: calc(80px + env(safe-area-inset-top, 0px)) }
   .ideas { grid-template-columns: repeat(4, 1fr); width: min(96vw, 1000px) }
   .river { width: min(80vw, 900px) }
@@ -126,7 +134,8 @@
 @keyframes puff { 0% { opacity: .9; transform: translate(10px, 0) scale(.6) } 100% { opacity: 0; transform: translate(-40px, -16px) scale(1.4) } }
 @keyframes riderBob { to { transform: translateY(-6px) } }
 @media (prefers-reduced-motion: reduce) { .go, .go .busBody, .go .wheel, .go .rider { animation: none } }
-@media (orientation: landscape) { .busArt { max-height: 34vh; width: auto } }
+/* 21차 1-2: 가로에서 width:auto 라 0×0 이 되어 버스가 안 보이던 것 → 너비를 직접 */
+@media (orientation: landscape) { .busArt { width: min(40vw, 520px); height: auto; max-height: none } }
 /* 18차 3번: 오늘의 생각 이야기 */
 .osStage { position: relative; display: flex; align-items: center; justify-content: center; min-height: clamp(180px, 26vh, 300px); width: min(92vw, 620px) }
 .osFrom { position: absolute; font-size: clamp(80px, 13vh, 140px); animation: osOut .7s ease forwards; pointer-events: none }
@@ -200,7 +209,6 @@
 .stageBtn > span:last-child { font-size: clamp(26px, 3.6vh, 36px); color: #3B3651 }
 .stageNext { box-shadow: var(--sh-2), 0 0 0 6px #FFE27A, 0 0 30px 6px #FFE27A88 }
 @media (orientation: landscape) { .stagePick { flex-direction: row; width: min(96vw, 1100px) } .stageBtn { flex: 1; grid-template-columns: 1fr; text-align: center; justify-items: center } .stageIco { grid-row: auto } }
-.secPlus { flex: .5 1 0 } .secPlus .grid { grid-template-rows: 1fr }
 
 /* 19차 3-3: 몇 번째 줄 — 공룡이 땅 위 한 줄로, 맨 앞(왼쪽)에 깃발과 미끄럼틀 */
 .ordBox > [style*="--cols"] { position: relative; width: 100vw; max-width: none; flex: 1 1 auto; align-content: end; gap: 6px; padding: 0 12px 26px calc(min(19vw, 170px) + 14px);
@@ -251,7 +259,7 @@
 .tip { animation: tipGlow 1.6s ease-in-out 4; box-shadow: var(--sh-2), 0 0 0 6px #FFD66B !important } /* 19차 4-5 */
 @keyframes tipGlow { 50% { transform: scale(1.05) } }
 /* 19차 4-3: 숫자 징검다리 */
-.river { position: relative; display: flex; align-items: center; gap: clamp(6px, 1.4vw, 14px); padding: 26px 18px 30px 120px; border-radius: 40px; background: linear-gradient(#9fd7f2, #6fb8e4); box-shadow: inset 0 -10px 0 rgba(40, 110, 170, .18); width: min(94vw, 900px); box-sizing: border-box }
+.rvRiver { position: relative; display: flex; align-items: center; gap: clamp(6px, 1.4vw, 14px); padding: 26px 18px 30px 120px; border-radius: 40px; background: linear-gradient(#9fd7f2, #6fb8e4); box-shadow: inset 0 -10px 0 rgba(40, 110, 170, .18); width: min(94vw, 900px); box-sizing: border-box }
 .rvDino { position: absolute; left: 6px; bottom: 18px; width: 110px; height: auto; transform: scaleX(-1); transition: transform 1.6s cubic-bezier(.4, 0, .4, 1) }
 .rvGo .rvDino { transform: scaleX(-1) translateX(-640px); animation: rvHop .4s ease 4 }
 @keyframes rvHop { 50% { margin-bottom: 40px } }

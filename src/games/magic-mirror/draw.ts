@@ -76,7 +76,7 @@ export function drawEffect(x: CanvasRenderingContext2D, id: EffectId, f: FaceInf
     case 'pirate':
       x.beginPath(); x.moveTo(-w * 0.62, 0); x.quadraticCurveTo(0, -h * 0.55, w * 0.62, 0); x.quadraticCurveTo(0, -h * 0.12, -w * 0.62, 0)
       x.fillStyle = '#3C3550'; x.fill(); x.lineWidth = Math.max(2, w * 0.02); x.strokeStyle = OUT; x.stroke()
-      emoji(x, '☠️', { x: 0, y: -h * 0.18 }, w * 0.2)
+      emoji(x, '⚓', { x: 0, y: -h * 0.18 }, w * 0.2)
       break
     case 'lion':
       x.restore(); x.save()

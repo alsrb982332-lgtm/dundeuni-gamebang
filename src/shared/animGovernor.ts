@@ -7,6 +7,17 @@ import { onVoice, voiceActive } from './audioBus'
    - 움직이는 그림에 걸린 그림자·흐림 필터(drop-shadow·blur)는 뺌 (매 프레임 다시 그리는 비싼 일)
    - 게임방 문서 + 1단계 복사본(iframe) 문서 모두. 화면이 바뀔 때만 다시 셈 (0.4초 모아서) */
 const MAX = 3
+/* 21차 1-4: 놀이에 꼭 필요한 움직임은 data-anim-scope 안에 — 먼저 움직이고 말하는 동안에도 안 멈춤 (스티커처럼 여럿이면 12개까지, 느린 태블릿은 8개).
+   그동안 다른 배경 장식은 모두 멈춤. 묶음 하나 = 가장 가까운 [data-u] (없으면 움직이는 것 하나) */
+let unitMax = 12
+let measured = false
+function measure() {
+  if (measured) return
+  measured = true
+  let n = 0, t0 = 0
+  const step = (t: number) => { if (!t0) t0 = t; n++; if (t - t0 < 1500) requestAnimationFrame(step); else if (n / ((t - t0) / 1000) < 24 && !document.hidden) { unitMax = 8; scheduleGovern(0) } else measured = document.hidden ? false : true }
+  requestAnimationFrame(step)
+}
 const ours = new WeakSet<Animation>()
 let timer = 0
 
@@ -29,9 +40,19 @@ function govern(doc: Document) {
   if (!list.length) return
   const talking = voiceActive()
   const keep: Animation[] = []
+  const units = new Set<Element>()
+  for (const a of list) {
+    const el = targetOf(a)
+    if (!el?.closest('[data-anim-scope]') || !visible(el, w)) continue
+    const u = el.closest('[data-u]') ?? el
+    if (!units.has(u) && units.size >= unitMax) continue
+    units.add(u); keep.push(a)
+  }
+  const scoped = keep.length > 0
+  if (scoped) measure()
   const pinned = list.filter((a) => targetOf(a)?.closest('[data-keep-anim]'))
-  for (const a of pinned) if (keep.length < MAX) keep.push(a)
-  if (!talking) {
+  if (!scoped) for (const a of pinned) if (keep.length < MAX) keep.push(a)
+  if (!talking && !scoped) {
     for (const a of list) {
       if (keep.length >= MAX) break
       if (keep.includes(a)) continue

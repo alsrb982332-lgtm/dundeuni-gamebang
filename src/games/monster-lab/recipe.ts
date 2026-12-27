@@ -18,13 +18,17 @@ export const PARTS = DATA.parts as unknown as Record<Slot, Part[]>
 export const ANCHORS = DATA.anchors as unknown as Record<string, Anchor>
 export type Sprite = { w: number; h: number; px: number; py: number; color: boolean }
 export const SPRITES = DATA.sprites as unknown as Record<string, Sprite>
-export const partOf = (s: Slot, id: string | null | undefined) => (id ? PARTS[s].find((p) => p.id === id) : undefined)
+/* 21차 1-6: 없앤 부품(눈 셋·넷·다섯·짝짝이, 팔 넷, 이빨 입) — 저장된 괴물은 그대로 두고, 그리거나 말할 때만 다른 부품으로 */
+export const GONE: Partial<Record<Slot, Record<string, string>>> = { eye: { three: 'two', four: 'two', five: 'two', odd: 'two' }, arm: { four: 'stub' }, mouth: { grin: 'smile' } }
+export const nowId = <T extends string | null | undefined>(s: Slot, id: T): T => ((id && GONE[s]?.[id]) || id) as T
+export const nowLook = <T extends Partial<Recipe>>(m: T): T => (Object.keys(GONE) as Slot[]).some((s) => nowId(s, m[s]) !== m[s]) ? { ...m, ...Object.fromEntries((Object.keys(GONE) as Slot[]).filter((s) => m[s]).map((s) => [s, nowId(s, m[s])])) } : m
+export const partOf = (s: Slot, id: string | null | undefined) => { const k = nowId(s, id); return k ? PARTS[s].find((p) => p.id === k) : undefined }
 export const SLOT_NAME: Record<Slot, string> = { body: '몸', color: '색', eye: '눈', mouth: '입', head: '머리', arm: '팔', foot: '발', back: '등', deco: '무늬' }
 
 export const FIRST: Recipe = { v: 2, body: 'ball', color: 'yellow', eye: 'two', mouth: 'smile', head: 'horn2', arm: 'stub', foot: 'two', back: 'dinotail', deco: 'belly' }
 
 /* 이름표: v2:ball.green.two.smile.horn2.stub.two.dinotail.belly (빈 부위는 0) — 앨범·상상도화지에 저장 */
-export const recipeId = (r: Recipe) => 'v2:' + SLOTS.map((s) => r[s] ?? '0').join('.')
+export const recipeId = (r: Recipe) => 'v2:' + SLOTS.map((s) => nowId(s, r[s]) ?? '0').join('.')
 export const isRecipeId = (id: string) => id.startsWith('v2:')
 export function parseRecipe(id: string): Recipe | null {
   if (!isRecipeId(id)) return null
@@ -34,7 +38,7 @@ export function parseRecipe(id: string): Recipe | null {
   for (const [i, s] of SLOTS.entries()) {
     if (v[i] === '0' && !['body', 'color', 'eye', 'mouth'].includes(s)) { r[s] = null; continue }
     if (!partOf(s, v[i])) return null
-    r[s] = v[i]
+    r[s] = nowId(s, v[i])
   }
   return r as Recipe
 }
@@ -47,7 +51,7 @@ export function ownedOf(got: Partial<Record<Slot, string[]>>, all = false): Owne
   return Object.fromEntries(SLOTS.map((s) => {
     const mine = new Set([...starterOf(s), ...(got[s] ?? [])])
     /* 순서: 처음 것 → 받은 차례 (새 부품이 뒤에) */
-    return [s, all && s !== 'color' ? PARTS[s].map((p) => p.id) : all ? PARTS.color.map((p) => p.id) : [...mine].filter((id) => partOf(s, id))]
+    return [s, all && s !== 'color' ? PARTS[s].map((p) => p.id) : all ? PARTS.color.map((p) => p.id) : [...mine].filter((id) => PARTS[s].some((p) => p.id === id))]
   })) as Owned
 }
 const any = <T,>(a: readonly T[], rnd: () => number) => a[Math.floor(rnd() * a.length)]
@@ -61,9 +65,13 @@ export function mixOf(a: string, b: string): string | null {
   return PARTS.color.find((c) => c.mix && c.mix.includes(a) && c.mix.includes(b))?.id ?? null
 }
 
+/** 눈 하나는 20% 작게 (21차) */
+const eyeK = (eye: string) => (eye === 'one' ? 0.8 : 1)
+
 /* ---------- 그리는 순서 (16_조합예시.html 의 layers 를 그대로 옮김) ---------- */
 export type Layer = { n: string; x: number; z: number; a: number; s: number; t: string; cheek?: boolean }
-export function layers(m: Partial<Recipe> & { body: string }, blink = false): Layer[] {
+export function layers(m0: Partial<Recipe> & { body: string }, blink = false): Layer[] {
+  const m = nowLook(m0)
   const A = ANCHORS[m.body], f = A.face, L: Layer[] = []
   const put = (n: string, x: number, z: number, a = 0, s = 1, t = '') => L.push({ n: n.replace('*', '').replace('foot_c', 'foot_l'), x, z, a, s, t })
   const sp = (s: Slot) => partOf(s, m[s])?.sprites ?? []
@@ -85,8 +93,8 @@ export function layers(m: Partial<Recipe> & { body: string }, blink = false): La
   put(m.body, 0, 0)
   if (m.deco) put('p_' + m.deco, 0, f.decoY, 0, f.decoScale)
   L.push({ n: '', cheek: true, x: 0.68 * f.scale, z: f.mouthY + 0.1, a: 0, s: 1, t: '' })
-  if (m.mouth) put('m_' + m.mouth, 0, f.mouthY - (['one', 'four', 'five'].includes(m.eye ?? '') ? 0.1 : 0), 0, f.scale, 'mouth')
-  if (m.eye) put(blink ? partOf('eye', m.eye)!.blink! : 'eye_' + m.eye, 0, f.eyeY, 0, f.scale, 'eye')
+  if (m.mouth) put('m_' + m.mouth, 0, f.mouthY - (m.eye === 'one' ? 0.06 : 0), 0, f.scale, 'mouth')
+  if (m.eye) put(blink ? partOf('eye', m.eye)!.blink! : 'eye_' + m.eye, 0, f.eyeY, 0, f.scale * eyeK(m.eye), 'eye')
   for (const s of sp('foot')) {
     if (s === 'octo') continue
     if (s === 'cloudride') put(s, 0, A.fc[1] - 0.12)
@@ -122,17 +130,11 @@ export function slotAt(m: Recipe, x: number, y: number): Slot {
   return 'body'
 }
 
-/* 눈 하나하나의 자리 (눈 그림 안 비율) — 「눈은 모두 몇 개?」에서 눈을 하나씩 누를 때만 씀 */
-export const EYE_SPOTS: Record<string, XY[]> = {
-  one: [[0.5, 0.48]], two: [[0.25, 0.45], [0.74, 0.45]], three: [[0.18, 0.59], [0.5, 0.36], [0.81, 0.59]], four: [[0.16, 0.67], [0.33, 0.25], [0.67, 0.25], [0.84, 0.67]],
-  five: [[0.23, 0.22], [0.15, 0.69], [0.5, 0.5], [0.75, 0.22], [0.84, 0.69]], odd: [[0.3, 0.45], [0.81, 0.54]], smile: [[0.23, 0.5], [0.75, 0.5]],
-  sleepy: [[0.23, 0.55], [0.71, 0.55]], glasses: [[0.25, 0.47], [0.75, 0.47]], lash: [[0.28, 0.55], [0.7, 0.55]],
-}
-/** 눈 하나하나가 놓인 자리 (괴물 그림 네모의 비율 0~1) */
-export function eyeSpots(m: Recipe): XY[] {
-  const f = ANCHORS[m.body].face, sp = SPRITES['eye_' + m.eye]
-  return (EYE_SPOTS[m.eye] ?? []).map(([u, v]) => {
-    const px = (u * sp.w - sp.px) * f.scale, py = -f.eyeY * UNIT + (v * sp.h - sp.py) * f.scale
+/** 뿔 하나하나의 가운데 (괴물 그림 네모의 비율 0~1) — 「뿔은 모두 몇 개?」에서 뿔을 하나씩 누를 때만 씀 */
+export function hornSpots(m: Recipe): XY[] {
+  return layers(m).filter((l) => /^horn_/.test(l.n)).map((l) => {
+    const sp = SPRITES[l.n], a = (l.a * Math.PI) / 180, x = sp.w / 2 - sp.px, y = sp.h * 0.42 - sp.py
+    const px = l.x * UNIT + x * Math.cos(a) - y * Math.sin(a), py = -l.z * UNIT + x * Math.sin(a) + y * Math.cos(a)
     return [(400 + px * VIEW) / 800, (410 + py * VIEW) / 800]
   })
 }
@@ -141,6 +143,9 @@ export function eyeSpots(m: Recipe): XY[] {
 export const eyeCount = (r: Recipe) => partOf('eye', r.eye)?.count ?? 2
 /** 뿔 개수 (사슴뿔도 뿔) */
 export const hornCount = (r: Recipe) => { const p = partOf('head', r.head); return p && (p.tag === 'horn' || p.id === 'antler') ? p.count ?? 0 : 0 }
+/** 점 개수 (점 셋·점 다섯) · 단추 개수 */
+export const dotCount = (r: Recipe) => (/^dot/.test(r.deco ?? '') ? partOf('deco', r.deco)?.count ?? 0 : 0)
+export const buttonCount = (r: Recipe) => (r.deco === 'button' ? 2 : 0)
 export const hasWing = (r: Recipe) => partOf('back', r.back)?.tag === 'wing'
 export const hasTail = (r: Recipe) => partOf('back', r.back)?.tag === 'tail'
 
@@ -169,7 +174,7 @@ export const nameSay = (s: Slot, id: string) => {
 }
 
 /* ---------- 옛 괴물 → 새 레시피 (F-1) ---------- */
-const O_HEAD: Record<string, Partial<Recipe>> = { cy: { eye: 'one' }, li: { mouth: 'teeth' }, dn: { eye: 'three' }, dk: { deco: 'star' } }
+const O_HEAD: Record<string, Partial<Recipe>> = { cy: { eye: 'one' }, li: { mouth: 'teeth' }, dn: {}, dk: { deco: 'star' } }
 const O_BODY: Record<string, string> = { 1: 'ball', 2: 'fluff', 3: 'egg', 4: 'drop' }
 const O_LEG: Record<string, string> = { sp: 'boot', bd: 'duck', el: 'three', dn: 'dino', hu: 'two' }
 const O_ARM: Record<string, string> = { bug: 'tent', mk: 'up', hu: 'stub', cr: 'claw' }

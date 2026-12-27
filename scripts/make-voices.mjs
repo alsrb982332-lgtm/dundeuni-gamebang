@@ -21,10 +21,13 @@ const TONE_VOICES = {
 /* 14차 C-5: 무료 한도 지키기 — Chirp3-HD 는 한 달 100만 글자까지 무료. 한 번에 30만 글자를 넘기면 만들지 않고 멈춤 */
 const MAX_CHARS = 300000
 /* 16차 E-3: 이번 작업(16번 의뢰서)에서 만들 수 있는 글자 — 여러 번 나눠 돌려도 모두 더해 1만 글자를 넘기면 멈춤 */
-const JOB = { id: 'job-19', max: 20000 } /* 19차 의뢰서: 이번 작업 2만 자까지 */
+const JOB = { id: 'job-21', max: 20000 } /* 19차 의뢰서: 이번 작업 2만 자까지 */
 const COMPARE = { low: ['Charon', 'Algenib', 'Orus'], mid: ['Puck', 'Achird'], high: ['Leda', 'Zephyr'] }
 const FORMAT = 2
 const force = process.argv.includes('--force')
+/* 21차: 모르는 옵션이면 아무것도 만들지 않음 (예전엔 --help 로도 실제로 만들어졌음) */
+const KNOWN = ['--force', '--compare', '--dry', '--allow-fewer']
+if (process.argv.slice(2).some((a) => !KNOWN.includes(a))) { console.log('쓰는 법: npm run voices [-- --dry | --force | --compare | --allow-fewer]'); process.exit(1) }
 
 if (!fs.existsSync(KEY_FILE)) { console.error(`키 파일(${KEY_FILE})이 없어요. 부모 설정 안내대로 만들어 주세요.`); process.exit(1) }
 const key = fs.readFileSync(KEY_FILE, 'utf8').trim()
@@ -71,6 +74,11 @@ if (chars > MAX_CHARS) { console.error('글자 수가 한도를 넘어서 만들
   const before = u[JOB.id] ?? 0
   console.log(`이번 작업(${JOB.id}) 글자: 지금까지 ${before.toLocaleString()}자 + ${chars.toLocaleString()}자 (한도 ${JOB.max.toLocaleString()}자)`)
   if (before + chars > JOB.max) { console.error('이번 작업 한도를 넘어서 만들지 않아요. 문장을 줄여 주세요.'); process.exit(2) }
+}
+/* 21차: 문장이 덜 모이면(모듈을 못 불러옴) 멀쩡한 파일을 지우게 되므로 멈춤 — 정말 줄인 것이면 --allow-fewer */
+{
+  const had = Object.keys(old?.files ?? {}).length, now = Object.keys(files).length
+  if (now < had * 0.98 && !process.argv.includes('--allow-fewer')) { console.error(`문장이 ${had}개 → ${now}개로 많이 줄었어요. 덜 모인 것일 수 있어 멈춰요.`); process.exit(3) }
 }
 if (process.argv.includes('--dry')) process.exit(0)
 /* 이번 달 만든 글자 수 기록 (이 PC 에만 — .voice-usage.json, 저장소 제외) */

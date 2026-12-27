@@ -26,6 +26,7 @@
     "check:items": "vitest run src/shared/learn/items.test.ts",
     "check:strokes": "node scripts/check-strokes.mjs",
     "check:ask": "node scripts/check-ask.mjs",
+    "check:canvas": "node scripts/check-canvas.mjs",
     "check:cover": "node scripts/check-cover.mjs",
     "check:glyphs": "node scripts/check-glyphs.mjs"
   },

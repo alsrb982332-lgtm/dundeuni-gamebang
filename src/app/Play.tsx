@@ -16,6 +16,8 @@ import { missionRoom } from '../shared/mission'
 import { LearnPop } from '../shared/learn/LearnPop'
 import css from './app.module.css'
 
+/** 21차 1-5: 서로 오가는 짝 (괴물 연구소 ↔ 상상도화지) */
+const PALS: Record<string, string> = { 'monster-maker': 'sangsang-dohwaji', 'sangsang-dohwaji': 'monster-maker' }
 /* 게임 화면: 공통 틀(GameShell) 안에 게임을 띄움 */
 export function Play() {
   const { id } = useParams()
@@ -56,7 +58,7 @@ export function Play() {
         <LegacyFrame key={game.id} game={game} onOpen={(g) => go('/play/' + g)} />
       ) : (
         <Suspense fallback={<div className={css.center}><Dundeuni face="cheer" className={css.emptyPic} /></div>}>
-          <game.component onExit={home} openGuest={(g) => { const gg = gameById(g); if (gg && inRoom(gg) && hostOf(gg) === game.id && !s.gamesOff.includes(g)) go('/play/' + g) }} />
+          <game.component onExit={home} openGuest={(g) => { const gg = gameById(g); if (gg && inRoom(gg) && (hostOf(gg) === game.id || PALS[game.id] === g) && !s.gamesOff.includes(g)) go('/play/' + g) }} />
         </Suspense>
       )}
       {isWrite && <WriteBadge onHome={home} />}

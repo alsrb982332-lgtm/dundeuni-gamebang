@@ -3,9 +3,10 @@ import { existsSync, readFileSync } from 'node:fs'
 import * as R from './recipe'
 import * as O from './orders'
 import * as A from './after'
+import { babyOwned } from './baby'
 import { allLines } from './lines'
 import { limitOf } from './offline'
-import { addMonster, ALBUM_MAX, labStore, moveOldDex, pickGift, recipeOfSent, sentName, trimAlbum, type Mon } from './store'
+import { addMonster, ALBUM_MAX, canvasMonsters, labStore, moveOldDex, pickGift, recipeOfSent, sentName, trimAlbum, type Mon } from './store'
 import { monsterStore } from '../monster-maker/progress'
 import { parseId, comboId, allCombos } from '../monster-maker/logic'
 
@@ -13,11 +14,10 @@ const rng = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) / 2147
 beforeEach(() => { labStore.set({ version: 1, got: {}, all: false, album: [], moved: false, rounds: 0, orders: 0, act: { day: '', n: 0 } }) })
 
 describe('레시피', () => {
-  it('부품 74개 · 색 8개, 그림 356장이 모두 있음', () => {
-    expect(R.SLOTS.filter((s) => s !== 'color').reduce((n, s) => n + R.PARTS[s].length, 0)).toBe(74)
+  it('부품 68개 · 색 8개, 그림이 모두 있음', () => {
+    expect(R.SLOTS.filter((s) => s !== 'color').reduce((n, s) => n + R.PARTS[s].length, 0)).toBe(68)
     expect(R.PARTS.color).toHaveLength(8)
     const f = R.allFiles()
-    expect(f).toHaveLength(356)
     expect(f.filter((x) => !existsSync('public/art/clay/monster-parts/' + x))).toEqual([])
   })
   it('몸 10개 × 모든 부품: 자리가 모두 숫자이고 몸 뒤·앞 차례가 맞음', () => {
@@ -49,7 +49,18 @@ describe('레시피', () => {
     expect([R.mixOf('red', 'yellow'), R.mixOf('blue', 'yellow'), R.mixOf('red', 'blue'), R.mixOf('white', 'red'), R.mixOf('blue', 'white')]).toEqual(['orange', 'green', 'purple', 'pink', 'sky'])
     expect(R.mixOf('yellow', 'white')).toBeNull(); expect(R.mixOf('white', 'white')).toBeNull()
   })
-  it('눈 자리 개수 = 눈 개수', () => { for (const p of R.PARTS.eye) expect(R.eyeSpots({ ...R.FIRST, eye: p.id })).toHaveLength(p.count!) })
+  it('뿔 자리 개수 = 뿔 개수, 자리가 그림 안', () => { for (const b of R.PARTS.body) for (const n of [1, 2, 3]) { const s = R.hornSpots({ ...R.FIRST, body: b.id, head: 'horn' + n }); expect(s).toHaveLength(n); expect(s.flat().every((x) => x > 0 && x < 1)).toBe(true) } })
+  it('21차: 괴물 10,000마리에 눈이 3개 이상인 것이 없음 (모든 부품·처음 부품·아기 방·선물)', () => {
+    const rnd = rng(77), sets = [R.ALL_OWNED, R.ownedOf({}), babyOwned({}, true), babyOwned({ eye: ['three', 'four'] }, false), R.ownedOf({ eye: ['three', 'five', 'odd'], arm: ['four'], mouth: ['grin'] })]
+    for (let i = 0; i < 10000; i++) { const r = R.randomRecipe(sets[i % 5], rnd); expect(R.eyeCount(r) <= 2 && !['three', 'four', 'five', 'odd'].includes(r.eye) && r.arm !== 'four' && r.mouth !== 'grin').toBe(true) }
+    expect(R.starterOf('eye')).toEqual(['two', 'smile', 'sleepy', 'lash'])
+  })
+  it('21차: 저장된 옛 괴물은 그대로 읽고, 그릴 때만 눈 둘·통통 팔·활짝 입', () => {
+    const old = { ...R.FIRST, eye: 'four', arm: 'four', mouth: 'grin' }
+    expect(R.parseRecipe('v2:ball.yellow.four.grin.horn2.four.two.dinotail.belly')).toEqual({ ...R.FIRST })
+    expect(R.filesOf(old)).toEqual(R.filesOf(R.FIRST)); expect(R.recipeId(old)).toBe(R.recipeId(R.FIRST)); expect(R.eyeCount(old)).toBe(2)
+    expect(R.adjOf('eye', 'three')).toBe(R.adjOf('eye', 'two'))
+  })
 })
 
 describe('옛 기록 옮기기', () => {
@@ -59,7 +70,7 @@ describe('옛 기록 옮기기', () => {
     expect(new Set(rs.map((r) => R.recipeId({ ...r, color: 'red' }))).size).toBe(48)
     expect(recipeOfSent('A-1-s-r')).toMatchObject({ eye: 'one', body: 'ball', foot: 'boot', head: 'horn2', back: null, arm: 'stub', deco: 'belly', mouth: 'smile' })
     expect(recipeOfSent('B-2-d-b')).toMatchObject({ mouth: 'teeth', body: 'fluff', foot: 'duck', head: 'ant', back: 'fly', eye: 'two' })
-    expect(recipeOfSent('C-3-s-b')).toMatchObject({ eye: 'three', body: 'egg' }); expect(recipeOfSent('D-1-s-b')).toMatchObject({ deco: 'star' })
+    expect(recipeOfSent('C-3-s-b')).toMatchObject({ eye: 'two', body: 'egg' }); expect(recipeOfSent('D-1-s-b')).toMatchObject({ deco: 'star' })
   })
   it('7차 뒤 5,120가지도 모두 새 레시피로, 서로 다름', () => {
     const all = allCombos().map((id) => R.recipeId(R.fromOld(parseId(id)!, '#ff0000')))
@@ -101,12 +112,12 @@ describe('손님 주문', () => {
     }
   })
   it('말 조각', () => {
-    expect(O.orderText({ level: 1, conds: [{ k: 'eye', n: 3 }] })).toBe('눈이 셋인 괴물!')
+    expect(O.orderText({ level: 1, conds: [{ k: 'dot', n: 3 }] })).toBe('점이 셋인 괴물!')
     expect(O.orderText({ level: 1, conds: [{ k: 'body', v: 'tri' }] })).toBe('세모난 괴물!')
     expect(O.orderText({ level: 2, conds: [{ k: 'horn', n: 2 }, { k: 'color', v: 'blue' }] })).toBe('뿔이 둘인 파란 괴물!')
-    expect(O.orderPieces({ level: 3, conds: [{ k: 'wing' }, { k: 'eye', n: 4 }, { k: 'body', v: 'star' }] })).toEqual(['날개가 있고', '눈이 넷인', '별 모양 괴물!'])
-    expect(O.orderText({ level: 4, conds: [{ k: 'sum', n: 5 }] })).toBe('눈이랑 뿔을 더해서 다섯인 괴물!')
-    expect(O.orderEn({ level: 1, lang: 'en', conds: [{ k: 'eye', n: 2 }] })).toEqual(['Two eyes!'])
+    expect(O.orderPieces({ level: 3, conds: [{ k: 'wing' }, { k: 'horn', n: 3 }, { k: 'body', v: 'star' }] })).toEqual(['날개가 있고', '뿔이 셋인', '별 모양 괴물!'])
+    expect(O.orderText({ level: 4, conds: [{ k: 'sum', n: 5 }] })).toBe('뿔이랑 점을 더해서 다섯인 괴물!')
+    expect(O.orderEn({ level: 1, lang: 'en', conds: [{ k: 'horn', n: 2 }] })).toEqual(['Two horns!'])
     expect(O.orderEn({ level: 1, lang: 'en', conds: [{ k: 'color', v: 'blue' }] })).toEqual(['A blue monster!'])
   })
   it('사슴뿔은 「뿔이 없는」이 아님', () => { expect(O.fits({ ...R.FIRST, head: 'antler' }, { k: 'nohorn' })).toBe(false); expect(O.fits({ ...R.FIRST, head: 'bunny' }, { k: 'nohorn' })).toBe(true) })
@@ -114,7 +125,7 @@ describe('손님 주문', () => {
     const rnd = rng(5), got: Partial<Record<R.Slot, string[]>> = {}
     let n = 0
     for (;;) { const o = R.ownedOf(got), g = pickGift(o, rnd); if (!g) break; expect(o[g.slot]).not.toContain(g.id); got[g.slot] = [...(got[g.slot] ?? []), g.id]; n++ }
-    expect(n).toBe(74 - 32)
+    expect(n).toBe(68 - 32)
   })
 })
 
@@ -164,4 +175,15 @@ it('말 조각은 모두 만들 목록에 있음', () => {
     for (const w of A.sentence(r, lv).words) expect(have.has(w.t), w.t).toBe(true)
   }
   expect(JSON.parse(readFileSync('src/games/monster-lab/voice.json', 'utf8')).ml_hi).toBeTruthy()
+})
+
+describe('21차 1-5 도화지의 내 괴물', () => {
+  it('만든 괴물이 저절로 — 하트 먼저, 최근 순, max 마리 + 예전에 보낸 괴물', () => {
+    const mk = (i: number, x: Partial<Mon> = {}): Mon => ({ id: 'm' + i, r: { ...R.FIRST, body: R.PARTS.body[i % 10].id, color: R.PARTS.color[i % 8].id }, name: '', at: i + 1, day: '', ...x })
+    const a = Array.from({ length: 15 }, (_, i) => mk(i, i === 2 ? { heart: true } : {}))
+    const l = canvasMonsters(12, a, [{ id: 'A-1-s-r', at: 0 }])
+    expect(l).toHaveLength(13); expect(l[0].id).toBe(R.recipeId(a[2].r)); expect(l[1].id).toBe(R.recipeId(a[14].r))
+    expect(l.at(-1)!.id).toBe(R.recipeId(recipeOfSent('A-1-s-r')!))
+    expect(canvasMonsters(6, [], [])).toEqual([])
+  })
 })

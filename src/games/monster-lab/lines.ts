@@ -7,7 +7,7 @@ import { orderLines } from './orders'
 /* 형 방 괴물 연구소가 말하는 조각 모두 (scripts/collect-lines.mjs — voice.json 은 registerLines 로 따로) */
 type Tone = 'low' | 'mid' | 'high'
 export const countEnd = (n: number) => `모두 ${countWord(n, '개')}!`
-export const eyesSay = (n: number) => `눈 ${NATIVE_COUNT[n]},`
+export const dotsSay = (n: number) => `점 ${NATIVE_COUNT[n]},`
 export const hornsSay = (n: number) => `뿔 ${NATIVE_COUNT[n]},`
 export const WORDS = { mon: '괴물이', is: '있어요', dance: '춤을 춰요' }
 /** 상상도화지 「파란 괴물이 왔어!」 (sentName) */
@@ -27,7 +27,7 @@ export function allLines(): { text: string; lang: 'ko-KR' | 'en-US'; tone?: Tone
   for (const w of Object.values(WORDS)) K(w)
   K('괴물이 있어요!')
   for (let n = 2; n <= 10; n++) K(countEnd(n))
-  for (let n = 1; n <= 5; n++) K(eyesSay(n))
+  for (const n of [3, 5]) K(dotsSay(n))
   for (let n = 1; n <= 3; n++) K(hornsSay(n))
   for (const t of paintingLines()) K(t)
   for (const t of babyLabLines()) K(t) /* 17차 아기 손님 주문 */

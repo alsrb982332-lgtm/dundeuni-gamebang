@@ -25,7 +25,7 @@ function near4(ans: number, lo: number, hi: number, step = 1) {
 /* ---------- 숫자 징검다리 ---------- */
 function River({ seq, gap, k }: { seq: number[]; gap: number; k: number }) {
   return (
-    <span className={css.river} key={k}>
+    <span className={css.rvRiver} key={k}>
       <img className={css.rvDino} src={dinoURL(71)} alt="" />
       {seq.map((n, j) => <span key={j} className={css.stone + (j === gap ? ' ' + css.stoneGap : '')}>{j === gap ? '?' : n}</span>)}
       <span className={css.rvBank} aria-hidden="true" />
@@ -48,7 +48,7 @@ export function Stones() {
         top: <River seq={seq} gap={gap} k={i} />,
         ask: () => say(gap === 4 ? 'nt_stone_next' : 'nt_stone_gap'),
         opts: near4(ans, 1, 40, step).map((x) => ({ id: String(x), pic: <span className={css.numeral}>{x}</span> })), ans: String(ans), cols: 2,
-        after: () => { document.querySelector('.' + css.river)?.classList.add(css.rvGo); sfx.pop(); return sayText(T.n(ans)) },
+        after: () => { document.querySelector('.' + css.rvRiver)?.classList.add(css.rvGo); sfx.pop(); return sayText(T.n(ans)) },
       }
     })
   }, [k])
@@ -82,7 +82,7 @@ export function Share() {
       const n = kind === 'even' ? f : kind === 'more' ? f + rnd(1, 2) : Math.max(1, f - rnd(1, 2))
       const ans = n > f ? 'more' : n < f ? 'less' : 'even'
       return {
-        skill: 'num.compare', item: `share${n}/${f}`, cols: 3, text: true, hero: null,
+        skill: 'num.compare', item: `share${n}/${f}`, cols: 3, text: true, hero: null, row: true,
         top: <ShareTop key={i} f={f} n={n} onAll={() => { recordAnswer({ skill: 'num.match', item: `give${n}/${f}`, firstTry: true, game: 'nt-share' }); void say('nt_share_q') }} />,
         ask: () => say('nt_share_ask'),
         opts: [{ id: 'more', label: '남아요' }, { id: 'even', label: '딱 맞아요' }, { id: 'less', label: '모자라요' }].map((o) => ({ ...o, pic: undefined })),

@@ -17,23 +17,24 @@ import { useComplete } from '../../shared/useComplete'
 import { say, sayText, stopVoice } from '../../shared/useVoice'
 import { noteUse } from '../../parent/usage'
 import { sharedMonsters } from '../monster-maker/progress'
-import { recipeOfSent } from '../monster-lab/store'
-import { parseRecipe, recipeId } from '../monster-lab/recipe'
-import { MonsterView } from '../monster-lab/MonsterView'
+import { bring, canvasMonsters, labStore, moveOldDex } from '../monster-lab/store'
+import { FIRST, isRecipeId, parseRecipe, recipeId } from '../monster-lab/recipe'
+import { MonsterView, sayMonster } from '../monster-lab/MonsterView'
 import { BABY_ART, BABY_WORLDS, babySpot, canAdd, type BabyWorld } from './baby'
 import { SceneView } from './Canvas'
-import { newScene, nextU, type Placed, type Scene } from './logic'
+import { newScene, nextU, W, type Placed, type Scene } from './logic'
 import { finishedDrawing, galleryOf, savePicture, type Picture } from './progress'
 import css from './baby-draw.module.css'
 
 /* 17차 D-6 아기 도화지 (동생 방): 배경 고르기 → 스티커 6개씩 톡 → 다 됐으면 액자. 예전 그림(갤러리)은 그대로 보고 이어서 붙일 수 있음 */
 const BabyFishing = lazy(() => import('./fishing/BabyFishing'))
-type Screen = { s: 'home' } | { s: 'world' } | { s: 'draw'; w: BabyWorld; scene: Scene; id: string } | { s: 'show'; scene: Scene; id: string; made: boolean } | { s: 'gallery' } | { s: 'fishing' }
+type Screen = { s: 'home' } | { s: 'world' } | { s: 'draw'; w: BabyWorld; scene: Scene; id: string; hi?: string } | { s: 'show'; scene: Scene; id: string; made: boolean } | { s: 'gallery' } | { s: 'fishing' }
 const worldOf = (land: string) => BABY_WORLDS.find((w) => w.land === land) ?? BABY_WORLDS[0]
 const blank = (w: BabyWorld) => newScene({ season: w.land === 'field' ? 'spring' : 'summer', land: w.land, sky: 'day' })
 
 /** 스티커를 눌렀을 때: 소리 + 이름 */
-function hello(p: { id: string; m?: unknown }) {
+function hello(p: { id: string; m?: { id: string } }) {
+  if (p.m && isRecipeId(p.m.id)) { sfx.boing(); void sayMonster(p.m.id); return }
   const a = BABY_ART[p.id]
   if (p.m || !a) { sfx.boing(); return }
   const c = a.cry ? critter(a.cry) : undefined
@@ -45,14 +46,17 @@ export function BabyDraw({ openGuest: _ }: GameProps) {
   const { avatars } = useSettings()
   const ctx = useMemo(() => ({ avatars }), [avatars])
   const pics = galleryOf('dong').use().list
-  const [scr, setScr] = useState<Screen>({ s: 'home' })
+  useMemo(moveOldDex, [])
+  /* 21차 1-5: 연구소에서 데려온 괴물 → 들판 가운데에 서서 자기소개 */
+  const [scr, setScr] = useState<Screen>(() => (bring.id ? { s: 'draw', w: BABY_WORLDS[0], id: 'p' + Date.now().toString(36), hi: bring.id, scene: { ...blank(BABY_WORLDS[0]), stickers: [{ u: 1, id: 'monster', x: W / 2, y: 830, s: 1, f: false, b: true, m: { id: bring.id } }] } } : { s: 'home' }))
+  useEffect(() => { bring.id = '' }, [])
   const go = (n: Screen) => { stopVoice(); setScr(n) }
   const start = (w: BabyWorld, scene = blank(w), id = 'p' + Date.now().toString(36)) => { noteUse('sangsang-dohwaji', 'baby', '도화지 꾸미기'); go({ s: 'draw', w, scene, id }) }
   const home = () => go({ s: 'home' })
 
   if (scr.s === 'fishing') return <><Suspense fallback={<WaitDun />}><BabyFishing onExit={home} /></Suspense><BackButton onTap={home} /></>
   if (scr.s === 'world') return <><BabyMenu title="어디로 갈까?" intro="bd_world" items={BABY_WORLDS.map((w) => ({ id: w.land, name: w.name, art: <span className={css.thumb}><SceneView scene={blank(w)} ctx={ctx} /><Pic e={w.e} className={css.mark} /></span> }))} onOpen={(id) => start(worldOf(id))} /><BackButton onTap={home} /></>
-  if (scr.s === 'draw') return <><Draw key={scr.id} w={scr.w} start={scr.scene} ctx={ctx} onDone={(scene) => {
+  if (scr.s === 'draw') return <><Draw key={scr.id} hi={scr.hi} w={scr.w} start={scr.scene} ctx={ctx} onDone={(scene) => {
     const pic: Picture = { id: scr.id, at: Date.now(), day: todayKey(), scene: { ...scene, done: Date.now() } }
     savePicture('dong', pic); finishedDrawing('dong', 'dong')
     go({ s: 'show', scene: pic.scene, id: scr.id, made: true })
@@ -66,18 +70,25 @@ export function BabyDraw({ openGuest: _ }: GameProps) {
   ]} onOpen={(id) => go({ s: id } as Screen)} />
 }
 
-function Draw({ w, start, ctx, onDone }: { w: BabyWorld; start: Scene; ctx: { avatars: ReturnType<typeof useSettings>['avatars'] }; onDone: (s: Scene) => void }) {
+function Draw({ w, start, ctx, onDone, hi }: { w: BabyWorld; start: Scene; hi?: string; ctx: { avatars: ReturnType<typeof useSettings>['avatars'] }; onDone: (s: Scene) => void }) {
   const [scene, setScene] = useState(start)
   const [page, setPage] = useState(0)
   const [hop, setHop] = useState<number[]>([])
   const complete = useComplete()
   const t = useRef(0)
-  const sent = sharedMonsters.use().list
-  const mons = useMemo(() => [...new Set([...sent].reverse().flatMap((m) => { const r = recipeOfSent(m.id, m.color); return r ? [recipeId(r)] : [] }))].slice(0, 6), [sent])
-  const pages: { id: string; m?: string }[][] = [...w.pages.map((p) => p.map((id) => ({ id }))), ...(mons.length ? [mons.map((m) => ({ id: 'monster', m }))] : [])]
+  /* 21차 1-5: 만든 괴물은 저절로 (하트 → 최근 6마리 + 예전에 보낸 것). 첫 쪽에 한 마리, 나머지는 마지막 쪽. 아직 없으면 처음 괴물 친구 */
+  const sent = sharedMonsters.use().list, album = labStore.use().album
+  const off = useSettings().gamesOff.includes('monster-maker')
+  const mons = useMemo(() => { const l = off ? [] : canvasMonsters(6, album, sent).map((m) => m.id); return l.length || off ? l : [recipeId(FIRST)] }, [sent, album, off])
+  const pages = useMemo(() => {
+    const all: { id: string; m?: string }[] = w.pages.flat().map((id) => ({ id }))
+    if (mons.length) all.splice(5, 0, { id: 'monster', m: mons[0] })
+    all.push(...mons.slice(1).map((m) => ({ id: 'monster', m })))
+    return Array.from({ length: Math.ceil(all.length / 6) }, (_, i) => all.slice(i * 6, i * 6 + 6))
+  }, [w, mons])
   const full = !canAdd(scene)
   const ask = () => say(full ? 'bd_full' : 'bd_pick')
-  useEffect(() => { const k = setTimeout(() => void ask(), 350); return () => { clearTimeout(k); clearTimeout(t.current) } }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const k = setTimeout(() => { if (hi) { jump(1); void sayMonster(hi) } else void ask() }, 350); return () => { clearTimeout(k); clearTimeout(t.current) } }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const idle = useIdle((k) => { if (k === 1) void ask() }, [scene.stickers.length, page])
   const jump = (u: number) => { setHop([]); clearTimeout(t.current); requestAnimationFrame(() => setHop([u])); t.current = window.setTimeout(() => setHop([]), 900) }
   const add = (it: { id: string; m?: string }) => {

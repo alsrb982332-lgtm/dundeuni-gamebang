@@ -116,7 +116,7 @@ export function Ordinal() {
     return uniq(() => { const back = st >= 3 ? Math.random() < 0.3 : false; const k = rnd(1, back ? Math.min(3, L) : L); return [(back ? 'b' : 'f') + k, { back, k }] }, Math.min(6, L + 2)).map(({ back, k }): Q => {
       const row = shuffle(ORD_DINOS).slice(0, L)
       const idx = back ? L - k : k - 1
-      return { skill: 'num.ordinal', item: (back ? 'b' : 'f') + k, cols: L, box: css.ordBox, hero: null,
+      return { skill: 'num.ordinal', item: (back ? 'b' : 'f') + k, cols: L, row: true, box: css.ordBox, hero: null,
         ask: () => sayText(T.ord(k, back)), opts: row.map((no, x) => ({ id: String(x), pic: <img className={css.ordDino} src={dinoURL(no)} alt="" />, label: '' })), ans: String(idx),
         hint: () => sayText(T.ordHint(back)),
         after: () => { hopRow(k, back); return sayText(T.ordCount(k, back)) } }

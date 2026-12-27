@@ -164,7 +164,7 @@ function JongSwap({ onDone }: { onDone: () => void }) {
   return (
     <div className={css.line + ' ' + css.swapLine}>
       <span className={css.wpic}>{cur ? <Pic e={cur[2]} className={css.emo} key={cur[1]} /> : <span className={css.emo}>❔</span>}</span>
-      <span className={css.made + ' ' + css.small + ' ' + css.jBox + (cur ? ' ' + css.jPut : '')} key={cur?.[1] ?? 'b'}>{cur ? cur[1] : <><span className={css.jTop}>{set.base}</span><span className={css.jHole} aria-hidden="true" /></>}</span>
+      <span className={css.made + ' ' + css.small + ' ' + css.jBox + (cur ? ' ' + css.jPut : '')} key={cur?.[1] ?? 'b'}>{cur ? cur[1] : <><span className={css.jTop}>{set.base}</span><span className={css.jHole} data-anim-scope="" aria-hidden="true" /></>}</span>
       <div className={css.trayRow}>{set.js.map((j) => <Tap key={j[0]} className={css.block + ' ' + css.jTile + (tried.includes(j[0]) ? ' ' + css.tried : '')} onTap={() => void tap(j)}>{j[0]}</Tap>)}</div>
     </div>
   )
@@ -237,7 +237,7 @@ function BridgeRound({ onExit, onAgain }: { onExit: () => void; onAgain: () => v
           <div className={css.line}>
             <span className={css.wpic}><span className={css.emo}>{t.e}</span></span>
             {/* 19차 3-3: 받침 자리는 글자 안 아래쪽 — 끼우면 고 → 곰 */}
-            <span className={css.made + ' ' + css.small + ' ' + css.jBox + (put ? ' ' + css.jPut : '')} aria-label={put ? t.w : t.base + ' 받침 자리'}>{put ? t.w : <><span className={css.jTop}>{t.base}</span><span className={css.jHole} aria-hidden="true" /></>}</span>
+            <span className={css.made + ' ' + css.small + ' ' + css.jBox + (put ? ' ' + css.jPut : '')} aria-label={put ? t.w : t.base + ' 받침 자리'}>{put ? t.w : <><span className={css.jTop}>{t.base}</span><span className={css.jHole} data-anim-scope="" aria-hidden="true" /></>}</span>
           </div>
           <div className={css.tray}><div className={css.trayRow} aria-label="받침 블록">{opts.map((j) => <Tap key={j} className={[css.block, css.jTile, put && css.off, coach.glow === j && css.glow].filter(Boolean).join(' ')} onTap={() => void tap(j)}>{j}</Tap>)}</div></div>
         </>

@@ -12,7 +12,7 @@ export type Mood = 'idle' | 'hungry' | 'open' | 'expect' | 'chew' | 'yuck' | 'fu
 const O = '#3B3651'
 
 /* 19차 5장: 점토 그림 방에서는 괴물 연구소의 점토 괴물(초록 공 몸 + 뿔 둘)로 — 기분은 입 모양 + 몸 움직임(css m_기분), 입 판정 상자는 그대로 */
-const MOUTH: Partial<Record<Mood, string>> = { open: 'o', expect: 'o', chew: 'grin', yuck: 'tongue', full: 'grin', clap: 'grin' }
+const MOUTH: Partial<Record<Mood, string>> = { open: 'o', expect: 'o', chew: 'teeth', yuck: 'tongue', full: 'teeth', clap: 'teeth' }
 const clayOf = (m: Mood): Recipe => ({ v: 2, body: 'ball', color: 'green', eye: m === 'yuck' ? 'sleepy' : 'two', mouth: MOUTH[m] ?? 'smile', head: 'horn2', arm: 'stub', foot: 'two', back: null, deco: 'belly' })
 export const Muncher = forwardRef<SVGRectElement, { mood: Mood; className?: string }>(function Muncher({ mood, className }, mouthRef) {
   const clay = useClay()

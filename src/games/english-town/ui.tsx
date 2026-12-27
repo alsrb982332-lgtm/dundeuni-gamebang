@@ -90,7 +90,7 @@ export function Drag({ children, onDrop, onTap, disabled, className, label }: {
 /* ---------- 그림 ---------- */
 export function BalloonArt({ color, children, popped }: { color: string; children?: ReactNode; popped?: boolean }) {
   return (
-    <span className={css.balloonArt + (popped ? ' ' + css.popped : '')}>
+    <span data-anim-scope="" className={css.balloonArt + (popped ? ' ' + css.popped : '')}>
       <svg viewBox="0 0 120 170" className={css.balloonSvg} aria-hidden="true">
         <path d="M60 128 Q54 146 62 168" fill="none" stroke="#7A7590" strokeWidth="2.5" />
         <path d="M60 6 C94 6 112 34 110 64 C108 96 84 122 60 124 C36 122 12 96 10 64 C8 34 26 6 60 6 Z" fill={color} stroke="#3B3651" strokeWidth="4" />

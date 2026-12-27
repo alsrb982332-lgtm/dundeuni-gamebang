@@ -177,7 +177,7 @@ export default function Blend({ who, onDone, plus }: PlayProps & { plus?: boolea
         }}
         onPointerCancel={() => { drag.current = null; setKnob(0) }}>
         <span className={css.leverTrack}>{full && !made ? '쭉 밀기 ➜' : ''}</span>
-        <span className={css.knob} style={{ left: `calc(${knob} * (100% - 80px))` }}>{made ? '✨' : '🖐️'}</span>
+        <span data-anim-scope="" className={css.knob} style={{ left: `calc(${knob} * (100% - 80px))` }}>{made ? '✨' : '🖐️'}</span>
       </div>
     </div>
   )

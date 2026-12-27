@@ -28,7 +28,7 @@
     { "w": "bug", "pic": "🐛", "kind": "n", "ko": "벌레" },
     { "w": "tub", "pic": "🛁", "kind": "n", "ko": "욕조" },
     { "w": "bat", "pic": "🦇", "kind": "n", "ko": "박쥐" },
-    { "w": "rat", "pic": "🐀", "kind": "n", "ko": "쥐" },
+    { "w": "rat", "pic": "🐭", "kind": "n", "ko": "쥐" },
     { "w": "bin", "pic": "🗑️", "kind": "n", "ko": "쓰레기통" },
     { "w": "box", "pic": "📦", "kind": "n", "ko": "상자" },
     { "w": "fox", "pic": "🦊", "kind": "n", "ko": "여우" },
@@ -42,7 +42,6 @@
     { "w": "lip", "pic": "👄", "kind": "n", "ko": "입술" },
     { "w": "jet", "pic": "✈️", "kind": "n", "ko": "제트기" },
     { "w": "van", "pic": "🚐", "kind": "n", "ko": "승합차" },
-    { "w": "wet", "pic": "💦", "kind": "adj", "ko": "젖은" },
-    { "w": "web", "pic": "🕸️", "kind": "n", "ko": "거미줄" }
+    { "w": "wet", "pic": "💦", "kind": "adj", "ko": "젖은" }
   ]
 }

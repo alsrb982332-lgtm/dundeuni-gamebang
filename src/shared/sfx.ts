@@ -162,6 +162,8 @@ export const sfx = {
   swish() { noise(0.6, 0.04, 0, 1200, 0.5) },
   /** 빵빵 (작게) */
   beep() { [0, 0.22].forEach((w) => tone(440, 0.12, 'triangle', 0.06, w)) },
+  /** 뿌우 (기적) */
+  toot() { [0, 0.24].forEach((w, i) => [311, 370, 466].forEach((f) => tone(f, i ? 0.5 : 0.16, 'triangle', 0.045, w))) },
 }
 
 export type SfxName = keyof typeof sfx
@@ -173,7 +175,7 @@ export type SfxName = keyof typeof sfx
 const SEQ_SFX = new Set<string>(['ding', 'sparkle', 'fanfare', 'clap'])
 const SFX_MS: Record<SfxName, number> = {
   ding: 400, boing: 220, pop: 70, hmm: 480, sparkle: 370, fanfare: 620, clap: 140, thunk: 160, whoosh: 350, chika: 850, water: 1000,
-  bubble: 550, nyam: 520, sseuk: 440, click: 100, quack: 320, tong: 140, crayon: 90, stamp: 120, swish: 600, beep: 340,
+  bubble: 550, nyam: 520, sseuk: 440, click: 100, quack: 320, tong: 140, crayon: 90, stamp: 120, swish: 600, beep: 340, toot: 740,
 }
 function gated(name: string, ms: number, seqAfterVoice: boolean, play: () => void, cap?: number) {
   if (isQuiet()) return /* 녹화 중엔 아무 소리도 안 냄 */

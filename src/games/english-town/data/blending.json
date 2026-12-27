@@ -3,11 +3,11 @@
   "_설명": "과정 B 소리 합치기 공장 · 과정 F 파닉스 2단계. 모음은 a → i → o → u → e 순서로 하나씩 열림. pic 은 이모지(오래된 태블릿에서도 나오는 것만) 또는 words.json 낱말 id. 블록 소리는 첫소리 녹음(etp_<글자>)·public/audio/en/phonics/ 파일을 씀",
   "vowels": ["a", "i", "o", "u", "e"],
   "pics": {
-    "cat": "cat", "hat": "hat", "bat": "🦇", "rat": "🐀", "map": "🗺️", "can": "🥫", "van": "🚐", "pan": "🍳",
+    "cat": "cat", "hat": "hat", "bat": "🦇", "rat": "🐭", "map": "🗺️", "can": "🥫", "van": "🚐", "pan": "🍳",
     "pig": "pig", "dig": "⛏️", "big": "elephant", "pin": "📌", "bin": "🗑️", "lip": "👄", "six": "num:6",
     "dog": "dog", "fox": "🦊", "box": "box", "hot": "🔥", "pot": "🍲", "dot": "⚫",
     "sun": "sun", "bus": "bus", "bug": "🐛", "hug": "🤗", "mug": "☕", "run": "🏃", "bun": "🍞", "nut": "🥜", "cut": "✂️", "cup": "cup",
-    "hen": "🐔", "pen": "🖊️", "ten": "🔟", "bed": "bed", "red": "color-red", "net": "🥅", "jet": "✈️", "wet": "💦", "web": "🕸️"
+    "hen": "🐔", "pen": "🖊️", "ten": "🔟", "bed": "bed", "red": "color-red", "net": "🥅", "jet": "✈️", "wet": "💦"
   },
   "singles": {
     "a": ["cat", "hat", "map", "van", "can", "bat"],

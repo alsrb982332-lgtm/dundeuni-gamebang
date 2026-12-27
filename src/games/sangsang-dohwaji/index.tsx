@@ -15,9 +15,8 @@ import { sleep, todayKey } from '../../shared/storage'
 import { useAlive } from '../../shared/useAlive'
 import { monsterInfo } from '../monster-maker/logic'
 import { sharedMonsters } from '../monster-maker/progress'
-import { recipeOfSent, sentName } from '../monster-lab/store'
-import { recipeId } from '../monster-lab/recipe'
-import { countWord, makeQuiz, newScene, PROJECTS, rules, stickerById, storyOf, type Mode, type Project, type Quiz, type Scene, type World } from './logic'
+import { bring, canvasMonsters, labStore, moveOldDex, sentName } from '../monster-lab/store'
+import { countWord, makeQuiz, MON_K, newScene, W, PROJECTS, rules, stickerById, storyOf, type Mode, type Project, type Quiz, type Scene, type World } from './logic'
 import { SceneView } from './Canvas'
 import { Decorate } from './Decorate'
 import { WorldPicker } from './WorldPicker'
@@ -37,7 +36,7 @@ const Fishing = lazy(() => import('./fishing/Fishing'))
 type Screen =
   | { s: 'start' }
   | { s: 'world'; n: number }
-  | { s: 'deco'; n: number; scene: Scene; pid: string; project?: Project }
+  | { s: 'deco'; n: number; scene: Scene; pid: string; project?: Project; hello?: string }
   | { s: 'frame'; n: number; scene: Scene; pid: string; project?: Project }
   | { s: 'gallery' }
   | { s: 'view'; pic: Picture }
@@ -47,7 +46,7 @@ type Screen =
 
 /* 17차 D-6: 동생 방은 아기 도화지 */
 export default function Sangsang(p: GameProps) { return isBabyRoom() ? <BabyDraw {...p} /> : <Big {...p} /> }
-function Big({ onExit }: GameProps) {
+function Big({ onExit, openGuest }: GameProps) {
   const { who, names: nm, avatars } = useProfile()
   const app = useSettings()
   const st = dohwajiStore.use()
@@ -55,13 +54,16 @@ function Big({ onExit }: GameProps) {
   const sentRaw = sharedMonsters.use().list
   const lab = useClay()
   /* 16차: 형 방은 예전에 보낸 괴물도 새 모습으로 */
-  const sent = useMemo(() => (lab ? sentRaw.flatMap((m) => { const r = recipeOfSent(m.id, m.color); return r ? [{ id: recipeId(r), at: m.at }] : [] }).filter((m, i, a) => a.findIndex((x) => x.id === m.id) === i) : sentRaw), [lab, sentRaw])
+  /* 21차 1-5: 앨범의 괴물은 모두 저절로 (하트 → 최근 12마리) + 예전에 보낸 괴물 */
+  const mine = labStore.use().album
+  useMemo(moveOldDex, [])
+  const sent = useMemo(() => (lab ? canvasMonsters(12, mine, sentRaw) : sentRaw), [lab, sentRaw, mine])
   const mName = lab ? sentName : (id: string) => monsterInfo(id).name
   const kid = kidKey(who)
   const mode: Mode = who === 'dong' ? 'dong' : 'hyeong'
   const level = mode === 'dong' ? 1 : levelFor(kid)
   const R = rules(mode, level)
-  const monsterOn = !app.gamesOff.includes('monster-maker') && !app.gamesOff.includes('blocks')
+  const monsterOn = !app.gamesOff.includes('monster-maker')
   const monsters = monsterOn ? sent : []
   const names = useMemo(() => {
     const m: Record<string, string> = { 형: nm.hyeong, 동생: nm.dong, 'fam-hyeong': nm.hyeong, 'fam-dong': nm.dong }
@@ -69,7 +71,13 @@ function Big({ onExit }: GameProps) {
     return m
   }, [nm.hyeong, nm.dong, sent])
   const ctx = useMemo(() => ({ avatars }), [avatars])
-  const [screen, setScreen] = useState<Screen>({ s: 'start' })
+  const [screen, setScreen] = useState<Screen>(() => (bring.id && monsterOn ? { s: 'deco', n: Date.now(), scene: { ...newScene({ season: 'spring', land: 'field', sky: 'day' }), stickers: [{ u: 1, id: 'monster', x: W / 2, y: 800, s: 1, f: false, k: MON_K, m: { id: bring.id } }] }, pid: 'p' + Date.now().toString(36), hello: bring.id } : { s: 'start' }))
+  useEffect(() => { bring.id = '' }, [])
+  const last = mine.at(-1)?.r ?? null
+  const toLab = monsterOn && openGuest ? (sc: Scene, pid: string) => {
+    if (sc.stickers.length || sc.ink.length) savePicture(kid, { id: pid, at: Date.now(), day: todayKey(), scene: { ...sc, done: Date.now() } }) /* 그리던 그림은 갤러리에 */
+    openGuest('monster-maker')
+  } : undefined
   const [world, setWorld] = useState<World>({ season: 'spring', land: 'field', sky: 'day' })
 
   const go = (n: Screen) => { stopVoice(); setScreen(n) }
@@ -113,7 +121,7 @@ function Big({ onExit }: GameProps) {
       )}
       {screen.s === 'deco' && (
         <Decorate key={screen.n} start={screen.scene} mode={mode} level={level} rules={R} ctx={ctx} names={names}
-          monsters={monsters} monsterName={mName} myFish={fishOn ? seenFish(kid) : []} habitatOn={st.settings.habitat}
+          monsters={monsters} lastMonster={last} hello={screen.hello} onLab={toLab && ((sc) => toLab(sc, screen.pid))} myFish={fishOn ? seenFish(kid) : []} habitatOn={st.settings.habitat}
           drawersOff={st.settings.drawersOff} off={st.settings.off} project={screen.project}
           onDone={(sc) => done(sc, screen.pid, screen.project)}
           onProjectDone={(p) => finishedProject(kid, p.id, p.badge, who)} />

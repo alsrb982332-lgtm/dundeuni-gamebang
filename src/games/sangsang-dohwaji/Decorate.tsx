@@ -3,28 +3,35 @@ import { isBabyRoom } from '../../shared/room'
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPE } from 'react'
 import { Tap } from '../../shared/Tap'
 import { Dundeuni } from '../../shared/Dundeuni'
-import { josa, say, speakParts, stopVoice } from '../../shared/useVoice'
+import { goThenSay, josa, say, speakParts, stopVoice } from '../../shared/useVoice'
 import { kidConfig } from '../../shared/kidConfig'
 import { learnStore, seeWord } from '../../shared/learnWords'
 import { cap, countLines, enOf, EN, MISSIONS, missionDone, missionEn, missionKo, REL_ICON, storyLines, type Mission } from './english'
 import { playSfx, sfx } from '../../shared/sfx'
 import { celebrate } from '../../shared/fx'
 import { useAlive } from '../../shared/useAlive'
-import { autoPlace, drawerList, H, habitat, habitatLine, inWater, MAX_STICKERS, nextU, placeJoke, pushUndo, STICKER_DATA, stickerById, W, type Mode, type Placed, type Project, type Scene, type StickerDef, type Weather, type World } from './logic'
+import { autoPlace, drawerList, H, habitat, habitatLine, inWater, MAX_STICKERS, nextU, MON_K, placeJoke, pushUndo, STICKER_DATA, stickerById, W, type Mode, type Placed, type Project, type Scene, type StickerDef, type Weather, type World } from './logic'
 import { Board, STAMPS, type Tool } from './Canvas'
 import { StickerArt, type ArtCtx } from './StickerArt'
 import { WorldPicker } from './WorldPicker'
 import type { SentMonster } from '../monster-maker/logic'
+import { LookPic } from '../monster-lab/Cards'
+import { sayMonster } from '../monster-lab/MonsterView'
+import { nowLook, type Recipe } from '../monster-lab/recipe'
+import { sentName } from '../monster-lab/store'
+import { Pic } from '../../shared/art/Pic'
 import { useLandscape } from '../../shared/useLandscape'
 import css from './dohwaji.module.css'
 
 type Rules = ReturnType<typeof import('./logic').rules>
 const COLORS = ['#F26B6B', '#F7A541', '#F2D43C', '#5FC46B', '#4F94E8', '#9A6AE0']
 
-export function Decorate({ start, mode, level, rules, ctx, names, monsters, monsterName, myFish = [], habitatOn, drawersOff, off, project, onDone, onProjectDone }: {
+export function Decorate({ start, mode, level, rules, ctx, names, monsters, lastMonster = null, hello, onLab, myFish = [], habitatOn, drawersOff, off, project, onDone, onProjectDone }: {
   start: Scene; mode: Mode; level: number; rules: Rules
   ctx: Omit<ArtCtx, 'season' | 'night' | 'rain'>; names: Record<string, string>
-  monsters: SentMonster[]; monsterName: (id: string) => string
+  monsters: SentMonster[]
+  /** 21차 1-5: 마지막에 만든 괴물(서랍 그림) · 데려온 괴물(들어오면 자기소개) · 연구소로 (괴물 연구소를 끄면 없음 → 서랍도 숨김) */
+  lastMonster?: Recipe | null; hello?: string; onLab?: (sc: Scene) => void
   myFish?: string[] /* 앱개선 D: 내 수족관 친구 (낚시 놀이에서 만난 물고기 id) */
   habitatOn: boolean; drawersOff: string[]; off: string[]
   project?: Project
@@ -78,10 +85,10 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, mons
     sayMission(ms)
   }
 
-  const drawers = STICKER_DATA.drawers.filter((d) => rules.drawers.includes(d.id) && !drawersOff.includes(d.id) && (d.id !== 'monster' || monsters.length) && (d.id !== 'myfish' || myFish.length))
+  const drawers = STICKER_DATA.drawers.filter((d) => rules.drawers.includes(d.id) && !drawersOff.includes(d.id) && (d.id !== 'monster' || !!onLab || monsters.length > 0) && (d.id !== 'myfish' || myFish.length)).sort((a, b) => +(b.id === 'monster') - +(a.id === 'monster')) /* 내 괴물 서랍이 맨 앞 */
 
   useEffect(() => {
-    const t = setTimeout(() => void say(project ? 'dh_ask' : 'dh_drawer', project ? { text: asks[0]?.line } : undefined), 500)
+    const t = setTimeout(() => { if (hello) { flash(start.stickers[0]?.u ?? 1); void sayMonster(hello) } else void say(project ? 'dh_ask' : 'dh_drawer', project ? { text: asks[0]?.line } : undefined) }, 500)
     return () => clearTimeout(t)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -153,22 +160,23 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, mons
       }
       if (a.extra) list.push({ u: u++, id: a.extra.id, x: Math.round(a.extra.x), y: Math.round(a.extra.y), s: 1, f: false })
     }
-    const p: Placed = { u, id: def.id, x: Math.round(pos.x), y: Math.round(pos.y), s: 1, f: false, ...(m ? { m: { id: m.id, color: m.color } } : {}) }
+    const p: Placed = { u, id: def.id, x: Math.round(pos.x), y: Math.round(pos.y), s: 1, f: false, ...(m ? { k: MON_K, m: { id: m.id, color: m.color } } : {}) }
     list.push(p)
     commit({ ...scene, stickers: list })
     setSel(null)
     flash(u)
     sfx.boing()
-    const name = m ? monsterName(m.id) : names[def.id] ?? def.name
+    const name = names[def.id] ?? def.name
     const joke = at ? placeJoke(def, at.y, scene.world) : null
     if (quiet) return
+    if (m) { void sayMonster(m.id); return }
     const same = list.filter((s) => s.id === def.id).length
     const cl = ENG && !m ? countLines(def.id, same) : null
     if (cl && seeWord(enOf(def.id), 'dohwaji')) { void speakParts([[cl[0], 'en-US'], [cl[1], 'en-US']], 'sangsang-dohwaji'); checkAsk(def.id, p); return }
     if (!m && !joke && sayWord(def.id, name)) { checkAsk(def.id, p); return }
     if (joke === 'sky-car') void say('dh_sky_car')
     else if (def.siren) void say('dh_add', { text: `${name} 출동!` })
-    else if (def.drawer === 'animal' || def.person || m) void say('dh_add', { text: `${josa(name, '이')} 왔어!` })
+    else if (def.drawer === 'animal' || def.person) void say('dh_add', { text: `${josa(name, '이')} 왔어!` })
     else if (def.drawer === 'vehicle') void say('dh_add', { text: `${name} 출발!` })
     if (habitatOn && rules.habitat && def.drawer === 'animal') {
       const h = habitat(def, scene.world)
@@ -200,7 +208,8 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, mons
     if (!p || !def) return
     flash(u)
     playSfx(def.sfx ?? (def.siren ? 'beep' : 'pop'))
-    const t = p.m ? null : def.tap
+    if (p.m) { void sayMonster(p.m.id); return }
+    const t = def.tap
     if (t) void say('dh_tap', { text: t }) /* 19차: {형}{동생} 은 목소리가 「형/동생」으로 채움 (고급 목소리 파일) */
   }
 
@@ -289,7 +298,7 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, mons
 
       <div className={css.boardBox} ref={boardBox}>
         <Board scene={scene} ctx={ctx} names={names} tool={tool} color={color} width={width} stamp={stamp}
-          canDrag={rules.drag} moving={moving} sel={sel} hl={hl} onSel={(u) => { if (u != null) { sfx.pop(); const p = scene.stickers.find((x) => x.u === u); if (p && !p.m && u !== sel) sayWord(p.id, nameOf(p.id)) } setSel(u) }}
+          canDrag={rules.drag} moving={moving} sel={sel} hl={hl} onSel={(u) => { if (u != null) { sfx.pop(); const p = scene.stickers.find((x) => x.u === u); if (p?.m) { flash(p.u); void sayMonster(p.m.id) } else if (p && u !== sel) sayWord(p.id, nameOf(p.id)) } setSel(u) }}
           onTapSticker={moving ? tapMoving : undefined}
           onCommit={(n) => { commit(n); if (tool === 'crayon') sfx.crayon(); if (tool === 'stamp') sfx.stamp() }}
           onDropSticker={(u, x, y) => {
@@ -356,19 +365,20 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, mons
       {drawer && (
         <div className={css.cardStrip} key={drawer}>
           {cards.map((c) => (
-            <button key={c.key} type="button" className={css.sCard} aria-label={c.m ? monsterName(c.m.id) : names[c.def.id] ?? c.def.name}
+            <button key={c.key} type="button" className={css.sCard} aria-label={c.m ? sentName(c.m.id) : names[c.def.id] ?? c.def.name}
               onPointerDown={(e) => cDown(e, c.def, c.m)} onPointerMove={cMove} onPointerUp={cUp}
               onPointerCancel={(e) => { e.currentTarget.classList.remove('pressing'); cardDown.current = null; setDrag(null) }}
               onClick={(e) => { if (e.detail === 0) add(c.def, c.m) }}>
               <svg viewBox="-30 -20 260 230"><StickerArt id={c.m ? 'monster' : c.def.id} ctx={c.m ? { ...cardCtx, monster: c.m } : cardCtx} /></svg>
             </button>
           ))}
+          {drawer === 'monster' && onLab && <Tap className={css.sCard + ' ' + css.toLab} aria-label="괴물 만들러 갈까?" onTap={() => { sfx.pop(); void goThenSay(() => onLab(scene), 'dh_go_lab') }}><Pic e="🧪" className={css.labPic} /><span>{cards.length ? '더 만들기' : '괴물 만들러 갈까?'}</span></Tap>}
         </div>
       )}
       <div className={css.drawers}>
         {drawers.map((d) => (
           <Tap key={d.id} className={css.drawer + (drawer === d.id ? ' ' + css.drawerOn : '') + (showAsk?.drawer === d.id && drawer !== d.id ? ' ' + css.drawerAsk : '')} aria-label={d.name}
-            onTap={() => { sfx.click(); setDrawer(drawer === d.id ? null : d.id); setTool('hand'); if (moving) setMoving(false) }}>{d.icon}</Tap>
+            onTap={() => { sfx.click(); setDrawer(drawer === d.id ? null : d.id); setTool('hand'); if (moving) setMoving(false); if (d.id === 'monster' && drawer !== d.id && !monsters.length) void say('dh_go_lab') }}>{d.id !== 'monster' ? d.icon : lastMonster ? <LookPic look={nowLook(lastMonster)} slot="body" px={160} className={css.drawerMon} /> : <Pic e="🧪" className={css.labPic} />}</Tap>
         ))}
       </div>
 
@@ -382,7 +392,7 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, mons
 /* 붙인 스티커를 누르면 주변에 나타나는 큰 동그란 버튼: 크게 · 작게 · 뒤집기 · 버리기 */
 function SelButtons({ p, resize, onEdit }: { p: Placed; resize: boolean; onEdit: (f: (p: Placed) => Placed | null) => void }) {
   const def = stickerById(p.id)
-  const k = ((def?.h ?? 150) / 200) * [0.72, 1, 1.4][p.s]
+  const k = ((def?.h ?? 150) / 200) * (p.k ?? 1) * [0.72, 1, 1.4][p.s]
   const top = Math.max(0, (p.y - 210 * k) / H) * 100
   const left = Math.min(92, Math.max(8, (p.x / W) * 100))
   const below = top < 18

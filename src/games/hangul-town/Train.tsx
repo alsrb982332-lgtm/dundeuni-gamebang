@@ -12,6 +12,7 @@ import { shuffle, sleep } from '../../shared/storage'
 import { TRAIN, type Obj, type Place, type Subj, type Verb } from './data'
 import { T } from './lines'
 import { htStore } from './store'
+import { flipFor } from '../../shared/art/facing'
 import css from './hangul.module.css'
 
 /* 13번 B 5. 문장 기차 — 낱말 칸을 이어 문장을 만들면 기차가 출발하고 장면이 움직임 (문장 사다리)
@@ -76,6 +77,9 @@ function TrainRound({ lv, onExit, onAgain }: { lv: number; onExit: () => void; o
   const [cards, setCards] = useState(() => deal(lv))
   const [cars, setCars] = useState<Card[]>([])
   const [go, setGo] = useState<'' | 'run' | 'funny'>('')
+  /* 21차 1-3: 뿌우 → 덜컹 → 낱말을 읽는 동안 천천히 → 다 읽으면 왼쪽 밖으로. 그 뒤엔 완성된 문장이 남음 */
+  const [ride, setRide] = useState<'' | 'jolt' | 'slow' | 'gone'>('')
+  const [made1, setMade1] = useState('')
   const [fin, setFin] = useState(false)
   const tries = useRef(0)
   const N = 3
@@ -114,10 +118,15 @@ function TrainRound({ lv, onExit, onAgain }: { lv: number; onExit: () => void; o
     const funny = !!o && (!v.k?.includes(o.k) || (v.w === '먹어요' && !s.likes.includes(o.w)))
     const first = tries.current === 0
     recordAnswer({ skill: 'ko.sentence.3', item: next.map((x) => x.text).join(' '), firstTry: first, game: 'ht-train' })
-    setGo(funny ? 'funny' : 'run'); sfx.whoosh()
+    setGo(funny ? 'funny' : 'run'); setRide('jolt'); sfx.toot()
     const ps = pieces(next).map((t) => [t, 'ko-KR'] as [string, string])
+    await sleep(700); if (!alive()) return
+    setRide('slow')
     await say('ht_t_go')
     await speakParts(ps, 'hangul-town')
+    if (!alive()) return
+    sfx.whoosh(); setRide('gone'); setMade1(ps.map((p) => p[0]).join(' '))
+    await sleep(900)
     if (funny) await say('ht_t_funny')
     await say('ht_t_say')
     await sleep(3000)
@@ -132,7 +141,7 @@ function TrainRound({ lv, onExit, onAgain }: { lv: number; onExit: () => void; o
       if (lv >= 4) { setRecap(true); return } /* 19차 4-3 세 낱말 이야기: 4칸부터는 만든 문장 셋을 그림 이야기로 이어 읽음 */
       setFin(true); complete({ type: 'confetti', big: true, sound: 'clap', say: () => say('lq_done') }); return
     }
-    setK(k + 1); setCards(deal(lv)); setCars([]); setGo('')
+    setK(k + 1); setCards(deal(lv)); setCars([]); setGo(''); setRide(''); setMade1('')
   }
   if (fin) return <Finish onAgain={onAgain} onExit={onExit} />
   if (recap) return (
@@ -154,16 +163,16 @@ function TrainRound({ lv, onExit, onAgain }: { lv: number; onExit: () => void; o
       </div>
       <div className={css.scene} style={{ background: p?.bg }}>
         <TrainDun go={!!go} />
-        {s && <span className={css.actor + (go ? ' ' + css['mv_' + (v?.move ?? 'hop')] : ' ' + css.arrive) + (go === 'funny' ? ' ' + css.funny : '')}>{s.e}{o && <span className={css.prop}>{o.e}</span>}</span>}
+        {s && <span className={css.actor + (go ? ' ' + css['mv_' + (v?.move ?? 'hop')] : ' ' + css.arrive) + (go === 'funny' ? ' ' + css.funny : '')}>{<span className={v?.move === 'walk' && flipFor(s.e, 'right') ? css.flipX : undefined}>{s.e}</span>}{o && <span className={css.prop}>{o.e}</span>}</span>}
         {p && <span className={css.placeE}>{p.e}</span>}
       </div>
-      <div className={css.trainRow + (go ? ' ' + css.depart : '')}>
+      <div className={css.trainRow + (ride ? ' ' + css['ride_' + ride] : '')} data-moving={ride ? 'left' : undefined}>
         <span className={css.engine} aria-hidden>🚂</span>
         {Array.from({ length: need(lv) }, (_, j) => { const h = HINT[slotRoles(lv)[j]]; return <span key={j} className={css.car + (cars[j] ? ' ' + css['r' + cars[j].role] : ' ' + css.carHint + (j === cars.length ? ' ' + css.carNext : ''))}>{cars[j] ? <><i>{cars[j].e}</i>{cars[j].text}</> : <><i>{h[0]}</i><small>{h[1]}</small></>}</span> })}
       </div>
-      <div className={css.cardTray}>
+      {made1 ? <p className={css.madeLine}>{made1}</p> : <div className={css.cardTray} data-gone={go ? '' : undefined}>
         {cards.map((c) => <Tap key={c.id} className={[css.wcard, css['r' + c.role], (cars.includes(c) || roleFull(c.role) || !!go) && css.off].filter(Boolean).join(' ')} onTap={() => void tap(c)}><i>{c.e}</i>{c.text}</Tap>)}
-      </div>
+      </div>}
     </div>
   )
 }

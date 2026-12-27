@@ -16,10 +16,10 @@ import { MonsterView, type MonsterHandle } from './MonsterView'
 import { LookPic, PartPic } from './Cards'
 import { Maker } from './Maker'
 import { Show } from './Show'
-import { clueSet, CONS, featOf, joinJamo, pairFor, pickAct, sentence, SYL, turnSet, VOWS, type ActId, type Word } from './after'
+import { clueSet, CONS, featOf, joinJamo, hornPair, pickAct, sentence, SYL, turnSet, VOWS, type ActId, type Word } from './after'
 import { countEnd } from './lines'
 import { makeOrderEn, orderPieces, orderText, skillEn, startFor } from './orders'
-import { eyeCount, eyeSpots, type Recipe } from './recipe'
+import { hornCount, hornSpots, type Recipe } from './recipe'
 import { labStore, owned, renameMonster, type Mon } from './store'
 import css from './lab.module.css'
 
@@ -141,15 +141,15 @@ function NameIt({ mon, onDone }: P) {
 function Count({ mon, onDone }: P) {
   const alive = useAlive(), complete = useComplete()
   const st = areaStage('num')
-  const pair = useMemo<[Recipe, Recipe]>(() => [mon.r, pairFor(mon.r, owned(), st)], []) // eslint-disable-line react-hooks/exhaustive-deps
-  const a = eyeCount(pair[0]), b = eyeCount(pair[1]), total = a + b
+  const pair = useMemo<[Recipe, Recipe]>(() => hornPair(mon.r, owned(), st), []) // eslint-disable-line react-hooks/exhaustive-deps
+  const a = hornCount(pair[0]), b = hornCount(pair[1]), total = a + b
   const [hit, setHit] = useState<string[]>([])
   const [done, setDone] = useState(false)
   const [dim, setDim] = useState<number[]>([])
   const opts = useMemo(() => optsOf(total, [total - 1, total + 1, total + 2, total - 2].filter((x) => x > 0), 2), [total])
   const tap = (k: number, e: { clientX: number; clientY: number }, el: HTMLElement) => {
     const b0 = el.getBoundingClientRect(), x = (e.clientX - b0.left) / b0.width, y = (e.clientY - b0.top) / b0.height
-    const left = eyeSpots(pair[k]).map((p, i) => ({ id: k + ':' + i, d: Math.hypot(p[0] - x, p[1] - y) })).filter((p) => !hit.includes(p.id)).sort((p, q) => p.d - q.d)
+    const left = hornSpots(pair[k]).map((p, i) => ({ id: k + ':' + i, d: Math.hypot(p[0] - x, p[1] - y) })).filter((p) => !hit.includes(p.id)).sort((p, q) => p.d - q.d)
     if (!left.length) return
     const nx = [...hit, left[0].id]
     setHit(nx); sfx.pop(); void sayPieces([countAloud(nx.length) + ','])
@@ -168,9 +168,9 @@ function Count({ mon, onDone }: P) {
     <Frame ask={() => say('ml_count_hi')}>
       <div className={css.two}>
         {pair.map((r, k) => (
-          <button key={k} type="button" className={css.countMon} aria-label={'괴물 눈 세기 ' + (k + 1)} onPointerDown={(e) => tap(k, e, e.currentTarget)}>
+          <button key={k} type="button" className={css.countMon} aria-label={'괴물 뿔 세기 ' + (k + 1)} onPointerDown={(e) => tap(k, e, e.currentTarget)}>
             <MonsterView recipe={r} still className={css.mon} label="셀 괴물" />
-            {eyeSpots(r).map((p, i) => { const n = hit.indexOf(k + ':' + i); return n < 0 ? null : <b key={i} className={css.bubble} style={{ left: p[0] * 100 + '%', top: p[1] * 100 + '%' }}>{n + 1}</b> })}
+            {hornSpots(r).map((p, i) => { const n = hit.indexOf(k + ':' + i); return n < 0 ? null : <b key={i} className={css.bubble} style={{ left: p[0] * 100 + '%', top: p[1] * 100 + '%' }}>{n + 1}</b> })}
           </button>
         ))}
       </div>

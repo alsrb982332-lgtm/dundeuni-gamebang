@@ -10,6 +10,7 @@ import { StickerArt } from '../games/sangsang-dohwaji/StickerArt'
 
 const LabPages = lazy(() => import('./LabPages'))
 const ActPage = lazy(() => import('./ActPage'))
+const MovingPage = lazy(() => import('./MovingPage'))
 const PuzzleArtPage = lazy(() => import('./PuzzleArtPage'))
 /* 개발용 점검 페이지 (npm run dev 에서만 — 배포 빌드에는 들어가지 않음)
    /dev/monsters  괴물이 어색하지 않게 붙는지 (부품마다 한 번 이상 나오는 견본 40마리)
@@ -38,12 +39,14 @@ function sampleScene(): Scene {
 export default function DevPages() {
   const { page } = useParams()
   if (page?.startsWith('lab-act-')) return <Suspense fallback={null}><ActPage act={page.slice(8)} /></Suspense>
+  if (page === 'monster-faces') return <Suspense fallback={null}><LabPages body="faces" /></Suspense>
+  if (page === 'moving') return <Suspense fallback={null}><MovingPage /></Suspense>
   if (page?.startsWith('lab')) return <Suspense fallback={null}><LabPages body={page.slice(4)} /></Suspense>
   if (page === 'puzzle-art') return <Suspense fallback={null}><PuzzleArtPage /></Suspense>
   if (page === 'scene') return <div style={wrap}><SceneView scene={sampleScene()} ctx={{}} moving /></div>
   if (page === 'deco') return (
     <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', background: '#EEF7E8' }}>
-      <Decorate start={sampleScene()} mode="hyeong" level={3} rules={rules('hyeong', 3)} ctx={{}} names={{}} monsters={[]} monsterName={() => ''}
+      <Decorate start={sampleScene()} mode="hyeong" level={3} rules={rules('hyeong', 3)} ctx={{}} names={{}} monsters={[]}
         habitatOn drawersOff={[]} off={[]} project={PROJECTS[0]} onDone={() => {}} />
     </div>
   )

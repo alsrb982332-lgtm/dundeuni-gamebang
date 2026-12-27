@@ -76,7 +76,9 @@ const thumbs = new Map<string, Promise<string>>()
 const done = new Map<string, string>()
 /** 벌써 만들어 둔 작은 그림 (없으면 빈 글자) */
 export const thumbNow = (r: Recipe, size = 240) => done.get(recipeId(r) + '@' + size) ?? ''
-const STORE = 'dd-monster-thumb'
+/* 21차: 눈이 바뀌어서 작은 그림을 모두 새로 (옛 저장본은 비움 — 그림일 뿐, 괴물 기록은 따로) */
+const STORE = 'dd-monster-thumb2'
+if (typeof caches !== 'undefined') void caches.delete('dd-monster-thumb').catch(() => {})
 const keyURL = (k: string) => new URL('__monster/' + encodeURIComponent(k) + '.png', location.href.split('#')[0]).href
 const asURL = (b: Blob) => new Promise<string>((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result as string); f.onerror = rej; f.readAsDataURL(b) })
 /** 괴물 그림 하나 (data: 주소 — 그림 내보내기에도 그대로 들어가게) */

@@ -1,5 +1,5 @@
 /* 16차 G: 형 방 괴물 연구소 점검 — npm run check:monster  (사진: npm run check:monster -- <폴더>)
-   ① 부품 74·색 8 그림 파일이 다 있나  ② 몸 10 × 모든 부품 + 무작위 100마리가 오류 없이 그려지나
+   ① 부품 68·색 8 그림 파일이 다 있나  ② 몸 10 × 모든 부품 + 무작위 100마리가 오류 없이 그려지나
    ③ 주문 1,000개 이상이 가진 부품으로 풀리나 · 예전 괴물 48마리가 다 옮겨지나 (vitest)
    ④ 손님 주문 1~4단계 한 판씩을 끝까지 눌러 보기 · 부품 누름 → 바뀜 0.1초 이하(CPU 6배 느리게)  ⑤ 만든 뒤 놀이 7가지를 끝까지 */
 import fs from 'node:fs'
@@ -30,7 +30,7 @@ const R = await import(pathToFileURL(tmp).href)
 const DIR = 'public/art/clay/monster-parts/'
 const need = R.allFiles(), miss = need.filter((f) => !fs.existsSync(DIR + f) || fs.statSync(DIR + f).size < 100)
 const nParts = R.SLOTS.filter((s) => s !== 'color').reduce((a, s) => a + R.PARTS[s].length, 0)
-line(!miss.length && nParts === 74 && R.PARTS.color.length === 8, `그림 파일 ${need.length}개 · 부품 ${nParts}개 · 색 ${R.PARTS.color.length}개 · 없는 것 ${miss.length}개 ${miss.slice(0, 5)}`)
+line(!miss.length && nParts === 68 && R.PARTS.color.length === 8, `그림 파일 ${need.length}개 · 부품 ${nParts}개 · 색 ${R.PARTS.color.length}개 · 없는 것 ${miss.length}개 ${miss.slice(0, 5)}`)
 
 const shot = async (b, name) => { if (!out) return; const p = await b.send('Page.captureScreenshot', { format: 'jpeg', quality: 80 }); fs.writeFileSync(`${out}/${name}.jpg`, Buffer.from(p.result.data, 'base64')) }
 const open = async (o) => {

@@ -127,7 +127,7 @@ function Trace({ k, w, first, onDone }: { k: KidId; w: Word; first: boolean; onD
           {strokes.map((stars, j) => stars.map((p, m) => {
             const on = j < si || finished || (j === si && m < lit)
             const isNext = !finished && j === si && m === lit
-            return <path key={j + '-' + m} d={starPath(isNext ? 4.6 : 3.2)} transform={`translate(${p[0]} ${p[1]})`} className={on ? css.starOn : isNext ? css.starNext : css.starOff} />
+            return <path key={j + '-' + m} data-anim-scope={isNext ? '' : undefined} d={starPath(isNext ? 4.6 : 3.2)} transform={`translate(${p[0]} ${p[1]})`} className={on ? css.starOn : isNext ? css.starNext : css.starOff} />
           }))}
           {/* 획순 화살표 */}
           {!finished && nextStar && lit < cur.length - 1 && (

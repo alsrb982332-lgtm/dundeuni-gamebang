@@ -16,7 +16,7 @@
 .pic { font-size: clamp(56px, 9vh, 104px); line-height: 1.05; display: flex; align-items: center; justify-content: center }
 .pic svg { width: clamp(80px, 13vh, 150px); height: auto }
 .lab { font-size: clamp(26px, 3.8vh, 40px); color: var(--ink, #3B3651); word-break: keep-all; text-align: center }
-.textOpts .lab { font-size: min(clamp(40px, 6.4vh, 70px), var(--fit, 999px)) }
+.textOpts .lab { font-size: min(clamp(40px, 6.4vh, 70px), calc(var(--cw, 300px) / var(--w, 1))) }
 .dim { opacity: .55; filter: grayscale(1); animation: wob .4s ease } /* 18차 10번: 틀린 카드는 회색 (그림은 알아보게) */
 .glow { box-shadow: var(--sh-2), inset 0 0 0 6px #FFD66B, 0 0 0 8px rgba(255, 214, 107, .45); animation: breathe 1.4s ease-in-out infinite }
 .right { box-shadow: var(--sh-2), inset 0 0 0 6px #8CCB7E; transform: scale(1.05) }
@@ -67,7 +67,10 @@
 .hy .pic { font-size: 120px }
 .hy .pic :global(img.dd-pic) { width: 1.25em; height: 1.25em; max-width: 170px; max-height: 170px }
 .hy .lab { font-size: 34px; color: #4a3426 }
-.hy.textOpts .lab, .hy .textOpts .lab { font-size: min(110px, var(--fit, 999px)); line-height: 1 }
+.hy.textOpts .lab, .hy .textOpts .lab { font-size: max(24px, min(110px, calc(var(--cw, 300px) / var(--w, 1)))); line-height: 1 }
+/* 21차 1-2: 카드 안 글자 너비 = (보기 상자 너비 - 사이) ÷ 칸 수 - 안쪽 여백 */
+.hy .choices { --box: min(100vw - 56px, 760px); --cw: calc((var(--box) - (var(--cols) - 1) * 22px) / var(--cols) - 36px) }
+.hy .lab { max-width: 100% }
 .hy .right { box-shadow: 0 14px 0 #7fbf6c, 0 24px 26px rgba(40, 110, 20, .25), inset 0 0 0 6px #8CCB7E; animation: ddHop .5s ease }
 .hy .dim { opacity: .6; filter: grayscale(1); animation: wob .3s ease }
 @keyframes ddHop { 40% { transform: translateY(-18px) scale(1.04) } }
@@ -75,7 +78,7 @@
   .hy { padding-top: calc(120px + env(safe-area-inset-top, 0px)); flex-direction: row; flex-wrap: nowrap; align-items: flex-end }
   .hy .stage { min-width: 0; max-height: none; height: calc(100% - 20px); flex: 1 1 40% }
   .topBox > * { max-width: 100% }
-  .hy .choices { min-width: 0; flex: 1 1 55%; height: auto; align-self: center }
+  .hy .choices { --box: min((100vw - 78px) * .56, 760px); min-width: 0; flex: 1 1 55%; height: auto; align-self: center }
   .withTop .duo { --dh: min(30vh, 250px) }
   .duo { --dh: min(46vh, 360px) }
   .stageBud { max-width: 24vw }
@@ -88,7 +91,7 @@
 @media (orientation: landscape) {
   .many.hy { flex-direction: column; align-items: center }
   .many .stage { height: auto; flex: 1 1 auto; min-height: 0 }
-  .many .choices { flex: 0 0 auto }
+  .many.hy .choices { --box: min(100vw - 56px, 1100px); flex: 0 0 auto; align-self: auto; width: min(100%, 1100px) }
 }
 .hy > :global(.dd-listen) { position: fixed; z-index: 40 }
 .hy .stars { left: calc(var(--home-size, 100px) * 2 + 44px) }

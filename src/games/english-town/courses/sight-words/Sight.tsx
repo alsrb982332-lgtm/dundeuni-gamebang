@@ -110,7 +110,7 @@ export default function Sight({ who, onDone }: PlayProps) {
           <p className={css.ask} lang="en">Find <b>{T.en}</b>!</p>
           <div className={css.pond} key={i}>
             {q.options.map((w, j) => (
-              <Tap key={w.id} className={css.fish + (wob.startsWith(w.id + ':') ? ' ' + css.wob : '')} style={{ animationDelay: j * -1.3 + 's' }} aria-label={w.en}
+              <Tap key={w.id} data-anim-scope="" className={css.fish + (wob.startsWith(w.id + ':') ? ' ' + css.wob : '')} style={{ animationDelay: j * -1.3 + 's' }} aria-label={w.en}
                 onTap={(e) => pick(w, (e?.currentTarget as Element) ?? null)}>
                 <svg viewBox="0 0 200 100" aria-hidden="true">
                   <path d="M150 50 L196 18 L190 50 L196 82 Z" fill={FISH[j % 4]} stroke="#3B3651" strokeWidth="5" strokeLinejoin="round" />

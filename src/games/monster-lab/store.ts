@@ -85,6 +85,16 @@ export const lastRecipe = (): Recipe => latest()?.r ?? FIRST
 
 /* ---------- 상상도화지 「내 괴물」 ---------- */
 export const sendMonster = (m: Mon) => sharedMonsters.set((v) => ({ ...v, list: pushMonster(v.list, { id: recipeId(m.r), at: Date.now() }) }))
+/** 21차 1-5: 「도화지에 데려가기」 — 도화지를 열면 가운데에 서서 자기소개 (한 번 쓰고 비움) */
+export const bring = { id: '' }
+export const takeToCanvas = (m: Mon) => { sendMonster(m); bring.id = recipeId(m.r) }
+/** 도화지 「내 괴물」: 만든 괴물 모두 저절로 — 하트, 최근 순으로 max 마리 + 예전에 보낸 괴물 */
+export function canvasMonsters(max: number, album = labStore.get().album, sent = sharedMonsters.get().list): { id: string; at: number }[] {
+  const old = sent.flatMap((m) => { const r = recipeOfSent(m.id, m.color); return r ? [{ id: recipeId(r), at: m.at, heart: false }] : [] })
+  const all = [...album.map((m) => ({ id: recipeId(m.r), at: m.at, heart: !!m.heart })), ...old].sort((a, b) => +b.heart - +a.heart || b.at - a.at).filter((m, i, a) => a.findIndex((x) => x.id === m.id) === i)
+  const ids = new Set(old.map((m) => m.id))
+  return all.filter((m, i) => i < max || ids.has(m.id)).map(({ id, at }) => ({ id, at }))
+}
 /** 상상도화지에 보낸 괴물의 레시피 (옛 id 도 새 모습으로) */
 export function recipeOfSent(id: string, color?: string): Recipe | null {
   if (isRecipeId(id)) return parseRecipe(id)

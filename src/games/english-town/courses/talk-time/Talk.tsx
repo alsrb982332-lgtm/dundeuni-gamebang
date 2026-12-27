@@ -124,7 +124,7 @@ export default function Talk({ who, onDone }: PlayProps) {
           <p>누가 전화했을까? <b lang="en">{friend.en}</b></p>
           <p className={css.ringTopic}>오늘 이야기: {topic.title}</p>
         </div>
-        <Tap className={css.phone} aria-label="전화 받기" onTap={() => void pickUp()}>☎️</Tap>
+        <Tap className={css.phone} data-anim-scope="" aria-label="전화 받기" onTap={() => void pickUp()}>☎️</Tap>
       </div>
     )
   }

@@ -1,4 +1,4 @@
-/* 17차 G-3: npm run check:baby — 동생 방 모든 놀이를 아기처럼 마구 눌러 보기 (npm run build 뒤, 약 2~3분)
+/* 17차 G-3: npm run check:baby — 동생 방 모든 놀이를 아기처럼 마구 눌러 보기 (npm run build 뒤, 약 1분 반)
    node scripts/check-baby.mjs [주소에 든 글자…]  예: baby-words   (사진: --shots <폴더>)
    ① 처음 답 카드 2장(괴물 3장)까지  ② 누르는 것 140px 이상(집·뒤로·듣기는 100px)  ③ 안내 말 2초 이하
    ④ 한 판 3번(고르기 놀이)  ⑤ 아무 데나 눌러도·틀려도 끝까지 감 · 화면 오류 0 · 소리 없는 문장 0 */
@@ -76,7 +76,7 @@ const lane = async () => {
   b.close()
 }
 const lens = voiceLengths()
-await Promise.all([0, 1, 2, 3].map(lane))
+await Promise.all([0, 1, 2, 3, 4, 5].map(lane))
 srv.close()
 rows.sort((a, c) => a.놀이.localeCompare(c.놀이))
 console.table(rows)

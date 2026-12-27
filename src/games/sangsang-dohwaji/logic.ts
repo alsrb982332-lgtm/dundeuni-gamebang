@@ -10,6 +10,8 @@ import { FISH } from './fishing/logic'
 
 export const W = 1600
 export const H = 1000
+/** 21차: 도화지에 새로 붙이는 괴물은 1.5배 (얼굴이 잘 보이게) */
+export const MON_K = 1.5
 
 /* ---------- 데이터 ---------- */
 export type Season = 'spring' | 'summer' | 'autumn' | 'winter'
@@ -68,7 +70,7 @@ export function traitsOf(w: World) {
 }
 
 /* ---------- 장면 ---------- */
-export type Placed = { u: number; id: string; x: number; y: number; s: 0 | 1 | 2; f: boolean; m?: { id: string; color?: string }; /** 17차: 아기 도화지에서 붙인 것 (그림 파일) */ b?: true }
+export type Placed = { u: number; id: string; x: number; y: number; s: 0 | 1 | 2; f: boolean; m?: { id: string; color?: string }; /** 17차: 아기 도화지에서 붙인 것 (그림 파일) */ b?: true; /** 21차: 붙일 때 크기 배수 (괴물은 1.5배, 예전 그림 속 괴물은 그대로) */ k?: number }
 export type Ink =
   | { t: 'line'; c: string; w: 1 | 2; p: number[] } // p = [x0,y0,x1,y1,…] (정수)
   | { t: 'stamp'; k: string; c: string; x: number; y: number }

@@ -58,6 +58,8 @@ export type Q = {
   text?: boolean
   /** 17차 (아기 방): 가운데 주인공을 든든이 대신 이 친구로 (null = 아무도 없음, top 만). pale = 맞힐 때까지 세상이 옅은 색 */
   hero?: { who: Who; rest?: Rest; right?: Act; wrong?: Act; pale?: boolean } | null
+  /** 21차 1-2: 가로에서도 문제는 위, 답은 아래 한 줄 (줄 서기·나눠 주기처럼 넓은 문제) */
+  row?: boolean
   /** 보기 상자에 더하는 class */
   box?: string
   /** 17차 (아기 방): 틀렸을 때 「고른 것의 이름」 (없으면 보기 글자) */
@@ -74,8 +76,8 @@ export type Result = { item: string; skill: string; firstTry: boolean }
 /** 13번 F: 오늘의 학습 안에 넣으면 — 다 했을 때 「한 번 더/돌아가기」 없이 done(결과) 로 다음 칸 */
 export const LearnEmbed = createContext<{ done: (r: Result[]) => void } | null>(null)
 
-/** 19차 1-3: 글자 카드의 긴 낱말(balloon·banana)이 카드 끝에 닿지 않게 — 글자 수만큼 글씨를 줄임 (카드 안 약 300px) */
-const fitLab = (t: string) => { const w = [...t].reduce((n, c) => n + (/[ㄱ-힣]/.test(c) ? 1 : 0.6), 0); return w > 2.6 ? ({ ['--fit']: Math.floor(290 / w) + 'px' } as CSSProperties) : undefined }
+/** 19차 1-3: 글자 카드의 긴 낱말(balloon·banana)이 카드 끝에 닿지 않게 — 글자 수만큼 글씨를 줄임 (21차: 카드 너비는 CSS 가 칸 수로 셈 --cw) */
+const fitLab = (t: string) => { const w = [...t].reduce((n, c) => n + (/[ㄱ-힣]/.test(c) ? 1 : 0.6), 0); return ({ ['--w']: w } as CSSProperties) }
 export function Choices({ opts, onPick, dim, glow, done, cols, text, point }: { opts: Opt[]; onPick: (id: string, el: HTMLElement | null) => void; dim?: Set<string>; glow?: string; done?: string; cols?: number; text?: boolean; point?: string }) {
   return (
     <div className={css.choices + (text ? ' ' + css.textOpts : '')} style={{ ['--cols' as string]: cols ?? Math.min(opts.length, opts.length === 4 ? 2 : 3) }}>
@@ -83,7 +85,7 @@ export function Choices({ opts, onPick, dim, glow, done, cols, text, point }: { 
         <Tap key={o.id} data-opt="" data-pt={point === o.id ? '' : undefined} className={[css.opt, dim?.has(o.id) && css.dim, glow === o.id && css.glow, done === o.id && css.right].filter(Boolean).join(' ')}
           style={o.style} aria-label={o.label ?? o.id} onTap={(e) => onPick(o.id, (e?.currentTarget as HTMLElement) ?? null)}>
           {o.pic != null && <span className={css.pic}>{o.pic}</span>}
-          {o.label && <span className={css.lab} style={text ? fitLab(o.label) : undefined}>{o.label}</span>}
+          {o.label && <span className={css.lab} style={fitLab(o.label)}>{o.label}</span>}
           {point === o.id && <Pic e="👆" className={css.finger} />}
         </Tap>
       ))}
@@ -252,7 +254,7 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
   if (!q) return null
   /* 14차 F: 형 방 공통 놀이 틀 — 가운데 위 별 진행(글자 제목 없음) · 오른쪽 위 듣기 140px · 가운데 장면 · 아래 큰 카드 */
   if (hy) return (
-    <div className={css.quiz + ' ' + css.hy + (q.box ? ' ' + q.box : '') + ((q.cols ?? 0) > 4 ? ' ' + css.many : '')}>
+    <div className={css.quiz + ' ' + css.hy + (q.box ? ' ' + q.box : '') + ((q.cols ?? 0) > 4 || q.row ? ' ' + css.many : '')}>
       <SceneBg scene={useLast ? OTHER[scene] : scene} />
       {baby && <span className={css.pale} data-on={q.hero?.pale && !right ? '' : undefined} aria-hidden="true" />}
       {!baby && <div className={css.stars} aria-label={`${qs.length}문제 중 ${i + 1}번째`}>{qs.map((_, k) => <img key={k} src={star()} alt="" draggable={false} className={k < i ? css.sOn : k === i ? css.sNow : css.sOff} />)}</div>}
