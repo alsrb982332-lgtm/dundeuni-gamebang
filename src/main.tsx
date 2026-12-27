@@ -26,6 +26,7 @@ import { installNoZoom } from './kids-mode/noZoom'
 import { installAutoFullscreen } from './kids-mode/device'
 import { loadPremade, registerLines } from './shared/useVoice'
 import { installTapGuard } from './shared/audioBus'
+import './shared/presence' /* 18차 12번: 저절로 나오는 소리의 문지기 (아무도 없으면 조용히) */
 import { installPoke } from './shared/baby/poke'
 import { installAnimGovernor } from './shared/animGovernor'
 import './shared/kidConfig' /* window.ddKidCfg — 아이(방)별 판정 기준 */

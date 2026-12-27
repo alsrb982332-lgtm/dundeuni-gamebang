@@ -51,6 +51,10 @@ export type Settings = {
   /** 17차: 아기 공룡나라에 모든 공룡 (끄면 익숙한 8마리) · 퍼즐 5조각 (동생 방) */
   babyAllDinos?: boolean
   babyPuzzle5?: boolean
+  /** 18차 12번: 조용한 시간 — 저절로 나오는 말은 그림만 (누른 소리는 남) */
+  quietOn?: boolean
+  quietFrom?: string
+  quietTo?: string
 }
 
 /** 19차: 이름 쓰기 낱말 — 누구 이름인지(아바타·칭찬 말) */
@@ -114,6 +118,9 @@ export const DEFAULT_SETTINGS: Settings = {
   babyEn: true,
   babyAllDinos: false,
   babyPuzzle5: false,
+  quietOn: true,
+  quietFrom: '22:00',
+  quietTo: '07:00',
 }
 
 /* 18차: 형제별 방 — 설정을 둘로 나눠 저장 (화면 코드는 지금처럼 settingsStore 하나만 봄)

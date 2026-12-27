@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { useGo } from './BackGuard'
 import { sayText } from '../shared/useVoice'
+import { withAuto } from '../shared/audioBus'
+import { present } from '../shared/presence'
 import { Maeumi } from '../games/maeum-ilgi/Maeumi'
 import { BEDTIME } from '../games/maeum-ilgi/logic'
 import { ilgiStore } from '../games/maeum-ilgi/store'
@@ -23,7 +25,7 @@ export function BedtimeWatch() {
   useEffect(() => {
     const check = () => {
       const r = ilgiStore.get()
-      if (!r.cfg.bedOn || document.visibilityState !== 'visible') return
+      if (!r.cfg.bedOn || document.visibilityState !== 'visible' || !present()) return /* 18차 12번: 아무도 없으면 알리지 않음 */
       const p = path.current
       if (p.startsWith('/parent') || p.startsWith('/play/maeum-ilgi') || p === '/') return
       const now = new Date()
@@ -32,10 +34,10 @@ export function BedtimeWatch() {
       const day = todayKey(now)
       const once = (id: string) => { const k = day + id; if (shown.has(k)) return false; shown.add(k); return true }
       if (r.days[day]?.sticker) return
-      if (diff <= 10 && diff > 3 && once('bt10')) { setPeek(BEDTIME[0].t); void sayText(BEDTIME[0].t); setTimeout(() => setPeek(''), 7000) }
-      else if (diff <= 3 && diff > 0 && once('bt3')) { setPeek(BEDTIME[1].t); void sayText(BEDTIME[1].t); setTimeout(() => setPeek(''), 7000) }
+      if (diff <= 10 && diff > 3 && once('bt10')) { setPeek(BEDTIME[0].t); void withAuto('bedtime', () => sayText(BEDTIME[0].t)); setTimeout(() => setPeek(''), 7000) }
+      else if (diff <= 3 && diff > 0 && once('bt3')) { setPeek(BEDTIME[1].t); void withAuto('bedtime', () => sayText(BEDTIME[1].t)); setTimeout(() => setPeek(''), 7000) }
       else if (diff <= 0 && diff > -90 && once('bt0')) {
-        setDark(true); void sayText(BEDTIME[2].t)
+        setDark(true); void withAuto('bedtime', () => sayText(BEDTIME[2].t))
         setTimeout(() => { setDark(false); go('/play/maeum-ilgi') }, 5000)
       }
     }

@@ -3,6 +3,7 @@ import { useLocation } from 'react-router'
 import { settingsStore } from '../shared/settings'
 import { gateOn, needLeft, tickOther, WRITE_GAME, writingStore, wrote } from '../shared/writing'
 import { missionRoom, tickOther as missionTick } from '../shared/mission'
+import { present } from '../shared/presence'
 
 /* 쓰기 먼저: 다른 놀이 시간을 세고(따라 쓰기·메인 화면은 안 셈), 따라 쓰기에서 글자를 다 쓰면 받는 창구(window.ddWrote) */
 declare global { interface Window { ddWrote?: () => { left: number; opened: boolean; goal: number } | null; ddWriteLeft?: () => number } }
@@ -29,7 +30,7 @@ export function WritingClock() {
 
   useEffect(() => {
     const t = setInterval(() => {
-      if (!ref.current || document.visibilityState !== 'visible') return
+      if (!ref.current || document.visibilityState !== 'visible' || !present()) return /* 18차 12번: 논 시간만 */
       if (missionRoom()) return missionTick()
       const s = settingsStore.get()
       if (!gateOn(s)) return

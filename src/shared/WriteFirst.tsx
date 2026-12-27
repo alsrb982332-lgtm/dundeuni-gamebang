@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Tap } from './Tap'
 import { Dundeuni } from './Dundeuni'
 import { say } from './useVoice'
+import { withAuto } from './audioBus'
 import { sfx } from './sfx'
 import { useSettings } from './settings'
 import { needLeft, writingStore } from './writing'
@@ -37,7 +38,7 @@ export function WriteCall({ onGo }: { onGo: () => void }) {
     let alive = true
     void (async () => {
       sfx.ding()
-      await say(again ? 'write_again' : 'write_first', { vars: { count: kcount(left) } })
+      await withAuto('mission', () => say(again ? 'write_again' : 'write_first', { vars: { count: kcount(left) } }))
       if (alive) setTimeout(() => alive && go(), 1200)
     })()
     return () => { alive = false }

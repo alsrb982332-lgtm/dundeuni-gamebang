@@ -1,3 +1,4 @@
+import { holdPresence } from '../../shared/presence'
 import { audioOut } from '../../shared/sfx'
 import { accelAt, bassRoot, Clock, freqOf, timeline, type Inst, type Song, type Timeline } from './logic'
 
@@ -69,10 +70,12 @@ export class Player {
     if (this.timer) return
     if (this.c.state === 'suspended') void this.c.resume()
     this.timer = window.setInterval(() => this.tick(), 25)
+    holdPresence('dance', true) /* 18차 12번: 춤추는 동안은 누르지 않아도 노는 중 */
     this.tick()
   }
   stop() {
     this.stopped = true
+    holdPresence('dance', false)
     clearInterval(this.timer); this.timer = 0
     try { this.out.gain.setTargetAtTime(0, this.c.currentTime, 0.05); setTimeout(() => this.out.disconnect(), 400) } catch { /* 무시 */ }
   }

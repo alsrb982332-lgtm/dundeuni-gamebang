@@ -29,7 +29,7 @@ export const roomKid = (): RoomId => ROOM ?? 'hyeong'
 export const isBabyRoom = () => ROOM === 'dong'
 
 /** 기기 공통 저장 이름 (dundeuni:<이름> 그대로) — 두 방이 같이 씀 */
-export const DEVICE_NAMES = ['settings', 'fx', 'heard', 'fps']
+export const DEVICE_NAMES = ['settings', 'fx', 'heard', 'fps', 'autolog']
 /** 방별로 나누는 1단계 복사본 저장 이름 앞부분 */
 const LEGACY = /^(dino|trace|blocks)\./
 const SCOPED = /^(hyeong|dong|device|rooms):/

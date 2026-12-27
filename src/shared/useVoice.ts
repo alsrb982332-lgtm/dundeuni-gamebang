@@ -3,7 +3,7 @@ import { babyLine } from './baby/lines'
 import { noteHeard } from './heard'
 import { sha1hex } from './sha1'
 import { AUDIO } from './audioConfig'
-import { audioLog, bounceLast, dropAfterVoice, fromPress, isQuiet, isStrictAudio, onPointer, onQuiet, setInterruptHook, setVoiceActive, sfxWait, voicePlay } from './audioBus'
+import { audioLog, bounceLast, dropAfterVoice, fromPress, isQuiet, soundOk, isStrictAudio, onPointer, onQuiet, setInterruptHook, setVoiceActive, sfxWait, voicePlay } from './audioBus'
 import { audioOut } from './sfx'
 
 /* 게임방 공통 목소리 안내
@@ -618,6 +618,8 @@ async function start(job: Job, gap = 0) {
   setVoiceActive(false)
 }
 function submit(sig: string, run: () => Promise<void>): Promise<void> {
+  /* 18차 12번: 문지기 — 아무도 없거나(5분 안 누름·화면 꺼졌다 켜짐) 조용한 시간의 저절로 나온 말은 버림 */
+  if (!soundOk(sig.slice(sig.lastIndexOf('|') + 1))) return Promise.resolve()
   if (isQuiet()) return Promise.resolve() /* 녹화 중엔 말하지 않음 */
   /* 같은 말이 나오는 중이거나 기다리는 중이면 또 틀지 않음 (누른 것이면 버튼만 통통) */
   for (const j of [cur, pendG, pendP]) if (j && j.sig === sig) { if (fromPress()) bounceLast(); return j.promise }

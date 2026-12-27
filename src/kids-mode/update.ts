@@ -33,6 +33,7 @@ function reloadOnce(to: string): boolean {
   if (!mayReload(m, to, now)) return false
   try { sessionStorage.setItem(KEY, JSON.stringify({ to: [...(m?.to ?? []), to].slice(-20), at: now })) } catch { return false /* 표시를 못 남기면 새로고침하지 않음 */ }
   flushStores()
+  try { sessionStorage.setItem('dd-auto-reload', '1') } catch { /* 무시 */ } /* 18차 12번: 저절로 새로고침한 뒤엔 누르기 전까지 조용히 */
   location.reload()
   return true
 }

@@ -1,4 +1,5 @@
 import { has } from '../roomFeatures'
+import { present, quietNow } from '../presence'
 import { ddActor } from './bridge'
 import { motionLevel } from './engine'
 import { aspectOf, type Who } from './moves'
@@ -8,6 +9,7 @@ import { aspectOf, type Who } from './moves'
 const GUESTS: Who[] = ['dino:98', 'dino:26', 'dino:42']
 let turn = Math.floor(Math.random() * 3)
 export function guestPass(box: HTMLElement, o: { top?: string; h?: number } = {}) {
+  if (!present() || quietNow()) return /* 18차 12번: 아무도 없거나 조용한 시간엔 깜짝 손님도 쉼 */
   const doc = box.ownerDocument
   if (motionLevel() !== 'many' || document.hidden || box.querySelector('[data-guest]')) return
   const who = GUESTS[turn++ % GUESTS.length]

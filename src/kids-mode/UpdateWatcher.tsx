@@ -19,6 +19,7 @@ if (typeof window !== 'undefined') {
     if (sessionStorage.getItem(k)) return
     sessionStorage.setItem(k, '1')
     e.preventDefault()
+    sessionStorage.setItem('dd-auto-reload', '1')
     location.reload()
   })
 }

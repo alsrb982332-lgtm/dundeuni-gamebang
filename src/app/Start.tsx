@@ -10,6 +10,7 @@ import { ROOM } from '../shared/room'
 import { FaceBuddy } from '../shared/FaceBuddy'
 import { Tap } from '../shared/Tap'
 import { say } from '../shared/useVoice'
+import { withAuto } from '../shared/audioBus'
 import { AmbientSky } from '../shared/AmbientSky'
 import { nameLeft, startName } from '../shared/mission'
 import css from './app.module.css'
@@ -22,7 +23,7 @@ export function Start() {
   const s = useSettings()
   const TITLE = roomTitle(s, ROOM) /* 18차: 방 이름 */
   /* 18차-B: 들어가기 전에 내 얼굴 친구가 「○○아, 반가워! 우리 놀이하자!」 (이름은 글자로만, 목소리는 이름 없이) */
-  const hello = () => void say('hello_room')
+  const hello = () => void withAuto('hello', () => say('hello_room'))
   useEffect(() => { if (ROOM) { const t = window.setTimeout(hello, 500); return () => window.clearTimeout(t) } }, [])
   return (
     <main className={css.start}>

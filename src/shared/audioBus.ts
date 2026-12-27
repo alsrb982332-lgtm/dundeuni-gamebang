@@ -116,15 +116,38 @@ export function installTapGuard(doc: Document) {
   }, true)
 }
 
-/* ---------- 녹화 중 조용히 (마음일기 — 앱 소리가 영상에 섞이지 않게) ---------- */
+/* ---------- 녹화 중 조용히 (마음일기 — 앱 소리가 영상에 섞이지 않게) ----------
+   18차 12번: 아무도 없을 때(5분 동안 안 누름 · 화면이 꺼졌다 켜진 뒤 아직 안 누름 — shared/presence.ts)도 같은 「조용히」 */
 let quiet = false
+let away = false
 const quietHooks = new Set<(on: boolean) => void>()
-/** 지금 녹화 중이라 앱 소리(목소리·효과음·연주)를 모두 끈 상태인지 */
-export const isQuiet = () => quiet
+/** 지금 앱 소리(목소리·효과음·연주)를 모두 끈 상태인지 — 녹화 중이거나 아무도 없음 */
+export const isQuiet = () => quiet || away
+export const isAway = () => away
 export const onQuiet = (f: (on: boolean) => void) => { quietHooks.add(f); return () => quietHooks.delete(f) }
-export function setQuiet(on: boolean) {
-  if (quiet === on) return
-  quiet = on
+function setBoth(q: boolean, a: boolean) {
+  const was = quiet || away
+  quiet = q
+  away = a
+  const on = quiet || away
   if (on) afterVoice = null
-  quietHooks.forEach((f) => f(on))
+  if (on !== was) quietHooks.forEach((f) => f(on))
 }
+export function setQuiet(on: boolean) { if (quiet !== on) setBoth(on, away) }
+export function setAway(on: boolean) { if (away !== on) setBoth(quiet, on) }
+
+/* ---------- 18차 12번: 저절로 나오는 말의 문지기 ----------
+   withAuto('rest', () => say(...)) 처럼 부르면 그 말은 「저절로 나온 말」 — presence.ts 의 규칙(자리에 있나 · 조용한 시간)을 거침.
+   누른 직후의 말이 아닌데 아무도 없으면 버림 (나중에 몰아서 말하지도 않음) */
+let autoTag: string | null = null
+export function withAuto<T>(reason: string, f: () => T): T {
+  const prev = autoTag
+  autoTag = reason
+  try { return f() } finally { autoTag = prev }
+}
+export const autoNow = () => autoTag
+type Gate = (info: { auto: string | null; text: string; press: boolean }) => boolean
+let gate: Gate | null = null
+export const setSoundGate = (g: Gate) => { gate = g }
+/** 이 말을 내도 되나 (기록도 여기서) */
+export const soundOk = (text: string) => (gate ? gate({ auto: autoTag, text, press: fromPress() }) : true)

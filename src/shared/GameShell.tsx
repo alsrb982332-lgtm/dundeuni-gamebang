@@ -6,6 +6,7 @@ import { useSettings } from './settings'
 import { sfx } from './sfx'
 import { isBabyRoom } from './room'
 import { flushStores } from './storage'
+import { withAuto } from './audioBus'
 import { afterRest, FINISH_MAX_MS, isOver, isRestDue, playTimeStore, REST_LEN_SEC } from '../parent/playtime'
 import css from './shell.module.css'
 
@@ -54,7 +55,7 @@ export function GameShell({ children, onHome, onTimeUp, color, free }: Props) {
 function RestBreak() {
   const [left, setLeft] = useState(REST_LEN_SEC)
   useEffect(() => {
-    void say('rest')
+    void withAuto('rest', () => say('rest'))
     const end = Date.now() + REST_LEN_SEC * 1000
     const t = setInterval(() => {
       const l = Math.max(0, Math.ceil((end - Date.now()) / 1000))
@@ -62,7 +63,7 @@ function RestBreak() {
       if (l <= 0) {
         clearInterval(t)
         sfx.ding()
-        void say('rest_done')
+        void withAuto('rest', () => say('rest_done'))
         playTimeStore.set(afterRest)
       }
     }, 250)

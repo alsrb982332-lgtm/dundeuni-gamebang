@@ -20,6 +20,7 @@ import { shuffle } from '../../shared/storage'
 import { BABY_MOODS, BABY_QS, BT } from './baby'
 import { kidConfig } from '../../shared/kidConfig'
 import { setQuiet } from '../../shared/audioBus'
+import { holdPresence } from '../../shared/presence'
 import { clipsOf, deleteClip, ilgiStore, kid, markUsed, maxSec, patchDay, saveClip, saveThumb, streak, thumbOf, today, type Clip, type DayRec } from './store'
 import { useMirror, VOICE_RMS } from './useMirror'
 import type { Rest } from '../../shared/actor/engine'
@@ -145,9 +146,9 @@ function Talk({ onDone }: { onDone: () => void }) {
         setCount(0); setPose('listen')
         /* ④ 앱 소리를 모두 끄고 녹화 → 「실제로 시작됨」 신호 뒤에 빨간 불 */
         curQ.current = q.t
-        setQuiet(true)
+        setQuiet(true); holdPresence('diary', true)
         const ok = M().canRecord() ? await M().startAsync() : false
-        if (gone) { setQuiet(false); return null }
+        if (gone) { setQuiet(false); holdPresence('diary', false); return null }
         doneTap.current = false
         setPhase('rec'); setRecOn(ok); setDoneOk(false)
         const t0 = performance.now()
@@ -176,7 +177,7 @@ function Talk({ onDone }: { onDone: () => void }) {
         if (!gone) await sleepMs(D.tailMs)
         if (gone) return null /* 나가면 lost 가 저장 */
         const res = ok ? await M().stop() : null
-        setRecOn(false); setQuiet(false); setCheer(false)
+        setRecOn(false); setQuiet(false); holdPresence('diary', false); setCheer(false)
         if (gone) return null
         let clipId: string | undefined
         if (res && res.blob.size > 0 && started) {
@@ -316,7 +317,7 @@ function Talk({ onDone }: { onDone: () => void }) {
       setPose('sleep'); await sleepMs(1500)
       if (!gone) onDone()
     })()
-    return () => { gone = true; stopVoice(); setQuiet(false) }
+    return () => { gone = true; stopVoice(); setQuiet(false); holdPresence('diary', false) }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const moods = MOODS.filter((m) => (baby ? BABY_MOODS : MOODS_FOR[kid()]).includes(m.id))

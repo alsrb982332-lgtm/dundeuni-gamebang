@@ -9,6 +9,7 @@ import { roomTitle, useSettings } from '../shared/settings'
 import { ROOM } from '../shared/room'
 import { stickerStore, readLegacyStars } from '../shared/useStickers'
 import { goThenSay, say, stopVoice } from '../shared/useVoice'
+import { withAuto } from '../shared/audioBus'
 import { sfx } from '../shared/sfx'
 import { useAlive } from '../shared/useAlive'
 import { useGo } from '../kids-mode/BackGuard'
@@ -68,10 +69,10 @@ export function Main() {
 
   useEffect(() => {
     const t = setTimeout(async () => {
-      if (over) return void say('sleepy')
-      if (nameL > 0) return void say('ms_name')
-      if (left > 0) return void say(again || left < goal ? 'write_main_left' : 'write_main', { vars: { count: kcount(left) } })
-      if (alive()) await say(todayOn ? 'tl_banner' : 'main')
+      if (over) return void withAuto('limit', () => say('sleepy'))
+      if (nameL > 0) return void withAuto('mission', () => say('ms_name'))
+      if (left > 0) return void withAuto('mission', () => say(again || left < goal ? 'write_main_left' : 'write_main', { vars: { count: kcount(left) } }))
+      if (alive()) await withAuto('hello', () => say(todayOn ? 'tl_banner' : 'main'))
     }, 400)
     return () => clearTimeout(t)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps

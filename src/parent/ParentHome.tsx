@@ -32,6 +32,7 @@ import { PremadePanel } from './PremadePanel'
 import { FaceSettings } from './FaceSettings'
 import { NameWordsSettings } from './NameWordsSettings'
 import { NamePicsPanel } from './NamePicsPanel'
+import { AutoLogPanel, QuietSettings } from './QuietPanel'
 import css from './parent.module.css'
 
 /* 블록 놀이 안 「괴물 그림판」, 따라 쓰기 안 「상상도화지」 설정 (부모 설정을 열 때만 불러옴) */
@@ -190,6 +191,9 @@ function Settings() {
             <Row title="쉬는 시간 알림">
               <Seg value={s.restReminder ? 1 : 0} options={[[1, '켜기'], [0, '끄기']]} onChange={(v) => set({ restReminder: v === 1 })} />
               <p className="note">쉬지 않고 10분 놀면 「눈을 감고 쉬어 볼까?」 30초 쉬기 화면이 나와요.</p>
+            </Row>
+            <Row title="🌙 조용한 시간 (밤에 저절로 나오는 말 끄기)">
+              <QuietSettings />
             </Row>
             {missionRoom() ? <MissionSettings /> : isBabyRoom() ? null : (
               <Row title="✏️ 쓰기 먼저 (켜기 · 끄기)">
@@ -352,6 +356,9 @@ function Settings() {
             </Row>}
             <Row title="✏️ 이름 쓰기 그림 모음 (날마다 처음 쓴 그림)">
               <NamePicsPanel />
+            </Row>
+            <Row title="🔇 저절로 나온 소리 기록 (최근 50개)">
+              <AutoLogPanel />
             </Row>
             <Row title="기록 백업 (태블릿을 바꿀 때)">
               <div className="start-row" style={{ justifyContent: 'flex-start' }}>

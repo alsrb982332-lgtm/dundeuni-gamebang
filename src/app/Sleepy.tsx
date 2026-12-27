@@ -5,6 +5,7 @@ import { BigButton } from '../shared/BigButton'
 import { Tap } from '../shared/Tap'
 import { useSettings } from '../shared/settings'
 import { say } from '../shared/useVoice'
+import { withAuto } from '../shared/audioBus'
 import { useGo } from '../kids-mode/BackGuard'
 import { addMinutes, isOver, playTimeStore, unlockToday } from '../parent/playtime'
 import { ParentGate } from '../parent/ParentGate'
@@ -17,7 +18,7 @@ export function Sleepy() {
   const pt = playTimeStore.use()
   const [gate, setGate] = useState(false)
   const [menu, setMenu] = useState(false)
-  useEffect(() => { const t = setTimeout(() => void say('sleepy'), 300); return () => clearTimeout(t) }, [])
+  useEffect(() => { const t = setTimeout(() => void withAuto('limit', () => say('sleepy')), 300); return () => clearTimeout(t) }, [])
   useEffect(() => { if (!isOver(pt, s.dailyLimitMin)) go('/main') }, [pt, s.dailyLimitMin]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (

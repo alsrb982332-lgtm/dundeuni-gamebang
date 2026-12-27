@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Tap } from './Tap'
 import { Dundeuni } from './Dundeuni'
 import { say, stopVoice } from './useVoice'
+import { withAuto } from './audioBus'
 import { sfx } from './sfx'
 import { celebrate } from './fx'
 import { flushStores } from './storage'
@@ -32,7 +33,7 @@ export function MissionCall({ kind, onGo }: { kind: 'name' | 'mix' | 'resume'; o
   }
   useEffect(() => {
     sfx.ding()
-    const t = setTimeout(() => void say(kind === 'name' ? 'ms_name' : kind === 'resume' ? 'ms_resume' : 'ms_knock'), 250)
+    const t = setTimeout(() => void withAuto('mission', () => say(kind === 'name' ? 'ms_name' : kind === 'resume' ? 'ms_resume' : 'ms_knock')), 250)
     return () => clearTimeout(t)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return (

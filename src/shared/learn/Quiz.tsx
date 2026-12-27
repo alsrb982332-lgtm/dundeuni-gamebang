@@ -1,3 +1,4 @@
+import { withAuto } from '../audioBus'
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Tap } from '../Tap'
 import { Dundeuni } from '../Dundeuni'
@@ -116,15 +117,15 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
         const idleMs = Date.now() - idle.current.t
         /* 17차 2장 (아기 방): 6초에 한 번 더 말하고, 12초에 손가락으로 어디를 누르는지 보여 줌 */
         if (baby) {
-          if (idleMs > cfg.idleMs && idle.current.n < 1) { idle.current.n = 1; setWig(true); void q.ask() }
+          if (idleMs > cfg.idleMs && idle.current.n < 1) { idle.current.n = 1; setWig(true); void withAuto('repeat', () => q.ask()) }
           if (idleMs > cfg.idleMs * 2 && idle.current.n < 2) { idle.current.n = 2; setWig(false); setPoint(q.opts.find((o) => isAns(o.id))?.id) }
           return
         }
         if (idleMs > 5000) setWig(true)
-        if (idleMs > 12000 && idle.current.n < 1) { idle.current = { t: Date.now(), n: 1 }; setWig(false); void q.ask() }
+        if (idleMs > 12000 && idle.current.n < 1) { idle.current = { t: Date.now(), n: 1 }; setWig(false); void withAuto('repeat', () => q.ask()) }
         return
       }
-      if (Date.now() - idle.current.t > cfg.idleMs + 2500 && idle.current.n < cfg.idleMax) { idle.current = { t: Date.now(), n: idle.current.n + 1 }; void q.ask() }
+      if (Date.now() - idle.current.t > cfg.idleMs + 2500 && idle.current.n < cfg.idleMax) { idle.current = { t: Date.now(), n: idle.current.n + 1 }; void withAuto('repeat', () => q.ask()) }
     }, 700)
     return () => clearInterval(t)
   }, [i, fin]) // eslint-disable-line react-hooks/exhaustive-deps
