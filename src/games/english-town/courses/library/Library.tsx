@@ -15,6 +15,10 @@ import { hushEnglish, sayEn, sayKo, sayWord } from '../../voice'
 import { BalloonArt, Speaker, WordPic } from '../../ui'
 import type { PlayProps } from '../../index'
 import { Dots, NextBtn, Pic, readAlong, Sentence } from '../common'
+import { SceneBg, type Scene as BgScene } from '../../../../shared/SceneBg'
+/* 19차 5장: 하늘·땅 두 칸 대신 다른 놀이와 같은 장면 배경(SceneBg) + 얼굴만 있던 동물은 몸이 있는 그림으로 */
+const BG: Record<string, BgScene> = { meadow: 'field', farm: 'field', park: 'field', garden: 'field', road: 'field', sky: 'field', rain: 'field', snow: 'field', pond: 'river', night: 'night', kitchen: 'room', room: 'room', party: 'room', sea: 'sea' }
+const BODY: Record<string, string> = { '🐶': '🐕', '🐱': '🐈', '🐮': '🐄', '🐷': '🐖', '🐰': '🐇', '🐭': '🐁', '🐴': '🐎', '🐔': '🐓', '🐵': '🐒', '🐯': '🐅' }
 import css from '../courses.module.css'
 
 /* 📚 과정 C: 그림책 도서관 — 18차(2026-12-08, 부모 요청 「허접하다, 더 재밌고 유익하게」) 「살아 있는 그림책」으로 새로 만듦
@@ -286,6 +290,7 @@ function Reader({ b, m, kid, onEnd, met }: { b: Book; m: Mode; kid: KidId; onEnd
       <Dots n={b.pages.length} i={i + 1} />
       <div className={css.bookPage} key={i}>
         <div className={css.stage + ' ' + (css['sc_' + scene] ?? '') + ' ' + css['n' + Math.min(open ? art.length : 1, 3)] + (p.big ? ' ' + css.artBig : '')} data-stage>
+          <SceneBg scene={BG[scene] ?? 'field'} />
           {!open ? (
             <Tap className={css.flap} aria-label="열어 보기" onTap={() => void tapFlap()}>
               <span aria-hidden="true">{p.flap}</span><span className={css.tapHint}>👆</span>
@@ -297,7 +302,7 @@ function Reader({ b, m, kid, onEnd, met }: { b: Book; m: Mode; kid: KidId; onEnd
                 <Tap key={j + a + (done ? 'd' : '')} className={css.artItem} aria-label={a} data-art={j} onTap={() => void tapArt(j)} style={{ animationDelay: j * 120 + 'ms' }}>
                   {a === 'dun'
                     ? <Dundeuni face={p.do === 'act' && p.act === 'sleep' ? 'sleep' : hits.length || (done && p.do) ? 'cheer' : 'joy'} className={itemClass(j) + ' ' + css.stageDun} />
-                    : <Pic tok={a} kid={kid} className={itemClass(j)} />}
+                    : <Pic tok={BODY[a] ?? a} kid={kid} className={itemClass(j)} />}
                   {p.do === 'count' && hits.includes(j) && <span className={css.countBadge}>{hits.indexOf(j) + 1}</span>}
                   {p.do === 'sleep' && hits.includes(j) && <span className={css.zzz} aria-hidden="true">💤</span>}
                 </Tap>

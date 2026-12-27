@@ -660,7 +660,7 @@ body > .fos{z-index:50}
 .rs-world{position:absolute;inset:0}
 .rs-world .w{position:absolute;inset:0}
 .rs-world .w svg{width:100%;height:100%;display:block}
-.rs-world .dead{filter:grayscale(.85) brightness(1.05) contrast(.9)}
+.rs-world .dead{filter:grayscale(.5) brightness(1.1) contrast(.92)}
 .rs-world .dead .al{display:none}
 .rs-world .alive .dd{display:none}
 .rs-world .alive{clip-path:circle(0% at var(--fx,50%) var(--fy,60%));transition:clip-path 2.8s ease-in-out}
@@ -764,6 +764,19 @@ header.top{padding-left:calc(var(--dd-home,0px) + 24px)!important}
 .icard.nametag .ic-tags span{font-size:clamp(20px,2.6vh,26px);padding:6px 14px}
 </style>
 <script>/* 24차 ①: 게임방 집 버튼 크기 */(function(){try{var P=window.parent;if(P&&P!==window){var v=getComputedStyle(P.document.documentElement).getPropertyValue('--home-size').trim();if(v)document.documentElement.style.setProperty('--dd-home',v);}}catch(e){}})();</script>
+<style>/* 19차 1-3: 놀이 중(한 판 하는 동안)에는 위 오른쪽 단추를 감춤 — 고르는 화면(지도)에는 둠. 긴 놀이 이름은 줄여서 */
+body.inplay .top .right .bye-btn,body.inplay .top .right .stars,body.inplay .top .right #dexBtn,body.inplay .top .right #setBtn{display:none !important}
+.ztitle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top .left{min-width:0}
+</style>
+<style>/* 19차 3-1: 모래 파기 손가락 시범 */
+.dig-demo{position:absolute;z-index:6;font-size:60px;pointer-events:none;animation:digDemo 2.4s ease-in-out both}
+@keyframes digDemo{0%{opacity:0;transform:translate(0,30px)}15%{opacity:1}30%{transform:translate(-40px,0)}50%{transform:translate(40px,0)}70%{transform:translate(-40px,0)}85%{opacity:1;transform:translate(30px,0)}100%{opacity:0}}
+</style>
+<style>/* 19차 3-2: 맞는 공룡이 통통 */
+.ddhop{animation:ddHop .5s ease-in-out 3}
+@keyframes ddHop{50%{transform:translateY(-16px) scale(1.06)}}
+</style>
 </head>
 <body>
 <header class="top" id="top" hidden>
@@ -1947,9 +1960,12 @@ if(!usage||usage.day!==today()) usage={day:today(),sec:0,bonus:0,got:0};
 function gs(id){if(!S.g[id])S.g[id]={lvl:1,hist:[],wins:0,tries:0,ok:0};return S.g[id];}
 const lvl=id=>SET.level==='auto'?gs(id).lvl:+SET.level;
 /* 13차 E: 생각 놀이 기록 — 알 무늬(규칙)·크기 순서·특징 찾기·발자국·모양·길찾기·먹이 나누기를 게임방 학습 엔진(window.parent.ddLearn)에도 남김 */
-const LSK={egg:'think.pattern',size:'think.order',spot:'think.clue2',foot:'think.same',shape:'think.sort2',path:'think.plan',food:'num.split'};
+/* 19차 1-2: 먹이 나누기(풀·고기) = 두 무리로 나누기 · 특징 찾기는 단서 1개 = 같은 것 찾기, 2개 = 두 조건 추리, 왜 그럴까 = 원인과 결과 (spSk) */
+const LSK={egg:'think.pattern',size:'think.order',spot:'think.clue2',foot:'think.same',shape:'think.sort2',path:'think.plan',food:'think.sort2'};
+let spSk='think.same';
 function mark(id,ok){const g=gs(id);g.tries++;if(ok)g.ok++;g.hist.push(ok?1:0);if(g.hist.length>10)g.hist.shift();save();
-  try{if(LSK[id]&&window.parent!==window&&window.parent.ddLearn)window.parent.ddLearn.record({skill:LSK[id],item:'dino-'+id+'-'+lvl(id),firstTry:!!ok,game:'dino'});}catch(e){}}
+  const sk=id==='spot'?spSk:LSK[id];
+  try{if(sk&&window.parent!==window&&window.parent.ddLearn)window.parent.ddLearn.record({skill:sk,item:'dino-'+id+'-'+lvl(id),firstTry:!!ok,game:'dino'});}catch(e){}}
 function roundDone(id){
   const g=gs(id);g.wins++;
   try{if(window.parent!==window&&window.parent.ddGrow)window.parent.ddGrow('dino');}catch(e){} /* 13차 H: 내 공룡 키우기 (형 방만 자람) */
@@ -2948,6 +2964,7 @@ function go(screen,arg){
   else if(screen==='game'){setKC(ZONES[GAMES[arg].z].kc);title=GAMES[arg].icon+' '+GAMES[arg].name;}
   else if(screen==='stages'||screen==='pathplay'){setKC(ZONES.path.kc);title=screen==='stages'?'🧭 공룡길찾기':'🧭 '+arg+'번 길';}
   $('#ztitle').textContent=title;
+  document.body.classList.toggle('inplay',screen==='game'||screen==='pathplay'); /* 19차 1-3: 놀이 중에는 오늘 그만·별·도감·설정을 감춤 */
   (RENDER[screen==='game'?arg:screen])(arg);
 }
 function back(){
@@ -3180,7 +3197,7 @@ function rescueRound(s,list,who){
     say2(F.intro+' '+F.needSay+(who==='dong'?' 친구를 톡톡 눌러 봐!':''));
   }
   function drawBubble(){
-    bub.hidden=!RL.bubbleShown(who,L);
+    bub.hidden=false;/* 19차 3-3: 말을 놓쳐도 알게 생각 풍선은 늘 보임 */
     bub.innerHTML=need.map((n,k)=>'<span class="'+(k<step?'got':'')+'">'+toolIcon(n[0])+'</span>').join('');
   }
   function drawTools(){
@@ -3530,7 +3547,7 @@ const dotsHTML=(n,k)=>Array.from({length:n},(_,i)=>'<i class="'+(i<k?'on':'')+'"
 /* 18차 10번: 틀린 카드는 회색(다시 눌러도 소리 없음) — 하나만 남으면 그 카드가 통통 + 「여기 있네! 같이 눌러 보자!」. 카드는 다음 문제에서 새로 만들어져 저절로 풀림 */
 function ddMiss(el){if(!el||!el.parentElement)return;el.classList.add('ddgray');el.setAttribute('aria-disabled','true');
   const k=el.tagName,c=(el.className.split(' ')[0]||''),sib=[...el.parentElement.children].filter(x=>x.tagName===k&&(x.className.split(' ')[0]||'')===c&&x.offsetParent!==null),left=sib.filter(x=>!x.classList.contains('ddgray'));
-  if(sib.length>=3&&left.length===1){left[0].classList.add('ddhere');setTimeout(()=>{if(left[0].isConnected)say('여기 있네! 같이 눌러 보자!');},900);}}
+  if(sib.length>=3&&left.length===1){left[0].classList.add('ddhere');setTimeout(()=>{if(left[0].isConnected)say('여기야!');},900);}}
 const shake=el=>{el.classList.remove('wrong');void el.offsetWidth;el.classList.add('wrong');setTimeout(()=>el.classList.remove('wrong'),500);};
 const meet=list=>{list.forEach(d=>S.met[d.id]=1);save();};
 /* 말이 끝날 때까지 기다렸다가, 화면이 그대로면 다음으로 */
@@ -3614,7 +3631,8 @@ RENDER.food=()=>{
 
 /* ---------- 2. 크기 순서 줄 세우기 (5판) ---------- */
 RENDER.size=()=>{
-  const L=lvl('size'),n=[3,3,4,4,5][L-1];
+  /* 19차 3-3: 처음엔 2마리 · 몸길이 숫자는 숨기고 그림 크기로 비교 */
+  const L=lvl('size'),n=[2,3,3,4,5][L-1];
   const s=screenEl();
   s.innerHTML='<button class="ask" id="zAsk"></button><div class="lineup" id="zLine"></div><div class="size-hint" id="zHint"></div><div class="tray" id="zTray"></div><div class="dots-prog" id="zDots"></div>';
   let round=0,desc=false,word='작은';
@@ -3633,7 +3651,7 @@ RENDER.size=()=>{
     $('#zLine').innerHTML=order.map((_,k)=>'<div class="slot'+(k===0?' next':'')+'"><span class="n">'+(k+1)+'</span></div>').join('');
     const hh=d=>Math.max(H*.2,H*Math.pow(d.lenM/max,.6));
     const svgFor=d=>art(d.id,'color',null,'width="'+Math.round(hh(d)*1.25)+'" height="'+Math.round(hh(d))+'"');
-    const lab=d=>'<span class="len">'+d.name+'<b>'+d.lenTxt.replace('몸길이 ','')+'</b></span>';
+    const lab=d=>'<span class="len">'+d.name+'</span>';
     let k=0,tried=false,done=false;
     const tray=$('#zTray');tray.innerHTML='';
     shuffle(list).forEach(d=>{
@@ -3650,7 +3668,7 @@ RENDER.size=()=>{
             if(el.animate)el.animate([{transform:'translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px)'},{transform:'none'}],{duration:750,easing:'ease-in-out'});
             if(k+1>=order.length)later(()=>za.play('laugh'),900);}}
           b.remove();k++;
-          if(k<order.length){$$('#zLine .slot')[k].classList.add('next');say(d.name+', '+sayLen(d));}
+          if(k<order.length){$$('#zLine .slot')[k].classList.add('next');say(d.name+'!');}
           else{
             done=true;round++;$('#zDots').innerHTML=dotsHTML(ROUNDS,round);
             after(say(order.map(x=>x.name).join(', ')+'. '+word+' 것부터 줄을 섰어요!'),500,()=>{
@@ -3662,14 +3680,16 @@ RENDER.size=()=>{
         }else{
           if(!tried){mark('size',false);tried=true;}
           boop();shake(b);ddMiss(b);buddy(desc?'더 큰 공룡이 있어!':'더 작은 공룡이 있어!','lean');
-          sayV('retry',d.name+'보다'+(desc?' 더 큰 공룡이 있어! 몸길이를 봐.':' 더 작은 공룡이 있어! 몸길이를 봐.'));
+          /* 19차 3-2: 짧게 + 그 공룡이 통통 */
+          sayV('retry',desc?'더 큰 공룡이 있어!':'더 작은 공룡이 있어!');
+          {const want=[...tray.children].find(x=>x.getAttribute('aria-label')===order[k].name);if(want){want.classList.remove('ddhop');void want.offsetWidth;want.classList.add('ddhop');setTimeout(()=>want.classList.remove('ddhop'),1600);}}
         }
       });
       tray.appendChild(b);
     });
     later(()=>say(word+' 공룡부터 차례로 눌러 줘!'),300);
   };
-  $('#zAsk').addEventListener('click',()=>say(word+' 공룡부터 차례로 눌러 줘! 몸길이 숫자도 봐.'));
+  $('#zAsk').addEventListener('click',()=>say(word+' 공룡부터 차례로 눌러 줘!'));
   play();
 };
 
@@ -3767,7 +3787,7 @@ const WHY=[
   {no:98,q:'날개가 아주 커요. 무엇을 했을까?',a:['☁️|바다 위를 날았어요','🏊|땅속에 숨었어요'],why:'큰 날개로 바다 위를 글라이더처럼 날았어요.'}
 ];
 RENDER.spot=()=>{
-  const L=lvl('spot'),N=[3,3,4,4,4][L-1];
+  const L=lvl('spot'),N=4;/* 19차 3-4: 보기 4개 */
   const s=screenEl();
   s.innerHTML='<div class="spot-top"><div class="kw" id="spKw"></div><button class="ask" id="spAsk">🔈 다시 듣기</button></div><div class="choices" id="spG"></div><div class="dots-prog" id="spDots"></div>';
   let q=0,busy=false,tried=false,cur=null;
@@ -3781,6 +3801,7 @@ RENDER.spot=()=>{
     for(let t=0;t<40;t++){
       Q=L>=4&&Math.random()<.5?pickOne(FEATQ2):pickOne(L<=2?FEATQ.filter(f=>!['teeth','shell','flipper'].includes(f.k)):FEATQ);
       if(usedQ.includes(Q.q)&&t<20) continue;
+      spSk=FEATQ2.includes(Q)?'think.clue2':'think.same';
       yes=DINOS.filter(d=>Q.f(d));no=DINOS.filter(d=>!Q.f(d)&&!Q.amb(d));
       if(yes.length&&no.length>=N-1) break;
     }
@@ -3812,7 +3833,7 @@ RENDER.spot=()=>{
     later(ask,250);
   };
   function whyQ(){
-    const it=pickOne(ART_ONLY?WHY.filter(w=>IMG[w.no]):WHY),d=byNo(it.no);meet([d]);
+    const it=pickOne(ART_ONLY?WHY.filter(w=>IMG[w.no]):WHY),d=byNo(it.no);meet([d]);spSk='think.cause';
     cur={say:d.name+'. '+it.q};
     $('#spKw').innerHTML='<span class="ki">🤔</span><span class="kt">왜 그럴까?</span>';
     const g=$('#spG');g.innerHTML='<div class="why-pic">'+art(d.id)+'<p>'+it.q+'</p></div>';
@@ -4051,12 +4072,20 @@ async function setupDig(d,L,pc){
   };
   const toP=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
   let digging=null;
-  cv.addEventListener('pointerdown',e=>{if(phase!=='dig'||digging!==null)return;digging=e.pointerId;try{cv.setPointerCapture(e.pointerId);}catch(_){}lastPt=null;brush.hidden=false;scratch(...toP(e));e.preventDefault();});
-  cv.addEventListener('pointermove',e=>{if(e.pointerId!==digging)return;scratch(...toP(e));const t=performance.now();if(t-lastCheck>140){lastCheck=t;check();}});
-  const up=e=>{if(e.pointerId!==digging)return;digging=null;lastPt=null;brush.hidden=true;check();};
+  /* 19차 3-1: 톡 누른 자리도 동그랗게 파임 (긋기는 그대로) */
+  let down0=null,moved=0;
+  const hole=(x,y)=>{ctx.save();ctx.globalCompositeOperation='destination-out';const r=R()*1.6,gg=ctx.createRadialGradient(x,y,0,x,y,r);gg.addColorStop(0,'rgba(0,0,0,1)');gg.addColorStop(.75,'rgba(0,0,0,.9)');gg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gg;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.restore();splash(x,y,0,1);splash(x,y,1,0);tone(tool===1?150:700,.06,'triangle',.03);};
+  cv.addEventListener('pointerdown',e=>{if(phase!=='dig'||digging!==null)return;digging=e.pointerId;try{cv.setPointerCapture(e.pointerId);}catch(_){}lastPt=null;brush.hidden=false;down0=toP(e);moved=0;scratch(...down0);e.preventDefault();});
+  cv.addEventListener('pointermove',e=>{if(e.pointerId!==digging)return;const p=toP(e);if(down0)moved=Math.max(moved,Math.hypot(p[0]-down0[0],p[1]-down0[1]));scratch(...p);const t=performance.now();if(t-lastCheck>140){lastCheck=t;check();}});
+  const up=e=>{if(e.pointerId!==digging)return;digging=null;if(down0&&moved<12)hole(...down0);down0=null;lastPt=null;brush.hidden=true;check();};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-  if(L<=2){const tk=()=>{if(phase!=='dig')return;const p=P.find(q=>!q.found);if(p){const sp=h('<span class="glint">'+DD_SPARK+'</span>');sp.style.left=(p.rect[0]+p.rect[2]/2-13)+'px';sp.style.top=(p.rect[1]+p.rect[3]/2-15)+'px';W.appendChild(sp);setTimeout(()=>sp.remove(),1400);}later(tk,4200);};later(tk,3500);}
-  $('#dgAsk').onclick=()=>say(phase==='dig'?'모래를 붓으로 살살 털어서 뼈를 찾아 봐!':L<=2?'뼈 조각을 누르면 제자리로 날아가. 끌어서 맞춰도 돼!':L>=4?'뼈 조각을 끌어서 그림자에 맞춰 봐. 누르면 빙글 돌아가!':'뼈 조각을 끌어서 그림자에 맞춰 봐!');
+  /* 19차 3-1: 뼈가 있는 곳이 반짝 — 모든 단계 */
+  {const tk=()=>{if(phase!=='dig')return;const p=P.find(q=>!q.found);if(p){const sp=h('<span class="glint">'+DD_SPARK+'</span>');sp.style.left=(p.rect[0]+p.rect[2]/2-13)+'px';sp.style.top=(p.rect[1]+p.rect[3]/2-15)+'px';W.appendChild(sp);setTimeout(()=>sp.remove(),1400);}later(tk,4200);};later(tk,3500);}
+  /* 19차 3-1: 같은 말은 두 번까지 — 그다음엔 말 대신 손가락이 모래를 쓱쓱 하는 시범 */
+  let askN=0,askAt=0;
+  const digDemo=()=>{const p=P.find(q=>!q.found);if(!p)return;const f=h('<span class="dig-demo">👆</span>');f.style.left=(p.rect[0]+p.rect[2]/2-30)+'px';f.style.top=(p.rect[1]+p.rect[3]/2-10)+'px';W.appendChild(f);setTimeout(()=>f.remove(),2600);};
+  $('#dgAsk').onclick=()=>{const t=performance.now();if(t-askAt>30000)askN=0;askAt=t;if(phase==='dig'&&++askN>2){digDemo();return;}askSay();};
+  const askSay=()=>say(phase==='dig'?'모래를 붓으로 살살 털어서 뼈를 찾아 봐!':L<=2?'뼈 조각을 누르면 제자리로 날아가. 끌어서 맞춰도 돼!':L>=4?'뼈 조각을 끌어서 그림자에 맞춰 봐. 누르면 빙글 돌아가!':'뼈 조각을 끌어서 그림자에 맞춰 봐!');
   later(()=>say(digRound===0?'모래를 붓으로 살살 털어서 뼈를 찾아 봐! 옆에 있는 힌트도 봐.':'다음 화석을 찾아 보자!'),300);
 
   function toBuild(){
@@ -4532,6 +4561,9 @@ RENDER.pathplay=(id)=>{
     resetBoard();running=false;
   }
   /* 손가락으로 따라가기 */
+  /* 19차 3-3: 같은 말은 4초에 한 번만 (누를 때마다 끊기며 되풀이되지 않게) */
+  const said4={};
+  function say4(t){const n=Date.now();if(n-(said4[t]||0)<4000)return;said4[t]=n;say(t);}
   function tryMove(x,y){
     if(running||won) return;
     if(x===st.x&&y===st.y) return;
@@ -4548,7 +4580,7 @@ RENDER.pathplay=(id)=>{
     if(ei>=0&&!(st.mask&(1<<ei))){st.mask|=1<<ei;gotEgg(ei);}
     if(x===mz.goal[0]&&y===mz.goal[1]){
       if(pAtGoal(st,mz)) win();
-      else{say('알을 아직 다 못 주웠어! 알을 주우러 가 볼까?');buddy('알이 남았어!','lean');}
+      else{say4('알을 아직 다 못 주웠어! 알을 주우러 가 볼까?');buddy('알이 남았어!','lean');}
     }
   }
   if(isTrace){
@@ -4559,7 +4591,7 @@ RENDER.pathplay=(id)=>{
       const [fx,fy]=cellAt(e);
       if(Math.abs(Math.floor(fx)-st.x)>1||Math.abs(Math.floor(fy)-st.y)>1){
         actor.classList.remove('bump');void actor.offsetWidth;actor.classList.add('bump');
-        buddy('아기 공룡을 눌러!','lean');say('아기 공룡을 손가락으로 꾹 눌러서 끌어 줘!');return;
+        buddy('아기 공룡을 눌러!','lean');say4('아기 공룡을 손가락으로 꾹 눌러서 끌어 줘!');return;
       }
       pid=e.pointerId;try{B.setPointerCapture(pid);}catch(_){}last=[fx,fy];tryMove(Math.floor(fx),Math.floor(fy));e.preventDefault();
     });
@@ -4650,13 +4682,13 @@ RENDER.pathplay=(id)=>{
   function hint(){
     if(running||won) return;
     if(isTrace){
-      /* 엄마(또는 남은 알)까지 가는 다음 세 칸을 반짝 */
+      /* 엄마(또는 남은 알)까지 가는 다음 한 칸만 반짝 (19차 3-3) */
       const sol=pSolve(mz,false,st);
       if(!sol){resetBoard();say('처음부터 다시 가 보자!');return;}
       let c={...st};const cells=[];
-      for(const a of sol.slice(0,3)){const r=pStep(c,mz,a.m);if(!r.ok)break;c=r.st;cells.push([c.x,c.y]);}
+      for(const a of sol.slice(0,1)){const r=pStep(c,mz,a.m);if(!r.ok)break;c=r.st;cells.push([c.x,c.y]);}
       cells.forEach((p,i)=>{const g=h('<span class="hintc" style="left:'+(p[0]*cs)+'px;top:'+(p[1]*cs)+'px;width:'+cs+'px;height:'+cs+'px;animation-delay:'+(i*.2)+'s"></span>');B.appendChild(g);setTimeout(()=>g.remove(),2200);});
-      say('반짝이는 길로 가 봐!');return;
+      say4('반짝이는 길로 가 봐!');return;
     }
     const r=pRun(mz,prog);
     for(let i=0;i<prog.length;i++) for(const m of ['U','R','D','L']){

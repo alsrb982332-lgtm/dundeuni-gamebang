@@ -60,7 +60,6 @@ export default function SpellShop({ who, onDone }: PlayProps) {
     if (!it) return
     const w = it.x.w
     hushEnglish()
-    if (i === 0) { await sayKo('et_sp_intro'); if (!alive()) return }
     if (it.step === 2) { await sounds(w); if (alive()) await sayKo('et_sp2'); return }
     if (it.step === 6) { await sayKo('et_sp6'); return }
     await sayEn(up(w) + '!'); if (!alive()) return

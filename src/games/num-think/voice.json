@@ -1,7 +1,7 @@
 {
   "nt_hi": "수·생각 놀이터! 무엇을 해 볼까?",
   "nt_blocks": "블록 놀이",
-  "nt_more": "하나 더 하나 덜",
+  "nt_more": "하나 더, 하나 덜!",
   "nt_bus": "열 칸 버스",
   "nt_ord": "몇 번째 줄",
   "nt_story": "이야기 셈",
@@ -38,5 +38,15 @@
   "nt_open_ok": "와, 멋진 생각이야!",
   "nt_open_tap": "그림을 눌러 봐!",
   "game_num-think": "수·생각 놀이터",
-  "nt_bus_count": "버스에 몇 명이 탔을까?"
+  "nt_bus_count": "버스에 몇 명이 탔을까?",
+  "nt_hi2": "수·생각 놀이터!",
+  "nt_stones": "숫자 징검다리!",
+  "nt_share": "하나씩 나눠 주기!",
+  "nt_stone_next": "다음 돌은 몇일까?",
+  "nt_stone_gap": "빈 돌에 어떤 숫자가 들어갈까?",
+  "nt_share_ask": "친구들에게 딸기를 하나씩 놓아 줘!",
+  "nt_share_q": "딸기가 남아? 모자라? 딱 맞아?",
+  "nt_share_more": "딸기가 남네!",
+  "nt_share_less": "딸기가 모자라네!",
+  "nt_share_even": "딱 맞아!"
 }

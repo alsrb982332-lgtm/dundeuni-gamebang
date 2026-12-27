@@ -10,7 +10,9 @@ import { useAlive } from '../../shared/useAlive'
 import { useComplete } from '../../shared/useComplete'
 import { Dundeuni } from '../../shared/Dundeuni'
 import { Actor, type ActorHandle } from '../../shared/actor/Actor'
-import { useClay } from '../../shared/art/clay'
+import { useClay, CLAY } from '../../shared/art/clay'
+import { MonsterView } from '../monster-lab/MonsterView'
+import type { Recipe } from '../monster-lab/recipe'
 import D from './data.json'
 import OS from './openStory.json'
 import { levelOf, makeBridges } from './bridge'
@@ -137,19 +139,22 @@ export function Cause() {
 
 /* ---------- 단서 탐정 ---------- */
 type Dino = { c: string; w: 0 | 1; h: 0 | 1 }
-export function ClueDino({ d }: { d: Dino }) {
-  const col = D.dinoColors[d.c as keyof typeof D.dinoColors][1]
-  return (
-    <svg viewBox="0 0 120 100" className={css.dino} aria-label={`${d.c} ${d.w ? '날개' : ''} ${d.h ? '뿔' : ''}`}>
-      {d.w ? <path d="M50 40 Q40 6 70 14 Q66 30 64 44 Z" fill={col} opacity=".55" stroke={col} strokeWidth="4" /> : null}
-      <path d="M18 70 Q10 60 26 58 L34 60 Q40 40 62 42 Q84 44 88 62 L104 54 Q112 52 110 60 L92 74 Q88 86 70 86 L40 86 Q22 86 18 70 Z" fill={col} />
-      <circle cx="84" cy="40" r="17" fill={col} />
-      {d.h ? <path d="M84 24 L90 6 L94 26 Z" fill="#F7D154" stroke="#C9A43A" strokeWidth="2" /> : null}
-      <circle cx="90" cy="38" r="4" fill="#3B3651" /><circle cx="91" cy="37" r="1.4" fill="#fff" />
-      <path d="M90 48 Q95 50 99 47" fill="none" stroke="#3B3651" strokeWidth="2.5" strokeLinecap="round" />
-      <rect x="40" y="82" width="10" height="12" rx="4" fill={col} /><rect x="64" y="82" width="10" height="12" rx="4" fill={col} />
-    </svg>
-  )
+/* 19차 3-3: 단서 탐정 공룡 = 괴물 연구소 점토 부품(알 몸·공룡 발·뿔·박쥐 날개 또는 공룡 꼬리)으로 — 예전 납작한 SVG 대신
+   단서는 위에 그림 카드 2장으로 남음(색 물감 · 날개/뿔, 「없어」는 줄 긋기). 첫 단서에 안 맞는 공룡은 잠깐 뒤 살짝 흐려짐 */
+const clueRecipe = (d: Dino): Recipe => ({ v: 2, body: 'egg', color: d.c, eye: 'two', mouth: 'smile', head: d.h ? 'horn1' : null, arm: 'stub', foot: 'dino', back: d.w ? 'bat' : 'dinotail', deco: 'belly' })
+export function ClueDino({ d, off }: { d: Dino; off?: boolean }) {
+  const [dim, setDim] = useState(false)
+  useEffect(() => { if (!off) return; const t = setTimeout(() => setDim(true), 2600); return () => clearTimeout(t) }, [off])
+  return <MonsterView recipe={clueRecipe(d)} still className={css.clueMon + (dim ? ' ' + css.clueOff : '')} label={`${D.dinoColors[d.c as keyof typeof D.dinoColors][0]} 공룡`} />
+}
+type ClueC = { k: 'c'; c: string } | { k: 'w' | 'h'; v: 0 | 1 }
+function ClueCards({ cards }: { cards: ClueC[] }) {
+  const [n, setN] = useState(1)
+  useEffect(() => { const t = setTimeout(() => setN(2), 1300); return () => clearTimeout(t) }, [])
+  return <span className={css.clueCards}>{cards.map((c, k) => <span key={k} className={css.clueCard + (k < n ? ' ' + css.on : '')}>
+    {c.k === 'c' ? <svg viewBox="0 0 100 100" aria-label={D.dinoColors[c.c as keyof typeof D.dinoColors][0]}><path d="M50 8 C74 8 92 26 90 50 C88 76 66 92 46 90 C24 88 8 70 10 48 C12 24 28 8 50 8 Z" fill={D.dinoColors[c.c as keyof typeof D.dinoColors][1]} /><ellipse cx="36" cy="32" rx="14" ry="8" fill="#fff" opacity=".45" /></svg>
+      : <span className={css.clueFeat}><img src={CLAY + 'monster-parts/' + (c.k === 'w' ? 'bat_r.webp' : 'horn_c.webp')} alt={c.k === 'w' ? '날개' : '뿔'} />{c.v ? null : <i aria-label="없어" />}</span>}
+  </span>)}</span>
 }
 export function Clue() {
   return <Wrap title="🔍 단서 탐정" game="nt-clue" make={() => {
@@ -161,7 +166,7 @@ export function Clue() {
         const w = rnd(0, 1) as 0 | 1, h = (1 - w) as 0 | 1
         const t: Dino = { c: colors[rnd(0, 3)], w, h }
         const others: Dino[] = [{ c: colors[rnd(0, 3)], w: 1, h: 1 }, { c: colors[rnd(0, 3)], w: 0, h: 0 }, { c: colors[rnd(0, 3)], w: h, h: w }]
-        return ['b' + w + h + t.c, { t, ds: shuffle([t, ...others]), text: (w ? FEAT.both10 : FEAT.both01) + '.' }]
+        return ['b' + w + h + t.c, { t, ds: shuffle([t, ...others]), text: (w ? FEAT.both10 : FEAT.both01) + '.', cards: [{ k: 'w', v: w }, { k: 'h', v: h }] as ClueC[], m1: (d: Dino) => d.w === w }]
       }
       const f = Math.random() < 0.5 ? 'w' : 'h'
       const t: Dino = { c: colors[rnd(0, 3)], w: rnd(0, 1) as 0 | 1, h: rnd(0, 1) as 0 | 1 }
@@ -169,11 +174,11 @@ export function Clue() {
       const oc = shuffle(colors.filter((c) => c !== t.c))
       const ds = [t, flip(t), { ...t, c: oc[0], h: f === 'w' ? (rnd(0, 1) as 0 | 1) : t.h, w: f === 'h' ? (rnd(0, 1) as 0 | 1) : t.w }, flip({ ...t, c: oc[1] })]
       const v = f === 'w' ? t.w : t.h
-      return [f + v + t.c, { t, ds: shuffle(ds), text: T.clue(COLOR_CLUE(t.c), FEAT[(f === 'w' ? 'wing' : 'horn') + v as keyof typeof FEAT]) }]
-    }, 6).map(({ t, ds, text }, i): Q => ({
-      skill: 'think.clue2', item: text, cols: 2,
+      return [f + v + t.c, { t, ds: shuffle(ds), text: T.clue(COLOR_CLUE(t.c), FEAT[(f === 'w' ? 'wing' : 'horn') + v as keyof typeof FEAT]), cards: [{ k: 'c', c: t.c }, { k: f as 'w' | 'h', v }] as ClueC[], m1: (d: Dino) => d.c === t.c }]
+    }, 6).map(({ t, ds, text, cards, m1 }, i): Q => ({
+      skill: 'think.clue2', item: text, cols: 2, top: <ClueCards key={'c' + i} cards={cards} />,
       ask: async () => { if (i === 0) await say('nt_clue_ask'); await sayText(text) },
-      opts: ds.map((d, k) => ({ id: key(d) === key(t) ? 'T' : 'x' + k, pic: <ClueDino d={d} /> })), ans: 'T',
+      opts: ds.map((d, k) => ({ id: key(d) === key(t) ? 'T' : 'x' + k, pic: <ClueDino key={i + '.' + k} d={d} off={!m1(d)} /> })), ans: 'T',
     }))
   }} />
 }

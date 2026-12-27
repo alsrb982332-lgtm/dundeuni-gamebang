@@ -3,6 +3,7 @@ import { FaceBuddy } from './FaceBuddy'
 import { callName, nameOf, settingsStore, useSettings } from './settings'
 import { roomKid } from './room'
 import css from './faceBuddy.module.css'
+import { freeSpot, underListen } from './freeSpot'
 
 /* 18차-B (부모 요청 「예전 카봇 친구처럼 칭찬해 주기」): 놀이 중 칭찬 친구
    - 축하(celebrate → 'dd:praise' 이벤트)가 나오면 오른쪽 아래에서 내 얼굴 친구가 쏙 올라와 말풍선으로 칭찬
@@ -15,6 +16,8 @@ export function Companion() {
   const s = useSettings()
   const [say, setSay] = useState('')
   const [on, setOn] = useState(false)
+  const [pos, setPos] = useState<{ top: number } | null>(null)
+  const box = useRef<HTMLDivElement>(null)
   const last = useRef({ at: 0, i: -1 })
   const kid = roomKid()
   const name = callName(nameOf(s, kid))
@@ -28,6 +31,12 @@ export function Companion() {
       if (!big && now - last.current.at < 20000) return
       let i = Math.floor(Math.random() * PRAISE.length)
       if (i === last.current.i) i = (i + 1) % PRAISE.length
+      /* 19차 1-3: 답 카드가 있는 화면이면 듣기 버튼 아래 빈 하늘에 · 오른쪽 아래가 비었으면 거기 · 자리가 없으면 나오지 않음 */
+      const W = 350, Hh = 150
+      const top = underListen(W, Hh), low = { l: innerWidth - 10 - W, t: innerHeight - 10 - Hh, r: innerWidth - 10, b: innerHeight - 10 }
+      const spot = freeSpot(document.querySelector('[data-opt]') ? [top, low] : [low, top], box.current)
+      if (!spot) return
+      setPos(spot === low ? null : { top: spot.t })
       last.current = { at: now, i }
       setSay((i % 3 === 0 ? `${name}, ` : '') + PRAISE[i]); setOn(true)
       clearTimeout(t)
@@ -39,7 +48,7 @@ export function Companion() {
 
   if (s.buddyOn === false) return null
   return (
-    <div className={[css.comp, on ? css.on : ''].join(' ')} aria-live="polite">
+    <div ref={box} className={[css.comp, on ? css.on : '', pos ? css.top : ''].join(' ')} style={pos ? { top: pos.top, bottom: 'auto' } : undefined} aria-live="polite">
       {say && <div className={css.bubble}>{say}</div>}
       {say && <FaceBuddy key={say} kid={kid} mood={on ? 'cheer' : 'happy'} className={css.compBody} />}
     </div>

@@ -145,7 +145,7 @@ export function platform(t: TrainLetter, boarded: string[], rng: () => number = 
   const right = left.slice(0, rng() < 0.5 && left.length > 1 ? 2 : 1)
   const others = shuffleR([...WORD_LIST, ...EXTRA_LIST].filter((w) => !t.words.some((x) => x.id === w.id) && w.ph !== false && !sameSound(w, t)), rng)
   const out: Word[] = [...right]
-  for (const w of others) { if (out.length >= 3) break; if (!out.some((x) => x.pic === w.pic || x.en[0] === w.en[0])) out.push(w) }
+  for (const w of others) { if (out.length >= 4) break; /* 19차 3-4: 보기 4개 */ if (!out.some((x) => x.pic === w.pic || x.en[0] === w.en[0])) out.push(w) }
   return shuffleR(out, rng)
 }
 /* c/k 처럼 소리가 같거나 헷갈리는 글자는 오답으로 같이 내지 않음 */
@@ -170,7 +170,7 @@ const itemOf = (id: string): ErrandItem => { const w = word(id); return { key: w
 export function errand(level: number, scene: Scene, rng: () => number = Math.random, baby = false): Errand {
   if (baby || level <= 1) {
     const pool = baby ? SEN.baby : scene.gifts
-    const ids = shuffleR(pool, rng).slice(0, baby ? 2 : 3)
+    const ids = shuffleR(pool, rng).slice(0, baby ? 2 : 4) /* 19차 3-4: 보기 4개 */
     const t = word(ids[0])
     const who = word(rndPick(scene.who, rng))
     return { level: 1, text: up(t.en) + '!', item: t.id, to: who.id, items: shuffleR(ids.map(itemOf), rng), whos: [who] }
@@ -178,7 +178,7 @@ export function errand(level: number, scene: Scene, rng: () => number = Math.ran
   if (level === 3) {
     const pl = rndPick(PLACES, rng)
     const prep = rndPick(pl.preps, rng) as Prep
-    const ids = shuffleR(SEN.placeThings, rng).slice(0, 3)
+    const ids = shuffleR(SEN.placeThings, rng).slice(0, 4)
     const t = word(ids[0])
     return { level, text: `Put the ${t.en} ${prep} the ${pl.en}.`, item: t.id, to: pl.id + ':' + prep, items: shuffleR(ids.map(itemOf), rng), whos: [], place: { id: pl.id, en: pl.en } }
   }
@@ -186,11 +186,11 @@ export function errand(level: number, scene: Scene, rng: () => number = Math.ran
   const who = whos[0]
   if (level >= 4) {
     const th = rndPick(SEN.colorThings, rng)
-    const cols = shuffleR(th.colors, rng).slice(0, 3)
+    const cols = shuffleR(th.colors, rng).slice(0, 4)
     const items = cols.map((c) => ({ key: th.id + ':' + c, pic: '', label: `${c} ${th.en}`, color: word('color-' + c).pic.slice(6), shape: th.id }))
     return { level, text: `Give the ${cols[0]} ${th.en} to the ${who.en}.`, item: items[0].key, to: who.id, items: shuffleR(items, rng), whos: shuffleR(whos, rng) }
   }
-  const ids = shuffleR(scene.gifts, rng).slice(0, 3)
+  const ids = shuffleR(scene.gifts, rng).slice(0, 4)
   const t = word(ids[0])
   return { level, text: `Give the ${t.en} to the ${who.en}.`, item: t.id, to: who.id, items: shuffleR(ids.map(itemOf), rng), whos: shuffleR(whos, rng) }
 }

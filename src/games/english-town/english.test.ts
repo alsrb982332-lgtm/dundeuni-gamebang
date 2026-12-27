@@ -96,7 +96,7 @@ describe('놀이 문제', () => {
       const t = trainLetter(l)
       for (let i = 0; i < 5; i++) {
         const p = platform(t, [], seeded(i + 2))
-        expect(p.length).toBe(3)
+        expect(p.length).toBe(4) // 19차 3-4: 보기 4개
         const right = p.filter((w) => t.words.some((x) => x.id === w.id))
         expect(right.length).toBeGreaterThanOrEqual(1)
         if (!t.end && (l === 'c' || l === 'k')) expect(p.filter((w) => !right.includes(w)).every((w) => !'ckq'.includes(w.en[0]))).toBe(true)

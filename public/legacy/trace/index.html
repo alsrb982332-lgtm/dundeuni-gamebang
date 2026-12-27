@@ -674,6 +674,14 @@ body.baby .nm-bar button{min-height:140px;min-width:200px;font-size:34px;border-
 @media (orientation:landscape){#msPic{top:90px;width:130px;height:130px}#msPic img{width:100px;height:100px}#msCount{padding-top:90px}}
 @media (orientation:landscape){body.baby .nw-card{min-height:180px}body.baby #nmMore{height:110px;margin-bottom:6px}body.baby .nm-bar button{min-height:110px}}
 </style>
+<!-- 19차 1-3: 위 메뉴·글자 줄을 게임방 집 버튼 오른쪽으로 · 위 단추를 크게(64px) · 놀이 중에는 오늘 그만·별·스티커 모음·설정을 감춤 (설정은 시작 화면 ⚙️) -->
+<script>(function(){try{var P=window.parent;if(P&&P!==window){var v=getComputedStyle(P.document.documentElement).getPropertyValue('--home-size').trim();if(v)document.documentElement.style.setProperty('--dd-home',v);}}catch(e){}})();</script>
+<style>
+.top{padding-left:calc(max(var(--dd-home,76px),100px) + 24px) !important}
+.chips{padding-left:calc(max(var(--dd-home,76px),100px) + 24px) !important;scroll-padding-left:calc(max(var(--dd-home,76px),100px) + 24px)}
+.top .seg button{min-height:64px !important;min-width:58px;font-size:24px !important;padding:8px 10px !important}
+.top .right .bye-btn,.top .right .stars:not(.write-left),.top .right #albumBtn,.top .right #setBtn,.top .right .kid-btn{display:none !important}
+</style>
 </head>
 <body>
 <header class="top">
@@ -1832,21 +1840,9 @@ function sylSVG(ch,target){
   const cho=CHO[Math.floor(k/588)],jung=JUNG[Math.floor(k%588/28)],jong=JONG[k%28];
   const type=VSET.indexOf(jung)>=0?'V':HSET.indexOf(jung)>=0?'H':COMBO[jung]?'C':null;
   if(!type) return null;
-  const R=regionOf()[type][jong?1:0],parts=[];
-  const cons=(cj,r)=>{
-    const base=DOUBLE[cj];
-    if(base){const m=(r[0]+r[2])/2;if(!CONS[base])throw 0;parts.push({p:fitBox(CONS[base],[r[0],r[1],m-3,r[3]]),hit:false});parts.push({p:fitBox(CONS[base],[m+3,r[1],r[2],r[3]]),hit:false});return;}
-    if(!CONS[cj]) throw 0;
-    parts.push({p:fitBox(CONS[cj],r),hit:cj===target});
-  };
-  const vow=(v,r)=>{if(!VOW[v])throw 0;parts.push({p:inBox(VOW[v],r),hit:v===target});};
-  try{
-    cons(cho,R.cho);
-    if(type==='V') vow(jung,R.v);
-    else if(type==='H') vow(jung,R.h);
-    else {vow(COMBO[jung][0],R.h);vow(COMBO[jung][1],R.v);}
-    if(jong) cons(jong,R.jong);
-  }catch(e){return null;}
+  /* 19차 2장: 쓰기와 같은 글자 배치 (sylParts) — 배우는 자모만 색 */
+  const sp=typeof sylParts==='function'?sylParts(ch):null;if(!sp) return null;
+  const parts=sp.map(x=>({p:x.s,hit:x.j===target||x.v===target}));
   const d=p=>p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');
   const path=(x,col)=>'<path d="'+x.p.map(d).join(' ')+'" fill="none" stroke="'+col+'" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>';
   return '<svg class="sylsvg" viewBox="-6 -6 112 112" role="img" aria-label="'+ch+'">'+
@@ -2025,7 +2021,7 @@ function renderAdv(){
 /* 18차 10번: 틀린 카드는 회색(다시 눌러도 소리 없음) — 하나만 남으면 그 카드가 통통 + 「여기 있네! 같이 눌러 보자!」. 카드는 다음 문제에서 새로 만들어져 저절로 풀림 */
 function ddMiss(el){if(!el||!el.parentElement)return;el.classList.add('ddgray');el.setAttribute('aria-disabled','true');
   const k=el.tagName,c=(el.className.split(' ')[0]||''),sib=[...el.parentElement.children].filter(x=>x.tagName===k&&(x.className.split(' ')[0]||'')===c&&x.offsetParent!==null),left=sib.filter(x=>!x.classList.contains('ddgray'));
-  if(sib.length>=3&&left.length===1){left[0].classList.add('ddhere');setTimeout(()=>{if(left[0].isConnected)(t=>speak([[t,'ko-KR']]))('여기 있네! 같이 눌러 보자!');},900);}}
+  if(sib.length>=3&&left.length===1){left[0].classList.add('ddhere');setTimeout(()=>{if(left[0].isConnected)(t=>speak([[t,'ko-KR']]))('여기야!');},900);}}
 function wrongPick(p){p.classList.remove('wrong');void p.offsetWidth;p.classList.add('wrong');ddMiss(p);} /* 23차: 삑 소리 없이 */
 function advPick(p){
   const a=adv;if(!a||a.lock) return;
@@ -2315,6 +2311,62 @@ function fitNice(polys,r,cap=1.8){
   const ox=r[0]+((r[2]-r[0])-(c-a)*sx)/2,oy=r[1]+((r[3]-r[1])-(d-b)*sy)/2;
   return polys.map(p=>p.map(([x,y])=>[ox+(x-a)*sx,oy+(y-b)*sy]));
 }
+/* 19차 2장 (2026-12-27): 글자가 합쳐질 때 배치를 진짜 한글처럼 — 이름 쓰기·쓰기 미션·한글 마을 쓰기 집·동생 방 이름 쓰기·낱말 글자(sylSVG)가 모두 이 함수
+   - 자음 모양 세 가지: V = ㅏ·ㅣ 앞(ㄱ·ㅋ 은 왼쪽 아래로 비스듬히, ㄴ 은 끝이 살짝 올라감) / H = ㅗ·ㅡ 위(넓고 짧게) / J = 받침(넓고 납작하게)
+   - 칸은 모음마다 다름(ㅗ·ㅜ·ㅡ), 위 글자와 받침 사이에 틈, ㅅ 은 가운데에서 양쪽으로 갈라짐 (소·손 넓게, 시·산 좁게)
+   - 획 순서·방향은 예전 자모 데이터와 같음 (ㄱ 한 획, ㅅ 왼쪽 → 오른쪽, ㅇ 위에서 시계 반대 …) */
+const QB=(a,b,c,n=14)=>Array.from({length:n+1},(_,i)=>{const t=i/n,u=1-t;return[u*u*a[0]+2*u*t*b[0]+t*t*c[0],u*u*a[1]+2*u*t*b[1]+t*t*c[1]];});
+const OV=(cx,cy,rx,ry,n=36)=>Array.from({length:n+1},(_,i)=>{const a=-Math.PI/2-i/n*2*Math.PI;return[cx+rx*Math.cos(a),cy+ry*Math.sin(a)];});
+const SV=(y0,l,r)=>[[...QB([50,y0],[48,y0+(100-y0)*.62],[l,100])],[...QB([50,y0+(100-y0)*.36],[62,y0+(100-y0)*.72],[r,100])]];
+function jShape(c,pos){
+  const slant=pos==='V';
+  if(c==='ㄱ')return slant?[[[0,0],[100,0],...QB([100,0],[92,62],[8,100])]]:[[[0,0],[100,0],[pos==='J'?100:93,100]]];
+  if(c==='ㅋ')return slant?[[[0,0],[100,0],...QB([100,0],[92,62],[8,100])],[[4,46],[90,42]]]:[[[0,0],[100,0],[pos==='J'?100:93,100]],[[0,48],[97,48]]];
+  if(c==='ㄴ')return slant?[[[0,0],[0,96],...QB([0,96],[55,98],[100,86])]]:[[[0,0],[0,100],[100,100]]];
+  if(c==='ㅅ')return SV(0,0,100);
+  if(c==='ㅈ')return [[[6,0],[94,0],[54,8],...QB([54,8],[48,64],[0,100])],SV(6,0,100)[1]];
+  if(c==='ㅊ')return [[[50,0],[50,16]],[[6,24],[94,24],[54,30],...QB([54,30],[48,72],[0,100])],SV(26,0,100)[1]];
+  if(c==='ㅇ')return [OV(50,50,50,50)];
+  if(c==='ㅎ')return [[[50,0],[50,16]],[[0,28],[100,28]],OV(50,70,36,30)];
+  return null;
+}
+function jBB(p){let a=1e9,b=1e9,c=-1e9,d=-1e9;p.forEach(q=>q.forEach(([x,y])=>{a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y);}));return[a,b,c,d];}
+function jFit(p,r,cap){const[a,b,c,d]=jBB(p);let w=r[2]-r[0],h=r[3]-r[1];if(w>h*cap)w=h*cap;if(h>w*1.25)h=w*1.25;const ox=(r[0]+r[2]-w)/2,oy=(r[1]+r[3]-h)/2;
+  const sx=c-a<2?0:w/(c-a),sy=d-b<2?0:h/(d-b);return p.map(q=>q.map(([x,y])=>[c-a<2?(r[0]+r[2])/2:ox+(x-a)*sx,d-b<2?(r[1]+r[3])/2:oy+(y-b)*sy]));}
+const jCap=c=>({'ㅇ':1.5,'ㅎ':1.7}[c]||2.6);
+/* [받침 없음, 받침 있음] — 100×100 칸 */
+const RJ={
+  V:[{cho:[8,20,50,80],v:[62,5,94,95]},{cho:[9,8,49,46],v:[62,4,94,54],jong:[24,69,86,95]}],
+  H:[{cho:[18,9,82,46],'ㅗ':[5,55,95,95],'ㅜ':[5,50,95,96],'ㅡ':[5,60,95,90]},{cho:[20,5,80,30],'ㅗ':[5,40,95,62],'ㅜ':[5,35,95,59],'ㅡ':[5,38,95,58],jong:[21,70,81,96]}],
+  C:[{cho:[8,10,52,42],h:[4,52,62,88],v:[74,5,96,95]},{cho:[9,6,50,28],h:[4,37,60,58],v:[74,4,96,60],jong:[24,71,86,96]}]};
+const jBox=(p,r)=>p.map(q=>q.map(([x,y])=>[r[0]+x/100*(r[2]-r[0]),r[1]+y/100*(r[3]-r[1])]));
+/** 글자 하나 → 조각들 [{k:'cho'|'jung'|'jong', j:자모, s:획들}] (쌍자음·겹받침은 반쪽마다 따로) */
+function sylParts(ch){
+  const k=ch.charCodeAt(0)-0xAC00;if(k<0||k>11171)return null;
+  const cho=CHO[Math.floor(k/588)],jung=JUNG[Math.floor(k%588/28)],jong=JONG[k%28];
+  const type=VSET.indexOf(jung)>=0?'V':HSET.indexOf(jung)>=0?'H':COMBO[jung]?'C':null;
+  if(!type)return null;
+  const B=RJ[type][jong?1:0],out=[];
+  const cons=(c,r,pos,kk,whole)=>{
+    const pr=DOUBLE[c]?[DOUBLE[c],DOUBLE[c]]:JONGC[c];
+    if(pr){const m=(r[0]+r[2])/2;
+      /* 쌍자음·겹받침: 반쪽 사이를 더 띄우고, 왼쪽 반은 곧은 모양 (빵·꽃·딸이 빽빽하지 않게) */
+      const g=pos==='J'?7:6,l=pos==='V'?[r[0]-3,r[1],m-g,r[3]]:[r[0]-7,r[1],m-g,r[3]],q=pos==='V'?[m+g,r[1],r[2]+3,r[3]]:[m+g,r[1],r[2]+7,r[3]];
+      cons(pr[0],l,pos==='V'?'H':pos,kk,c);cons(pr[1],q,pos,kk,c);return;}
+    if(!CONS[c])throw 0;
+    out.push({k:kk,j:whole||c,s:jFit(jShape(c,pos)||CONS[c],r,jCap(c))});
+  };
+  const vow=(v,r)=>{if(!VOW[v])throw 0;out.push({k:'jung',j:jung,v,s:jBox(VOW[v],r)});};
+  try{
+    const cr=B.cho.slice();if('ㅓㅔㅕㅖ'.indexOf(jung)>=0)cr[2]-=4;
+    cons(cho,cr,type==='V'?'V':'H','cho');
+    if(type==='V')vow(jung,B.v);
+    else if(type==='H')vow(jung,B[{'ㅛ':'ㅗ','ㅠ':'ㅜ'}[jung]||jung]);
+    else{vow(COMBO[jung][0],B.h);vow(COMBO[jung][1],B.v);}
+    if(jong)cons(jong,B.jong,'J','jong');
+  }catch(e){return null;}
+  return out;
+}
 function sylStrokes(ch){
   const k=ch.charCodeAt(0)-0xAC00;
   if(k<0||k>11171){
@@ -2324,26 +2376,11 @@ function sylStrokes(ch){
     if(pr) return [...fitNice(CONS[pr[0]],[8,14,48,86]),...fitNice(CONS[pr[1]],[52,14,92,86])];
     return null;
   }
-  const cho=CHO[Math.floor(k/588)],jung=JUNG[Math.floor(k%588/28)],jong=JONG[k%28];
-  const type=VSET.indexOf(jung)>=0?'V':HSET.indexOf(jung)>=0?'H':COMBO[jung]?'C':null;
-  if(!type) return null;
-  const RG=regionOf(),R=RG[type][jong?1:0],out=[];
-  /* 23차: 의뢰서 배치에서는 자음이 너무 늘어나지 않게 (ㅇ은 거의 동그랗게) */
-  const capOf=cj=>RG===REGION_SPEC?({'ㅇ':1.12,'ㅎ':1.25}[cj]||1.45):1.8;
-  const cons=(cj,r)=>{
-    const pr=DOUBLE[cj]?[DOUBLE[cj],DOUBLE[cj]]:JONGC[cj];
-    if(pr){const m=(r[0]+r[2])/2;out.push(...fitNice(CONS[pr[0]],[r[0],r[1],m-3,r[3]],capOf(pr[0])),...fitNice(CONS[pr[1]],[m+3,r[1],r[2],r[3]],capOf(pr[1])));return;}
-    out.push(...fitNice(CONS[cj],r,capOf(cj)));
-  };
-  const vow=(v,r)=>out.push(...inBox(VOW[v],r));
-  try{
-    cons(cho,R.cho);
-    if(type==='V') vow(jung,R.v); else if(type==='H') vow(jung,R.h); else {vow(COMBO[jung][0],R.h);vow(COMBO[jung][1],R.v);}
-    if(jong) cons(jong,R.jong);
-  }catch(e){return null;}
-  return out;
+  const ps=sylParts(ch);
+  return ps?ps.flatMap(p=>p.s):null;
 }
 window.ddSylStrokes=sylStrokes; /* 시험용 */
+window.ddSylParts=sylParts; /* 시험용 (19차 글자 배치 검사) */
 const IS_DONG_ROOM=(()=>{try{return window.parent!==window&&window.parent.ddRoom&&window.parent.ddRoom()==='dong';}catch(e){return false;}})();
 const MY_ROLE=(()=>{try{return (window.parent!==window&&window.parent.ddRoom&&window.parent.ddRoom())||'hyeong';}catch(e){return 'hyeong';}})();
 function nameWords(){
@@ -2463,10 +2500,29 @@ function nmSetup(){
   nmIx.clearRect(0,0,w,h);nmTrailRedraw();nmDraw();
 }
 function nmPath(x,pts){x.beginPath();pts.forEach((q,i)=>{const p=nmU2P(q);i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]);});}
+/* 19차 2장: ㅅ → 사 → 산처럼 앞 단계 글자에 자모가 더해지면 0.3초 동안 앞 모양에서 새 모양으로 옮겨 감 (「합쳐졌다」가 보이게) */
+const nmJamo=ch=>{const k=ch.charCodeAt(0)-0xAC00;if(k<0||k>11171)return [ch];const j=JONG[k%28];return [CHO[Math.floor(k/588)],JUNG[Math.floor(k%588/28)]].concat(j?[j]:[]);};
+function nmEven(st,n){const d=[0];for(let i=1;i<st.length;i++)d.push(d[i-1]+Math.hypot(st[i][0]-st[i-1][0],st[i][1]-st[i-1][1]));const L=d[d.length-1]||1,o=[];let j=0;
+  for(let k=0;k<n;k++){const t=k/(n-1)*L;while(j<d.length-2&&d[j+1]<t)j++;const a=st[j],b=st[Math.min(j+1,st.length-1)],u=(t-d[j])/Math.max(1e-6,d[j+1]-d[j]||1);o.push([a[0]+(b[0]-a[0])*Math.min(1,u),a[1]+(b[1]-a[1])*Math.min(1,u)]);}return o;}
+let nmPrev=null;
+function nmMorphFrom(ch){
+  const prev=nmPrev;nmPrev={ch,s:sylStrokes(ch)||[]};NW.morph=null;
+  if(!prev||prev.ch===ch||!prev.s.length||reduce)return;
+  const a=nmJamo(prev.ch),b=nmJamo(ch);if(a.length>=b.length||a.some((x,i)=>x!==b[i]))return;
+  const to=nmPrev.s;NW.morph={t0:performance.now(),from:prev.s.map(s=>nmEven(s,40)),to:to.map(s=>nmEven(s,40))};
+}
 function nmDraw(){
   NW.raf=0;
   const x=nmGx,S=NW.S,lw=S*.075;
   x.clearRect(0,0,NW.w,NW.h);
+  if(NW.morph){
+    const t=Math.min(1,(performance.now()-NW.morph.t0)/300),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+    x.lineCap='round';x.lineJoin='round';x.strokeStyle=nmCol();x.lineWidth=lw;
+    NW.morph.to.forEach((st,i)=>{const fr=NW.morph.from[i];x.globalAlpha=fr?1:e;nmPath(x,fr?st.map((q,k)=>[fr[k][0]+(q[0]-fr[k][0])*e,fr[k][1]+(q[1]-fr[k][1])*e]):st);x.stroke();});
+    x.globalAlpha=1;
+    if(t<1){nmQueue();return;}
+    NW.morph=null;x.clearRect(0,0,NW.w,NW.h);
+  }
   /* 칸 + 십자 점선 */
   x.strokeStyle=C.grid||'#E8E1D4';x.lineWidth=2;x.setLineDash([10,10]);
   x.beginPath();x.moveTo(NW.ox+S/2,NW.oy);x.lineTo(NW.ox+S/2,NW.oy+S);x.moveTo(NW.ox,NW.oy+S/2);x.lineTo(NW.ox+S,NW.oy+S/2);x.stroke();x.setLineDash([]);
@@ -2491,7 +2547,10 @@ function nmDraw(){
     x.save();x.translate(p[0],p[1]);x.rotate(ang);x.beginPath();x.moveTo(r,0);x.lineTo(-r*.7,r*.75);x.lineTo(-r*.7,-r*.75);x.closePath();x.fill();x.restore();
   }
   /* 18차 2번: 끝점 = 작은 별 */
-  if(NSTRICT&&st.length>1){const e=nmU2P(st[st.length-1]);x.save();x.translate(e[0],e[1]);x.fillStyle='#FFE27A';x.strokeStyle='#E0A82E';x.lineWidth=2;x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?S*.013:S*.03;x.lineTo(Math.cos(a)*r,Math.sin(a)*r);}x.closePath();x.fill();x.stroke();x.restore();}
+  if(NSTRICT&&st.length>1){let e=nmU2P(st[st.length-1]);
+    /* 19차 2장: 짧은 획(ㅎ 꼭지 등)은 초록 점과 별이 겹치지 않게 별을 획 방향으로 조금 밀어 그림 */
+    {const a=nmU2P(st[0]),dx=e[0]-a[0],dy=e[1]-a[1],L=Math.hypot(dx,dy),need=S*.085;if(L<need){const ux=L>1?dx/L:0,uy=L>1?dy/L:1;e=[a[0]+ux*need,a[1]+uy*need];}}
+    x.save();x.translate(e[0],e[1]);x.fillStyle='#FFE27A';x.strokeStyle='#E0A82E';x.lineWidth=2;x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?S*.013:S*.03;x.lineTo(Math.cos(a)*r,Math.sin(a)*r);}x.closePath();x.fill();x.stroke();x.restore();}
   /* 시작점: 초록 점 */
   const s0=nmU2P(st[NW.prog]);
   if(NSTRICT){
@@ -2523,6 +2582,7 @@ function nmShowSyl(sayIt){
   NW.lock=false;NW.si=0;NW.prog=0;NW.drawing=false;NW.trail=[];NW.fails=0;NW.sylFails=0;NW.wid=1;NW.demo=null;
   if(NSTRICT&&sayIt) speak([[NW.syl[NW.i],'ko-KR']]); /* 23차: 쓰기 전에 글자를 읽어 줌 */
   NW.P=(sylStrokes(NW.syl[NW.i])||[]).map(s=>resample(s,1));
+  nmMorphFrom(NW.syl[NW.i]);
   $('#nmJoin').hidden=true;$('#nmBoard').hidden=false;$('.nm-bar').hidden=false;
   nmSteps();requestAnimationFrame(nmSetup);
 }

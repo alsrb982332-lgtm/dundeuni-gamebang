@@ -48,6 +48,9 @@ function deal(lv: number) {
   return shuffle(cards)
 }
 const need = (lv: number) => (lv === 1 ? 2 : lv === 2 ? 3 : lv === 3 ? 4 : 5)
+/** 19차 3-3: 빈 칸 안에 들어갈 말 그림 (어떤 · 누가 · 어디에서 · 무엇을 · 뭐 해) */
+const slotRoles = (lv: number): Card['role'][] => [...(lv >= 3 ? ['A', 'S'] : ['S']), ...(lv >= 4 ? ['P'] : []), ...(lv >= 2 ? ['O'] : []), 'V'] as Card['role'][]
+const HINT: Record<string, [string, string]> = { S: ['🙂', '누가?'], A: ['✨', '어떤?'], P: ['📍', '어디서?'], O: ['🎁', '무엇을?'], V: ['🏃', '뭐 해?'] }
 /** 낱말 칸 → 읽을 조각 (꾸미는 말은 누가와 한 조각) */
 function pieces(cs: Card[]): string[] {
   const out: string[] = []
@@ -129,17 +132,16 @@ function TrainRound({ lv, onExit, onAgain }: { lv: number; onExit: () => void; o
       </div>
       <div className={css.scene} style={{ background: p?.bg }}>
         <TrainDun go={!!go} />
-        {go && s && <span className={css.actor + ' ' + css['mv_' + (v?.move ?? 'hop')] + (go === 'funny' ? ' ' + css.funny : '')}>{s.e}{o && <span className={css.prop}>{o.e}</span>}</span>}
-        {go && p && <span className={css.placeE}>{p.e}</span>}
+        {s && <span className={css.actor + (go ? ' ' + css['mv_' + (v?.move ?? 'hop')] : ' ' + css.arrive) + (go === 'funny' ? ' ' + css.funny : '')}>{s.e}{o && <span className={css.prop}>{o.e}</span>}</span>}
+        {p && <span className={css.placeE}>{p.e}</span>}
       </div>
       <div className={css.trainRow + (go ? ' ' + css.depart : '')}>
         <span className={css.engine} aria-hidden>🚂</span>
-        {Array.from({ length: need(lv) }, (_, j) => <span key={j} className={css.car + (cars[j] ? ' ' + css['r' + cars[j].role] : '')}>{cars[j] ? <><i>{cars[j].e}</i>{cars[j].text}</> : ''}</span>)}
+        {Array.from({ length: need(lv) }, (_, j) => { const h = HINT[slotRoles(lv)[j]]; return <span key={j} className={css.car + (cars[j] ? ' ' + css['r' + cars[j].role] : ' ' + css.carHint + (j === cars.length ? ' ' + css.carNext : ''))}>{cars[j] ? <><i>{cars[j].e}</i>{cars[j].text}</> : <><i>{h[0]}</i><small>{h[1]}</small></>}</span> })}
       </div>
       <div className={css.cardTray}>
         {cards.map((c) => <Tap key={c.id} className={[css.wcard, css['r' + c.role], (cars.includes(c) || roleFull(c.role) || !!go) && css.off].filter(Boolean).join(' ')} onTap={() => void tap(c)}><i>{c.e}</i>{c.text}</Tap>)}
       </div>
-      <p className={css.legend}><span className={css.rS}>누가</span>{lv >= 3 && <span className={css.rA}>어떤</span>}{lv >= 4 && <span className={css.rP}>어디에서</span>}{lv >= 2 && <span className={css.rO}>무엇을</span>}<span className={css.rV}>해요</span></p>
     </div>
   )
 }

@@ -106,6 +106,8 @@ if (typeof window !== 'undefined') {
   setSoundGate(({ auto, text, press }) => {
     const here = present()
     const vis = document.visibilityState === 'visible'
+    /* 19차 1-4: 저절로 나오는 말은 조용한 시간을 먼저 봄 (누르는 순간 쉬는 시간이 되어도 밤엔 그림만). 아이가 누른 카드 소리(auto 아님)는 그대로 */
+    if (auto && vis && quietNow()) { log({ at: now(), text, why: auto, played: false, note: '조용한 시간 (그림만)' }); return false }
     if (press && vis) { if (auto) log({ at: now(), text, why: auto, played: true, note: '누르고 바로' }); return true }
     if (!here) {
       const k = (auto ?? '') + text

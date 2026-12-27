@@ -24,7 +24,7 @@
 .games { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2.6vw, 28px); width: min(100%, 760px) }
 .gcard { background: var(--sheet); border-radius: 36px; box-shadow: var(--sh-2), inset 0 0 0 6px var(--kc); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: max(150px, min(26vh, 220px)); padding: 12px }
 /* 5차: 상상 놀이 첫 화면 — 놀이 9가지를 한눈에 (기울기 없이 깔끔하게) */
-.sel-top { padding-left: calc(16px + var(--home-space)); padding-top: 14px }
+.sel-top { padding-left: calc(16px + var(--home-space)); padding-top: 14px; min-height: calc(var(--home-size) + 22px) /* 19차: 첫 카드가 집 버튼 밑으로 들어가지 않게 */ }
 .sel-title { font-size: clamp(30px, 4.6vw, 42px); letter-spacing: -.02em; flex: 1 }
 .sel-screen { justify-content: flex-start; padding-top: 12px; overflow-y: auto }
 .all-games { grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 900px); gap: clamp(12px, 2vw, 20px); padding-bottom: 20px }

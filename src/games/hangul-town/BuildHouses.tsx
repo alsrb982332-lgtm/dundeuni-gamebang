@@ -16,6 +16,13 @@ import { Actor, type ActorHandle } from '../../shared/actor/Actor'
 import { Dundeuni } from '../../shared/Dundeuni'
 import { useClay } from '../../shared/art/clay'
 import css from './hangul.module.css'
+import { Pic } from '../../shared/art/Pic'
+
+/** 19차 4-3 글자 그림 (알아보기): 이미 있는 그림이 글자로 변함 — 그림이 맞는 글자만 (ㅅ 텐트 · ㅇ 공 · ㅁ 상자 · ㄱ 미끄럼틀은 그림이 없어 뺌) */
+const GLYPH_PIC: Record<string, string> = { 'ㅅ': '⛺', 'ㅇ': '⚽', 'ㅁ': '📦' }
+function GlyphPic({ c }: { c: string }) {
+  return <span className={css.glyphPic} aria-hidden="true"><Pic e={GLYPH_PIC[c]} /><b>{c}</b></span>
+}
 
 /* 13번 B 한글 마을 — 만드는 집 2채
    3. 글자 공장: ㄱ + ㅏ → 가. 자음 블록 → 모음 블록을 넣으면 합쳐짐. 같은 줄은 앞 글자만 바꿔 가→나→다
@@ -113,11 +120,13 @@ function FactoryRound({ onExit, onAgain }: { onExit: () => void; onAgain: () => 
       </div>
       {clay && <Dundeuni ref={dun} act="point" className={css.sideDun} />}
       <div className={css.line}>
-        <span className={css.mold} aria-label={'만들 글자 ' + syl}>{syl}</span>
-        <span className={css.arrow}>⬅</span>
+        {/* 19차 3-3: 읽는 방향대로 ㄱ + ㅏ → 가 (왼쪽부터). 합쳐질 때 두 블록이 글자 모양대로 붙음 */}
+        {phase === 'cons' && GLYPH_PIC[t.c] && !mastered(t.skill) && <GlyphPic key={i} c={t.c} />}
+        <span className={css.slots + (phase === 'merged' ? ' ' + css.joined : '')}><span className={css.slot + ' ' + css.cTile + (slotC ? ' ' + css.filled : '')}>{slotC}</span><b>+</b><span className={css.slot + ' ' + css.vTile + (slotV ? ' ' + css.filled : '')}>{slotV}</span></span>
+        <span className={css.arrow}>➡</span>
         {phase === 'merged'
           ? <span className={css.made}>{syl}</span>
-          : <span className={css.slots}><span className={css.slot + ' ' + css.cTile + (slotC ? ' ' + css.filled : '')}>{slotC}</span><b>+</b><span className={css.slot + ' ' + css.vTile + (slotV ? ' ' + css.filled : '')}>{slotV}</span></span>}
+          : <span className={css.mold} aria-label={'만들 글자 ' + syl}>{syl}</span>}
       </div>
       <div className={css.tray}>
         <div className={css.trayRow} aria-label="자음 블록">{consOpts.map((c) => <Tap key={c} className={[css.block, css.cTile, phase !== 'cons' && css.off, coach.glow === c && css.glow].filter(Boolean).join(' ')} onTap={() => tapC(c)}>{c}</Tap>)}</div>
@@ -193,7 +202,8 @@ function BridgeRound({ onExit, onAgain }: { onExit: () => void; onAgain: () => v
         <>
           <div className={css.line}>
             <span className={css.wpic}><span className={css.emo}>{t.e}</span></span>
-            <span className={css.stack}><span className={css.made + ' ' + css.small}>{put ? t.w : t.base}</span>{!put && <span className={css.slot + ' ' + css.jTile}>?</span>}</span>
+            {/* 19차 3-3: 받침 자리는 글자 안 아래쪽 — 끼우면 고 → 곰 */}
+            <span className={css.made + ' ' + css.small + ' ' + css.jBox + (put ? ' ' + css.jPut : '')} aria-label={put ? t.w : t.base + ' 받침 자리'}>{put ? t.w : <><span className={css.jTop}>{t.base}</span><span className={css.jHole} aria-hidden="true" /></>}</span>
           </div>
           <div className={css.tray}><div className={css.trayRow} aria-label="받침 블록">{opts.map((j) => <Tap key={j} className={[css.block, css.jTile, put && css.off, coach.glow === j && css.glow].filter(Boolean).join(' ')} onTap={() => void tap(j)}>{j}</Tap>)}</div></div>
         </>

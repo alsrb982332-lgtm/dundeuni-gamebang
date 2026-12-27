@@ -89,12 +89,15 @@ function Foot({ all, ...p }: P) {
   }} />
 }
 
+const THINK: Record<string, string> = { hungry: '🍽️', thirsty: '💧', cold: '❄️', hurt: '🩹', sleepy: '💤' }
 function Rescue({ all, ...p }: P) {
   return <Round {...p} game="bd-rescue" scene="field" make={() => {
     const ds = shuffle(dinosOf(all)), ns = shuffle([...NEEDS]).slice(0, 3)
     return ns.map((n, i): Q => {
       const no = ds[i], o = shuffle(NEEDS.filter((x) => x !== n && !(n.id !== 'hungry' && x.id === 'hungry' && n.id === 'thirsty') && !(n.id === 'hungry' && x.id === 'thirsty')))[0]
       return { skill: 'dino', item: 'help' + no, noRecord: true, hero: { who: whoOf(no), rest: 'cry', right: 'laugh', wrong: 'no', pale: true }, ask: () => dinoSay(no, n.say), ans: n.id, cols: 2,
+        /* 19차 3-3: 말을 놓쳐도 알게 머리 위 생각 풍선 (눈송이·반창고·음식…) */
+        top: <span className={css.think} aria-label={n.say}><Pic e={THINK[n.id]} /><i /><i /></span>,
         opts: shuffle([n, o]).map((x) => ({ id: x.id, pic: <Pic e={x.e} /> })), nameOf: (id) => NEEDS.find((x) => x.id === id)!.w,
         after: async () => { meet(no); await dinoSay(no, '고마워!'); await sleep(500) } }
     })

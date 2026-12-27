@@ -5,9 +5,9 @@ import { Dundeuni } from '../../shared/Dundeuni'
 import { registerLines, say, stopVoice } from '../../shared/useVoice'
 import { useAlive } from '../../shared/useAlive'
 import { useComplete } from '../../shared/useComplete'
-import { flushStores } from '../../shared/storage'
+import { flushStores, todayKey } from '../../shared/storage'
 import { LearnEmbed, type Result } from '../../shared/learn/Quiz'
-import { areaStage, placed, setPlaced, skillById, type Area } from '../../shared/learn/engine'
+import { addDays, areaStage, currentSkills, learnState, placed, setPlaced, skillById, type Area } from '../../shared/learn/engine'
 import { resetClock } from '../../shared/mission'
 import { noteUse } from '../../parent/usage'
 import { themeOfWeek } from '../hangul-town/data'
@@ -19,6 +19,7 @@ import { growMyDino } from '../../shared/myDino'
 import { MyDinoThumb } from '../../app/MyDino'
 import VOICE from './voice.json'
 import css from './today.module.css'
+import { useLearnClock } from '../../shared/learn/learnClock'
 
 /* 13번 의뢰서 F (2026-12-26): 「오늘의 학습」 — 형 방 메인 위 띠. 10~15분: 한글 → 수·생각(요일마다 번갈아) → 영어 → 놀이
    - 칸마다 5~6문제 (그 영역 단계에 맞는 놀이 하나 — 학습 엔진이 문제를 고름). 이번 주 주제는 한글 마을과 같음
@@ -31,6 +32,9 @@ const KO: ComponentType<{ onExit: () => void }>[] = [
   lazy(() => import('../hangul-town/QuizHouses').then((m) => ({ default: m.Market }))),
   lazy(() => import('../hangul-town/QuizHouses').then((m) => ({ default: m.Expr }))),
   lazy(() => import('../hangul-town/QuizHouses').then((m) => ({ default: m.Pond }))),
+  lazy(() => import('../hangul-town/BuildHouses').then((m) => ({ default: m.Factory }))),
+  lazy(() => import('../hangul-town/BuildHouses').then((m) => ({ default: m.Bridge }))),
+  lazy(() => import('../hangul-town/Train').then((m) => ({ default: m.Train }))),
 ]
 const NUM: ComponentType[] = ['MoreLess', 'Bus', 'Ordinal', 'Story', 'Measure'].map((n) => lazy(() => import('../num-think/Num').then((m) => ({ default: (m as unknown as Record<string, ComponentType>)[n] }))))
 const THINK: ComponentType[] = ['Sort', 'Pattern', 'Cause', 'Clue'].map((n) => lazy(() => import('../num-think/Think').then((m) => ({ default: (m as unknown as Record<string, ComponentType>)[n] }))))
@@ -39,10 +43,24 @@ const Balloon = L(() => import('../english-town/games/Balloon'))
 void L
 
 const dayNo = () => Math.floor(Date.now() / 86400000)
-/** 한글 놀이: 단계 1~2 = 낱말 시장·표현말, 3~4 = 표현말·말놀이 연못 (날마다 번갈아) */
-const koPick = (st: number) => (st <= 2 ? [0, 1] : [1, 2])[dayNo() % 2]
+/** 한글 놀이: 단계 1~2 = 낱말 시장·표현말, 3 = 글자 공장·받침 다리·말놀이 연못, 4 = 받침 다리·문장 기차·말놀이 연못 (19차 1-2 ④ — 날마다 번갈아) */
+const koPick = (st: number) => { const l = st <= 2 ? [0, 1] : st === 3 ? [3, 4, 2] : [4, 5, 2]; return l[dayNo() % l.length] }
+/** 19차 1-2 ④: 수·생각 칸은 날짜 순서가 아니라 지금 배우는 기술에 맞는 놀이 (없으면 날마다 번갈아) */
+const NUM_SKILL = ['num.more1', 'num.count10', 'num.ordinal', 'num.add10', 'num.measure']
+const THINK_SKILL = ['think.sort2', 'think.pattern', 'think.cause', 'think.clue2']
+/** 19차 4-5 주말 다시 보기: 토·일요일엔 이번 주에 틀린 것이 많은 기술의 놀이를 먼저 (없으면 평소대로) */
+const isWeekend = () => { const d = new Date().getDay(); return d === 0 || d === 6 }
+function weekMiss(area: Area, list: string[]): number {
+  if (!isWeekend()) return -1
+  const since = addDays(todayKey(), -6), by = new Map<string, number>()
+  for (const [k, it] of Object.entries(learnState.get().items)) if (k.startsWith(area + ':') && it.miss > 0 && it.last >= since) by.set(it.skill, (by.get(it.skill) ?? 0) + 1)
+  const best = [...by.entries()].filter(([s]) => list.includes(s)).sort((a, b) => b[1] - a[1])[0]
+  return best ? list.indexOf(best[0]) : -1
+}
+const bySkill = (area: Area, list: string[]) => { const w = weekMiss(area, list); if (w >= 0) return w; const cur = currentSkills(area).map((s) => s.id); const hit = cur.map((id) => list.indexOf(id)).filter((i) => i >= 0); return hit.length ? hit[dayNo() % Math.min(2, hit.length)] : dayNo() % list.length }
 
 export default function TodayLearn({ onExit }: GameProps) {
+  useLearnClock() /* 19차 4-5: 하루 학습 시간 */
   const alive = useAlive()
   const complete = useComplete()
   const t = tlStore.use()
@@ -56,9 +74,8 @@ export default function TodayLearn({ onExit }: GameProps) {
     setGo(false)
     const tm = setTimeout(() => void (async () => {
       if (st.step === 'play') { complete({ type: 'confetti', big: true, sound: 'clap', say: () => say('tl_end') }); return }
+      /* 19차 3-2: 「시작!」 → 바로 첫 문제 (4초 안) — 처음 하는 날의 긴 안내 말은 뺌 */
       await say(st.step === 'ko' && !t.started ? 'tl_hi' : 'tl_' + (area ?? 'play'))
-      if (!alive()) return
-      if (area && !placed(area)) await say('tl_place')
       if (alive()) setGo(true)
     })(), 500)
     return () => clearTimeout(tm)
@@ -83,8 +100,8 @@ export default function TodayLearn({ onExit }: GameProps) {
     if (!area) return null
     const stg = areaStage(area)
     if (area === 'ko') { const C = KO[koPick(stg)]; return <C onExit={() => next([])} /> }
-    if (area === 'num') { const C = NUM[dayNo() % NUM.length]; return <C /> }
-    if (area === 'think') { const C = THINK[dayNo() % THINK.length]; return <C /> }
+    if (area === 'num') { const C = NUM[bySkill('num', NUM_SKILL)]; return <C /> }
+    if (area === 'think') { const C = THINK[bySkill('think', THINK_SKILL)]; return <C /> }
     const C = stg <= 1 ? Balloon : Spell
     return <C who="hyeong" onDone={() => next([])} />
   }, [st.step, go]) // eslint-disable-line react-hooks/exhaustive-deps

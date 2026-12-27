@@ -4,6 +4,8 @@ import { currentStage, dueWords, learnStore, STAGE_TABLE } from '../shared/learn
 import { kidConfig } from '../shared/kidConfig'
 import { AREA_NAME, AREAS, areaStage, currentSkills, learnState, placed, setParentStage, skillById, weekSummary } from '../shared/learn/engine'
 import TIPS from './tips.json'
+import { lazy, Suspense, useState } from 'react'
+const KoNumSheet = lazy(() => import('./KoNumSheet'))
 
 /* 23차 (형 방 수정의뢰서 8장): 부모 화면 「배움 기록」 — 오늘 한 것 · 잘한 것 · 자주 틀린 낱말 · 학습 단계 */
 const SRC: Record<string, string> = { dohwaji: '상상도화지', alpha: '알파벳 몬스터', storybook: '동화책' }
@@ -23,8 +25,17 @@ export function LearnSummary() {
   const tipArea = AREAS[new Date().getDate() % AREAS.length]
   const tipSkill = currentSkills(tipArea, ls)[0] ?? currentSkills('ko', ls)[0]
   const tip = tipSkill ? (TIPS.tips as Record<string, string>)[tipSkill.id] : undefined
+  /* 19차 4-5: 이번 주 찍은 것 같은 답 · 새로 읽은 글자 · 한글·수 활동지 */
+  const [sheet, setSheet] = useState(false)
+  const quickN = Object.entries(ls.quick ?? {}).filter(([d]) => d >= weekAgo).reduce((a, [, n]) => a + n, 0)
+  const newKo = [...new Set(Object.entries(ls.items).filter(([k, it]) => k.startsWith('ko:') && it.first >= weekAgo).flatMap(([k]) => [...k.slice(3)].filter((c) => c >= '가' && c <= '힣')))].slice(0, 12)
+  const numsWeek = [...new Set(Object.entries(ls.items).filter(([k, it]) => k.startsWith('num:') && it.last >= weekAgo).flatMap(([k]) => (k.match(/\d+/g) ?? []).map(Number)).filter((n) => n >= 1 && n <= 10))].sort((a, b) => a - b).slice(0, 6)
   return (
     <div className="stack">
+      <p className="note">🎯 이번 주 찍은 것 같은 답 {quickN}개 <small>(나오자마자 누르거나 같은 자리만 누른 답 — 「해냈다」 계산에서 뺌)</small></p>
+      {newKo.length > 0 && <p className="note">🆕 이번 주에 새로 읽은 글자: {newKo.join('·')}</p>}
+      <Tap className="toolbtn" onTap={() => setSheet(true)}>🖨️ 한글·수 활동지 (이번 주 글자와 숫자)</Tap>
+      {sheet && <Suspense fallback={null}><KoNumSheet letters={newKo.length ? newKo.slice(0, 6) : ['가', '나', '다', '라']} nums={numsWeek.length >= 3 ? numsWeek : [3, 5, 7, 9]} onClose={() => setSheet(false)} /></Suspense>}
       <p className="note">오늘 만난 영어 낱말 {today.length}개 (새 낱말 {fresh.length}/{kidConfig().learn.newWordsPerDay}) · 모은 낱말 모두 {all.length}개</p>
       {today.length > 0 && <p className="note">오늘: {today.map(([w, x]) => `${w}(${x.src.map((s) => SRC[s] ?? s).join('·')})`).join(', ')}</p>}
       {good.length > 0 && <p className="note">⭐ 잘하는 낱말: {good.map(([w]) => w).join(', ')}</p>}

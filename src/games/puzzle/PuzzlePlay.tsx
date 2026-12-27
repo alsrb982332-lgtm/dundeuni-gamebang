@@ -9,6 +9,7 @@ import { whenIdle, type FxType } from '../../shared/effects'
 import { useAlive } from '../../shared/useAlive'
 import { BW, clampAspect, GAP, makePieces, SIDE_W, snaps, trayHeight, trayLayout, type Count } from './logic'
 import { useLandscape } from '../../shared/useLandscape'
+import { scopeKey } from '../../shared/room'
 import { hintAfterAuto, hintFail, hintIdle, hintInit, hintPress, hintSelfPlace, type HintAt, type HintState } from './hint'
 import type { Effect } from './pictures'
 import css from './puzzle.module.css'
@@ -90,7 +91,7 @@ export function PuzzlePlay({ src, rules, both, hintAt, onDone, buttons }: {
       requestAnimationFrame(() => requestAnimationFrame(() => {
         if (!alive()) return
         setPos(pieces.map((_, i) => ({ ...spots[i], placed: false })))
-        setTimeout(() => { if (alive()) { setPhase('play'); lastTouch.current = Date.now(); if (both) void say('pz_turn_hyeong') } }, 700)
+        setTimeout(() => { if (alive()) { setPhase('play'); lastTouch.current = Date.now(); if (both) void say('pz_turn_hyeong'); firstDemo() } }, 700)
       }))
     })()
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -115,6 +116,11 @@ export function PuzzlePlay({ src, rules, both, hintAt, onDone, buttons }: {
     return () => clearInterval(t)
   }, [phase, pos])
 
+  /* 19차 3-1: 처음 들어갈 때 한 번만 손가락 시범 (조각 하나를 제자리까지 끌어 보임 — 넣기는 아이가, 길 안내 횟수에 안 셈) */
+  const firstDemo = () => {
+    try { if (localStorage.getItem(scopeKey('dundeuni:puzzleDemo'))) return; localStorage.setItem(scopeKey('dundeuni:puzzleDemo'), '1') } catch { return }
+    setTimeout(() => { if (!alive() || act.current) return; const n = Date.now(); setGuide({ i: 0, n }); flash(0, 2600); setTimeout(() => alive() && setGuide((g) => (g?.n === n ? null : g)), 3800) }, 600)
+  }
   const toSvg = (e: { clientX: number; clientY: number }) => {
     const s = svg.current!
     const m = s.getScreenCTM()
@@ -228,6 +234,12 @@ export function PuzzlePlay({ src, rules, both, hintAt, onDone, buttons }: {
     if (!el) {
       /* 동생: 조각을 고른 뒤 그림판을 누르면 제자리로 */
       if (rules.tapTap && sel != null && inBoard(pt.x, pt.y)) place(sel)
+      /* 19차 3-1 (형): 고른 조각의 반짝이는 자리를 누르면 쏙 — 다른 곳이면 자리가 한 번 더 반짝 */
+      else if (!rules.tapTap && sel != null && !pos[sel].placed && inBoard(pt.x, pt.y)) {
+        const q = pieces[sel], m = Math.max(q.w, q.h) * 0.25
+        if (pt.x > q.x - m && pt.x < q.x + q.w + m && pt.y > q.y - m && pt.y < q.y + q.h + m) { setSel(null); place(sel) }
+        else { sfx.tong(); flash(sel, 1800) }
+      }
       return
     }
     const i = Number(el.getAttribute('data-p'))
@@ -257,9 +269,11 @@ export function PuzzlePlay({ src, rules, both, hintAt, onDone, buttons }: {
     setDrag(null)
     lastTouch.current = Date.now()
     if (!a.moved) {
-      /* 그냥 톡: 동생은 고르기, 형은 제자리로 */
-      setPos((ps) => ps.map((q, k) => (k === a.i ? { ...spots[a.i], placed: false } : q)))
-      if (rules.tapTap) { setSel(a.i); void say('pz_tap_pick') }
+      /* 그냥 톡: 고르기 (동생은 말로 알려 줌 · 19차 3-1 형은 조각이 커지고 맞는 자리가 반짝 → 그 자리를 누르면 쏙) */
+      setPos((ps) => ps.map((q, k) => (k === a.i ? { ...spots[a.i], placed: false, s: rules.tapTap ? 1 : 1.12 } : k === sel ? { ...q, s: 1 } : q)))
+      setSel(a.i)
+      if (rules.tapTap) void say('pz_tap_pick')
+      else { sfx.pop(); flash(a.i, 2600) }
       return
     }
     if (snaps(pieces[a.i], a.cx, a.cy)) place(a.i)

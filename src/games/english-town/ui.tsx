@@ -2,6 +2,8 @@ import { ListenButton } from '../../shared/ListenButton'
 import { useRef, type CSSProperties, type PointerEvent as RPE, type ReactNode } from 'react'
 import { Cheek as PCheek, Eye as PEye } from '../../shared/art/parts'
 import css from './english.module.css'
+import { useClay } from '../../shared/art/clay'
+import { picURL } from '../../shared/art/pics'
 
 /* 영어 마을 공통 부품: 낱말 그림 · 다시 듣기 · 끌어다 놓기 · 그림(풍선·앵무새·가구) */
 
@@ -143,6 +145,8 @@ export function Place({ id }: { id: string }) {
 
 /** 앵무새 (오리지널) — mood: listen 귀 쫑긋 · talk 부리 벌림 */
 export function Parrot({ mood = 'idle', className }: { mood?: 'idle' | 'listen' | 'talk' | 'joy'; className?: string }) {
+  /* 19차 5장: 점토 그림 방은 납작한 앵무새 대신 Fluent 3D 앵무새 + 나뭇가지 (기분은 몸 움직임으로) */
+  if (useClay()) { const u = picURL('🦜'); if (u) return <span className={(className ?? '') + ' ' + css.parrotPic + ' ' + css['pp_' + mood]} aria-hidden="true"><img src={u} alt="" draggable={false} /><i /></span> }
   return (
     <svg viewBox="0 0 200 220" className={className + ' ' + css['p_' + mood]} aria-hidden="true">
       <path d="M96 176 L96 214 M112 176 L112 214" stroke="#F2A541" strokeWidth="7" strokeLinecap="round" />

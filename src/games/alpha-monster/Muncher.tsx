@@ -1,4 +1,7 @@
 import { forwardRef } from 'react'
+import { useClay } from '../../shared/art/clay'
+import { MonsterView } from '../monster-lab/MonsterView'
+import type { Recipe } from '../monster-lab/recipe'
 import css from './alpha.module.css'
 
 /* 23차: 얼굴 여드름(몸의 둥근 점 4개 — 새 그림체에서 볼록 공처럼 보이던 것)을 없애고 눈·볼을 예전 모습으로
@@ -8,7 +11,17 @@ import css from './alpha.module.css'
 export type Mood = 'idle' | 'hungry' | 'open' | 'expect' | 'chew' | 'yuck' | 'full' | 'clap' | 'tilt'
 const O = '#3B3651'
 
+/* 19차 5장: 점토 그림 방에서는 괴물 연구소의 점토 괴물(초록 공 몸 + 뿔 둘)로 — 기분은 입 모양 + 몸 움직임(css m_기분), 입 판정 상자는 그대로 */
+const MOUTH: Partial<Record<Mood, string>> = { open: 'o', expect: 'o', chew: 'grin', yuck: 'tongue', full: 'grin', clap: 'grin' }
+const clayOf = (m: Mood): Recipe => ({ v: 2, body: 'ball', color: 'green', eye: m === 'yuck' ? 'sleepy' : 'two', mouth: MOUTH[m] ?? 'smile', head: 'horn2', arm: 'stub', foot: 'two', back: null, deco: 'belly' })
 export const Muncher = forwardRef<SVGRectElement, { mood: Mood; className?: string }>(function Muncher({ mood, className }, mouthRef) {
+  const clay = useClay()
+  if (clay) return (
+    <span className={[css.mon, css.clayMon, css['m_' + mood], className].filter(Boolean).join(' ')} aria-hidden="true">
+      <span className={css.whole}><MonsterView recipe={clayOf(mood)} className={css.clayMonPic} /></span>
+      <svg viewBox="0 0 300 300" className={css.clayMouth}><rect ref={mouthRef} x="90" y="150" width="120" height="80" fill="transparent" /></svg>
+    </span>
+  )
   const open = mood === 'open' || mood === 'expect'
   return (
     <svg viewBox="0 0 300 300" className={[css.mon, css['m_' + mood], className].filter(Boolean).join(' ')} aria-hidden="true">

@@ -27,6 +27,7 @@ async function extraLines(load) {
   const C = await load('/src/games/english-town/course.ts')
   for (const l of 'abcdefghijklmnopqrstuvwxyz') { out.push([`${l.toUpperCase()}… ${L.trainLetter(l).words[0]?.en ?? ''}`, 'en-US'], [l.toUpperCase() + '.', 'en-US']) }
   for (const d of ['sh', 'ch', 'th', 'ck']) out.push([`${d}… ${C.plusHint(d) ?? ''}`, 'en-US'], [d, 'en-US'])
+  for (const p of ['All done!', 'One more!', 'Bye-bye!', "Let's go!", 'Thank you!', 'Here you are!']) out.push([p, 'en-US']) /* 19차 4-3 생활 영어 */
   for (const w of L.SIGHT_LIST) out.push([w.en + '!', 'en-US'], [w.sentence, 'en-US'], ['Find "' + w.en + '"!', 'en-US']) /* 2026-12-25: 자주 보는 낱말 낚시 질문 */
   const F = await load('/src/games/sangsang-dohwaji/fishing/logic.ts')
   const D = F.DATA
@@ -269,7 +270,7 @@ async function extraLines(load) {
     for (const who of ['형', '동생', '든든이', '친구']) for (const p of PJ.pictures) for (const rg of p.regions ?? []) { const c = PJ.colors[rg.color] ?? { name: '' }; F2('color_need', { 색: c.name, 누구: who, 칸: rg.name }); F2('color_mine', { 색: c.name, 누구: who, 칸: rg.name }) }
     const H2 = await load('/src/games/banjjak-habits/data/habits.ts')
     for (const h of H2.HABITS) F2('first_ask', { 때: h.when })
-    for (const l of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') F2('et_train_intro', { L: l })
+    for (const l of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') { F2('et_train_intro', { L: l }); F2('et_train_where', { L: l }) }
   }
   return out
 }

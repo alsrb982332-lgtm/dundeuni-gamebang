@@ -24,7 +24,10 @@
     "check:baby": "node scripts/check-baby.mjs",
     "check:quiet": "node scripts/check-quiet.mjs",
     "check:items": "vitest run src/shared/learn/items.test.ts",
-    "check:strokes": "node scripts/check-strokes.mjs"
+    "check:strokes": "node scripts/check-strokes.mjs",
+    "check:ask": "node scripts/check-ask.mjs",
+    "check:cover": "node scripts/check-cover.mjs",
+    "check:glyphs": "node scripts/check-glyphs.mjs"
   },
   "dependencies": {
     "@fontsource/jua": "5.3.0",

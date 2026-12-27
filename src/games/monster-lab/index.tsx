@@ -1,4 +1,5 @@
 /* effects-ok-file: 화면만 넘김 — 축하는 Show 의 useComplete 가 함 */
+import { firstToday } from '../../shared/onceToday'
 import { useEffect, useMemo, useState } from 'react'
 import type { GameProps } from '../registry'
 import { Tap } from '../../shared/Tap'
@@ -79,7 +80,7 @@ function Lab({ onOpen }: { onOpen: (id: 'free' | 'orders' | 'album') => void }) 
   const drawable = net === 'on' || (!!lim && SLOTS.every((s) => !last?.r[s] || lim[s].includes(last.r[s]!)))
   /* 인터넷이 없으면 받아 둔 부품만 (들어올 때 한 번 확인해 둠 — 누를 때는 기다리지 않음) */
   const open = (id: 'free' | 'orders') => (labNet() === 'empty' ? sfx.boing() : onOpen(id))
-  useEffect(() => { const t = setTimeout(() => void say('ml_hi'), 350); return () => clearTimeout(t) }, [])
+  useEffect(() => { const t = setTimeout(() => void say(firstToday('ml_hi') ? 'ml_hi' : 'ml_hi2'), 350); return () => clearTimeout(t) }, [])
   return (
     <div className={css.lab}>
       <SceneBg scene="field" />

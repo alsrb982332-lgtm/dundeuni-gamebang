@@ -9,6 +9,7 @@ import { prefetchSay, say, stopVoice } from '../useVoice'
 import { sfx } from '../sfx'
 import { useComplete } from '../useComplete'
 import { useAlive } from '../useAlive'
+import { takeYawn } from './learnClock'
 import { kidConfig } from '../kidConfig'
 import { pick } from '../storage'
 import { recordAnswer } from './engine'
@@ -35,6 +36,10 @@ export type Q = {
   skill: string
   item: string
   ask: () => unknown
+  /** 19차 1-1: 이 문제에서 읽을 문장들 (다음 문제 미리 받기는 ask 를 부르지 않고 이것만 받음) */
+  lines?: () => string[]
+  /** 19차 3-2: 문제를 읽는 중에 틀리면 「다시 해 보자」 뒤에 이 짧은 질문만 (「모두 몇 개?」) */
+  short?: () => unknown
   opts: Opt[]
   /** 정답 (함수면 여러 답을 모두 받아 줌) */
   ans: string | ((id: string) => boolean)
@@ -54,10 +59,19 @@ export type Q = {
   /** 17차 (아기 방): 틀렸을 때 「고른 것의 이름」 (없으면 보기 글자) */
   nameOf?: (id: string) => string | undefined
 }
+/** 19차 check:ask: 지금 문제·다음 문제가 말할 문장 (검사할 때만 — window.__ddPre 가 있을 때) */
+function probeAsk(q: Q, nq?: Q) {
+  const w = window as unknown as { __ddPre?: string[]; __ddAsk?: { cur: string[]; next: string[] } }
+  if (!w.__ddPre) return
+  const grab = (x?: Q) => { if (!x) return []; w.__ddPre = []; prefetchSay(() => (x.lines ? x.lines().forEach((t) => void sayText(t)) : x.ask())); return w.__ddPre.slice() }
+  w.__ddAsk = { cur: grab(q), next: grab(nq) }
+}
 export type Result = { item: string; skill: string; firstTry: boolean }
 /** 13번 F: 오늘의 학습 안에 넣으면 — 다 했을 때 「한 번 더/돌아가기」 없이 done(결과) 로 다음 칸 */
 export const LearnEmbed = createContext<{ done: (r: Result[]) => void } | null>(null)
 
+/** 19차 1-3: 글자 카드의 긴 낱말(balloon·banana)이 카드 끝에 닿지 않게 — 글자 수만큼 글씨를 줄임 (카드 안 약 300px) */
+const fitLab = (t: string) => { const w = [...t].reduce((n, c) => n + (/[ㄱ-힣]/.test(c) ? 1 : 0.6), 0); return w > 2.6 ? ({ ['--fit']: Math.floor(290 / w) + 'px' } as CSSProperties) : undefined }
 export function Choices({ opts, onPick, dim, glow, done, cols, text, point }: { opts: Opt[]; onPick: (id: string, el: HTMLElement | null) => void; dim?: Set<string>; glow?: string; done?: string; cols?: number; text?: boolean; point?: string }) {
   return (
     <div className={css.choices + (text ? ' ' + css.textOpts : '')} style={{ ['--cols' as string]: cols ?? Math.min(opts.length, opts.length === 4 ? 2 : 3) }}>
@@ -65,7 +79,7 @@ export function Choices({ opts, onPick, dim, glow, done, cols, text, point }: { 
         <Tap key={o.id} data-opt="" data-pt={point === o.id ? '' : undefined} className={[css.opt, dim?.has(o.id) && css.dim, glow === o.id && css.glow, done === o.id && css.right].filter(Boolean).join(' ')}
           style={o.style} aria-label={o.label ?? o.id} onTap={(e) => onPick(o.id, (e?.currentTarget as HTMLElement) ?? null)}>
           {o.pic != null && <span className={css.pic}>{o.pic}</span>}
-          {o.label && <span className={css.lab}>{o.label}</span>}
+          {o.label && <span className={css.lab} style={text ? fitLab(o.label) : undefined}>{o.label}</span>}
           {point === o.id && <Pic e="👆" className={css.finger} />}
         </Tap>
       ))}
@@ -95,17 +109,23 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
   const [fin, setFin] = useState(false)
   const miss = useRef(0)
   const busy = useRef(false)
+  const asking = useRef(false)
   const res = useRef<Result[]>([])
   const idle = useRef({ t: 0, n: 0 })
+  /* 19차 4-5: 찍기 가려내기 — 나온 지 1초 안에 누르거나 3문제 내리 같은 자리를 누른 답은 「해냈다」 계산에서 뺌(quick). 두 번 이어지면 「같이 들어 볼까?」 */
+  const shownAt = useRef(0), firstPick = useRef(true), quick = useRef(false), quickRun = useRef(0), posHist = useRef<number[]>([]), listen = useRef(false)
   const q = qs[i]
   const isAns = (id: string) => (typeof q.ans === 'function' ? q.ans(id) : q.ans === id)
 
   useEffect(() => {
     if (!q) return
     miss.current = 0; busy.current = false; setDim(new Set()); setGlow(undefined); setRight(undefined); setWig(false); setPoint(undefined)
-    const t = setTimeout(() => { void q.ask(); if (q.hero) void hero.current?.play(q.hero.rest === 'cry' ? 'cry' : 'talk') }, 350)
+    shownAt.current = Date.now(); firstPick.current = true; quick.current = false
+    const ask = () => { if (listen.current) { listen.current = false; return say('lq_listen').then(() => (alive() ? q.ask() : undefined)) } return q.ask() }
+    const t = setTimeout(() => { asking.current = true; void Promise.resolve(ask()).finally(() => { asking.current = false }); if (q.hero) void hero.current?.play(q.hero.rest === 'cry' ? 'cry' : 'talk') }, 350)
     const nq = qs[i + 1]
-    if (nq) setTimeout(() => prefetchSay(() => nq.ask()), 1200) /* 14차 A-1: 다음 문제 소리만 미리 */
+    probeAsk(q, nq)
+    if (nq) setTimeout(() => prefetchSay(() => (nq.lines ? nq.lines().forEach((t) => void sayText(t)) : nq.ask())), 1200) /* 14차 A-1: 다음 문제 소리만 미리 (19차: 읽을 문장 목록이 있으면 그것만) */
     idle.current = { t: Date.now(), n: 0 }
     return () => clearTimeout(t)
   }, [i]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -151,6 +171,14 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
   const onPick = async (id: string, el: HTMLElement | null) => {
     if (busy.current || dim.has(id)) return /* 회색 카드는 또 눌러도 아무 소리 없음 */
     idle.current.t = Date.now(); setWig(false)
+    if (firstPick.current && !baby) {
+      firstPick.current = false
+      const pos = q.opts.findIndex((o) => o.id === id), h = posHist.current
+      quick.current = Date.now() - shownAt.current < 1000 || (h.length >= 2 && h[h.length - 1] === pos && h[h.length - 2] === pos && q.opts.length > 2)
+      posHist.current = [...h, pos].slice(-3)
+      quickRun.current = quick.current ? quickRun.current + 1 : 0
+      if (quickRun.current >= 2) { quickRun.current = 0; listen.current = true }
+    }
     if (!isAns(id)) {
       miss.current++
       if (baby) { setDim((d) => new Set(d).add(id)); void babyWrong(id); return }
@@ -165,6 +193,7 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
         setDim((d) => new Set(d).add(id))
         if (miss.current >= cfg.glowAt) setGlow(rightId)
         if (miss.current === 2) void (q.hint ? q.hint() : say('lq_hint').then(() => { if (alive()) void q.ask() }))
+        else if (asking.current && q.short) { asking.current = false; void say(retryKey()).then(() => { if (alive()) void q.short?.() }) }
         else void say(retryKey())
       }
       void dun.current?.play('tilt') /* 갸웃 → 다시 가리키며 말하기. 울지 않음 */
@@ -174,7 +203,7 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
     busy.current = true
     setRight(id); setPoint(undefined); setGlow(undefined); sfx.ding()
     const first = miss.current === 0
-    if (!q.noRecord) recordAnswer({ skill: q.skill, item: q.item, firstTry: first, game })
+    if (!q.noRecord) recordAnswer({ skill: q.skill, item: q.item, firstTry: first, game, quick: quick.current })
     res.current.push({ item: q.item, skill: q.skill, firstTry: first })
     stopVoice()
     complete({ type: 'sparkle', origin: el, big: false, sound: false })
@@ -226,6 +255,20 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
 }
 
 export function Finish({ onAgain, onExit, text = '다 했다!', bare }: { onAgain?: () => void; onExit: () => void; text?: string; /** 놀이 길 안: 버튼 없이 */ bare?: boolean }) {
+  /* 19차: 오늘 하면 재밌는 놀이 안이면 버튼 없이 다음 칸으로 (글자 공장·받침 다리 등) */
+  const embed = useContext(LearnEmbed)
+  useEffect(() => { if (!embed) return; const t = setTimeout(() => embed.done([]), 2200); return () => clearTimeout(t) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  if (embed) bare = true
+  /* 19차 4-5: 오늘 학습 놀이를 15분 넘게 했으면 (하루 한 번) 든든이가 하품 — 「한 번 더」 없이 돌아가기만 */
+  const [yawn] = useState(() => !embed && !isBabyRoom() && takeYawn())
+  useEffect(() => { if (yawn) { const t = setTimeout(() => void say('lq_yawn'), 900); return () => clearTimeout(t) } }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  if (yawn) return (
+    <div className={css.finish}>
+      <Dundeuni act="sleep" className={css.finPic} />
+      <p className={css.finText}>오늘 배움은 충분해!</p>
+      <div className={css.finRow}><Tap className="big-btn" onTap={onExit}>🎈 신나게 놀자</Tap></div>
+    </div>
+  )
   if (isBabyRoom()) return (
     <div className={css.finish + ' ' + css.bfin}>
       <SceneBg scene="field" />

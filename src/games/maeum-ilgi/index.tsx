@@ -212,7 +212,7 @@ function Talk({ onDone }: { onDone: () => void }) {
       setPose('hide'); await sleepMs(500); if (gone) return
       sfx.boing()
       const greet = baby ? [{ id: 'baby-hi', t: BT.hi }] : planGreeting({ kid: kid(), first: !rec0.met, date: new Date(), wx: wx?.today ?? null, firstSnow, used, today: day })
-      for (const l of greet) { if (gone) return; usedIds.push(l.id); await talk(l.t, rec0.met ? 'talk' : l.id === 'in1' ? 'wow' : 'talk') }
+      for (const l of greet) { if (gone) return; usedIds.push(l.id); await talk(l.t, rec0.met ? 'talk' : l.id === 'in1s' ? 'wow' : 'talk') }
       ilgiStore.patch({ met: true, ...(firstSnow ? { snowYear: year } : {}) })
       /* 기분 카드 */
       setPhase('mood')

@@ -140,6 +140,9 @@ export function Two({ onExit, onDone }: PlayProps) {
     await sayText(T.two(who.w, d.w)); if (!alive()) return
     await sleep(900); if (!alive()) return
     await sayText(T.two(who.w, d.w)); if (!alive()) return /* 두 낱말을 한 번 더 들려줌 */
+    /* 19차 4-4 형 따라 하기: 「따라 해 볼까?」 하고 3초 기다림 — 녹음·판단 없음 */
+    await sayText(T.follow); if (!alive()) return
+    await sleep(3000); if (!alive()) return
     recordAnswer({ skill: 'ko.baby.two', item: who.w + ' ' + d.w, firstTry: !slow.current, game: 'bw-two' })
     slow.current = false
     complete({ type: 'sparkle', big: false, sound: false })

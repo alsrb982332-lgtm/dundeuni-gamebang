@@ -13,7 +13,7 @@ import css from './story.module.css'
 type StoryScene = Extract<Scene, { kind: 'story' }>
 type Q = { key: string; opts: { e: string; ko: string; right: boolean }[]; open?: boolean }
 const shuffle = <T,>(a: T[]) => [...a].sort(() => Math.random() - 0.5)
-const NEXT = [{ e: '🏠', ko: '집에 가요' }, { e: '🎈', ko: '또 놀아요' }, { e: '😴', ko: '잠을 자요' }]
+const NEXT = [{ e: '🏠', ko: '집에 가요' }, { e: '🎈', ko: '또 놀아요' }, { e: '😴', ko: '잠을 자요' }, { e: '🍰', ko: '간식을 먹어요' }]
 
 export function Review({ p, scenes, name, onDone }: { p: Parts; scenes: StoryScene[]; name: string; onDone: () => void }) {
   const [step, setStep] = useState<'q' | 'order' | 'words'>('q')
@@ -31,7 +31,7 @@ export function Review({ p, scenes, name, onDone }: { p: Parts; scenes: StorySce
 function Questions({ p, onDone }: { p: Parts; onDone: () => void }) {
   const alive = useAlive()
   const qs = useMemo<Q[]>(() => {
-    const others = <T extends { id: string; e: string; ko: string; short?: string }>(list: T[], me: T) => shuffle(list.filter((x) => x.id !== me.id && x.e !== me.e)).slice(0, 2)
+    const others = <T extends { id: string; e: string; ko: string; short?: string }>(list: T[], me: T) => shuffle(list.filter((x) => x.id !== me.id && x.e !== me.e)).slice(0, 3) /* 19차 3-4: 보기 4개 */
     return [
       { key: 'sb_q_who', opts: shuffle([{ e: p.friend.e, ko: p.friend.short ?? p.friend.ko, right: true }, ...others(p.t.friends, p.friend).map((f) => ({ e: f.e, ko: f.short ?? f.ko, right: false }))]) },
       { key: 'sb_q_where', opts: shuffle([{ e: p.place.e, ko: p.place.short ?? p.place.ko, right: true }, ...others(p.t.places, p.place).map((f) => ({ e: f.e, ko: f.short ?? f.ko, right: false }))]) },
@@ -54,7 +54,7 @@ function Questions({ p, onDone }: { p: Parts; onDone: () => void }) {
   return (
     <>
       <h2 className={css.ask}>{({ sb_q_who: '누가 나왔지?', sb_q_where: '어디로 갔지?', sb_q_next: '다음엔 어떻게 될까?' } as Record<string, string>)[q.key]}</h2>
-      <div className={css.opts}>
+      <div className={css.opts + ' ' + css.opts4}>
         {q.opts.map((o, k) => (
           <Tap key={n + '-' + k} className={css.nameCard + ' ' + css.revCard + (state[k] === 'no' ? ' ' + css.shake : '') + (state[k] === 'ok' ? ' ' + css.right : '')} aria-label={o.ko} onTap={() => void pick(k)}>
             <span className={css.revE}>{o.e}</span><small>{o.ko}</small>

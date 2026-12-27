@@ -17,7 +17,7 @@ body, .start { background-image: none !important }
 .title span { transform: none !important }
 .kid, .icon, .home-btn, .bye-btn, .kid-btn, .sub-door, .go-start { box-shadow: 0 2px 4px rgba(35,45,80,.05), 0 12px 30px -6px rgba(35,45,80,.16) !important }
 /* 왼쪽 위 「집으로 가기」 자리 비워 두기 */
-.top { padding-left: 96px !important }
+.top { padding-left: calc(max(var(--dd-home, 76px), 100px) + 24px) !important }
 img, svg { -webkit-user-drag: none }
 input, textarea { -webkit-user-select: text; user-select: text }
 `

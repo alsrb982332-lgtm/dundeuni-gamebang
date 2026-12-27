@@ -235,6 +235,7 @@ export const trackFx = (a: HTMLAudioElement | null) => { fxClip = a }
 export const isSpeaking = () => !!cur || !!curNode || !!(clip && !clip.paused) || !!finishCurrent || (hasTTS && (() => { try { return speechSynthesis.speaking } catch { return false } })())
 
 export function stopVoice() {
+  if (prefetching) return /* 19차: 다음 문제를 미리 받는 중에 부른 stopVoice 가 지금 문제 말을 끊지 않게 */
   if (isStrictAudio()) return hardStop(true)
   seq++
   if (fxClip) { try { fxClip.pause() } catch { /* 무시 */ } fxClip = null }
@@ -415,6 +416,7 @@ async function blobURL(u: string) {
   return b
 }
 function playPremade(u: string, text: string, tone: { pitch?: number; rate?: number } | undefined, lang: string, speed = 1): Promise<void> {
+  { const w = typeof window !== 'undefined' ? (window as unknown as { __ddSaid?: [string, number][] }) : null; if (w?.__ddSaid) w.__ddSaid.push([clean(text), performance.now()]) }
   const my = seq
   return new Promise((res) => {
     let done = false
@@ -429,7 +431,7 @@ function playPremade(u: string, text: string, tone: { pitch?: number; rate?: num
 /** 이름표(key)로 말하기. text 를 주면 등록된 문장 대신 그 문장을 읽음 (녹음은 같은 이름표로 찾음)
     pitch·rate: 읽어주기 목소리 높낮이·빠르기 (괴물 목소리 등, 기본 1.2 · 0.85) */
 export function say(key: string, opts?: { text?: string; vars?: Record<string, string>; pitch?: number; rate?: number; lang?: string }): Promise<void> {
-  if (prefetching) { notePrefetch(key, opts); return Promise.resolve() }
+  if (prefetching) { notePrefetch(key, opts); return NEVER }
   if (isStrictAudio()) return sayStrict(key, opts)
   stopVoice()
   if (volume <= 0) return Promise.resolve()
@@ -455,16 +457,24 @@ export function say(key: string, opts?: { text?: string; vars?: Record<string, s
 /* ---------- 14차 A-1: 다음 문제 소리만 미리 받기 ----------
    prefetchSay(() => 다음문제.ask()) — 그 안에서 부른 say 는 소리를 내지 않고 파일만 받아 둠 (한가할 때, 한 번에 몇 개만) */
 let prefetching = false
+/** 미리 받는 중인가 (효과음도 이때는 내지 않음) */
+export const isPrefetching = () => prefetching
+/* 19차 1-1: 미리 받기 중에 부른 말은 끝나지 않는 약속을 돌려줌 → ask 안에서 await 뒤에 오는 말이 나중에 진짜로 새지 않음 */
+const NEVER: Promise<void> = new Promise(() => { /* 끝나지 않음 */ })
+/** 검사용(check:ask): 미리 받기로 잡힌 문장 */
+const probeNote = (t: string) => { const w = typeof window !== 'undefined' ? (window as unknown as { __ddPre?: string[] }) : null; if (w?.__ddPre) w.__ddPre.push(clean(t)) }
 function notePrefetch(key: string, opts?: { text?: string; vars?: Record<string, string>; pitch?: number; lang?: string }) {
   const lang = opts?.lang ?? langOf(key)
   const vtext = fillVoice(opts?.text ?? textOf(key), opts?.vars)
   const t = opts?.pitch !== undefined ? toneOf(opts.pitch) : undefined
+  probeNote(vtext)
   for (const p of piecesOf(vtext, lang, t)) if (p.url && !blobs.has(p.url)) prefetchQ.add(p.url)
 }
 const prefetchQ = new Set<string>()
 let prefetchRunning = false
 export function prefetchSay(fn: () => unknown) {
-  if (!premadeReady || typeof window === 'undefined') return
+  if (typeof window === 'undefined') return
+  if (!premadeReady) { if (!(window as unknown as { __ddPre?: string[] }).__ddPre) return }
   prefetching = true
   try { void fn() } catch { /* 무시 */ } finally { prefetching = false }
   if (prefetchRunning || !prefetchQ.size) return
@@ -521,6 +531,11 @@ function playPieces(ps: Piece[], lang: string, speed: number): Promise<void> {
 /* 1단계 복사본 게임(공룡나라·따라 쓰기·블록)의 말: 게임방이 고급 목소리로 대신 읽음. 못 찾은 마디는 「들은 문장」에 적어 둠 */
 let seq = 0
 export function speakParts(parts: [string, string][], game = ''): Promise<void> | null {
+  /* 19차 1-1: 다음 문제 미리 받기 중이면 파일만 예약 (이야기 셈이 다음 문제를 읽어 주던 오류) */
+  if (prefetching) {
+    for (const [t, l] of parts) if (t && t.trim()) { probeNote(t); for (const p of piecesOf(t, l || 'ko-KR')) if (p.url && !blobs.has(p.url)) prefetchQ.add(p.url) }
+    return NEVER
+  }
   /* 19차: 1단계 복사본도 늘 게임방이 대신 말함 (복사본이 자기 기계 목소리로 읽으면 게임방 목소리와 겹침) */
   if (isStrictAudio()) return speakPartsStrict(parts, game)
   stopVoice()
@@ -673,6 +688,7 @@ function sayStrict(key: string, opts?: { text?: string; vars?: Record<string, st
   })
 }
 function speakPartsStrict(parts: [string, string][], game: string): Promise<void> {
+  if (prefetching) return speakParts(parts, game) as Promise<void>
   if (volume <= 0) return Promise.resolve()
   const items = parts.filter(([t]) => t && t.trim()).map(([t, l]) => ({ t, lang: l || 'ko-KR' }))
   const sig = 'p|' + items.map((i) => i.lang + ':' + clean(i.t)).join('|')
@@ -716,7 +732,7 @@ export function sayPieces(list: (string | SayPiece)[], base: { lang?: string; to
   if (volume <= 0 || !ps.length) return Promise.resolve()
   const lang = (p: SayPiece) => p.lang ?? 'ko-KR'
   const find = () => ps.map((p) => ({ p, url: findURL(clean(p.t), lang(p), p.tone) }))
-  if (prefetching) { for (const x of find()) if (x.url && !blobs.has(x.url)) prefetchQ.add(x.url); return Promise.resolve() }
+  if (prefetching) { for (const x of find()) { probeNote(x.p.t); if (x.url && !blobs.has(x.url)) prefetchQ.add(x.url) } return NEVER }
   const sig = 'j|' + ps.map((p) => lang(p) + (p.tone ?? '') + clean(p.t)).join('|')
   const run = async () => {
     await loadPremade()
@@ -739,6 +755,7 @@ export function sayPieces(list: (string | SayPiece)[], base: { lang?: string; to
 
 /** 파일 하나를 소리 관리자 규칙대로 (영어 마을 녹음 파일). 파일이 없으면 false */
 export function sayURL(url: string, speed = 1): Promise<boolean> {
+  if (prefetching) { if (!blobs.has(url)) prefetchQ.add(url); return NEVER as unknown as Promise<boolean> }
   let ok = true
   return submit('f|' + speed.toFixed(2) + '|' + url, async () => {
     let b: string

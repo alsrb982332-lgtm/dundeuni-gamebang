@@ -101,7 +101,7 @@ function Menu({ onPick, onGuest }: { onPick: (m: Mode) => void; onGuest?: (id: s
 /* ---------- 동물 소리 맞히기 · 공룡·괴물 소리 ---------- */
 function Quiz({ mode, onDone }: { mode: 'animal' | 'dino'; onDone: (met: Critter[]) => void }) {
   const alive = useAlive()
-  const qs = useRef(makeQuiz(mode, Math.random, undefined, isBabyRoom() ? 2 : 3)).current /* 18차: 동생 방은 보기 2개 */
+  const qs = useRef(makeQuiz(mode, Math.random, undefined, isBabyRoom() ? 2 : 4)).current /* 18차: 동생 방은 보기 2개 */
   const [n, setN] = useState(0)
   const [busy, setBusy] = useState(true)
   const [dim, setDim] = useState<string[]>([])
@@ -145,7 +145,7 @@ function Quiz({ mode, onDone }: { mode: 'animal' | 'dino'; onDone: (met: Critter
       <Tap className={css.ear} aria-label="다시 듣기" disabled={busy} onTap={() => void listen(false)}>
         <span key={wave} className={css.earIc}>👂</span><span>다시 듣기</span>
       </Tap>
-      <div className={css.options}>
+      <div className={css.options + (q.options.length === 4 ? ' ' + css.four : '')}>
         {q.options.map((c) => (
           <Tap key={n + c.id} id={'sq-' + c.id} className={css.opt + (dim.includes(c.id) ? ' ' + css.dim : '') + (hit === c.id ? ' ' + css.hit : '')}
             aria-label={c.ko} onTap={() => void pick(c)}>

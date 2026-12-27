@@ -8,7 +8,7 @@ import type { Rest } from './engine'
 import type { Act, Who } from './moves'
 
 /* 15차 E: 예전 그림 부품(Friend·Dundun)을 크게 나오는 자리에서만 움직이는 캐릭터로 (형 방) — 다른 방·점토가 없는 그림은 예전 그대로 */
-const KIND_WHO: Partial<Record<Kind, Who>> = { bear: 'bear', bunny: 'rabbit', chick: 'chick' }
+const KIND_WHO: Partial<Record<Kind, Who>> = { bear: 'bear', bunny: 'rabbit', chick: 'chick', dad: 'bear' } /* 19차 5장: 아빠(회색 곰 그림) → 점토 곰 */
 const REST: Partial<Record<Mood, Rest>> = { sad: 'cry', upset: 'cry', surprised: 'surprise', scared: 'surprise', sleepy: 'sleep' }
 const playOf = (mood: Mood, wave?: boolean): Act | undefined => (wave ? 'wave' : mood === 'joy' ? 'laugh' : undefined)
 type Pic = { mood?: Mood; wave?: boolean; className?: string; style?: CSSProperties; onTap?: ActorProps['onTap']; play?: Act; playKey?: string | number; mouth?: boolean }

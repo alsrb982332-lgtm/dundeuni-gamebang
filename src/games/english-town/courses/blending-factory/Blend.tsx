@@ -74,7 +74,7 @@ export default function Blend({ who, onDone, plus }: PlayProps & { plus?: boolea
 
   /* 레버: 손가락으로 밀면 지나가는 블록마다 소리 → 끝까지 가면 낱말 */
   const track = useRef<HTMLDivElement>(null)
-  const drag = useRef<{ id: number; passed: number } | null>(null)
+  const drag = useRef<{ id: number; passed: number; x0?: number } | null>(null)
   const queue = useRef<Promise<void>>(Promise.resolve())
   const enqueue = (f: () => Promise<void>) => { queue.current = queue.current.then(() => (alive() ? f() : undefined)).catch(() => undefined) }
   const pass = (n: number) => {
@@ -155,14 +155,14 @@ export default function Blend({ who, onDone, plus }: PlayProps & { plus?: boolea
       <div className={css.lever + (full && !made ? ' ' + css.leverOn : '')} ref={track}
         onPointerDown={(e) => {
           if (!full || made || drag.current) return
-          drag.current = { id: e.pointerId, passed: 0 }
+          drag.current = { id: e.pointerId, passed: 0, x0: e.clientX }
           try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* 무시 */ }
-          hushEnglish()
-          const f = frac(e.clientX); setKnob(f); pass(Math.floor(f * (q.parts.length + 0.4)))
+          hushEnglish(); sfx.click() /* 19차 3-1: 누르자마자 소리 */
         }}
         onPointerMove={(e) => {
           const d = drag.current
           if (!d || d.id !== e.pointerId) return
+          if (Math.abs(e.clientX - (d.x0 ?? e.clientX)) < 14) return
           const f = Math.max(knob, frac(e.clientX))
           setKnob(f); pass(Math.floor(f * (q.parts.length + 0.4)))
           if (f >= 0.97) { drag.current = null; pass(q.parts.length); finishLever() }
@@ -171,7 +171,8 @@ export default function Blend({ who, onDone, plus }: PlayProps & { plus?: boolea
           const d = drag.current
           if (!d || d.id !== e.pointerId) return
           drag.current = null
-          if (knob < 0.08) { setKnob(0); void autoPush(); return }
+          /* 19차 3-1: 레버를 그냥 누르면(어디를 누르든) 저절로 끝까지 */
+          if (Math.abs(e.clientX - (d.x0 ?? e.clientX)) < 14 || knob < 0.08) { void autoPush(); return }
           if (knob >= 0.8) { pass(q.parts.length); finishLever() } else setKnob(0)
         }}
         onPointerCancel={() => { drag.current = null; setKnob(0) }}>

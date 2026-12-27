@@ -50,7 +50,7 @@ export const T = {
   two: (a: string, b: string) => `${a} ${b}!`,
   give: (w: string) => w + ' 주세요!',
   giveTo: (w: string, to: string) => `${to}한테 ${w}!`,
-  who: '누가 할까?', does: '뭐 할까?', plate: '접시에 놓아 줘!',
+  who: '누가 할까?', does: '뭐 할까?', plate: '접시에 놓아 줘!', pals: '친구마다 하나씩 줘!', follow: '따라 해 볼까?',
   many: '많은 쪽은 어디?', few: '적은 쪽은 어디?', manyName: '많아', fewName: '적어', same: '똑같은 거 어디 있지?',
   ball: (c: string) => `${c} 공 쏙!`, basket: (c: string) => `${c} 바구니`,
   shape: (s: string) => `${s} 넣어 줘!`,
@@ -63,7 +63,7 @@ export function allLines(): { text: string; lang: string }[] {
   for (const a of WHOS) { KO(T.word(a.w)); for (const d of DOES) KO(T.two(a.w, d.w)) }
   for (const d of DOES) KO(T.word(d.w))
   for (const t of THINGS) { KO(T.give(t)); for (const k of TAKERS) KO(T.giveTo(t, k.w)) }
-  KO(T.who, T.does, T.plate, T.many, T.few, T.manyName + '!', T.fewName + '!', T.same, ...ONE, '하나, 둘!', '하나, 둘, 셋!')
+  KO(T.who, T.does, T.plate, T.pals, T.follow, T.many, T.few, T.manyName + '!', T.fewName + '!', T.same, ...ONE, '하나, 둘!', '하나, 둘, 셋!')
   for (const c of COLORS) KO(T.ball(c.w), T.basket(c.w) + '!')
   for (const s of SHAPES) KO(T.shape(s.w), T.word(s.w))
   return out

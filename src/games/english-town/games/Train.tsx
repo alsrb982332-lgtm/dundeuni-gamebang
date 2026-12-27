@@ -3,14 +3,19 @@ import { celebrate } from '../../../shared/fx'
 import { sfx } from '../../../shared/sfx'
 import { sleep } from '../../../shared/storage'
 import { useAlive } from '../../../shared/useAlive'
-import { fitsTrain, pickWords, platform, shuffleR, TRAIN_ORDER, trainCars, trainLetter, up, type Word } from '../logic'
+import { confusable, fitsTrain, pickWords, platform, shuffleR, TRAIN_ORDER, trainCars, trainLetter, up, type Word } from '../logic'
+import { recordAnswer } from '../../../shared/learn/engine'
+import { Tap } from '../../../shared/Tap'
 import { finishPlay, kid, recordWord, setKidLevel, type KidId } from '../progress'
 import { hasPhonicsSound, hushEnglish, sayEn, sayKo, sayPhonics, sayWord } from '../voice'
 import { Drag, Speaker, WordPic } from '../ui'
 import { poolFor, statsOf } from '../play'
 import type { PlayProps } from '../index'
 import css from '../english.module.css'
+import { sayPhrase } from '../phrases'
 import { TrainStation } from './TrainStation'
+import { createStore } from '../../../shared/storage'
+const beat = createStore<{ version: 1; seen: string[] }>('enBeat', { version: 1, seen: [] })
 
 /* 🚂 놀이 2: 알파벳 기차 칙칙폭폭 (Phonics Train)
    기차 칸의 글자(대문자+소문자 Bb)와 첫소리가 같은 그림을 끌어다 태우기 → 칸 3개를 채우면 출발 → 스티커
@@ -48,7 +53,12 @@ function TrainPlay({ who, onDone }: PlayProps) {
     if (!alive()) return
     await sayEn(`${U}, ${U}!`)
     if (!alive()) return
-    if (hasPhonicsSound(letter.l)) { await sayPhonics(letter.l); if (!alive()) return; await sleep(200); await sayPhonics(letter.l); if (!alive()) return }
+    /* 19차 4-3 소리 세 박자: 손뼉에 맞춰 「s, s, sun!」 (새 글자를 처음 만날 때 한 번, 그 뒤엔 예전처럼 소리 두 번 + 낱말) */
+    const w0 = letter.words[0]
+    if (hasPhonicsSound(letter.l) && w0 && !beat.get().seen.includes(letter.l)) {
+      beat.set((b) => ({ ...b, seen: [...b.seen, letter.l] }))
+      for (const step of [0, 1, 2]) { sfx.clap(); await (step < 2 ? sayPhonics(letter.l) : sayWord(w0)); if (!alive()) return; await sleep(250) }
+    } else if (hasPhonicsSound(letter.l)) { await sayPhonics(letter.l); if (!alive()) return; await sleep(200); await sayPhonics(letter.l); if (!alive()) return }
     await sayEn(letter.words.slice(0, 3).map((w) => w.en).join(', ') + '!')
     if (!alive()) return
     await sayKo(letter.end ? 'et_train_board_end' : 'et_train_board')
@@ -65,21 +75,42 @@ function TrainPlay({ who, onDone }: PlayProps) {
     celebrate('stars', { origin: document.querySelector('[data-drop="train"]') })
     await sayWord(w)
     if (!alive()) return
-    if (nb.length >= cars) {
+    if (nb.length >= cars && !baby && !askedL.current) {
+      /* 19차 4-3: 떠나기 전에 「S 어디 있지?」 — 글자 이름(en.letter.name) */
+      askedL.current = true; setCards([]); busy.current = false
+      setLetters(shuffleR([U, ...shuffleR('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter((x) => !confusable(x.toLowerCase(), letter.l) && x !== U), Math.random).slice(0, 3)], Math.random))
+      await sayKo('et_train_where', { L: U })
+      return
+    }
+    if (nb.length >= cars) await depart(nb)
+    else setCards(baby ? shuffleR(babyWords.filter((x) => !nb.includes(x)), Math.random).slice(0, 3) : platform(letter, nb.map((x) => x.id)))
+    busy.current = false
+  }
+  const askedL = useRef(false), lMiss = useRef(0)
+  const [letters, setLetters] = useState<string[]>([])
+  const [lDim, setLDim] = useState<string[]>([])
+  const pickL = async (x: string) => {
+    if (busy.current || lDim.includes(x)) return
+    if (x !== U) { lMiss.current++; sfx.boing(); setLDim([...lDim, x]); await sayKo('et_train_where', { L: U }); return }
+    busy.current = true; sfx.ding()
+    recordAnswer({ skill: 'en.letter.name', item: U, firstTry: lMiss.current === 0, game: 'et-train' })
+    await sayEn(`${U}, ${U}!`)
+    setLetters([])
+    if (alive()) await depart(boarded)
+  }
+  const depart = async (nb: Word[]) => {
+    {
       setCards([])
       await sleep(300)
       setGoing(true)
       sfx.whoosh()
-      await sayKo('et_train_go')
+      await sayPhrase("Let's go!"); await sayKo('et_train_go')
       await sleep(1600)
       if (!alive()) return
       if (!baby) setKidLevel(k, { trainAt: kid(k).trainAt + 1 })
       finishPlay(k, 'train')
       onDone(nb)
-      return
     }
-    setCards(baby ? shuffleR(babyWords.filter((x) => !nb.includes(x)), Math.random).slice(0, 3) : platform(letter, nb.map((x) => x.id)))
-    busy.current = false
   }
 
   const wrong = async (w: Word) => {
@@ -122,6 +153,7 @@ function TrainPlay({ who, onDone }: PlayProps) {
           ))}
         </div>
       </div>
+      {letters.length > 0 && <div className={css.platform}>{letters.map((x) => <Tap key={x} lang="en" className={css.pcard + ' ' + css.letterPick + (lDim.includes(x) ? ' ' + css.letterOff : '')} onTap={() => void pickL(x)}>{x}</Tap>)}</div>}
       <div className={css.platform}>
         {cards.map((w) => (
           <Drag key={w.id} label={w.en} className={css.pcard + (shake.startsWith(w.id) ? ' ' + css.wob : '')}

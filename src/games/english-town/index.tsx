@@ -21,6 +21,8 @@ import { hushEnglish, sayKo, sayWord } from './voice'
 import { WordPic } from './ui'
 import type { Word } from './logic'
 import css from './english.module.css'
+import { sayPhrase } from './phrases'
+import { useLearnClock } from '../../shared/learn/learnClock'
 
 /* 🏡 든든 영어 마을 — 영어 놀이 5개 (메인 카드, 12차 2026-12-07)
    기준: 추가 개발 앱/09_든든이영어마을_통합앱개발서.md
@@ -69,6 +71,7 @@ const songShown = SONG_ROOM || import.meta.env.DEV
 type Screen = { s: 'map' } | { s: 'play'; p: PlayId; n: number } | { s: 'done'; p: PlayId; met: Word[] }
 
 export default function EnglishTown({ openGuest }: GameProps) {
+  useLearnClock() /* 19차 4-5: 하루 학습 시간 */
   const app = useSettings()
   const [screen, setScreen] = useState<Screen>({ s: 'map' })
   const go = (n: Screen) => { hushEnglish(); setScreen(n) }
@@ -119,8 +122,9 @@ function TownMap({ onPick, onGuest }: { onPick: (p: PlayId) => void; onGuest?: (
     if (locked(p)) { void sayKo('et_locked'); return }
     setBusy(p)
     stopVoice() /* 23차: 집에 들어가는 누름 — 앞 안내 정리 */
-    await sayKo('et_' + p)
-    if (alive()) onPick(p)
+    /* 19차 3-2: 누르면 먼저 들어가고 집 이름은 들어가면서 (첫 문제까지 4초 안) */
+    onPick(p)
+    setTimeout(() => void sayKo('et_' + p), 90)
   }
   const houses = HOUSES.filter((h) => (h.id === 'song' ? songShown : baby ? OLD.includes(h.id) || h.id === 'library' || h.id === 'fishing' : true))
   return (
@@ -188,7 +192,9 @@ function WhoChip() {
 }
 
 /* ---------- 마무리: 오늘 만난 단어 3~5개를 영어로 한 번씩 ---------- */
-function Done({ met, onAgain, onMap }: { met: Word[]; onAgain: () => void; onMap: () => void }) {
+function Done({ met, onAgain: again, onMap: map }: { met: Word[]; onAgain: () => void; onMap: () => void }) {
+  const onAgain = () => { hushEnglish(); void sayPhrase('One more!'); again() }
+  const onMap = () => { hushEnglish(); void sayPhrase('Bye-bye!'); map() }
   const alive = useAlive()
   const list = met.filter((w, i) => met.findIndex((x) => x.id === w.id) === i).slice(0, 5)
   const [on, setOn] = useState(-1)
@@ -196,6 +202,8 @@ function Done({ met, onAgain, onMap }: { met: Word[]; onAgain: () => void; onMap
     void (async () => {
       sfx.fanfare()
       await sleep(300)
+      await sayPhrase('All done!') /* 19차 4-3 생활 영어 */
+      if (!alive()) return
       await sayKo(list.length ? 'et_done' : 'et_done_short')
       for (let i = 0; i < list.length; i++) {
         if (!alive()) return

@@ -2,6 +2,7 @@ import { createStore, todayKey } from '../storage'
 import { kidConfig } from '../kidConfig'
 import { isBabyRoom } from '../room'
 import SKILLS from './skills.json'
+import { issued } from './issued'
 
 /* 13번 의뢰서 A (2026-12-25): 학습 엔진 — 모든 놀이가 같이 쓰는 기준 (방마다: dundeuni:<방>:learn)
    - 놀이는 문제 하나를 끝낼 때 recordAnswer({ skill, item, firstTry, game })
@@ -42,6 +43,11 @@ export type LearnState = {
   log: Record<string, DayLog>
   /** 옮겨 온 기록 (learnWords) */
   moved?: boolean
+  /** 19차 1-2: 공룡나라 먹이 나누기 기록을 수(10 가르기)에서 생각(두 무리)으로 옮김 — 옮기기 전 원본은 bak19 */
+  fix19?: boolean
+  bak19?: { skill?: SkillRec; items: Record<string, ItemRec> }
+  /** 19차 4-5: 날마다 찍은 것 같은 답 수 (부모 설정 한 줄) */
+  quick?: Record<string, number>
 }
 
 export const REVIEW_DAYS = [1, 3, 7]
@@ -54,6 +60,20 @@ export const WEAK = 5
 
 const blank = (): LearnState => ({ version: 1, parent: { ko: 0, num: 0, en: 0, think: 0 }, auto: { ko: 0, num: 0, en: 0, think: 0 }, skills: {}, items: {}, review: { day: '', shown: [] }, log: {} })
 export const learnState = createStore<LearnState>('learn', blank())
+
+/** 19차 1-2: 예전 기록에서 dino-food-* 는 수 영역 계산에서 뺌 (원본은 bak19 에 남김) */
+export function fixFood19(s: LearnState): LearnState {
+  if (s.fix19) return s
+  const food = Object.entries(s.items).filter(([k]) => k.startsWith('num:dino-food-'))
+  if (!food.length) return { ...s, fix19: true }
+  const items = { ...s.items }
+  for (const [k, it] of food) { delete items[k]; items['think:' + k.slice(4)] = { ...it, skill: 'think.sort2' } }
+  const others = Object.values(items).some((it) => it.skill === 'num.split')
+  const skills = { ...s.skills }
+  if (!others) delete skills['num.split'] /* 10 가르기를 기록한 놀이가 공룡 먹이뿐이었으면 그 기록은 지움 */
+  return { ...s, items, skills, fix19: true, bak19: { skill: s.skills['num.split'], items: Object.fromEntries(food) } }
+}
+if (typeof window !== 'undefined') { const s = learnState.get(); if (!s.fix19) learnState.set(fixFood19(s)) }
 
 export const addDays = (day: string, n: number) => { const d = new Date(day + 'T12:00:00'); d.setDate(d.getDate() + n); return todayKey(d) }
 export const itemKey = (skill: string, item: string) => areaOf(skill) + ':' + item
@@ -92,7 +112,7 @@ export function currentSkills(area: Area, st = learnState.get()) {
 }
 
 /* ---------- 기록 ---------- */
-export type Answer = { skill: string; item: string; firstTry: boolean; game: string }
+export type Answer = { skill: string; item: string; firstTry: boolean; game: string; /** 19차 4-5: 찍은 것 같은 답 — 해냈다 계산(recent·ok)에서 뺌 */ quick?: boolean }
 /** 문제 하나를 끝냈을 때 (첫 시도에 맞혔나) — 돌려주는 값: 새로 해낸 기술 id (없으면 undefined) */
 export function recordAnswer(a: Answer, now = new Date()): string | undefined {
   const day = todayKey(now)
@@ -101,7 +121,8 @@ export function recordAnswer(a: Answer, now = new Date()): string | undefined {
   let newly: string | undefined
   learnState.set((s) => {
     const sr = s.skills[a.skill] ?? { recent: [], n: 0, ok: 0, first: day, last: day }
-    const recent = [...sr.recent, a.firstTry].slice(-WINDOW)
+    const counted = !(a.quick && a.firstTry) /* 찍어서 맞힌 것은 셈하지 않음 (틀린 것은 그대로 복습에 넣음) */
+    const recent = counted ? [...sr.recent, a.firstTry].slice(-WINDOW) : sr.recent
     const done = sr.done || (recent.length >= WINDOW && recent.filter(Boolean).length >= PASS ? day : undefined)
     if (done && !sr.done) newly = a.skill
     const it = s.items[key] ?? { skill: a.skill, first: day, last: day, n: 0, miss: 0, games: [] }
@@ -114,11 +135,12 @@ export function recordAnswer(a: Answer, now = new Date()): string | undefined {
     /* 오래된 날 기록은 60일만 */
     for (const d of Object.keys(log)) if (d < addDays(day, -60)) delete log[d]
     let auto = s.auto
-    const st0 = { ...s, skills: { ...s.skills, [a.skill]: { ...sr, recent, n: sr.n + 1, ok: sr.ok + (a.firstTry ? 1 : 0), last: day, done } } }
+    const quick = a.quick ? { ...Object.fromEntries(Object.entries(s.quick ?? {}).filter(([d]) => d >= addDays(day, -13))), [day]: (s.quick?.[day] ?? 0) + 1 } : s.quick
+    const st0 = { ...s, quick, skills: { ...s.skills, [a.skill]: { ...sr, recent, n: sr.n + 1, ok: sr.ok + (a.firstTry && counted ? 1 : 0), last: day, done } } }
     /* 이 단계 기술의 2/3 이상을 해내면 다음 단계 (부모가 정했으면 그 값 그대로) */
     if (newly && !s.parent[area] && kidConfig().stage !== 0) {
       const stage = areaStage(area, st0)
-      const here = SKILL_LIST.filter((k) => k.area === area && k.stage === stage)
+      const here = SKILL_LIST.filter((k) => k.area === area && k.stage === stage && issued(k.id)) /* 19차: 낼 놀이가 있는 기술만 셈 */
       if (stage < 4 && here.filter((k) => st0.skills[k.id]?.done).length >= Math.ceil((here.length * 2) / 3)) auto = { ...s.auto, [area]: (stage + 1) as Stage }
     }
     return { ...st0, auto, items: { ...s.items, [key]: next }, log }

@@ -195,7 +195,7 @@ function Stage({ song, mode, baby, together, onEnd, onQuit }: { song: Song; mode
         lastMove = mv; setMove(mv)
         if (!baby && mode !== 'conductor' && !st.frozen && st.beat > 0.01) void say('mv_' + mv)
       }
-      if (li !== lastLine) { lastLine = li; setLine(li) }
+      if (li !== lastLine) { lastLine = li; setLine(li); if (baby && li > 0 && li % 2 === 0 && !st.frozen) void say('dp_clap') } /* 19차 4-4 손뼉 세기: 아기 방은 두 줄마다 「하나, 둘, 셋, 짝!」 */
       /* 15차 E (형 방): 박자마다 손을 번갈아(6·7) 들고 네 번째엔 만세(4), 「얼음!」이면 깜짝(3) — 화면의 배우 모두 */
       const step = st.frozen ? 'ice' : String(Math.floor(st.beat))
       if (step !== lastStep) {

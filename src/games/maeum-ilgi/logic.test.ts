@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { classify, freshWx, HELLO, INTRO, pickFresh, planGreeting, planQuestions, QUESTIONS, show, SPECIAL_WX, voice, voiceTexts } from './logic'
+import { classify, freshWx, HELLO, INTRO_FIRST, INTRO_LATER, pickFresh, planGreeting, planQuestions, QUESTIONS, show, SPECIAL_WX, voice, voiceTexts } from './logic'
 
 const seq = (...v: number[]) => { let i = 0; return () => v[i++ % v.length] }
 
@@ -19,7 +19,9 @@ describe('마음일기 말 만들기', () => {
   })
   it('인사: 처음은 자기소개, 첫눈은 특별 인사, 동생은 한마디', () => {
     const base = { used: {}, today: '2026-12-11', date: new Date(2026, 11, 11) }
-    expect(planGreeting({ ...base, kid: 'hyeong', first: true, wx: null })).toBe(INTRO)
+    expect(planGreeting({ ...base, kid: 'hyeong', first: true, wx: null })).toBe(INTRO_FIRST)
+    /* 19차: 둘째 날부터 하루 한 문장씩 나머지 소개 */
+    expect(planGreeting({ ...base, kid: 'hyeong', first: false, wx: null })[1]).toBe(INTRO_LATER[0])
     expect(planGreeting({ ...base, kid: 'dong', first: false, wx: 'snow', firstSnow: true })[1]).toBe(SPECIAL_WX.snow)
     expect(planGreeting({ ...base, kid: 'dong', first: false, wx: 'rain' })).toHaveLength(2)
   })

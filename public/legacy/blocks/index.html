@@ -351,6 +351,20 @@ h1,h2,h3,p{margin:0;font-weight:normal}
 .go-start:active{transform:translateY(5px);box-shadow:0 3px 0 rgba(0,0,0,.16)}
 .go-start .gs-stat{font-size:22px;background:rgba(255,255,255,.25);border-radius:999px;padding:4px 14px}
 </style>
+<!-- 19차 1-3: 위 줄·놀이 바꾸기 줄을 게임방 집 버튼 오른쪽으로 · 놀이 중에는 오늘 그만·별·설정을 감춤 (고르는 화면에는 둠) -->
+<script>(function(){try{var P=window.parent;if(P&&P!==window){var v=getComputedStyle(P.document.documentElement).getPropertyValue('--home-size').trim();if(v)document.documentElement.style.setProperty('--dd-home',v);}}catch(e){}})();</script>
+<style>
+.top{padding-left:calc(max(var(--dd-home,76px),100px) + 24px) !important}
+body.inplay .modes{margin-left:calc(max(var(--dd-home,76px),100px) + 14px) !important;max-width:calc(100% - max(var(--dd-home,76px),100px) - 14px) !important}
+body.inplay .top .right .bye-btn,body.inplay .top .right .stars,body.inplay .top .right #setBtn{display:none !important}
+.pick-head{padding-left:calc(max(var(--dd-home,76px),100px) + 14px)}
+</style>
+<style>/* 19차 3-1: 블록 사이 가위 */
+.snip{position:absolute;top:-64px;transform:translateX(-50%);width:58px;height:58px;border-radius:50%;border:0;background:#fff;box-shadow:0 4px 0 #d9cfe8,0 6px 12px rgba(0,0,0,.12);font-size:30px;display:flex;align-items:center;justify-content:center;padding:0;z-index:3;animation:snipIn .4s cubic-bezier(.3,1.5,.5,1) both}
+.snip::after{content:'';position:absolute;left:50%;top:58px;width:0;height:12px;border-left:3px dashed #b9a9d6}
+.snip:active{transform:translateX(-50%) translateY(3px)}
+@keyframes snipIn{from{opacity:0;transform:translateX(-50%) scale(.4)}}
+</style>
 </head>
 <body>
 <header class="top" id="top" hidden>
@@ -680,7 +694,7 @@ function countAlong(blocks,after){
 }
 
 function numChoices(correct,onRight,onWrong){
-  const m=maxN(),k=level===2?3:2;
+  const m=maxN(),k=3;/* 19차 3-4: 보기 4개 */
   const near=shuffle([correct-1,correct+1,correct-2,correct+2,correct+3,correct-3].filter(v=>v>=1&&v<=m)).slice(0,k);
   const ans=$('#answers');
   [correct,...near].sort((a,b)=>a-b).forEach(v=>{
@@ -697,15 +711,26 @@ function numChoices(correct,onRight,onWrong){
 /* 18차 10번: 틀린 카드는 회색(다시 눌러도 소리 없음) — 하나만 남으면 그 카드가 통통 + 「여기 있네! 같이 눌러 보자!」. 카드는 다음 문제에서 새로 만들어져 저절로 풀림 */
 function ddMiss(el){if(!el||!el.parentElement)return;el.classList.add('ddgray');el.setAttribute('aria-disabled','true');
   const k=el.tagName,c=(el.className.split(' ')[0]||''),sib=[...el.parentElement.children].filter(x=>x.tagName===k&&(x.className.split(' ')[0]||'')===c&&x.offsetParent!==null),left=sib.filter(x=>!x.classList.contains('ddgray'));
-  if(sib.length>=3&&left.length===1){left[0].classList.add('ddhere');setTimeout(()=>{if(left[0].isConnected)speak('여기 있네! 같이 눌러 보자!');},900);}}
+  if(sib.length>=3&&left.length===1){left[0].classList.add('ddhere');setTimeout(()=>{if(left[0].isConnected)speak('여기야!');},900);}}
 function wrong(el){
+  if(round)round.miss=(round.miss||0)+1;
   if(el){el.classList.remove('wrong');void el.offsetWidth;el.classList.add('wrong');ddMiss(el);}
   boing();
   buddy(pickOne(['다시 세어 보자!','천천히 해 봐!','괜찮아, 같이 하자!']),'lean');
   $('#feedback').textContent='괜찮아요! 같이 세어 볼까요? 🌟';
 }
 
+/* 19차 1-2 ③: 블록 놀이도 게임방 학습 엔진에 기록 (몇 개일까 = 세기 + 숫자 읽기 · 누가 더 많을까 = 많고 적음 · 합체 = 더하기 · 쪼개기 = 가르기) */
+function bRec(){
+  try{
+    const L=window.parent!==window&&window.parent.ddLearn;if(!L||!round)return;
+    const ft=!round.miss,n=round.n||0;
+    const sk=mode==='guess'?[n<=5?'num.count5':'num.count10','num.read10']:mode==='compare'?['num.compare']:mode==='merge'?['num.add10','num.read10']:mode==='split'?['num.split']:[];
+    sk.forEach(s=>L.record({skill:s,item:'blocks-'+mode+'-'+(n||lastN),firstTry:ft,game:'blocks'}));
+  }catch(e){}
+}
 function success(say){
+  bRec();
   locked=true;clearHint();
   stars++;todayGot++;kset('stars',stars);
   $('#starCount').textContent=stars;popStars();fanfare();
@@ -905,7 +930,7 @@ function rSplit(){
   round.N=N;round.k=k;
   setAsk('<b>'+N+'</b>개를 잘라서 <b>'+k+'</b>개 묶음을 만들어요!',josa(nat(N),'을','를')+' 잘라서 '+cnt(k)+' 묶음을 만들어 봐요!');
   drawTrain();
-  $('#answers').innerHTML='<span class="cut-hint">✂️ 가위로 블록 사이를 위에서 아래로 쓱 그어요</span>';
+  $('#answers').innerHTML='<span class="cut-hint">✂️ 가위를 누르거나, 블록 사이를 위에서 아래로 쓱 그어요</span>';
   setupCut();
   fit(4.5,N+2.5);
 }
@@ -943,6 +968,7 @@ function setupCut(){
   bd.classList.add('cutzone');
   bd.onpointerdown=e=>{
     if(locked||round.busy) return;
+    if(e.target&&e.target.closest&&e.target.closest('.snip')) return;
     e.preventDefault();
     try{bd.setPointerCapture(e.pointerId);}catch(_){}
     const cs=getComputedStyle(document.documentElement);
@@ -985,6 +1011,13 @@ function judgeCut(pts){
   const blks=[...row.querySelectorAll('.blk')];
   const L=blks.filter(b=>{const q=b.getBoundingClientRect();return q.left+q.width/2<x;}).length;
   if(L<=0||L>=blks.length){buddy('블록 사이를 그어 봐!','lean');return;}
+  snipAt(L,blks);
+}
+/* 19차 3-1: 블록 사이 가위를 누르기만 해도 잘림 (긋기도 그대로) */
+function snipAt(L,blks){
+  blks=blks||[...document.querySelectorAll('#board > .hrow .blk')];
+  if(locked||round.busy||L<=0||L>=blks.length) return;
+  document.querySelectorAll('#board .snip').forEach(s=>s.remove());
   round.busy=true;
   tone(1500,.05,'square',.06);
   const gap=blks[0].offsetWidth*.35;
@@ -1001,6 +1034,19 @@ function drawTrain(){
     row.appendChild(b);
   }
   bd.appendChild(row);
+  /* 19차 3-1: 블록 사이마다 가위 (누르면 그 자리에서 싹둑) */
+  requestAnimationFrame(()=>{
+    const blks=[...row.querySelectorAll('.blk')];if(blks.length<2)return;
+    row.style.position='relative';
+    for(let i=1;i<blks.length;i++){
+      const a=blks[i-1],b=blks[i],x=(a.offsetLeft+a.offsetWidth+b.offsetLeft)/2;
+      const s=document.createElement('button');s.className='snip';s.textContent='✂️';s.setAttribute('aria-label','여기를 자르기');
+      s.style.left=x+'px';s.style.animationDelay=(i*60)+'ms';
+      s.addEventListener('pointerdown',e=>{e.stopPropagation();tone(1700,.03,'square',.04);});
+      s.addEventListener('click',e=>{e.stopPropagation();snipAt(i);});
+      row.appendChild(s);
+    }
+  });
 }
 function cutAt(i){
   if(locked) return;
@@ -1084,11 +1130,11 @@ function renderPick(){
 }
 function showPick(){
   clearHint();clearTimeout(splitT);hush();
-  $('#play').hidden=true;$('#homeBtn').hidden=true;$('#pick').hidden=false;
+  $('#play').hidden=true;$('#homeBtn').hidden=true;$('#pick').hidden=false;document.body.classList.remove('inplay');
   renderPick();
 }
 function showPlay(m){
-  $('#pick').hidden=true;$('#play').hidden=false;$('#homeBtn').hidden=false;
+  $('#pick').hidden=true;$('#play').hidden=false;$('#homeBtn').hidden=false;document.body.classList.add('inplay');
   setMode(m);
 }
 $('#homeBtn').addEventListener('click',()=>{showPick();speak('뭐 하고 놀까?');});

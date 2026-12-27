@@ -110,3 +110,5 @@
 .bHop { animation: bHop .45s ease 2 }
 @keyframes bHop { 40% { transform: translateY(-22px) scale(1.05) } 75% { transform: scale(1.05, .94) } }
 @media (orientation: landscape) { .bGrid { grid-template-columns: 1fr 1fr 1fr; max-width: 1240px } .bTop { padding-right: 520px } }
+.four { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; width: min(94vw, 640px) } /* 19차 3-4: 보기 4개 = 2×2 */
+@media (orientation: landscape) { .four { grid-template-columns: repeat(4, 1fr); width: min(94vw, 1100px) } }

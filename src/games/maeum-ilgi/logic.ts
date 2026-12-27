@@ -34,6 +34,9 @@ export const INTRO: Line[] = [
   L('in6', '이건 마음이의 요술 거울이야. 여기 보면 {N의} 얼굴이 보여! 안녕~ 손 흔들어 볼까?'),
   L('in7', '우리 이제 친구야! 크앙~'),
 ]
+/* 19차 3-2: 첫 만남은 짧게 — 인사 한 마디 → 바로 손 흔들기. 나머지 소개는 다음 날부터 하루 한 문장 (INTRO_LATER) */
+export const INTRO_FIRST: Line[] = [L('in1s', '안녕, 나는 마음이야!'), L('in6s', '손 흔들어 볼까?')]
+export const INTRO_LATER: Line[] = [INTRO[2], INTRO[3], INTRO[4], INTRO[6]]
 /* ---------- ② 평소 인사 ---------- */
 export const HELLO: Line[] = [
   L('h1', '{N아}, 안녕! 마음이 왔어~ 쿵쿵쿵!'),
@@ -180,9 +183,11 @@ export function planQuestions(kid: Kid, mood: MoodId, used: Used, today: string,
 /** 인사 조합: 특별한 날 → 특별 인사만 / 아니면 기본 인사 + 요일·날씨 (특별한 날씨는 날씨 먼저, 동생은 한마디만) */
 export function planGreeting(o: { kid: Kid; first: boolean; date: Date; wx: Wx | null; firstSnow?: boolean; holiday?: boolean; used: Used; today: string; r?: () => number }): Line[] {
   const r = o.r ?? Math.random
-  if (o.first) return INTRO
+  if (o.first) return INTRO_FIRST
   const hello = pickFresh(HELLO, o.used, o.today, r)
   if (o.wx === 'snow' && o.firstSnow) return [hello, SPECIAL_WX.snow!]
+  const story = INTRO_LATER.find((l) => !o.used[l.id])
+  if (story) return [hello, story]
   const day = o.holiday && o.date.getDay() >= 1 && o.date.getDay() <= 5 ? HOLIDAY_DAY : WEEKDAY[o.date.getDay()]
   const wd = pickFresh(day, o.used, o.today, r)
   const special = o.wx && !['clear', 'cloudy'].includes(o.wx)
@@ -237,7 +242,7 @@ export const freshWx = (w: WxData | null | undefined, now = Date.now()) => (w &&
 /* ---------- 목소리 파일로 미리 만들 문장 ---------- */
 export function voiceTexts(): string[] {
   const out = new Set<string>()
-  const all: Line[] = [...INTRO, ...HELLO, ...WEEKDAY.flat(), ...HOLIDAY_DAY, ...Object.values(WX_TODAY).flat(), ...Object.values(WX_TOMORROW).flat() as Line[], ...Object.values(SPECIAL_WX) as Line[],
+  const all: Line[] = [...INTRO, ...INTRO_FIRST, ...HELLO, ...WEEKDAY.flat(), ...HOLIDAY_DAY, ...Object.values(WX_TODAY).flat(), ...Object.values(WX_TOMORROW).flat() as Line[], ...Object.values(SPECIAL_WX) as Line[],
     ...BRIDGE, ...HELP, ...REACT, ...Object.values(REACT_MOOD).flat() as Line[], COMFORT, QUIET, ...THANKS, ...NIGHT, STICKER, STREAK7, ...BEDTIME]
   for (const l of all) out.add(voice(l.t))
   for (const a of ATTN) for (const t of a.t) out.add(voice(t))

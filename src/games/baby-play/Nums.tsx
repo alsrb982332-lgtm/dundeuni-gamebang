@@ -9,6 +9,7 @@ import { useComplete } from '../../shared/useComplete'
 import { Pic } from '../../shared/art/Pic'
 import { Tap } from '../../shared/Tap'
 import { Dundeuni } from '../../shared/Dundeuni'
+import { friendURL } from '../../shared/art/clay'
 import type { ActorHandle } from '../../shared/actor/Actor'
 import { BabyStage } from '../../shared/baby/BabyStage'
 import { useIdle } from '../../shared/baby/useIdle'
@@ -31,9 +32,12 @@ export function Count({ onExit, onDone }: PlayProps) {
   const slow = useRef(false)
   const dun = useRef<ActorHandle>(null)
   const fin = i >= 3
-  const n = ns[Math.min(2, i)]
-  useEffect(() => { if (fin) return; prefetchSay(() => ONE.forEach((t) => sayText(t))); const t = setTimeout(() => void sayText(T.plate), 350); return () => clearTimeout(t) }, [i, k]) // eslint-disable-line react-hooks/exhaustive-deps
-  const hint = useIdle((x) => { if (x === 1) void sayText(T.plate); else slow.current = true }, [i, put.length, k], !fin && put.length < n)
+  /* 19차 4-4 친구마다 하나: 「하나, 둘!」을 잘하면 마지막 판은 곰·토끼에게 과자를 하나씩 (하나씩 짝짓기) */
+  const pals = useMemo(() => good('num.baby.count3', 6), [k]) && i === 2
+  const n = pals ? 2 : ns[Math.min(2, i)]
+  const ask = pals ? T.pals : T.plate
+  useEffect(() => { if (fin) return; prefetchSay(() => ONE.forEach((t) => sayText(t))); const t = setTimeout(() => void sayText(ask), 350); return () => clearTimeout(t) }, [i, k]) // eslint-disable-line react-hooks/exhaustive-deps
+  const hint = useIdle((x) => { if (x === 1) void sayText(ask); else slow.current = true }, [i, put.length, k], !fin && put.length < n)
   const tap = async (c: number) => {
     if (busy.current || put.includes(c)) return
     const p = [...put, c]
@@ -52,7 +56,10 @@ export function Count({ onExit, onDone }: PlayProps) {
   }
   if (fin) return <Round.End onAgain={() => { setI(0); setK(k + 1) }} onExit={onExit} />
   return (
-    <BabyStage scene="room" onListen={() => void sayText(T.plate)} wiggle={hint === 1} stage={
+    <BabyStage scene="room" onListen={() => void sayText(ask)} wiggle={hint === 1} stage={pals ? (
+      <div className={css.count + ' ' + css.palsRow}>
+        {(['bear', 'rabbit'] as const).map((w, x) => <div key={w} className={css.palBox}><img src={friendURL(w)} alt="" /><div className={css.palPlate}>{put.length > x && <Pic e="🍪" />}</div></div>)}
+      </div>) :
       <div className={css.count}>
         <Dundeuni ref={dun} className={css.countDun} />
         <div className={css.plate} aria-label="접시"><Pic e="🍽️" className={css.plateBg} />{put.map((c, x) => <Pic key={c} e="🍪" className={css.onPlate} style={{ left: `${n === 2 ? [27, 53][x] : [16, 40, 64][x]}%` }} />)}</div>
@@ -106,7 +113,7 @@ export function Color({ onExit, onDone }: PlayProps) {
 export function Shape({ onExit, onDone }: PlayProps) {
   return <Round onExit={onExit} onDone={onDone} game="bn-shape" make={() => shuffle(SHAPES).map((s): Q => {
     const n = areaStage('think') >= 1 ? 2 : 1
-    return { skill: 'think.baby.shape', item: s.id, top: <Pic e={s.e} className={css.topPic} />, ask: () => sayText(T.shape(s.w)), ans: s.id, cols: n + 1, after: () => sayText(T.word(s.w)),
-      opts: shuffle([s, ...shuffle(SHAPES.filter((x) => x !== s)).slice(0, n)]).map((x) => ({ id: x.id, pic: <span className={css.hole}><Pic e={x.e} /></span> })), nameOf: (id) => SHAPES.find((x) => x.id === id)!.w }
+    return { skill: 'think.baby.shape', item: s.id, top: <Pic e={s.e} className={css.topPic + (s.id === 'tri' ? ' ' + css.triBig : '')} />, ask: () => sayText(T.shape(s.w)), ans: s.id, cols: n + 1, after: () => sayText(T.word(s.w)),
+      opts: shuffle([s, ...shuffle(SHAPES.filter((x) => x !== s)).slice(0, n)]).map((x) => ({ id: x.id, pic: <span className={css.hole} data-shape={x.id}><Pic e={x.e} /></span> })), nameOf: (id) => SHAPES.find((x) => x.id === id)!.w }
   })} />
 }

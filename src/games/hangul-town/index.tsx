@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react'
+import { firstToday } from '../../shared/onceToday'
 import type { GameProps } from '../registry'
 import { Tap } from '../../shared/Tap'
 import { TitleFriend, WaitDun } from '../../shared/actor/Live'
@@ -12,6 +13,8 @@ import { HouseArt } from './HouseArt'
 import { doneToday, htStore, markHouse, type HouseId } from './store'
 import VOICE from './data/voice.json'
 import css from './hangul.module.css'
+import { notePlay, suggestOther } from '../../shared/learn/repeat'
+import { useLearnClock } from '../../shared/learn/learnClock'
 
 /* 13번 의뢰서 B (2026-12-25): 「한글 마을」 — 형 방 메인 카드 (따라 쓰기는 마을 안 맨 앞 「✏️ 쓰기 집」)
    집 7채: 쓰기 집 · 낱말 시장 · 표현말 놀이터 · 글자 공장 · 받침 다리 · 문장 기차 · 말놀이 연못
@@ -42,16 +45,18 @@ const COMP: Partial<Record<HouseId, ComponentType<{ onExit: () => void }>>> = { 
 export const todayPath = (st = areaStage('ko')): HouseId[] => (st <= 1 ? ['market', 'expr', 'pond'] : st === 2 ? ['market', 'expr', 'factory'] : st === 3 ? ['factory', 'train', 'pond'] : ['bridge', 'train', 'pond'])
 
 export default function HangulTown({ openGuest }: GameProps) {
+  useLearnClock() /* 19차 4-5: 하루 학습 시간 */
+  const tip = suggestOther(['ht-market', 'ht-expr', 'ht-factory', 'ht-bridge', 'ht-train', 'ht-pond'])
   const alive = useAlive()
   const [house, setHouse] = useState<HouseId | null>(null)
   htStore.use()
   const done = doneToday()
   const path = todayPath()
   const theme = themeOfWeek()
-  useEffect(() => { if (!house) { const t = setTimeout(() => void say('ht_hi'), 400); return () => clearTimeout(t) } }, [house])
+  useEffect(() => { if (!house) { const t = setTimeout(() => void say(firstToday('ht_hi') ? 'ht_hi' : 'ht_hi2'), 400); return () => clearTimeout(t) } }, [house])
   const open = async (h: HouseId) => {
     sfx.pop(); stopVoice()
-    noteUse('hangul-town', h, HOUSES.find((x) => x.id === h)!.name)
+    noteUse('hangul-town', h, HOUSES.find((x) => x.id === h)!.name); notePlay('ht-' + h)
     if (h === 'write') { markHouse('write'); await goThenSay(() => { if (alive()) openGuest?.('trace') }, 'ht_h_' + h); return }
     await goThenSay(() => { if (alive()) setHouse(h) }, 'ht_h_' + h)
   }
@@ -80,8 +85,9 @@ export default function HangulTown({ openGuest }: GameProps) {
         ))}
       </section>
       <main className={css.map}>
+        {/* 19차 4-5: 같은 집 3판째면 글자 놀이 다른 집을 반짝 */}
         {HOUSES.map((h) => (
-          <Tap key={h.id} className={css.house + (h.id === 'write' || h.id === 'errand' ? ' ' + css.first : '')} style={{ ['--hc' as string]: h.color }} onTap={() => void open(h.id)}>
+          <Tap key={h.id} className={css.house + (h.id === 'write' || h.id === 'errand' ? ' ' + css.first : '') + (tip === 'ht-' + h.id ? ' ' + css.tip : '')} style={{ ['--hc' as string]: h.color }} onTap={() => void open(h.id)}>
             <HouseArt id={h.id} className={css.houseArt} />
             <span className={css.houseName}>{h.id === 'write' ? '✏️ ' : ''}{h.name}</span>
             {done.includes(h.id) && <span className={css.star}>⭐</span>}

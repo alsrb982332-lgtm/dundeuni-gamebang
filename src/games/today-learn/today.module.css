@@ -8,6 +8,8 @@
 .now { box-shadow: var(--sh-1), inset 0 0 0 4px #F2B84B; transform: scale(1.12) }
 .done { opacity: .8 }
 .play { position: absolute; inset: 0; top: 60px }
+/* 19차 1-3: 세로에서는 위 줄이 두 줄이라 놀이를 그 아래에서 (별 진행표를 덮지 않게) */
+@media (orientation: portrait) { .play { top: 128px } }
 .wait, .end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px }
 .endPic { width: min(56vw, 32vh, 300px); aspect-ratio: 5/4 }
 .endText { margin: 0; font-size: clamp(36px, 6vh, 58px); color: #E0803A }
