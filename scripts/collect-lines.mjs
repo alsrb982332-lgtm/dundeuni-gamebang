@@ -121,8 +121,8 @@ async function extraLines(load) {
   /* 쏙쏙 퍼즐 */
   /* 18차 11번: 쓰기 미션 단계 글자·이어 읽기·세기 */
   out.push(...(await load('/src/shared/mission.ts')).missionLines())
-  for (const p of (await load('/src/games/puzzle/pictures.tsx')).PICTURES) { KO(`${p.name} 그림이야. 앗, 조각조각 흩어진대! 다시 맞춰 줄까?`); KO(`${J(p.name, '을')} 완성했어!`); KO(p.sound); KO(p.fact) }
-  KO('와~ 다 맞췄다!')
+  for (const p of (await load('/src/games/puzzle/pictures.tsx')).PICTURES) { KO(`${p.name} 그림이야. 앗, 조각조각 흩어진대! 다시 맞춰 줄까?`); KO(`${J(p.name, '을')} 완성했어!`); KO(p.sound); KO(p.fact); KO(p.name + '!') /* 22차: 준비 중에 누르면 이름부터 */ }
+  KO('내 그림!'); KO('와~ 다 맞췄다!')
   /* 숫자 친구 카드 (따라 쓰기 복사본 · 낚시) */
   for (const d of JSON.parse(fs.readFileSync('public/legacy/trace/numbers.json', 'utf8')).numbers) {
     KO(d.read.sino); KO(d.read.native); if (d.read.en) out.push([d.read.en, 'en-US'])

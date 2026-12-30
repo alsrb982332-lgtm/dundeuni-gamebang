@@ -305,10 +305,11 @@
 /* 세모 그림은 원본이 칸의 42%라 다른 모양(88%)과 같게 */
 .triBig img { transform: scale(2.05) }
 .bar { width: min(78vw, 640px) !important; height: auto }
-.tower { width: auto !important; aspect-ratio: 60 / 200; height: clamp(160px, 24vh, 300px) }
-.cup { width: auto !important; aspect-ratio: 80 / 110; height: clamp(150px, 22vh, 260px) }
+/* 22차 1-4: width: auto 는 답 카드 안에서 0 이 되어 그림이 안 보였음 → 너비를 꼭 정함 */
+.tower { width: clamp(48px, 7.2vh, 90px) !important; height: clamp(160px, 24vh, 300px) }
+.cup { width: clamp(109px, 16vh, 189px) !important; height: clamp(150px, 22vh, 260px) }
 .clueMon { width: clamp(170px, 25vh, 260px) }
-@media (orientation: landscape) { .tower, .cup { height: min(42vh, 330px) } .bar { width: min(46vw, 600px) !important } }
+@media (orientation: landscape) { .tower { width: min(12.6vh, 99px) !important; height: min(42vh, 330px) } .cup { width: min(30.5vh, 240px) !important; height: min(42vh, 330px) } .bar { width: min(46vw, 600px) !important } }
 /* 21차 5장: 쪽 넘기기가 있을 때(놀이가 8개 넘으면) 낮은 가로 화면에서도 단추와 카드가 겹치지 않게 */
 @media (orientation: landscape) {
   .tab { min-height: 88px }

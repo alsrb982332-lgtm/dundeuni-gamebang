@@ -186,6 +186,7 @@ function Stage({ song, mode, baby, together, onEnd, onQuit }: { song: Song; mode
     p.start()
     let raf = 0, lastMove: MoveId | null = null, lastLine = -2, lastStep = ''
     const loop = () => {
+      raf = requestAnimationFrame(loop) /* 22차 1-3: 다음 그림을 먼저 예약 */
       const st = p.state()
       const mv0 = moveAt(p.tl, st.beat)
       const li = lineAt(p.tl, st.beat)
@@ -207,7 +208,6 @@ function Stage({ song, mode, baby, together, onEnd, onQuit }: { song: Song; mode
       if (barRef.current) barRef.current.style.transform = `scaleX(${Math.min(1, st.beat / p.tl.total)})`
       const spb = 60 / (song.bpm * p.getSpeed())
       stageRef.current?.style.setProperty('--beat', spb.toFixed(3) + 's')
-      raf = requestAnimationFrame(loop)
     }
     raf = requestAnimationFrame(loop)
     void say(baby ? 'dp_baby_tap' : 'dp_mode_' + mode)

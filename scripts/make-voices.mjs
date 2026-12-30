@@ -21,7 +21,7 @@ const TONE_VOICES = {
 /* 14차 C-5: 무료 한도 지키기 — Chirp3-HD 는 한 달 100만 글자까지 무료. 한 번에 30만 글자를 넘기면 만들지 않고 멈춤 */
 const MAX_CHARS = 300000
 /* 16차 E-3: 이번 작업(16번 의뢰서)에서 만들 수 있는 글자 — 여러 번 나눠 돌려도 모두 더해 1만 글자를 넘기면 멈춤 */
-const JOB = { id: 'job-21', max: 20000 } /* 19차 의뢰서: 이번 작업 2만 자까지 */
+const JOB = { id: 'job-22', max: 2000 } /* 22차 의뢰서: 이번 작업 2천 자까지 */
 const COMPARE = { low: ['Charon', 'Algenib', 'Orus'], mid: ['Puck', 'Achird'], high: ['Leda', 'Zephyr'] }
 const FORMAT = 2
 const force = process.argv.includes('--force')

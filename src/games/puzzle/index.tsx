@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { GameProps } from '../registry'
 import { Tap } from '../../shared/Tap'
 import { TitleFriend } from '../../shared/actor/Live'
 import { Dundeuni } from '../../shared/Dundeuni'
-import { registerLines, say, stopVoice } from '../../shared/useVoice'
+import { registerLines, say, sayText, stopVoice } from '../../shared/useVoice'
 import { sfx, unlockAudio } from '../../shared/sfx'
 import { useProfile } from '../../shared/useProfile'
 import { useSettings } from '../../shared/settings'
@@ -63,12 +63,31 @@ function Puzzles({ onExit }: GameProps) {
   }, [tab, family, drawings, mineOn, avatars, st.settings.off]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     let live = true
-    void ensureUrls(items.flatMap((x) => (x.job ? [x.job] : []))).then((made) => { if (made && live) setTick((t) => t + 1) })
+    void ensureUrls(items.flatMap((x) => (x.job ? [x.job] : [])), () => { if (live) setTick((t) => t + 1) }).then((made) => { if (made && live) setTick((t) => t + 1) })
     return () => { live = false }
   }, [items])
   const ready = items.map((x) => ({ ...x, src: x.job ? { ...x.src, url: cachedUrl(x.job.key) ?? '' } : x.src }))
 
   const start = (src: Src) => { unlockAudio(); sfx.pop(); go({ s: 'play', n: Date.now(), src, tab, count: mode === 'dong' ? base.count : count }) }
+
+  /* 22차 1-5: 그림이 아직 준비되지 않았을 때 눌러도 바로 통통 튀고 이름을 말함 → 준비되면 저절로 시작 (마지막에 누른 것 하나만) */
+  const want = useRef<{ id: string; said: boolean } | null>(null)
+  const [bump, setBump] = useState({ id: '', n: 0 })
+  const press = (src: Src) => {
+    if (src.url) { want.current = null; start(src); return }
+    unlockAudio(); sfx.pop()
+    const w = { id: src.id, said: false }
+    want.current = w
+    setBump((b) => ({ id: src.id, n: b.n + 1 }))
+    void Promise.race([sayText(src.name + '!'), new Promise((r) => setTimeout(r, 1500))]).then(() => { w.said = true; if (want.current === w) setTick((t) => t + 1) })
+  }
+  useEffect(() => {
+    const w = want.current
+    if (!w?.said || screen.s !== 'album') return
+    const it = ready.find((x) => x.src.id === w.id)
+    if (!it) { want.current = null; return }
+    if (it.src.url) { want.current = null; start(it.src) }
+  }) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (screen.s === 'play') {
     const rules = { ...base, count: screen.count }
@@ -116,9 +135,11 @@ function Puzzles({ onExit }: GameProps) {
           {ready.map(({ src }) => {
             const got = done[src.id] ?? []
             return (
-              <Tap key={src.id} className={css.card + (got.length ? '' : ' ' + css.cardNew)} aria-label={src.name} disabled={!src.url} onTap={() => start(src)}>
+              <Tap key={src.id} className={css.card + (got.length ? '' : ' ' + css.cardNew)} aria-label={src.name} onTap={() => press(src)}>
+                <span key={bump.id === src.id ? bump.n : 0} className={bump.id === src.id ? css.bump : undefined} style={{ display: 'block' }}>
                 {src.url ? <img src={src.url} alt="" draggable={false} className={css.thumb} style={{ aspectRatio: String(Math.max(1, Math.min(1.6, src.aspect))) }} />
                   : <span className={css.thumb} style={{ display: 'block', aspectRatio: '1.6', background: '#F3E6EC' }} />}
+                </span>
                 {got.length > 0 && <span className={css.badges} aria-label="맞춘 퍼즐">{got.map((c) => <span key={c} className={css.badge}>⭐</span>)}</span>}
               </Tap>
             )

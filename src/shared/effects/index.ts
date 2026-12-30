@@ -220,6 +220,7 @@ if (typeof window !== 'undefined') {
 function frame(now: number) {
   raf = 0
   if (!ctx || !cv) return
+  raf = requestAnimationFrame(frame) /* 22차 1-3: 다음 그림을 먼저 예약 (오류 한 번에 멈추지 않게) */
   const dt = Math.min(0.05, (now - last) / 1000)
   last = now
   runFrames++
@@ -237,8 +238,7 @@ function frame(now: number) {
     ctx.drawImage(img, -SP / 2, -SP / 2, SP, SP)
   }
   ctx.globalAlpha = 1
-  if (parts.length || pending) raf = requestAnimationFrame(frame)
-  else finishRun(now)
+  if (!parts.length && !pending) { cancelAnimationFrame(raf); raf = 0; finishRun(now) }
 }
 function finishRun(now: number) {
   if (cv) cv.style.display = 'none'

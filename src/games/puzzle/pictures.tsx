@@ -85,10 +85,10 @@ export const babyJob = (id: string): Job | null => { const sc = BABY_SCENES[id];
 export const sceneJob = (id: string, scene: Scene, avatars?: Record<'hyeong' | 'dong', AvatarPick>): Job => ({ key: 'mine:' + id + ':' + (scene.done ?? 0), node: () => <SceneView scene={scene} ctx={{ avatars }} />, ready: () => warmStickers(scene.stickers.filter((x) => !x.b).map((x) => x.id), scene.world.season).then(() => warmBaby(scene.stickers.filter((x) => x.b).map((x) => x.id)).then(() => warmMonsters(scene.stickers.flatMap((s) => (s.m ? [s.m.id] : []))))) /* 16차: 새 괴물 그림을 먼저 준비 */ })
 export const cachedUrl = (key: string) => cache.get(key)
 /** 화면을 그린 다음(렌더 밖에서) 아직 없는 그림 이미지를 만듦 */
-export function ensureUrls(jobs: Job[]): Promise<boolean> {
+export function ensureUrls(jobs: Job[], each?: () => void /* 22차: 하나 준비될 때마다 */): Promise<boolean> {
   const todo = jobs.filter((j) => !cache.has(j.key))
   if (!todo.length) return Promise.resolve(false)
   const painted = todo.filter((j) => j.paint)
-  if (painted.length) return Promise.all(painted.map((j) => j.paint!().then((u) => { if (u) cache.set(j.key, u) }).catch(() => 0))).then(() => ensureUrls(todo.filter((j) => !j.paint)).then(() => true))
+  if (painted.length) return Promise.all(painted.map((j) => j.paint!().then((u) => { if (u) { cache.set(j.key, u); each?.() } }).catch(() => 0))).then(() => ensureUrls(todo.filter((j) => !j.paint)).then(() => true))
   return Promise.all(todo.map((j) => j.ready?.().catch(() => 0))).then(() => new Promise((res) => setTimeout(() => { for (const j of todo) { try { rasterize(j.key, j.node()) } catch { /* 이 그림만 건너뜀 */ } } res(true) }, 0)))
 }

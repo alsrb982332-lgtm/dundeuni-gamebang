@@ -310,6 +310,7 @@ let lastRank = 0
 function loop(now: number) {
   raf = 0
   if (!cores.size && !tickers.size) return
+  raf = requestAnimationFrame(loop) /* 22차 1-3: 다음 그림을 먼저 예약 */
   if (!document.hidden && now - lastTick >= 40) {
     lastTick = now
     const t = performance.now()
@@ -317,7 +318,6 @@ function loop(now: number) {
     for (const f of [...tickers]) f(t)
     if (now - lastRank > 1000) { lastRank = now; rank() }
   }
-  raf = requestAnimationFrame(loop)
 }
 /* 16차: 괴물(MonsterView 캔버스)도 이 시계 하나를 같이 씀 */
 const tickers = new Set<(now: number) => void>()

@@ -162,7 +162,7 @@ export function Story() {
 /* ---------- 재어 보기 (무게·길이·높이·물) ---------- */
 const COLORS = ['#F28B82', '#6FA8E0', '#7CC47F', '#F2B84B']
 /** 19차 3-3: 길이 = 같은 출발선(왼쪽 점선)에 선 연필 — 막대가 점처럼 작아 보이지 않게 크게 */
-const Bar = ({ len, c }: { len: number; c: string }) => { const L = 12 + len * 18, tip = 26; return <svg viewBox="0 0 200 44" className={css.bar} aria-label={len + '칸 연필'}>
+const Bar = ({ len, c }: { len: number; c: string }) => { const L = 12 + len * 18, tip = Math.min(26, L - 34); return <svg viewBox="0 0 200 44" className={css.bar} aria-label={len + '칸 연필'}>
   <path d="M6 2 V42" stroke="#B9AE9A" strokeWidth="2.5" strokeDasharray="4 4" />
   <rect x="8" y="9" width="14" height="26" rx="5" fill="#F7A8B8" stroke="#3B3651" strokeWidth="2.5" />
   <rect x="20" y="9" width="6" height="26" fill="#C9CBD6" stroke="#3B3651" strokeWidth="2" />

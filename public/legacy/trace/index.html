@@ -1387,7 +1387,13 @@ function feed(p){
   /* 18차 2번 검사(check:strokes)에서 찾음: 끝 동그라미가 획 길이의 20%보다 크면 80%에서 떼도 끝난 것으로 셈(ㅡ·ㅗ·i·t …) → 끝 동그라미는 획 길이의 15%까지만,
      빠르게 그어서 점이 건너뛰어도 지나온 선분이 별에 닿으면 됨 */
   const e=st[st.length-1],R=Math.max(2.5,Math.min(tol,stLen(st)*.15*wid)),q=fprev||p;fprev=p;
-  if(prog>=st.length-2&&segDist(e,q,p)<R) strokeDone();
+  if(prog>=st.length-2&&(segDist(e,q,p)<R||endPass(st,p,R,tol))) strokeDone();
+}
+/* 22차 1-2: 끝까지 내려왔으면 옆으로 조금 비껴도 완료 — 남은 길이는 R 안, 옆으로 벗어난 폭은 tol 안 */
+function endPass(st,p,R,tol){
+  const e=st[st.length-1],a=st[Math.max(0,st.length-6)],L=dist(a,e)||1;
+  const ux=(e[0]-a[0])/L,uy=(e[1]-a[1])/L,vx=e[0]-p[0],vy=e[1]-p[1],along=vx*ux+vy*uy;
+  return along<R&&along>-tol&&Math.abs(vx*uy-vy*ux)<tol;
 }
 let fprev=null;
 const _len=new WeakMap();
@@ -1487,7 +1493,7 @@ board.addEventListener('pointermove',e=>{
 });
 const up=e=>{if(e.pointerId!==activeId) return;drawing=false;activeId=null;fprev=null;
   /* 18차 2번: 끝점 전에 손을 떼면 그 획만 처음부터 (앞에 쓴 획은 남김) */
-  const st=P[si];if(finished||demo||!st||prog===0||prog>=st.length-2) return;
+  const st=P[si];if(finished||demo||!st||prog===0) return; /* 22차 1-2: 끝점 코앞에서 떼도 처음부터 → 시작점이 꼭 다시 나옴 */
   const tiny=prog<4;prog=0;lastTick=0;flashT=performance.now();
   if(tiny) return; /* 살짝 대었다 뗀 것은 세지 않음 */
   sfail++;buddy('끝까지 쭉!','lean');speak([['끝까지 쭉!','ko-KR']]);
@@ -1496,6 +1502,20 @@ const up=e=>{if(e.pointerId!==activeId) return;drawing=false;activeId=null;fprev
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>board.addEventListener(ev,up));
 /* 18차 2번 시험용 (npm run check:strokes): 지금 글자를 획마다 frac 만큼 따라 긋고 뗌 → 다 썼나 */
 window.__ddTraceTest={
+  /* 22차 5장 (check:fail): 지금 상태 + 획 길(화면 자리) + 초록 시작점이 정말 그려져 있나(그림판의 색으로) */
+  geo(name){
+    const cv=name?nmG:board,r=cv.getBoundingClientRect(),st=name?NW.P[NW.si]:P[si];
+    const px=u=>name?(p=>[r.left+p[0],r.top+p[1]])(nmU2P(u)):[r.left+u[0]/100*r.width,r.top+u[1]/100*r.height];
+    const o={si:name?NW.si:si,i:name?NW.i:idx,prog:name?NW.prog:prog,n:name?NW.P.length:P.length,done:name?(NW.lock&&!NW.demo)||!NW.word||!$('#nmJoin').hidden:finished,mini:name?-1:mini,demo:!!(name?NW.demo:sdemo),tol:name?(NSTRICT?NCFG.tol*NW.wid:nmTol()):TOL(),strict:NSTRICT};
+    if(!st) return o;
+    o.path=st.map(px);o.unit=name?NW.S/112:r.width/100;
+    const s=o.path[0],k=cv.width/r.width,R=Math.max(4,Math.round(o.unit*3*k)),cx=Math.round((s[0]-r.left)*k),cy=Math.round((s[1]-r.top)*k);
+    const c=document.createElement('canvas').getContext('2d');c.fillStyle=C.start||'#5DBB6B';c.fillRect(0,0,1,1);const g=c.getImageData(0,0,1,1).data,d=cv.getContext('2d').getImageData(cx-R,cy-R,2*R,2*R).data;let hit=0;
+    for(let i=0;i<d.length;i+=4) if(Math.abs(d[i]-g[0])+Math.abs(d[i+1]-g[1])+Math.abs(d[i+2]-g[2])<30&&d[i+3]>200) hit++;
+    o.green=hit/(d.length/4);return o;
+  },
+  open(w){if($('#start'))$('#start').hidden=true;$('#nameArea').hidden=false;nmStart({w,who:'etc'});},
+  find(m,g){return SETS[m].findIndex(c=>c.g===g||String(c.count)===g);},
   set(m,i){mode=m;setChar(i,false);return SETS[m].length;},
   main(frac){setChar(idx,false);for(let k=0;k<P.length&&!finished&&mini<0;k++){const s=si,st=P[s],n=Math.floor(frac*(st.length-1));activeId=7;drawing=true;for(let j=0;j<=n&&drawing&&si===s;j++)feed(st[j]);up({pointerId:7});if(si===s)break;}return {done:finished||mini>=0,si,n:P.length,g:cur().g};},
   async name(w,frac){if($('#start'))$('#start').hidden=true;$('#nameArea').hidden=false;nmStart({w,who:'etc'});await new Promise(r=>setTimeout(r,150));
@@ -1588,7 +1608,7 @@ function draw(now,dt){
       if(level===1) chevrons(st,prog,f);
       /* 18차 2번: 끝점 = 작은 별 (어디까지 가야 하는지) */
       ctx.fillStyle='#FFC93C';ddStar(st[st.length-1],3.6*Math.max(.7,f),0);ctx.fillStyle='#FFF6C8';ddStar(st[st.length-1],1.5*Math.max(.7,f),0);
-      if(sdemo&&sdemo.k===si){const k=(now-sdemo.t0)/1400;if(k>1.35)sdemo=null;else{const u=Math.floor(Math.min(1,k)*(st.length-1));ctx.globalAlpha=.45;ctx.strokeStyle=ink(si);ctx.lineWidth=7*f;poly(st,0,u);ctx.globalAlpha=1;ctx.fillStyle='#fff';circle(st[u],4*Math.max(.7,f));ctx.fillStyle=ink(si);circle(st[u],2.6*Math.max(.7,f));}}
+      if(sdemo&&sdemo.k===si){const k=Math.max(0,(now-sdemo.t0)/1400);/* 22차 1-3: 느린 기기에서 그리기 시각이 더 이르면 -1 번째 점을 찾다 멈췄음 */if(k>1.35)sdemo=null;else{const u=Math.floor(Math.min(1,k)*(st.length-1));ctx.globalAlpha=.45;ctx.strokeStyle=ink(si);ctx.lineWidth=7*f;poly(st,0,u);ctx.globalAlpha=1;ctx.fillStyle='#fff';circle(st[u],4*Math.max(.7,f));ctx.fillStyle=ink(si);circle(st[u],2.6*Math.max(.7,f));}}
       ctx.strokeStyle=ink(si);ctx.lineWidth=9*f;poly(st,0,prog);
       const p=st[prog],pulse=reduce?0:Math.sin(now/220)*1.1*f;
       if(prog===0){
@@ -1618,12 +1638,12 @@ function draw(now,dt){
 window.__ddTest={complete:()=>complete(),sets:()=>SETS}; /* 23차: 글자 모양 점검표용 */
 let lastNow=performance.now();
 function loop(now){
+  requestAnimationFrame(loop); /* 22차 1-3: 다음 그림을 먼저 예약 — 한 번 오류가 나도 멈추지 않게 */
   const dt=Math.min(.05,(now-lastNow)/1000);lastNow=now;
   /* 앱개선 A: 다 쓴 뒤 움직이는 것이 없으면 같은 그림을 다시 그리지 않음 */
   const still=finished&&!demo&&!parts.length&&!trail.length&&!drawing;
   if(!(still&&stillDrawn)) draw(now,dt);
   stillDrawn=still;
-  requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 
@@ -2488,7 +2508,7 @@ function nmS_up(e){
   NW.drawing=false;NW.pid=null;
   const st=NW.P[NW.si];
   /* 18차 2번: 예전엔 90%만 긋고 떼도 완료 → 끝점에 닿기 전에 떼면 그 획만 다시 (앞 획은 남김) */
-  if(!st||NW.prog>=st.length-2) return;
+  if(!st||NW.prog===0){NW.trail=[];nmS_redraw();return;} /* 22차 1-2: 끝점 코앞에서 떼도 처음부터 (시작점이 꼭 다시 나옴) */
   if(NW.prog<3){NW.trail=[];NW.prog=0;nmS_redraw();nmAnim();return;} /* 살짝 대었다 뗀 것은 세지 않음 */
   speak([['끝까지 쭉!','ko-KR']]);nmS_fail('끝까지 쭉!');
 }
@@ -2505,7 +2525,7 @@ function nmS_drawDemo(x){
   const k=Math.min(1,(performance.now()-NW.demo.t0)/1400),upto=Math.floor(k*(st.length-1));
   x.save();x.globalAlpha=.55;x.strokeStyle=nmCol();x.lineWidth=NW.S*.05;nmPath(x,st.slice(0,upto+1));x.stroke();x.globalAlpha=1;
   const p=nmU2P(st[upto]);x.fillStyle='#fff';x.strokeStyle=nmCol();x.lineWidth=4;x.beginPath();x.arc(p[0],p[1],NW.S*.035,0,TAU);x.fill();x.stroke();x.restore();
-  if(k>=1&&performance.now()-NW.demo.t0>1900){NW.demo=null;NW.lock=false;nmSay('이제 해 볼까? 초록 점에서!');}
+  if(k>=1&&performance.now()-NW.demo.t0>1900){NW.demo=null;NW.lock=false;nmQueue(); /* 22차: 시범 손가락을 지우고 초록 시작점이 다시 보이게 (ㅇ 은 끝=시작이라 점에 가려졌음) */nmSay('이제 해 볼까? 초록 점에서!');}
 }
 const nmStarsFor=f=>f===0?3:f<=2?2:1;
 function nmSay(t){const b=$('#nmBubble');b.textContent=t;b.classList.add('show');clearTimeout(nmBT);nmBT=setTimeout(()=>b.classList.remove('show'),1800);}
@@ -2584,8 +2604,15 @@ function nmDraw(){
       nmS_drawDemo(x);return;
     }
   }
-  x.fillStyle=C.start||'#5DBB6B';x.beginPath();x.arc(s0[0],s0[1],S*.04,0,TAU);x.fill();
-  x.fillStyle='#fff';x.beginPath();x.arc(s0[0],s0[1],S*.015,0,TAU);x.fill();
+  /* 22차 1-1: 초록 시작점은 그 획이 끝날 때까지 늘 처음 자리에, 이어 쓸 자리는 노란 별 */
+  const g0=nmU2P(st[0]);
+  if(!NSTRICT&&NW.prog>0){
+    x.save();x.translate(s0[0],s0[1]);x.fillStyle='#FFC93C';x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();
+    for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?S*.018:S*.042;x.lineTo(Math.cos(a)*r,Math.sin(a)*r);}
+    x.closePath();x.stroke();x.fill();x.restore();
+  }
+  x.fillStyle=C.start||'#5DBB6B';x.beginPath();x.arc(g0[0],g0[1],S*.04,0,TAU);x.fill();
+  x.fillStyle='#fff';x.beginPath();x.arc(g0[0],g0[1],S*.015,0,TAU);x.fill();
   if(NSTRICT) nmS_drawDemo(x);
 }
 const nmQueue=()=>{if(!NW.raf)NW.raf=requestAnimationFrame(nmDraw);};
@@ -2627,7 +2654,7 @@ function nmPick(page){
 }
 function nmStart(x){
   if(!MS) NW.hintLv=0;
-  NW.word=x;NW.syl=[...x.w];NW.i=0;NW.keep=[];NW.stars=[];
+  NW.run=(NW.run||0)+1;NW.word=x;NW.syl=[...x.w];NW.i=0;NW.keep=[];NW.stars=[];
   $('#nmPick').hidden=true;if($('#nmMore'))$('#nmMore').hidden=true;
   $('#nmFace').innerHTML=whoArt(x.who,104);
   nmShowSyl();
@@ -2654,8 +2681,9 @@ function nmSylDone(){
   /* 24차: 쓰기 미션은 낱말(이름) 하나를 다 써야 1번 — 글자마다 세면 「형」만 쓰고 다시 처음으로 넘어감 (nmJoin 에서 셈) */
   ddIdle(()=>{kset('usage',usage);kset('stars',stars);$('#starCount').textContent=stars;if(!MS)writeMsg=reportWrote();renderWriteLeft();});
   nmSay(pickOne(['최고야!','멋지다!','잘 썼어!','짝짝짝!']));
+  const run=NW.run; /* 22차: 다 쓰고 1초 안에 다시 시작하면 새 글자를 건너뛰지 않게 */
   setTimeout(()=>{
-    if($('#nameArea').hidden||!NW.word) return;
+    if($('#nameArea').hidden||!NW.word||NW.run!==run) return;
     NW.i++;
     if(NW.i>=NW.syl.length) return nmJoin();
     if(NSTRICT) nmShowSyl(true); /* 23차: 다음 글자 이름만 */
@@ -2720,6 +2748,12 @@ nmI.addEventListener('pointerdown',e=>{
   if(NW.drawing&&NW.pid!==e.pointerId) return;
   e.preventDefault();
   const u=nmPos(e),st=NW.P[NW.si];
+  /* 22차 1-1: 처음 자리를 누르면 그 획을 처음부터, 이미 쓴 길을 누르면 거기서 이어서 — 둘 다 거절하지 않음 */
+  if(st&&NW.prog>0&&dist(u,st[NW.prog])>nmTol()*1.9){
+    const r=nmTol()*1.9;
+    if(dist(u,st[0])<=r){NW.prog=0;NW.tick=0;NW.trail=[];nmTrailRedraw();nmQueue();}
+    else{let k=-1;for(let j=0;j<=NW.prog;j++)if(dist(u,st[j])<=r)k=j;if(k>=0){NW.prog=k;NW.tick=0;}nmQueue();}
+  }
   if(!st||dist(u,st[NW.prog])>nmTol()*1.9){nmSay('초록 점에서 시작해요!');tone(330,.1,'sine',.06);return;}
   try{nmI.setPointerCapture(e.pointerId);}catch(_){}
   NW.drawing=true;NW.pid=e.pointerId;NW.trail.push([u]);

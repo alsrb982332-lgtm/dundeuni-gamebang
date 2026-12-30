@@ -42,7 +42,7 @@
     <script>
       (function () {
         var shown = false
-        function show(msg) {
+        function show(msg, late) {
           if (shown) return
           /* 14차: 새 버전을 올린 사이 예전 화면이 없어진 코드 조각을 찾음 → 오류 화면 대신 한 번 새로고침 */
           if (/dynamically imported module|Importing a module script failed|error loading dynamically|ChunkLoadError|Unable to preload/i.test(String(msg))) {
@@ -59,6 +59,15 @@
             '<pre style="white-space:pre-wrap;font-size:13px;background:#F3F6F1;padding:10px;border-radius:10px;margin:0"></pre></div>'
           box.querySelector('pre').textContent = String(msg) + '\n\n' + navigator.userAgent
           document.body.appendChild(box)
+          /* 22차: 늦게라도 앱이 켜지면 「시간이 지나서」 뜬 창은 치움 (진짜 오류로 뜬 창은 그대로) */
+          if (late && window.MutationObserver) {
+            var mo = new MutationObserver(function () {
+              if (!root.children.length) return
+              mo.disconnect(); shown = false
+              if (box.parentNode) box.parentNode.removeChild(box)
+            })
+            mo.observe(root, { childList: true })
+          }
         }
         /* 17차: 새 화면은 왔는데 코드 파일을 받다가 끊김 → 저장해 둔 화면으로 한 번 (public/sw-nav.js 의 ?saved) */
         window.addEventListener('error', function (e) {
@@ -68,7 +77,7 @@
         window.addEventListener('error', function (e) { show((e.message || '오류') + (e.filename ? '\n' + e.filename.split('/').pop() + ':' + e.lineno : '')) })
         window.addEventListener('unhandledrejection', function (e) { show('Promise: ' + (e.reason && (e.reason.message || e.reason))) })
         /* 스크립트가 아예 안 돌았을 때 (문법을 모르는 아주 오래된 브라우저) */
-        setTimeout(function () { show('앱 코드가 실행되지 않았어요 (8초).') }, 8000)
+        setTimeout(function () { show('앱 코드가 실행되지 않았어요 (20초).', true) }, 20000)
       })()
     </script>
     <script type="module" src="/src/main.tsx"></script>

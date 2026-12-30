@@ -105,3 +105,6 @@
   .hintSlot, .hintBtn { width: 112px; height: 112px }
   .peekBtn { width: 96px; height: 96px; font-size: 44px }
 }
+/* 22차 1-5: 그림을 준비하는 동안 누르면 통통 */
+.bump { animation: pzBump .45s ease-out }
+@keyframes pzBump { 0% { transform: scale(1) } 30% { transform: scale(.93) } 65% { transform: scale(1.05) } 100% { transform: scale(1) } }
