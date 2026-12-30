@@ -3,7 +3,7 @@ import { babyLine } from './baby/lines'
 import { noteHeard } from './heard'
 import { sha1hex } from './sha1'
 import { AUDIO } from './audioConfig'
-import { audioLog, bounceLast, dropAfterVoice, fromPress, isQuiet, soundOk, isStrictAudio, onPointer, onQuiet, setInterruptHook, setVoiceActive, sfxWait, voicePlay } from './audioBus'
+import { audioLog, bounceLast, dropAfterVoice, fromPress, listenPress, pressedSince, sameAgain, isQuiet, soundOk, isStrictAudio, onPointer, onQuiet, setInterruptHook, setVoiceActive, sfxWait, voicePlay } from './audioBus'
 import { audioOut } from './sfx'
 
 /* 게임방 공통 목소리 안내
@@ -236,7 +236,11 @@ export const isSpeaking = () => !!cur || !!curNode || !!(clip && !clip.paused) |
 
 export function stopVoice() {
   if (prefetching) return /* 19차: 다음 문제를 미리 받는 중에 부른 stopVoice 가 지금 문제 말을 끊지 않게 */
-  if (isStrictAudio()) return hardStop(true)
+  if (isStrictAudio()) {
+    /* 22차 4-1: 새 화면이 저절로 부른 stopVoice 는 놀이 이름을 끊지 않음 (기다리던 말만 버림) */
+    if (cur?.name && nameOn()) { pendG?.done(); pendG = null; return }
+    return hardStop(true)
+  }
   seq++
   if (fxClip) { try { fxClip.pause() } catch { /* 무시 */ } fxClip = null }
   try { if (hasTTS) speechSynthesis.cancel() } catch { /* 무시 */ }
@@ -320,6 +324,7 @@ async function decodeURL(c: AudioContext, u: string) {
   return b
 }
 const stopped = new WeakSet<AudioBufferSourceNode>()
+let voiceAt = -1 /* 마지막 목소리가 나오기 시작한 때 */
 let quietUntil = 0 /* 줄여 끄는 중인 말이 완전히 멈추는 때 — 그 전엔 새 말을 시작하지 않음 */
 function stopNode(fadeMs: number) {
   const n = curNode
@@ -360,7 +365,8 @@ function playBuf(c: AudioContext, load: () => Promise<AudioBuffer>, speed: numbe
       curNode = { s, g }
       s.onended = () => { if (!stopped.has(s)) { audioLog('ve'); voicePlay(false) } if (curNode?.s === s) curNode = null; fin() }
       s.start(lag ? c.currentTime + lag / 1000 : 0)
-      audioLog('vs', performance.now() + lag)
+      voiceAt = performance.now() + lag
+      audioLog('vs', voiceAt)
       voicePlay(true, lag)
       setTimeout(fin, lag + (buf.duration / (speed || 1)) * 1000 + AUDIO.FALLBACK_EXTRA_MS)
     }).catch(() => fin())
@@ -567,7 +573,7 @@ export function speakParts(parts: [string, string][], game = ''): Promise<void> 
    - stopVoice() = 화면을 나갈 때: 짧게 줄이며 끄고, 기다리던 말·목소리 뒤 효과음도 버림
    - 첫 터치 전이라 자동재생이 막힌 안내는 첫 터치 때 다시
    ====================================================================== */
-type Job = { sig: string; run: () => Promise<void>; done: () => void; promise: Promise<void> }
+type Job = { sig: string; run: () => Promise<void>; done: () => void; promise: Promise<void>; at: number; name?: boolean }
 let cur: Job | null = null
 let pendG: Job | null = null /* 기다리는 안내 음성 */
 let pendP: Job | null = null /* 기다리는 누른 음성 */
@@ -579,8 +585,44 @@ const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 function mkJob(sig: string, run: () => Promise<void>): Job {
   let done!: () => void
   const promise = new Promise<void>((r) => { done = r })
-  return { sig, run, done, promise }
+  return { sig, run, done, promise, at: performance.now() }
 }
+/* 22차 4-1: 놀이 이름(goThenSay)을 말하는 동안 새 화면이 저절로 하는 첫 말은 이름이 끝날 때까지 기다림 (길어도 NAME_MAX).
+   누르면 기다리지 않음. 이름과 뜻이 같은 환영 말은 하지 않음 */
+const NAME_MAX = 1500, NAME_WAIT = 4000 /* 이름 소리가 끝내 안 나오면 */
+let named: { at: number; stem: string; hold: boolean; fresh: boolean } | null = null
+const nameOn = () => !!named && !pressedSince(named.at)
+/** 이름 뒤의 첫 말에서 이름과 겹치는 앞문장을 뺌. '' = 말하지 않음 */
+const SAME_AS_NAME = new Set(['sq_hello'])
+export function afterName(key: string, text: string, stem: string, ok: (t: string) => boolean): string {
+  if (SAME_AS_NAME.has(key)) return ''
+  const ss = sentences(text)
+  if (!stem || !ss[0].startsWith(stem)) return text
+  const rest = ss.slice(1).join(' ')
+  return rest && ok(rest) ? rest : ''
+}
+function takeOver(job: Job) {
+  hardStop(true, true)
+  cur = job
+  setVoiceActive(true)
+  setTimeout(() => { if (cur === job) void start(job) }, AUDIO.FADE_MS + 5)
+}
+function queueG(job: Job) {
+  pendG?.done(); pendG = job
+  /* 이름이 길면 NAME_MAX 에서 줄여 끄고 이어서 — 소리가 정말 나오기 시작한 때부터 셈 (느린 기기는 파일을 푸는 데 오래 걸려 이름이 막 시작하자마자 끊겼음) */
+  if (cur?.name) {
+    const nm = cur
+    const look = () => {
+      if (cur !== nm || pendG !== job) return
+      const now = performance.now(), left = voiceAt >= nm.at ? voiceAt + NAME_MAX - now : nm.at + NAME_WAIT - now
+      if (left > 0) return void setTimeout(look, voiceAt >= nm.at ? left : Math.min(left, 100))
+      pendG = null; takeOver(job)
+    }
+    look()
+  }
+}
+/* 22차 4-3: 같은 말을 잇달아 누르면 두 번까지만 (6초 안) */
+let rep = { sig: '', n: 0, at: 0 }
 let fading: HTMLAudioElement | null = null /* 줄여 끄는 중인 말 — 새 말을 틀기 직전에 확실히 끔 (타이머가 늦어도 겹치지 않게) */
 function fadeOut(a: HTMLAudioElement) {
   fading = a
@@ -641,19 +683,21 @@ function submit(sig: string, run: () => Promise<void>): Promise<void> {
   if (isQuiet()) return Promise.resolve() /* 녹화 중엔 말하지 않음 */
   /* 같은 말이 나오는 중이거나 기다리는 중이면 또 틀지 않음 (누른 것이면 버튼만 통통) */
   for (const j of [cur, pendG, pendP]) if (j && j.sig === sig) { if (fromPress()) bounceLast(); return j.promise }
+  if (named?.hold) { const job = mkJob(sig, run); queueG(job); return job.promise } /* 곧 이름이 나옴 */
+  const t = performance.now()
+  if (rep.sig === sig && t - rep.at < 6000 && fromPress() && !listenPress()) { if (rep.n >= 2) { rep.at = t; sameAgain(); return Promise.resolve() } rep = { sig, n: rep.n + 1, at: t } } else rep = { sig, n: 1, at: t }
+  /* 22차 4-1: 앞말이 시작된 뒤로 새로 누르지 않았으면 「저절로 나온 말」 → 앞말을 끊지 않음 */
+  const press = fromPress() && !(cur && !pressedSince(cur.at))
   /* 14차 B: 안내 중에 듣기·낱말 카드·답을 누름 → 안내를 0.05초에 줄여 끄고(남은 안내는 버림) 완전히 멈춘 뒤 바로 누른 소리.
      마구 누르면 마지막 것 하나만. 빈 곳·배경을 누른 것은 말을 부르지 않으니 안내가 끊기지 않음 */
-  if (cur && fromPress()) {
-    hardStop(true, true)
+  if (cur && press) {
     const job = mkJob(sig, run)
-    cur = job
-    setVoiceActive(true)
-    setTimeout(() => { if (cur === job) void start(job) }, AUDIO.FADE_MS + 5)
+    takeOver(job)
     return job.promise
   }
   if (cur) {
     const job = mkJob(sig, run)
-    if (fromPress()) { pendP?.done(); pendP = job } else { pendG?.done(); pendG = job }
+    queueG(job)
     return job.promise
   }
   const job = mkJob(sig, run)
@@ -672,6 +716,15 @@ if (typeof window !== 'undefined') {
 }
 function sayStrict(key: string, opts?: { text?: string; vars?: Record<string, string>; pitch?: number; rate?: number; lang?: string }): Promise<void> {
   if (volume <= 0) return Promise.resolve()
+  if (named?.fresh && !isNameSay) {
+    named.fresh = false
+    if (nameOn() && performance.now() - named.at < 4000) {
+      const lang = opts?.lang ?? langOf(key), full = fillVoice(opts?.text ?? textOf(key), opts?.vars)
+      const t = afterName(key, full, named.stem, (r) => piecesOf(r, lang).every((p) => p.url))
+      if (!t) return Promise.resolve()
+      if (t !== full) opts = { ...opts, text: t }
+    }
+  }
   const text = fill(opts?.text ?? textOf(key), opts?.vars)
   const tone = { pitch: opts?.pitch, rate: opts?.rate }
   const lang = opts?.lang ?? langOf(key)
@@ -776,10 +829,23 @@ export function sayRecorded(key: string, text: string, lang = 'ko-KR') {
 
 /** 14차 A-4: 누르면 바로 이동하고 놀이 이름은 이동하면서 읽음 (형 방).
     동생 방은 예전대로 이름을 다 읽은 뒤 이동. go 안에서 화면이 살아 있는지(alive) 확인할 것 */
+let isNameSay = false
 export async function goThenSay(go: () => void, key: string, opts?: { text?: string; vars?: Record<string, string>; lang?: string }) {
   if (!isStrictAudio()) { await say(key, opts); go(); return }
+  const me: NonNullable<typeof named> = (named = { at: performance.now(), stem: clean(fillVoice(opts?.text ?? textOf(key), opts?.vars)).replace(TRAIL, ''), hold: true, fresh: true })
   go()
-  setTimeout(() => void say(key, opts), 90) /* 주소가 바뀌며 앞 화면 소리를 정리한 뒤 */
+  setTimeout(() => { /* 주소가 바뀌며 앞 화면 소리를 정리한 뒤 */
+    if (named !== me) return
+    const g = pendG /* 새 화면이 벌써 부른 말은 이름 뒤로 */
+    pendG = null
+    me.hold = false
+    if (pressedSince(me.at)) { if (g && !cur) void start(g); else g?.done(); return } /* 벌써 다른 것을 누름 */
+    isNameSay = true
+    try { void say(key, opts) } finally { isNameSay = false }
+    const c = cur as Job | null
+    if (c) c.name = true
+    if (g) { if (c) queueG(g); else void start(g) }
+  }, 90)
 }
 
 /** 이름표 없이 문장 그대로 읽기 */

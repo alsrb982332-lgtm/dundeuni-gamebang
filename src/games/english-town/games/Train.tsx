@@ -154,7 +154,7 @@ function TrainPlay({ who, onDone }: PlayProps) {
         </div>
       </div>
       {letters.length > 0 && <div className={css.platform}>{letters.map((x) => <Tap key={x} lang="en" className={css.pcard + ' ' + css.letterPick + (lDim.includes(x) ? ' ' + css.letterOff : '')} onTap={() => void pickL(x)}>{x}</Tap>)}</div>}
-      <div className={css.platform}>
+      <div className={css.platform + (cards.length === 4 ? ' ' + css.platform4 : '')}>
         {cards.map((w) => (
           <Drag key={w.id} label={w.en} className={css.pcard + (shake.startsWith(w.id) ? ' ' + css.wob : '')}
             onTap={() => { if (busy.current) return; if (baby) void board(w); else void sayWord(w) }}

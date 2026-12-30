@@ -1,3 +1,4 @@
+import { onRepeat } from '../../../../shared/audioBus'
 import { useEffect, useRef, useState } from 'react'
 import { Tap } from '../../../../shared/Tap'
 import { celebrate } from '../../../../shared/fx'
@@ -93,6 +94,8 @@ export default function Sight({ who, onDone }: PlayProps) {
     if (w.id === T.id) void good(el)
     else miss(w)
   }
+  /* 22차 4-3: 같은 물고기를 자꾸 누르면 말 대신 맞는 것이 통통 */
+  useEffect(() => onRepeat(() => { setWob(''); setTimeout(() => setWob(T.id + ':' + Date.now()), 20) }), [T.id])
   const sentence = game === 'frame' ? fillFrame(q.frame!) : T.sentence ?? T.en
   const scene = game === 'frame' ? q.frame!.pic : T.scene ?? ''
 

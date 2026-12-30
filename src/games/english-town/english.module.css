@@ -86,7 +86,7 @@
 .going { transform: translateX(-130vw) }
 .engine { position: relative; width: clamp(150px, 22vw, 200px); order: -1 }
 .engine svg { width: 100%; display: block }
-.engineSign { position: absolute; left: 14%; top: 34%; width: 20%; text-align: center; font-family: 'Jua', sans-serif; font-size: clamp(16px, 2.4vh, 24px); color: #2E3350 }
+.engineSign { position: absolute; left: 14%; top: 34%; width: 20%; text-align: center; font-family: 'Jua', sans-serif; font-size: clamp(24px, 2.4vh, 28px); color: #2E3350 }
 .car { position: relative; width: clamp(120px, 18vw, 160px); height: clamp(110px, 15vh, 140px); border-radius: 18px; background: #FFF6E0; border: 5px solid #3B3651; display: grid; place-items: center; margin-bottom: 14px }
 .carOn { background: #FFF1B8; animation: carIn .45s cubic-bezier(.3, 1.6, .5, 1) }
 @keyframes carIn { from { transform: scale(.8) } }
@@ -97,6 +97,8 @@
 .platform { flex: 1; min-height: 0; display: flex; gap: clamp(12px, 2.4vw, 24px); align-items: center; justify-content: center; flex-wrap: wrap; touch-action: none }
 .pcard { width: clamp(170px, 28vw, 230px); height: clamp(180px, 25vh, 250px); border-radius: 32px; background: #fff; box-shadow: var(--sh-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; touch-action: none; position: relative; z-index: 1 }
 .pcardPic { font-size: clamp(64px, 9vh, 96px); width: 70%; height: 62% }
+
+@media (orientation: portrait) { .platform4 { display: grid; grid-template-columns: auto auto; align-content: center } } /* 22차: 4장은 2×2 */
 
 /* ---------- 3. 심부름 ---------- */
 .receivers { flex: 1; min-height: 0; width: 100%; max-width: 760px; display: flex; align-items: center; justify-content: space-evenly; gap: 16px }
@@ -161,7 +163,7 @@
 .parrotBtns { display: flex; gap: 18px; align-items: center; justify-content: center; flex-wrap: wrap; min-height: 140px }
 .mic { width: 140px; height: 140px; border-radius: 50%; background: #FF9AA8; border: 8px solid #fff; box-shadow: var(--sh-2); font-size: 64px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
 .micOn { background: #F0605D; transform: scale(1.1); box-shadow: var(--sh-2), 0 0 0 12px rgba(240, 96, 93, .25) }
-.micNote { font-size: 22px; color: var(--muted) }
+.micNote { font-size: 24px; color: var(--muted) }
 .pBody { transform-origin: 50% 90%; transform-box: fill-box }
 .pJaw, .pBeak, .pCrest, .pWing { transform-box: fill-box }
 .pJaw { transform-origin: 0 0 }
@@ -205,7 +207,7 @@
 .playHeadTxt { min-width: 0 }
 .playHeadName { margin: 0; font-size: clamp(24px, 3.2vh, 32px); color: #2E3350; line-height: 1.15 }
 .playHeadName span { font-family: 'Jua', system-ui, sans-serif; font-size: .72em; color: #4FA3C9; margin-left: 6px }
-.playHeadHow { margin: 2px 0 0; font-size: clamp(17px, 2.2vh, 21px); color: #6C6880; line-height: 1.25; word-break: keep-all }
+.playHeadHow { margin: 2px 0 0; font-size: clamp(24px, 2.2vh, 28px); color: #6C6880; line-height: 1.25; word-break: keep-all }
 .playArea { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column }
 .playArea .play { padding-top: 12px }
 .ko { font-size: clamp(24px, 2.4vh, 26px); color: #8A86A0 }
@@ -214,7 +216,7 @@
 /* ---------- 따라 말하기 확인 (SayCheck) ---------- */
 .sayCheck { display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(94vw, 640px); padding: 14px 16px 16px; border-radius: 32px; background: rgba(255, 255, 255, .85); box-shadow: var(--sh-1) }
 .steps { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; flex-wrap: wrap; justify-content: center }
-.steps li { padding: 6px 14px; border-radius: 999px; background: #EEF0F6; color: #8A86A0; font-size: clamp(18px, 2.3vh, 22px) }
+.steps li { padding: 6px 14px; border-radius: 999px; background: #EEF0F6; color: #8A86A0; font-size: clamp(24px, 2.3vh, 28px) }
 .steps li.stepNow { background: #FFE27A; color: #2E3350; box-shadow: 0 0 0 3px #F2B84B }
 .steps li.stepDone { background: #CFEFC4; color: #2E6B34 }
 .sayTarget { margin: 0; font-family: 'Jua', system-ui, sans-serif; font-size: clamp(32px, 5vh, 48px); color: #2F7DE1 }

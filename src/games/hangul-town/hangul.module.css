@@ -5,11 +5,11 @@
 
 .mapTop { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; padding: calc(16px + env(safe-area-inset-top, 0px)) 110px 6px }
 .title { margin: 0; font-size: clamp(36px, 5.4vh, 56px); color: #3B3651 }
-.week { padding: 6px 16px; border-radius: 999px; background: #fff; box-shadow: var(--sh-1); font-size: clamp(20px, 2.6vh, 26px) }
+.week { padding: 6px 16px; border-radius: 999px; background: #fff; box-shadow: var(--sh-1); font-size: clamp(24px, 2.6vh, 28px) }
 
 .path { margin: 6px auto 4px; width: min(92vw, 760px); display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 30px; background: rgba(255, 255, 255, .8); box-shadow: var(--sh-1);
   background-image: radial-gradient(circle, #E8D9B8 2.5px, transparent 3px); background-size: 22px 22px; background-position: 0 50% }
-.pathLabel { font-size: clamp(20px, 2.6vh, 26px); white-space: nowrap; background: #fff; padding: 4px 10px; border-radius: 14px }
+.pathLabel { font-size: clamp(24px, 2.6vh, 28px); white-space: nowrap; background: #fff; padding: 4px 10px; border-radius: 14px }
 .step { position: relative; flex: 1; min-height: 96px; border: 0; border-radius: 24px; background: #fff; box-shadow: var(--sh-1), inset 0 0 0 3px #F2D9A6; display: flex; align-items: center; justify-content: center; gap: 4px }
 .step b { position: absolute; left: 8px; top: 6px; width: 28px; height: 28px; border-radius: 50%; background: #F2B84B; color: #fff; font-size: 18px; display: flex; align-items: center; justify-content: center }
 .stepArt { width: clamp(64px, 9vh, 90px); height: auto }
@@ -25,7 +25,7 @@
 
 /* 고르기 판 안 */
 .qTitle { font-size: clamp(24px, 3.2vh, 32px); color: #3B3651; white-space: nowrap }
-.qTitle small { font-size: .7em; color: #8a84a0 }
+.qTitle small { font-size: max(24px, .7em); color: #8a84a0 }
 .wpic { display: inline-flex; flex-direction: column; align-items: center; gap: 4px }
 .wpic b { font-size: clamp(34px, 5.4vh, 60px); font-weight: normal; color: #3B3651 }
 .emo { font-size: clamp(80px, 14vh, 150px); line-height: 1 }
@@ -110,7 +110,7 @@
 .madeLine { flex: 0 0 auto; width: max-content; max-width: 92vw; margin: auto 0; padding: 18px 34px; border-radius: 32px; background: #fff; box-shadow: var(--sh-2), inset 0 0 0 5px #FFD66B; font-size: clamp(34px, 5vh, 54px); line-height: 1.3; color: #3B3651; text-align: center; word-break: keep-all; animation: pop .5s ease }
 .cardTray[data-gone] { visibility: hidden }
 .engine { font-size: clamp(60px, 9vh, 96px) }
-.car { flex: 1; min-width: 0; min-height: 96px; border-radius: 18px; border: 4px dashed #CFC6B5; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: clamp(22px, 3vh, 32px); color: #3B3651; word-break: keep-all; text-align: center; padding: 4px }
+.car { flex: 1; min-width: 0; min-height: 96px; border-radius: 18px; border: 4px dashed #CFC6B5; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: clamp(24px, 3vh, 32px); color: #3B3651; word-break: keep-all; text-align: center; padding: 4px }
 .car i, .wcard i { font-style: normal; font-size: 1.3em }
 .cardTray { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; width: min(100%, 860px); flex: 1 1 auto; align-content: center }
 .wcard { min-width: 150px; min-height: 96px; border: 0; border-radius: 22px; background: #fff; box-shadow: var(--sh-2); font-size: clamp(26px, 3.6vh, 36px); color: #3B3651; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 14px }
@@ -122,7 +122,7 @@
 .rP { box-shadow: var(--sh-2), inset 0 6px 0 #F2B84B !important }
 .car.rS, .car.rA, .car.rO, .car.rV, .car.rP { border-style: solid; border-color: transparent }
 .legend { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 0 }
-.legend span { padding: 4px 14px; border-radius: 14px; background: #fff; font-size: 20px }
+.legend span { padding: 4px 14px; border-radius: 14px; background: #fff; font-size: 24px }
 
 @keyframes pop { from { transform: scale(.5); opacity: 0 } }
 @keyframes breathe { 50% { transform: scale(1.05) } }
@@ -160,18 +160,27 @@
 .joined b { opacity: 0; width: 0; margin: 0 -5px; overflow: hidden }
 .joined .slot.cTile { border-radius: 24px 0 0 24px }
 .joined .slot.vTile { border-radius: 0 24px 24px 0; margin-left: -10px }
+/* 22차 2-2: ㅗ·ㅜ·ㅡ 는 자음 아래로 내려가 붙음 */
+.slots.joinLow { flex-direction: column; gap: 0 }
+.joinLow b { position: absolute }
+.joinLow .slot.cTile { border-radius: 24px 24px 0 0 }
+.joinLow .slot.vTile { border-radius: 0 0 24px 24px; margin: -10px 0 0; animation: goUnder .5s cubic-bezier(.3, 1.2, .5, 1) }
+@keyframes goUnder { from { transform: translate(90%, -90%) } }
 @media (orientation: portrait) { .build .line { flex-wrap: wrap; row-gap: 18px } }
 /* 19차 3-3: 받침 다리 — 글자 안에 빈 받침 자리 */
-.jBox { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 1.3em; height: 1.3em; padding: 6px !important; box-sizing: content-box }
-.jTop { font-size: .62em; line-height: 1; margin-top: -.06em }
-.jHole { width: .72em; height: .34em; margin-top: .06em; border: 5px dashed #7CC47F; border-radius: 16px; background: #F2FAEF; animation: breatheJ 1.6s ease-in-out infinite }
-@keyframes breatheJ { 50% { background: #DFF3D9 } }
-.jPut { animation: pop .45s ease }
+.jBox { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 1.3em; height: 1.3em; padding: 16px !important; box-sizing: content-box }
+.sylBox { width: 100%; height: 100%; overflow: visible } /* 22차 2-2 */
+.sylBox text { fill: #3B3651 }
+.jongHole { fill: #F2FAEF; stroke: #7CC47F; stroke-width: 3.4; stroke-dasharray: 7 5.5; animation: breatheJ 1.6s ease-in-out infinite }
+.jongIn { animation: jongUp .45s cubic-bezier(.3, 1.3, .5, 1) }
+.jongIn text { fill: #3E9B52 }
+@keyframes jongUp { from { transform: translateY(22px); opacity: 0 } }
+@keyframes breatheJ { 50% { fill: #DFF3D9 } }
 /* 19차 3-3: 문장 기차 — 카드 200px 이상, 빈칸 안에 「누가?」「뭐 해?」 그림, 장면이 고른 낱말대로 바로 바뀜 */
 .wcard { min-width: 200px; min-height: 130px; font-size: clamp(30px, 4vh, 42px) }
 .car { min-height: 130px }
 .carHint i { opacity: .45; filter: grayscale(.3) }
-.carHint small { font-size: clamp(18px, 2.4vh, 24px); color: #9a92ad }
+.carHint small { font-size: 28px; color: #9a92ad }
 .carNext { border-color: #F2B84B; background: #FFFBEF }
 .arrive { animation: arrive .5s cubic-bezier(.3, 1.4, .5, 1) }
 @keyframes arrive { from { transform: translateY(30px) scale(.6); opacity: 0 } }
@@ -236,4 +245,14 @@
   .exprCard { display: grid; grid-template-columns: 1fr 1.3fr; grid-template-rows: 1fr auto; justify-items: center; align-items: center; padding: 70px 40px 24px; gap: 16px 30px }
   .exprPic { font-size: 210px; grid-row: 1 / 3 }
   .exprRow { width: 100% }
+}
+@media (orientation: portrait) { .cardTray:has(> :nth-child(4):last-child) { display: grid; grid-template-columns: repeat(2, minmax(200px, 270px)); justify-content: center; gap: 18px } .cardTray:has(> :nth-child(4):last-child) .wcard { min-height: 180px } } /* 4장은 2×2 */
+/* 22차 2-2: 강은 듣기 버튼(140px) 아래부터 · 가로 글자 공장은 한 줄 */
+.build > .bHeadTall { min-height: 158px }
+@media (orientation: landscape) {
+  .build .slots .slot { width: min(142px, 11vw); height: min(142px, 11vw); font-size: min(92px, 7.2vw) }
+  .build > .line:has(.slots) { flex-wrap: nowrap; gap: 14px }
+  .build .slots { gap: 6px } .build .slots b { font-size: 36px }
+  .build .slots.joinLow { gap: 0 }
+  .build .line:has(.slots) .mold, .build .line:has(.slots) .made { font-size: min(156px, 21vh); padding: 6px 16px }
 }

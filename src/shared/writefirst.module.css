@@ -10,7 +10,7 @@
 }
 .callPic { width: min(56vw, 34vh, 300px); aspect-ratio: 5/4 }
 .callText { font-size: clamp(34px, 5.6vh, 52px); text-align: center; word-break: keep-all }
-.callSub { font-size: clamp(22px, 3.2vh, 30px); color: var(--ink-soft, #6b6680); text-align: center; word-break: keep-all }
+.callSub { font-size: clamp(24px, 3.2vh, 30px); color: var(--ink-soft, #6b6680); text-align: center; word-break: keep-all }
 .callBtn { background: #5C9FDA !important; min-width: 300px }
 
 .badge {
@@ -20,7 +20,7 @@
   background: rgba(255, 255, 255, .94); box-shadow: var(--sh-1);
 }
 .badge .dots i { width: 26px; height: 26px; font-size: 14px }
-.badgeText { font-size: 22px; white-space: nowrap }
+.badgeText { font-size: 24px; white-space: nowrap }
 
 .openCard {
   position: absolute; z-index: 28; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
@@ -35,7 +35,7 @@
   background: #EAF3FC; box-shadow: var(--sh-1), inset 0 0 0 3px #B9D7F2;
   display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;
 }
-.bannerText { font-size: clamp(22px, 3vh, 30px); word-break: keep-all }
+.bannerText { font-size: clamp(24px, 3vh, 30px); word-break: keep-all }
 .bannerText b { color: #3D7FC0 }
 
 @keyframes fadeIn { from { opacity: 0 } }

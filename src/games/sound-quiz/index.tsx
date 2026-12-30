@@ -171,6 +171,8 @@ function Memory({ onDone }: { onDone: (met: Critter[]) => void }) {
   const [taps, setTaps] = useState<string[]>([])
   const [turn, setTurn] = useState(false)
   const [miss, setMiss] = useState(0)
+  /* 22차: 아직 듣는 차례일 때 눌러도 카드가 까딱 (소리는 안 냄 — 들려주는 차례와 섞이지 않게) */
+  const [poke, setPoke] = useState('')
   const m = rounds[r]
 
   const playSeq = async (intro?: string) => {
@@ -192,7 +194,7 @@ function Memory({ onDone }: { onDone: (met: Critter[]) => void }) {
   useEffect(() => { setMiss(0); const t = setTimeout(() => void playSeq(r === 0 ? 'sq_mem_intro' : m.seq.length > rounds[r - 1].seq.length ? 'sq_mem_more' : undefined), 400); return () => clearTimeout(t) }, [r]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const tap = async (c: Critter) => {
-    if (!turn) return
+    if (!turn) { setPoke(''); requestAnimationFrame(() => alive() && setPoke(c.id)); return }
     crySound(c)
     setLit(c.id); setTimeout(() => alive() && setLit((x) => (x === c.id ? null : x)), 450)
     const next = [...taps, c.id]
@@ -219,7 +221,7 @@ function Memory({ onDone }: { onDone: (met: Critter[]) => void }) {
       </div>
       <div className={css.options}>
         {m.options.map((c) => (
-          <Tap key={r + c.id} className={css.opt + (lit === c.id ? ' ' + css.lit : '') + (hint === c.id ? ' ' + css.hint : '')} disabled={!turn && lit !== c.id}
+          <Tap key={r + c.id} className={css.opt + (lit === c.id ? ' ' + css.lit : '') + (hint === c.id ? ' ' + css.hint : '') + (poke === c.id && lit !== c.id ? ' ' + css.poke : '')}
             aria-label={c.ko} onTap={() => void tap(c)}>
             <Pic c={c} on={lit === c.id} />
             <span className={css.name}>{c.ko}</span>

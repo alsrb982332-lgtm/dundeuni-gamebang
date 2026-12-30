@@ -1,4 +1,4 @@
-import { registerLines, say, sayURL, stopVoice } from '../../shared/useVoice'
+import { registerLines, say, sayPieces, sayURL, stopVoice } from '../../shared/useVoice'
 import { isStrictAudio } from '../../shared/audioBus'
 import { ROOM } from '../../shared/room'
 import { voiceRecording as recordingURL } from '../../shared/recordings'
@@ -62,6 +62,9 @@ export async function sayEn(text: string, o: { slow?: boolean; key?: string; fil
   if (o.file && !(o.key && recordingURL(o.key))) {
     if (await playFile(o.file, o.slow ? 0.8 : 1)) return
   }
+  /* 22차 4-2: That's a ○○. — 낱말마다 파일을 만들지 않고 앞마디 + 낱말 파일을 이어서 */
+  const th = /^(That's(?: an?)?) ([a-z]+(?: [a-z]+)?)\.(.*)$/.exec(text)
+  if (th && !o.key) { await sayPieces([th[1] + '…', up(th[2]) + '!', ...(th[3].trim() ? [th[3].trim()] : [])], { lang: 'en-US' }); return }
   await say(o.key ?? '__en__', { text, lang: 'en-US', rate: o.slow ? SLOW : undefined })
 }
 /** 영어 두 번 (보통 → 느리게) */

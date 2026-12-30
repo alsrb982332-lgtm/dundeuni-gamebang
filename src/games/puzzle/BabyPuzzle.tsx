@@ -1,3 +1,4 @@
+import { bounceLast, onRepeat } from '../../shared/audioBus'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 import type { GameProps } from '../registry'
 import { BabyMenu, BackButton } from '../../shared/baby/BabyMenu'
@@ -116,6 +117,8 @@ function Board({ src, n, onDone }: { src: Src; n: number; onDone: (helped: boole
     void say('bb_together'); await sleep(1500); if (!alive()) return
     busy.current = false; void place(sel)
   }
+  /* 22차 4-3: 같은 조각을 자꾸 누르면 말 대신 넣을 자리가 통통 */
+  useEffect(() => onRepeat(() => { bounceLast(); if (sel !== null) setGlow(sel) }), [sel])
   const show = hint === 2 ? (sel ?? left[0]) : null
   return (
     <div className={css.play}>

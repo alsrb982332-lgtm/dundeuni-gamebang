@@ -26,6 +26,8 @@
     "check:items": "vitest run src/shared/learn/items.test.ts",
     "check:strokes": "node scripts/check-strokes.mjs",
     "check:fail": "node scripts/check-fail.mjs",
+    "check:tap": "node scripts/check-tap.mjs",
+    "check:type": "node scripts/check-type.mjs",
     "check:ask": "node scripts/check-ask.mjs",
     "check:canvas": "node scripts/check-canvas.mjs",
     "check:egg": "node scripts/check-egg.mjs",

@@ -25,6 +25,14 @@ export function notePointer(press = true) {
 export const onPointer = (f: () => void) => { pointerHooks.add(f); return () => pointerHooks.delete(f) }
 /** 방금 누른 것 때문에 나온 소리인가 */
 export const fromPress = () => now() - lastPointer < AUDIO.PRESS_WINDOW_MS
+/** 22차 4-1: 이때(now 값) 뒤로 새로 누른 것이 있나 */
+export const pressedSince = (t: number) => lastPointer > t
+/** 22차 4-3: 듣기 버튼을 누른 것인가 (같은 말을 몇 번이고 다시 들을 수 있음) */
+export const listenPress = () => !!lastTarget?.closest?.('[data-listen],.ask,.dd-listen,[aria-label*="듣기"]')
+/** 같은 말을 세 번째 부름 → 말 대신 놀이가 맞는 것을 통통 (없으면 누른 것이 통통) */
+const repeatHooks = new Set<() => void>()
+export const onRepeat = (f: () => void) => { repeatHooks.add(f); return () => { repeatHooks.delete(f) } }
+export function sameAgain() { if (repeatHooks.size) for (const f of [...repeatHooks]) f(); else bounceLast() }
 
 /* 15차 C-4: 누르는 캐릭터(배우)를 누른 것은 「답·듣기를 누른 것」이 아님 → 읽던 문제 말을 끊지 않음 (버튼 안의 배우는 버튼을 누른 것) */
 export function isActorTap(target: EventTarget | null) {

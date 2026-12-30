@@ -18,7 +18,7 @@
 .pcard:global(.pressing) { transform: scale(.95) }
 .pcard .pics { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: clamp(90px, 18vh, 170px) }
 .pcard .pics svg { height: 100%; width: auto; max-width: 50% }
-.pcard .pn { font-size: clamp(22px, 3.8vh, 32px) }
+.pcard .pn { font-size: clamp(24px, 3.8vh, 32px) }
 
 /* 미니게임 고르기 */
 .games { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2.6vw, 28px); width: min(100%, 760px) }
@@ -32,10 +32,10 @@
 .all-games .gcard::before { content: ""; position: absolute; left: 10px; right: 10px; top: 10px; bottom: 58px; border-radius: 20px; background: var(--kc); opacity: .15; z-index: -1 }
 .all-games .gcard .gp { flex: 1; display: flex; align-items: center }
 .all-games .gcard .gp { font-size: clamp(52px, 8vh, 84px) }
-.all-games .gcard .gn { font-size: clamp(18px, 2.6vh, 24px); color: var(--ink); text-align: center; word-break: keep-all; line-height: 1.15 }
+.all-games .gcard .gn { font-size: clamp(24px, 2.6vh, 28px); color: var(--ink); text-align: center; word-break: keep-all; line-height: 1.15 }
 .gcard:global(.pressing) { transform: scale(.95) }
 .gcard .gp { font-size: clamp(64px, 12vh, 110px); line-height: 1 }
-.gcard .gn { font-size: clamp(22px, 3.8vh, 32px); color: var(--kc) }
+.gcard .gn { font-size: clamp(24px, 3.8vh, 32px); color: var(--kc) }
 
 /* ---------- 나눠 쓰는 화면 ---------- */
 .split { flex: 1; min-height: 0; display: flex; gap: clamp(8px, 1.2vw, 14px); padding: clamp(8px, 1.2vw, 14px) }
@@ -52,13 +52,13 @@
 .zone-head { display: flex; align-items: center; gap: 8px; pointer-events: none }
 .avatar { width: clamp(64px, 13vh, 130px); height: auto; display: block }
 .dun-avatar { width: clamp(80px, 16vh, 150px) }
-.zname { font-size: clamp(22px, 4vh, 34px) }
+.zname { font-size: clamp(24px, 4vh, 34px) }
 .zone-body { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 0 }
 .center { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px }
 .stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; position: relative }
 
 .cbar { display: flex; align-items: center; justify-content: space-between; gap: 8px }
-.ctitle { background: var(--kc); color: #fff; border-radius: 999px; padding: 8px 18px; font-size: clamp(18px, 3vh, 24px); box-shadow: var(--sh-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0 }
+.ctitle { background: var(--kc); color: #fff; border-radius: 999px; padding: 8px 18px; font-size: clamp(24px, 3vh, 28px); box-shadow: var(--sh-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0 }
 .cbar :global(.stars) { height: 52px; font-size: 22px }
 
 /* 구역 안의 큰 버튼 (120px 이상) */
@@ -113,7 +113,7 @@
 /* ---------- 차례차례 탑 ---------- */
 .tower-wrap { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 6px }
 .tower { display: flex; flex-direction: column; align-items: center; gap: 3px }
-.block { width: clamp(120px, 22vw, 230px); height: clamp(34px, 7.4vh, 64px); border-radius: 14px; background: var(--bc); box-shadow: inset 0 -7px 0 var(--bd), var(--sh-1); display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.95); font-size: clamp(18px, 3.4vh, 30px); animation: blockIn .45s cubic-bezier(.3,1.5,.5,1) }
+.block { width: clamp(120px, 22vw, 230px); height: clamp(34px, 7.4vh, 64px); border-radius: 14px; background: var(--bc); box-shadow: inset 0 -7px 0 var(--bd), var(--sh-1); display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.95); font-size: clamp(24px, 3.4vh, 30px); animation: blockIn .45s cubic-bezier(.3,1.5,.5,1) }
 @keyframes blockIn { from { transform: translateY(-80px) scale(.7); opacity: 0 } }
 .block.ghost { background: transparent; box-shadow: none; border: 3px dashed var(--grid-strong); opacity: .45; animation: none }
 .top-star { width: clamp(64px, 11vh, 100px); height: auto; animation: starIn .9s cubic-bezier(.3,1.7,.5,1) both }
@@ -174,7 +174,7 @@
 .star-row svg { width: clamp(48px, 9vh, 76px); height: auto; animation: starIn .7s cubic-bezier(.3,1.7,.5,1) both }
 .board { gap: 16px }
 .day { width: min(100%, 900px); background: var(--sheet); border-radius: 28px; padding: 14px 18px; box-shadow: var(--sh-2) }
-.day h3 { font-size: 22px; color: var(--muted); margin-bottom: 6px }
+.day h3 { font-size: 24px; color: var(--muted); margin-bottom: 6px }
 .star-grid { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
 .star-grid svg { width: 52px; height: 52px }
 .star-grid .more { font-size: 22px; color: var(--muted) }

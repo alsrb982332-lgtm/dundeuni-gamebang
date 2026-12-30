@@ -45,8 +45,9 @@ export async function openBrowser({ w = 800, h = 1280 } = {}) {
   for (let i = 0; i < 150 && !port; i++) { try { port = +fs.readFileSync(path.join(prof, 'DevToolsActivePort'), 'utf8').split('\n')[0] } catch { /* 기다림 */ } if (!port) await sleep(100) }
   if (!port) { p.kill(); throw new Error('브라우저가 켜지지 않았어요') }
   let list
-  for (let i = 0; i < 60; i++) { try { list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); if (list.length) break } catch { /* 기다림 */ } await sleep(200) }
-  const target = list.find((t) => t.type === 'page')
+  for (let i = 0; i < 200; i++) { try { list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); if (list.some((t) => t.type === 'page')) break } catch { /* 기다림 */ } await sleep(200) }
+  const target = list?.find((t) => t.type === 'page')
+  if (!target) { p.kill(); throw new Error('브라우저 화면이 열리지 않았어요 (컴퓨터가 바쁨)') }
   const ws = new WebSocket(target.webSocketDebuggerUrl)
   await new Promise((r) => ws.addEventListener('open', r))
   let id = 0
@@ -66,7 +67,7 @@ export async function openBrowser({ w = 800, h = 1280 } = {}) {
     await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
     await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
   }
-  const close = () => { try { ws.close() } catch { /* 무시 */ } p.kill(); try { fs.rmSync(prof, { recursive: true, force: true }) } catch { /* 잠김 */ } }
+  const close = () => { try { ws.close() } catch { /* 무시 */ } p.once('exit', () => { try { fs.rmSync(prof, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }) } catch { /* 잠김 */ } }); p.kill() }
   return { send, ev, go, tap, close, on: (f) => listeners.push(f) }
 }
 
@@ -80,5 +81,5 @@ export const ROOM_ARG = process.argv.includes('dong') ? 'dong' : 'hyeong'
 export const ROOM_NAME = ROOM_ARG === 'dong' ? '동생 방' : '형 방'
 export const SCREENS = ROOM_ARG === 'dong' ? DONG_SCREENS : HYEONG_SCREENS
 
-/** 처음 열 때: 쓰기 미션·첫 안내가 놀이를 막지 않게 */
-export const SETUP = `(()=>{for(const r of ['hyeong','dong']){const k='dundeuni:'+r+':roomSettings';const v=JSON.parse(localStorage.getItem(k)||'{}');v.writeFirst=false;localStorage.setItem(k,JSON.stringify(v));localStorage.setItem('dundeuni:'+r+':writeFirstOn2','1');localStorage.setItem('dundeuni:'+r+':mission13','1')};return 1})()`
+/** 처음 열 때: 쓰기 미션·첫 안내·10분 쉬는 화면(22차)이 놀이를 막지 않게 */
+export const SETUP = `(()=>{for(const r of ['hyeong','dong']){const k='dundeuni:'+r+':roomSettings';const v=JSON.parse(localStorage.getItem(k)||'{}');v.writeFirst=false;v.restReminder=false;localStorage.setItem(k,JSON.stringify(v));localStorage.setItem('dundeuni:'+r+':writeFirstOn2','1');localStorage.setItem('dundeuni:'+r+':mission13','1')};return 1})()`

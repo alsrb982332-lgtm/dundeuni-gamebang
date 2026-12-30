@@ -2,7 +2,7 @@
    - 누를 것(버튼·카드)·그림·글자의 상자를 모아서, 후보 자리와 겹치는지 봄 (같은 출처의 iframe — 1단계 복사본 — 안도 봄)
    - 화면 절반이 넘는 큰 상자(배경·판)는 뺌 */
 type R = { l: number; t: number; r: number; b: number }
-const SEL = 'button,[role=button],[data-opt],img,svg,canvas,video,h1,h2,h3,p,label,b,strong,.tnum,.num,.choice'
+const SEL = 'button,[role=button],[data-opt],img,svg,canvas,video,h1,h2,h3,p,label,b,strong,.tnum,.num,.choice,.eq>*'
 function boxes(doc: Document, dx = 0, dy = 0, out: R[] = [], skip?: Element | null): R[] {
   const W = innerWidth, H = innerHeight
   doc.querySelectorAll(SEL).forEach((e) => {

@@ -1,3 +1,4 @@
+import { EmptyBoard } from '../../../shared/EmptyBoard'
 import { cx } from '../cx'
 import { useEffect } from 'react'
 import { Tap } from '../../../shared/Tap'
@@ -21,7 +22,7 @@ export function Stickers({ onBack }: { onBack: () => void }) {
         <div className={cx('right')}><div className={cx('stars')}><StarSticker /> {mine.length}</div></div>
       </header>
       <main className={cx('screen board')} data-scroll>
-        {!days.length && <p className={cx('sub')}>아직 별이 없어요. 놀이를 하면 별 스티커가 생겨요!</p>}
+        {!days.length && <EmptyBoard onGo={onBack} />}
         {days.map(([d, list]) => (
           <section key={d} className={cx('day')}>
             <h3>{+d.slice(5, 7)}월 {+d.slice(8)}일</h3>

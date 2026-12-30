@@ -72,13 +72,40 @@ export function traitsOf(w: World) {
 }
 
 /* ---------- 장면 ---------- */
-export type Placed = { u: number; id: string; x: number; y: number; s: 0 | 1 | 2; f: boolean; m?: { id: string; color?: string }; /** 17차: 아기 도화지에서 붙인 것 (그림 파일) */ b?: true; /** 21차 4-2: 붙여 준 글자 이름표 */ t?: string; /** 21차: 붙일 때 크기 배수 (괴물은 1.5배, 예전 그림 속 괴물은 그대로) */ k?: number }
+export type Placed = { u: number; id: string; x: number; y: number; s: 0 | 1 | 2; f: boolean; m?: { id: string; color?: string }; /** 17차: 아기 도화지에서 붙인 것 (그림 파일) */ b?: true; /** 21차 4-2: 붙여 준 글자 이름표 */ t?: string; /** 21차: 붙일 때 크기 배수 (괴물은 1.5배, 예전 그림 속 괴물은 그대로) */ k?: number; /** 22차: 아이가 붙인 것이 아님 (처음부터 있던 것·든든이 부탁·연못·기찻길) → 개수에 안 셈 */ a?: true }
 export type Ink =
   | { t: 'line'; c: string; w: 1 | 2; p: number[] } // p = [x0,y0,x1,y1,…] (정수)
   | { t: 'stamp'; k: string; c: string; x: number; y: number }
 export type Scene = { v: 1; world: World; weather: Weather; stickers: Placed[]; ink: Ink[]; project?: string; done?: number; /** 21차 4-3: 내 그림으로 만든 문장 (마디마디) */ tell?: string[] }
-export const MAX_STICKERS = 60
+/** 화면 전체 (22차: 아이가 붙인 것은 kidConfig.dohwaji.maxItems = 50개까지, 나머지는 든든이 부탁·길·문 자리) */
+export const MAX_STICKERS = 80
 export const SIZES = [0.72, 1, 1.4] as const
+/** 22차: 아이가 직접 붙인 것만 센 수 */
+export const ownCount = (sc: { stickers: Placed[] }) => sc.stickers.filter((x) => !x.a && !stickerById(x.id)?.hidden).length
+
+/** 22차: 많이 붙이면 새로 붙는 것이 조금씩 작아짐 (이미 붙인 것은 그대로) */
+export const crowdScale = (n: number) => (n < 18 ? 1 : n < 28 ? 0.82 : n < 38 ? 0.7 : 0.6)
+
+/* ---------- 22차 3-2: 겹치지 않는 자리 ----------
+   자리를 24번 뽑아 겹침이 가장 적은 곳 (겹침 0 이면 바로). 도화지 밖으로 나가는 자리는 뒤로 미룸. 상자는 아래 가운데(x, y) 기준 */
+export type Box = { x: number; y: number; w: number; h: number }
+const over = (a: Box, b: Box) => Math.max(0, Math.min(a.x + a.w / 2, b.x + b.w / 2) - Math.max(a.x - a.w / 2, b.x - b.w / 2)) * Math.max(0, Math.min(a.y, b.y) - Math.max(a.y - a.h, b.y - b.h)) / Math.min(a.w * a.h, b.w * b.h)
+export function leastOverlap<T extends { x: number; y: number }>(gen: () => T, w: number, h: number, boxes: Box[], tries = 24): T {
+  let best: T | null = null, low = Infinity
+  for (let i = 0; i < tries; i++) {
+    const p = gen(), me = { x: p.x, y: p.y, w, h }
+    const out = Math.max(0, w / 2 - p.x, p.x + w / 2 - W, h - p.y, p.y - H - 10)
+    let sum = out > 0 ? 3 + out / 100 : 0, top = 0
+    for (const b of boxes) { const o = over(me, b); sum += o * 0.3; if (o > top) top = o }
+    sum += top * 2 /* 하나를 푹 가리는 것이 여럿과 살짝 닿는 것보다 나쁨 */
+    if (!best || sum < low) { low = sum; best = p }
+    if (sum === 0) break
+  }
+  return best!
+}
+/** 자리를 차지하는 스티커들 (길·연못·기찻길처럼 바닥에 깔리는 것은 빼고) */
+export const boxesOf = (sc: Scene, hOf: (p: Placed) => number = (p) => (stickerById(p.id)?.h ?? 150) * (p.k ?? 1)): Box[] =>
+  sc.stickers.filter((p) => { const d = stickerById(p.id); return !(d?.flat || d?.road || d?.hidden || p.id === 'pond' || p.id === 'rail') }).map((p) => { const h = hOf(p) * SIZES[p.s]; return { x: p.x, y: p.y, w: h * 0.9, h } })
 
 export const newScene = (world: World): Scene => ({ v: 1, world, weather: 'clear', stickers: [], ink: [] })
 let uid = 1
@@ -118,7 +145,12 @@ export function groundSpot(w: World, rnd: Rnd) {
 export const skySpot = (w: World, rnd: Rnd) => ({ x: within(160, W - 160, rnd()), y: within(150, landOf(w.land).horizon - 90, rnd()) })
 
 /** 탭으로 붙일 때 어디에 붙을지. extra = 같이 생기는 것 (물이 없으면 연못, 기차면 기찻길) */
-export function autoPlace(def: StickerDef, sc: Scene, rnd: Rnd = Math.random): { x: number; y: number; extra?: { id: string; x: number; y: number } } {
+type Spot = { x: number; y: number; extra?: { id: string; x: number; y: number } }
+export function autoPlace(def: StickerDef, sc: Scene, rnd: Rnd = Math.random, k = 1): Spot {
+  const flat = def.flat || def.road || def.id === 'pond' || def.id === 'rail'
+  return leastOverlap(() => spotOnce(def, sc, rnd), def.h * k * 0.9, def.h * k, flat ? [] : boxesOf(sc))
+}
+function spotOnce(def: StickerDef, sc: Scene, rnd: Rnd): Spot {
   const w = sc.world
   if (def.place === 'sky') return skySpot(w, rnd)
   if (def.place === 'water') {

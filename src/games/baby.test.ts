@@ -52,7 +52,7 @@ describe('한 판 3문제 · 보기 2장', () => {
   })
 })
 describe('아기 도화지', () => {
-  it('스티커는 화면 안에 붙고 15개까지', async () => {
+  it('스티커는 화면 안에 붙고 50개까지', async () => {
     const { BABY_WORLDS, BABY_ART, babySpot, canAdd, BABY_MAX } = await import('./sangsang-dohwaji/baby')
     const D = await import('./sangsang-dohwaji/logic')
     for (const w of BABY_WORLDS) {
@@ -60,11 +60,11 @@ describe('아기 도화지', () => {
       for (const id of w.pages.flat()) {
         const p = babySpot(id, BABY_ART[id].h, sc)
         expect(p.x).toBeGreaterThan(0); expect(p.x).toBeLessThan(1600); expect(p.y).toBeGreaterThan(0); expect(p.y).toBeLessThanOrEqual(1000)
-        sc.stickers.push(p as never)
+        sc.stickers.push({ ...p, id, u: 1, s: 1, f: false, b: true } as never)
       }
     }
-    expect(BABY_MAX).toBe(15)
-    expect(canAdd({ stickers: Array(14).fill({}) })).toBe(true); expect(canAdd({ stickers: Array(15).fill({}) })).toBe(false)
+    expect(BABY_MAX).toBe(50)
+    expect(canAdd({ stickers: Array(49).fill({}) })).toBe(true); expect(canAdd({ stickers: Array(50).fill({}) })).toBe(false)
   })
 })
 describe('놀이 시간 · 단계 · 쓰기', () => {

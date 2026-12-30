@@ -10,4 +10,6 @@ for (const room of only ? [only] : ['hyeong', 'dong']) for (const [f, ...a] of S
   const r = spawnSync(process.execPath, ['scripts/' + f + '.mjs', ...a, ...(f === 'check-actors' ? [] : extra), room], { stdio: 'inherit' })
   if (r.status) bad++
 }
+/* 22차: 저절로 나온 말이 앞말을 끊나 · 파일 없는 문장 (두 방 한 번에) */
+if (what === 'audio' && spawnSync(process.execPath, ['scripts/check-cut.mjs', ...(only ? [only] : [])], { stdio: 'inherit' }).status) bad++
 process.exit(bad ? 1 : 0)

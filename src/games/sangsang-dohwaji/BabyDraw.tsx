@@ -21,7 +21,7 @@ import { bring, canvasMonsters, labStore, moveOldDex } from '../monster-lab/stor
 import { FIRST, isRecipeId, parseRecipe, recipeId } from '../monster-lab/recipe'
 import { MonsterView, sayMonster } from '../monster-lab/MonsterView'
 import { recordAnswer } from '../../shared/learn/engine'
-import { addLine, BABY_ART, BABY_WORLDS, babySpot, bigLine, canAdd, smallLine, todayFirst, whereLine, type BabyWorld } from './baby'
+import { addLine, BABY_ART, BABY_WORLDS, babyScale, babySpot, bigLine, canAdd, smallLine, todayFirst, whereLine, type BabyWorld } from './baby'
 import { SceneView } from './Canvas'
 import { todayTwo } from '../baby-play/todayTwo'
 import { newScene, nextU, W, type Placed, type Scene } from './logic'
@@ -103,8 +103,8 @@ function Draw({ w, start, ctx, onDone, hi }: { w: BabyWorld; start: Scene; hi?: 
   const jump = (u: number) => { setHop([]); clearTimeout(t.current); requestAnimationFrame(() => setHop([u])); t.current = window.setTimeout(() => setHop([]), 900) }
   const add = (it: { id: string; m?: string }) => {
     if (full) { sfx.pop(); void say('bd_full'); return }
-    const h = it.m ? 330 : BABY_ART[it.id].h
-    const p: Placed = { u: nextU(scene), id: it.id, ...babySpot(it.id, h, scene), s: 1, f: false, b: true, ...(it.m ? { m: { id: it.m } } : {}) }
+    const k = babyScale(scene.stickers.length), h = (it.m ? 330 : BABY_ART[it.id].h) * k
+    const p: Placed = { u: nextU(scene), id: it.id, ...babySpot(it.id, h, scene), s: 1, f: false, b: true, ...(k < 1 ? { k } : {}), ...(it.m ? { m: { id: it.m } } : {}) }
     const next = { ...scene, stickers: [...scene.stickers, p] }
     setScene(next); jump(p.u); stopVoice()
     const same = next.stickers.filter((x) => x.id === it.id && !x.m).length

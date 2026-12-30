@@ -29,7 +29,7 @@
 .stepOn { fill: #7CC36B }
 
 /* 메인 위 「내 공룡」 버튼 */
-.thumbBtn { height: 64px; padding: 0 16px 0 8px; border-radius: 999px; background: var(--sheet); box-shadow: var(--sh-1); display: flex; align-items: center; gap: 6px; font-size: 22px; color: var(--ink) }
+.thumbBtn { height: 64px; padding: 0 16px 0 8px; border-radius: 999px; background: var(--sheet); box-shadow: var(--sh-1); display: flex; align-items: center; gap: 6px; font-size: 24px; color: var(--ink) }
 .thumbBtn img, .thumbBtn svg { height: 54px; width: 54px; object-fit: contain }
 .thumbBtn:global(.pressing) { transform: scale(.96) }
 

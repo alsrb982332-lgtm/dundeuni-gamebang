@@ -23,7 +23,7 @@
 .mode.hyeong { background: #DDEEFC; box-shadow: var(--sh-2), inset 0 0 0 6px #6EA6DA; transform: rotate(2deg) }
 .mode:global(.pressing) { transform: scale(.96) }
 .mode .mn { font-size: clamp(26px, 4.6vh, 38px) }
-.mode .ms { font-size: clamp(16px, 2.6vh, 22px); letter-spacing: 2px }
+.mode .ms { font-size: clamp(24px, 2.6vh, 28px); letter-spacing: 2px }
 
 /* ---------- 게임 화면 ---------- */
 .game { justify-content: flex-start; gap: clamp(8px, 1.8vh, 18px) }
@@ -111,7 +111,7 @@
 .ecard .fc { width: 62%; height: auto }
 .ecard .wx { position: absolute; top: 2px; right: 2px; width: 42%; aspect-ratio: 1; background: var(--sheet); border-radius: 50%; box-shadow: var(--sh-1), inset 0 0 0 3px var(--ed); display: flex; align-items: center; justify-content: center }
 .ecard .wx svg { width: 80%; height: 80% }
-.ecard .lb { font-size: clamp(20px, 3.4vh, 28px) }
+.ecard .lb { font-size: clamp(24px, 3.4vh, 28px) }
 .ecard:global(.pressing), .acard:global(.pressing) { transform: scale(.95) }
 .ecard.hi, .acard.hi { transform: translateY(-8px) scale(1.04) }
 .ecard.hint, .acard.hint { animation: glowPulse 1.2s ease-in-out infinite; box-shadow: var(--sh-2), 0 0 0 8px rgba(255,203,47,.7) }
@@ -125,7 +125,7 @@
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px; transition: transform .2s;
 }
 .acard .ai { font-size: clamp(48px, 9vh, 86px); line-height: 1 }
-.acard .lb { font-size: clamp(18px, 3vh, 24px); text-align: center; word-break: keep-all; line-height: 1.2 }
+.acard .lb { font-size: clamp(24px, 3vh, 28px); text-align: center; word-break: keep-all; line-height: 1.2 }
 .acard.good { transform: scale(1.08); box-shadow: var(--sh-2), inset 0 0 0 7px var(--yellow), 0 0 0 8px rgba(255,203,47,.35) }
 
 /* 칭찬 */
@@ -147,7 +147,7 @@
 /* 스티커 모음판 */
 .board { gap: 16px }
 .day { width: min(100%, 900px); background: var(--sheet); border-radius: 28px; padding: 14px 18px; box-shadow: var(--sh-2) }
-.day h3 { font-size: 22px; color: var(--muted); margin-bottom: 6px }
+.day h3 { font-size: 24px; color: var(--muted); margin-bottom: 6px }
 .star-grid { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
 .star-grid svg { width: 52px; height: 52px }
 .star-grid .more { font-size: 22px; color: var(--muted) }
@@ -163,7 +163,7 @@
   .cards.n4 .ecard, .cards.n2 .ecard, .cards.n3 .ecard { width: auto; --cw: min(42vw, 20vh, 280px); min-height: max(calc(var(--cw) * .92), 120px) }
   .cards.n2 .ecard { --cw: min(44vw, 30vh, 320px) }
   .ecard .fc { width: 54% }
-  .ecard .lb { font-size: clamp(20px, 2.8vh, 30px) }
+  .ecard .lb { font-size: clamp(24px, 2.8vh, 30px) }
   .cards.acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); width: 100% }
   .acard { width: auto; --cw: min(44vw, 22vh, 280px) }
   .acard .ai { font-size: clamp(48px, 8vh, 96px) }
@@ -185,7 +185,7 @@
 @keyframes bob { 50% { transform: translateY(-8px) rotate(2deg) } }
 
 /* 23차 (형 방 요청 12): 감정 영어 이름 · 표정 놀이 · 풍선 숨쉬기 */
-.lbEn { display: block; font-size: .62em; color: #6A6390; letter-spacing: .02em; font-family: 'Jua', system-ui, sans-serif }
+.lbEn { display: block; font-size: 24px; color: #6A6390; letter-spacing: .02em; font-family: 'Jua', system-ui, sans-serif }
 .extra { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 16px; padding: 20px 16px }
 .extraBack { position: absolute; right: 16px; top: 14px }
 .extraDots { display: flex; gap: 12px; margin: 0 }

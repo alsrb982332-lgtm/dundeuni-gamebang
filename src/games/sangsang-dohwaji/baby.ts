@@ -1,9 +1,12 @@
 import { josa } from '../../shared/useVoice'
-import { landOf, stickerById, W, type LandId, type Placed, type Rnd, type Scene } from './logic'
+import { boxesOf, landOf, leastOverlap, ownCount, stickerById, W, type LandId, type Placed, type Rnd, type Scene } from './logic'
 
 /* 17차 D-6 아기 도화지 자료·규칙 (React 없이 — 시험·scripts/collect-lines.mjs 도 불러 씀)
-   배경 3장(들판·바다·숲), 스티커는 한 번에 6개씩, 톡 누르면 붙고 붙은 것을 누르면 소리와 움직임. 한 장에 15개까지 */
-export const BABY_MAX = 15
+   배경 3장(들판·바다·숲), 스티커는 한 번에 6개씩, 톡 누르면 붙고 붙은 것을 누르면 소리와 움직임. 한 장에 50개까지 (22차 부모 요청) */
+export const BABY_MAX = 50
+/** 22차: 많이 붙이면 새로 붙는 것이 조금씩 작아져 서로 덜 가림 (이미 붙인 것은 그대로) */
+export const babyScale = (n: number) => (n < 12 ? 1 : n < 24 ? 0.8 : n < 36 ? 0.66 : 0.56)
+export const babyH = (p: Placed) => (p.m ? 330 : BABY_ART[p.id]?.h ?? 230) * (p.k ?? 1)
 export type BabySticker = { id: string; w: string; e: string; h: number; cry?: string; sfx?: string }
 const S = (id: string, w: string, e: string, h: number, o: { cry?: string; sfx?: string } = {}): BabySticker => ({ id, w, e, h, ...o })
 export const BABY_ART: Record<string, BabySticker> = Object.fromEntries([
@@ -32,7 +35,7 @@ export function todayFirst(w: BabyWorld, today: string[]): string[] {
   const t = Object.values(BABY_ART).filter((a) => today.includes(a.w) && (all.includes(a.id) || w.land === 'sea' || stickerById(a.id)?.place !== 'water')).map((a) => a.id)
   return [...t, ...all.filter((id) => !t.includes(id))]
 }
-/** 붙일 자리: 어울리는 곳(하늘·물·땅) 안에서 다른 스티커와 가장 먼 곳 */
+/** 붙일 자리: 어울리는 곳(하늘·물·땅) 안에서 다른 스티커와 가장 덜 겹치는 곳 (22차: 형 방과 같은 방법) */
 export function babySpot(id: string, h: number, sc: Scene, rnd: Rnd = Math.random): { x: number; y: number } {
   const land = landOf(sc.world.land)
   const place = id === 'monster' ? 'ground' : stickerById(id)?.place ?? 'ground'
@@ -40,15 +43,9 @@ export function babySpot(id: string, h: number, sc: Scene, rnd: Rnd = Math.rando
   const [y0, y1] = place === 'sky' ? [h + 30, Math.max(h + 60, land.horizon + 40)]
     : place === 'water' && sea !== null ? [sea + h * 0.7, 980]
       : sea !== null ? [land.horizon + 60, sea + 30] : [Math.max(land.horizon + 60, h + 20), 980]
-  let best = { x: W / 2, y: y1 }, far = -1
-  for (let i = 0; i < 14; i++) {
-    const p = { x: Math.round(h / 2 + rnd() * (W - h)), y: Math.round(y0 + rnd() * Math.max(0, y1 - y0)) }
-    const d = Math.min(9999, ...sc.stickers.map((s) => Math.hypot(s.x - p.x, (s.y - p.y) * 1.4)))
-    if (d > far) { far = d; best = p }
-  }
-  return best
+  return leastOverlap(() => ({ x: Math.round(h / 2 + rnd() * (W - h)), y: Math.round(y0 + rnd() * Math.max(0, y1 - y0)) }), h * 0.9, h, boxesOf(sc, babyH), 40)
 }
-export const canAdd = (sc: { stickers: Placed[] }) => sc.stickers.length < BABY_MAX
+export const canAdd = (sc: { stickers: Placed[] }) => ownCount(sc) < BABY_MAX
 
 /** 낚시: 톡 누르면 잡힘 — 이모지 그림이 있는 물고기만 (id = 예전 수족관과 같은 이름표) */
 export const BABY_FISH: { id: string; w: string; e: string }[] = [

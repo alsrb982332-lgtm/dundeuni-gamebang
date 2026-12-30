@@ -402,6 +402,19 @@ body.inplay .top .right .bye-btn,body.inplay .top .right .stars,body.inplay .top
   .num{min-width:clamp(110px,18vh,176px);height:clamp(110px,18vh,176px)}
 }
 </style>
+<!-- 22차 2-3 (2026-12-31): 글자 24px 이상 · 놀이 단추 96px, 놀이 중에는 지금 놀이만 · 가위 누르는 자리 96px, 안내 글 대신 손가락 시범 -->
+<style>
+.bye-btn{font-size:24px}
+.feedback{font-size:clamp(24px,2.8vw,28px)}
+.modes button{min-height:96px;font-size:28px;padding:8px 26px}
+body.inplay .modes button[aria-pressed="false"]{display:none}
+@media (orientation:landscape) and (max-height:760px){body.inplay .modes button{min-height:52px;padding:2px 22px}} /* 낮은 화면: 놀이 중엔 이름표일 뿐이라 작게 — 답 단추와 「다른 문제」가 겹치지 않게 */
+.snip::before{content:'';position:absolute;left:-19px;right:-19px;top:-26px;bottom:-12px;border-radius:40px}
+.cut-demo{position:absolute;top:-44px;z-index:4;font-size:58px;line-height:1;pointer-events:none;transform:translateX(-20%);animation:cutDemo 2.2s ease-in-out .5s 3 both}
+@keyframes cutDemo{0%{opacity:0;transform:translate(-20%,40px)}25%{opacity:1;transform:translate(-20%,20px)}45%{transform:translate(-20%,0) scale(.86)}60%{transform:translate(-20%,0)}100%{opacity:0;transform:translate(-20%,40px)}}
+</style>
+<style>/* 22차 5장 (check:tap): 지금 하고 있는 놀이·단계 단추를 또 눌러도 눌리는 모양은 보이게 */
+.games button:active,button:active{transform:scale(.94)}</style>
 </head>
 <body>
 <header class="top" id="top" hidden>
@@ -967,7 +980,7 @@ function rSplit(){
   round.N=N;round.k=k;
   setAsk('<b>'+N+'</b>개를 잘라서 <b>'+k+'</b>개 묶음을 만들어요!',josa(nat(N),'을','를')+' 잘라서 '+cnt(k)+' 묶음을 만들어 봐요!');
   drawTrain();
-  $('#answers').innerHTML='<span class="cut-hint">✂️ 가위를 누르거나, 블록 사이를 위에서 아래로 쓱 그어요</span>';
+  $('#answers').innerHTML=''; /* 22차: 안내 글 대신 손가락 시범 (drawTrain) */
   setupCut();
   fit(4.5,N+2.5);
 }
@@ -1061,6 +1074,7 @@ function snipAt(L,blks){
   blks.forEach((b,i)=>{b.classList.add('spl');b.style.transform='translateX('+(i<L?-gap:gap)+'px)';});
   setTimeout(()=>{if(mode==='split'&&!locked) cutAt(L-1);},reduce?0:420);
 }
+let cutShown=false; /* 손가락 시범은 처음 한 번 */
 function drawTrain(){
   const bd=$('#board');bd.innerHTML='';
   const row=document.createElement('div');row.className='hrow';
@@ -1080,8 +1094,10 @@ function drawTrain(){
       const s=document.createElement('button');s.className='snip';s.textContent='✂️';s.setAttribute('aria-label','여기를 자르기');
       s.style.left=x+'px';s.style.animationDelay=(i*60)+'ms';
       s.addEventListener('pointerdown',e=>{e.stopPropagation();tone(1700,.03,'square',.04);});
-      s.addEventListener('click',e=>{e.stopPropagation();snipAt(i);});
+      /* 22차: 누르는 자리가 96px 라 옆 가위와 겹침 → 손가락에 가장 가까운 가위 */
+      s.addEventListener('click',e=>{e.stopPropagation();let n=i;if(e.detail){let d=1e9;row.querySelectorAll('.snip').forEach((q,qi)=>{const r=q.getBoundingClientRect(),g=Math.abs(r.left+r.width/2-e.clientX);if(g<d){d=g;n=qi+1;}});}snipAt(n);});
       row.appendChild(s);
+      if(i===round.k&&!cutShown){cutShown=true;const f=document.createElement('span');f.className='cut-demo';f.textContent='👆';f.setAttribute('aria-hidden','true');f.style.left=x+'px';row.appendChild(f);f.addEventListener('animationend',()=>f.remove());}
     }
   });
 }
@@ -1153,7 +1169,7 @@ function renderPick(){
   const lc=$('#lvlChip');
   lc.innerHTML='<button data-c="1" aria-pressed="'+(level===1)+'">🌱 기본 <small>1~6</small></button><button data-c="2" aria-pressed="'+(level===2)+'">🚀 심화 <small>1~11</small></button>';
   lc.querySelectorAll('button').forEach(x=>x.addEventListener('click',()=>{
-    level=+x.dataset.c;kset('level',level);lastN=0;tone(620,.08,'triangle',.08);renderPick();speak(level===1?'기본! 육까지 세어 보자':'심화! 십일까지 세어 보자');
+    level=+x.dataset.c;kset('level',level);lastN=0;tone(620,.08,'triangle',.08);renderPick();speak(level===1?'기본! 여섯까지 세어 보자':'심화! 열하나까지 세어 보자');
   }));
   const g=$('#games');g.innerHTML='';
   ORDER.forEach(m=>{

@@ -20,8 +20,9 @@
 .slot { position: absolute; padding: 0; border: 0; background: none; box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .95) }
 .full { box-shadow: none; animation: snap .35s ease }
 @keyframes snap { from { transform: scale(1.12) } }
-.glow { box-shadow: inset 0 0 0 14px #ffd23f; animation: glow .6s ease 3 }
-@keyframes glow { 50% { box-shadow: inset 0 0 0 24px #ffe58a } }
+.glow { box-shadow: inset 0 0 0 14px #ffd23f; }
+.glow::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 24px #ffe58a; opacity: 0; animation: glow .6s ease 3 }
+@keyframes glow { 50% { opacity: 1 } }
 .board[data-done] { animation: cheer .6s ease 2 }
 @keyframes cheer { 40% { transform: translateY(-20px) scale(1.02) } }
 .bit { position: absolute; inset: 0; overflow: hidden; display: block }

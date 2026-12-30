@@ -51,7 +51,7 @@ export function SortGame({ onBack }: { onBack: () => void }) {
   return (
     <main className={cx('screen sortGame')}>
       <Tap className={cx('icon sortBack')} aria-label="처음으로" onTap={() => { stopVoice(); onBack() }}>◀</Tap>
-      <div className={cx('sortItems')}>
+      <div className={cx('sortItems' + (left.length === 4 ? ' four' : ''))}>
         {items.map((it, i) => left.includes(i) && (
           <Tap key={i} className={cx('sortItem' + (sel === i ? ' on' : ''))} aria-label={it.ko} onTap={() => { sfx.pop(); setSel(i); setHint(null) }}>{it.e}</Tap>
         ))}

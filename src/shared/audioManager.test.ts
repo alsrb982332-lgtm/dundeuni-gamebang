@@ -42,7 +42,7 @@ beforeAll(async () => {
     pause() { this.stop() }
     private stop() { if (!this.paused) { this.paused = true; playing-- } if (this.t) clearTimeout(this.t); this.t = null }
   }
-  const files: Record<string, string> = { 't:ko:안내 하나.': 'g1.mp3', 't:ko:안내 둘.': 'g2.mp3', 't:ko:지읒!': 'p1.mp3', 't:ko:기역!': 'p2.mp3', 't:ko:니은!': 'p3.mp3' }
+  const files: Record<string, string> = { 't:ko:안내 하나.': 'g1.mp3', 't:ko:안내 둘.': 'g2.mp3', 't:ko:지읒!': 'p1.mp3', 't:ko:기역!': 'p2.mp3', 't:ko:니은!': 'p3.mp3', 't:ko:한글 마을': 'n1.mp3' }
   Object.assign(globalThis, {
     Audio: FakeAudio,
     fetch: async (u: string) => (u.endsWith('manifest.json')
@@ -115,6 +115,42 @@ describe('소리 관리자 (형 방)', () => {
     V.stopVoice()
     await sleep(500)
     expect(heard()).toEqual(['g1.mp3'])
+  })
+  it('22차 4-1: 놀이 이름을 말하는 동안 새 화면의 첫 말은 기다림 (이름을 끊지 않음, stopVoice 도)', async () => {
+    await sleep(500)
+    press(); void V.goThenSay(() => { setTimeout(() => { V.stopVoice(); void V.sayText('안내 하나.') }, 130) }, '__t__', { text: '한글 마을' })
+    await sleep(800)
+    expect(heard()).toEqual(['n1.mp3', 'g1.mp3'])
+    expect(maxPlaying).toBe(1)
+  })
+  it('22차 4-1: 이름보다 새 화면의 말이 먼저 불려도 이름 → 안내', async () => {
+    await sleep(500)
+    press(); void V.goThenSay(() => { void V.sayText('안내 하나.') }, '__t__', { text: '한글 마을' })
+    await sleep(800)
+    expect(heard()).toEqual(['n1.mp3', 'g1.mp3'])
+  })
+  it('22차 4-1: 이름이 나오는 중에 누르면 기다리지 않음', async () => {
+    await sleep(500)
+    press(); void V.goThenSay(() => {}, '__t__', { text: '한글 마을' })
+    await sleep(130)
+    press(); void V.sayText('지읒!')
+    await sleep(500)
+    expect(heard()).toEqual(['n1.mp3', 'p1.mp3'])
+    expect(maxPlaying).toBe(1)
+  })
+  it('22차 4-1: 이름과 겹치는 환영 말은 뒷문장만, 뒷문장이 없으면 하지 않음', () => {
+    expect(V.afterName('x', '상상도화지에 온 걸 환영해! 오늘은 어떤 나라를 만들까?', '상상도화지', () => true)).toBe('오늘은 어떤 나라를 만들까?')
+    expect(V.afterName('x', '내 괴물들!', '내 괴물들', () => true)).toBe('')
+    expect(V.afterName('x', '다음에 올 구슬은 뭘까?', '규칙 목걸이', () => true)).toBe('다음에 올 구슬은 뭘까?')
+  })
+  it('22차 4-3: 같은 말을 잇달아 누르면 두 번까지, 그다음은 통통', async () => {
+    await sleep(500)
+    let again = 0
+    const off = B.onRepeat(() => { again++ })
+    for (let i = 0; i < 5; i++) { press(); void V.sayText('기역!'); await sleep(250) }
+    off()
+    expect(heard()).toEqual(['p2.mp3', 'p2.mp3'])
+    expect(again).toBe(3)
   })
   it('말하는 중에 온 안내는 끝난 뒤에 (두 목소리가 동시에 나오지 않음)', async () => {
     await sleep(500) /* 누른 때 기록이 지나가게 */

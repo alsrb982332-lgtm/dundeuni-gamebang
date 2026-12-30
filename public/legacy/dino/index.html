@@ -831,6 +831,34 @@ body[data-scr=foot] .mud{min-width:min(80vw,480px)}
   body[data-scr=egg] .egg-choices .choice{width:min(20vw,240px);height:min(34vh,270px)}
 }
 </style>
+<!-- 22차 2-3 (2026-12-31): 아이가 읽는 글자 24px 이상 · 답 카드 30px 이상 · 그림과 답 카드 크게 -->
+<style>
+.ztitle{font-size:26px;height:54px}
+.bye-btn{font-size:24px;height:58px}.stars{font-size:24px}
+.sub,.dexd .desc,.dexd .facts span,.badges span,.zone .zs,.zone .zp,.wp-sub{font-size:24px}
+.rs-tool .tn{font-size:26px}
+.vbtn,.size-hint{font-size:26px}
+.dex-tabs{gap:10px}.dex-tabs button{font-size:24px;padding:12px 18px;min-height:60px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font-size:24px;color:var(--ink);background:none;padding:0;width:100%}
+.legend span{background:var(--chip);border-radius:999px;padding:8px 18px}
+.dex-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.dex .dn{font-size:24px}.dex svg,.dex img{max-height:130px}
+.cname,.len{font-size:24px}
+.choice .cname{font-size:30px}
+.choice.txt{font-size:clamp(30px,4vh,36px)}
+.dex-grid .note{grid-column:1/-1;font-size:24px;text-align:center}
+.food-bins .fbox .fl{font-size:32px!important}
+@media (orientation:portrait){
+  body:not(.inplay) .bye-btn .t{display:none}body:not(.inplay) .bye-btn{padding:0 16px}
+  body[data-scr=foot] .screen,body[data-scr=egg] .screen,body[data-scr=food] .screen{gap:clamp(20px,3.4vh,48px)}
+  body[data-scr=foot] .mud{width:min(92vw,740px);min-height:min(25vh,330px)}body[data-scr=foot] .mud svg{scale:1.4}
+  body[data-scr=foot] .choice{width:min(45vw,370px);height:min(32vh,410px)}
+  body[data-scr=egg] .eggrow{--ew:min(12.4vw,120px)!important;width:min(96vw,800px);gap:10px;padding:34px 12px;flex-wrap:nowrap}
+  body[data-scr=egg] .egg-choices .choice{width:min(36vw,280px);height:min(27vh,340px)}
+  body[data-scr=food] .food-top{flex-direction:column}body[data-scr=food] .food-top .cur-dino{width:min(62vw,34vh)}body[data-scr=food] .food-info{flex:0 0 auto;max-width:none;width:min(80vw,460px)}
+  body[data-scr=food] .food-bins{width:100%}body[data-scr=food] .food-bins .fbox{max-width:380px;min-height:min(24vh,290px)}body[data-scr=food] .fbox .fi{font-size:92px}
+}
+</style>
 </head>
 <body>
 <header class="top" id="top" hidden>
@@ -915,7 +943,7 @@ body[data-scr=foot] .mud{min-width:min(80vw,480px)}
     </div>
   </div>
 </div>
-<div class="wp" id="cele" hidden>
+<div class="wp" id="cele" role="dialog" hidden>
   <div class="wp-card" role="dialog" aria-modal="true" aria-labelledby="celeTitle">
     <div class="wp-pic" id="celePic"></div>
     <div class="wp-stars" id="celeStars"></div>
@@ -3410,7 +3438,7 @@ function openDex(filter){
     html+='<div class="dex-grid">'+(items.length?items.map(d=>{
       const g=got(d);
       return '<button class="dex '+(g?'got':'')+'" data-id="'+d.id+'"><span class="no">'+String(d.no).padStart(3,'0')+'</span>'+(rget('helped',{})[d.id]?'<span class="rs-heart" title="도와준 친구">💗</span>':'')+(g?art(d.id):art(d.id,'shadow','#9FB0C6'))+'<span class="dn">'+(g?d.name:'?')+'</span><span class="st"><i class="'+(S.met[d.id]?'on':'')+'">🔍</i><i class="'+(S.woke[d.id]?'on':'')+'">🦴</i><i class="'+(S.home[d.id]?'on':'')+'">🏠</i></span></button>';
-    }).join(''):'<p class="note">아직 깨운 공룡이 없어요. 모래를 파서 화석을 찾아 봐요!</p>')+'</div><p class="legend">🔍 탐험대에서 만났어요 · 🦴 화석에서 깨웠어요 · 🏠 엄마한테 데려다줬어요 · 회색 공룡은 아직 못 만났어요</p>';
+    }).join(''):'<p class="note">아직 깨운 공룡이 없어요. 모래를 파서 화석을 찾아 봐요!</p>')+'</div><p class="legend"><span>🔍 만남</span><span>🦴 깨움</span><span>🏠 집에 감</span></p>';
     body.innerHTML=html;
     body.querySelectorAll('.dex-tabs button').forEach(b=>b.addEventListener('click',()=>{dexTab=b.dataset.t;list();}));
     body.querySelectorAll('.dex').forEach(b=>b.addEventListener('click',()=>{
@@ -3693,15 +3721,18 @@ RENDER.size=()=>{
   const L=lvl('size'),n=[2,3,3,4,5][L-1];
   const s=screenEl();
   s.innerHTML='<button class="ask" id="zAsk"></button><div class="lineup" id="zLine"></div><div class="size-hint" id="zHint"></div><div class="tray" id="zTray"></div><div class="dots-prog" id="zDots"></div>';
-  let round=0,desc=false,word='작은';
+  let round=0,desc=false,word='작은',curH=0;
+  /* 22차: 놀이 중에 태블릿을 돌려도 고르는 공룡이 화면 아래로 잘리지 않게 */
+  const roomH=()=>{const vw=Math.min(view.clientWidth||innerWidth,980);return Math.round(clamp(Math.min((view.clientHeight||innerHeight)*.27,(vw-40)/(n*1.35)),56,260));};
+  const fit=()=>{const a=$('#zLine'),b=$('#zTray');if(!a||!b||!s.contains(a)){window.removeEventListener('resize',fit);return;}const z=Math.min(1,roomH()/curH);a.style.zoom=b.style.zoom=z<.98?z:'';};
+  window.addEventListener('resize',fit);
   const pool=DINOS.filter(d=>d.hab!=='sky');
   const pick=()=>{for(let t=0;t<200;t++){const c=[];for(const d of shuffle(pool)){if(c.every(x=>Math.max(x.lenM,d.lenM)/Math.min(x.lenM,d.lenM)>=1.6&&dgrp(x)!==dgrp(d)))c.push(d);if(c.length>=n)break;}if(c.length>=n)return c;}return apart(shuffle(pool),n);};
   const play=()=>{
     desc=L>=5&&Math.random()<.5;word=desc?'큰':'작은';
     const list=pick(),order=[...list].sort((a,b)=>desc?b.lenM-a.lenM:a.lenM-b.lenM),max=Math.max(...list.map(d=>d.lenM));
     meet(list);
-    const vw=Math.min(view.clientWidth||innerWidth,980);
-    const H=Math.round(clamp(Math.min((view.clientHeight||innerHeight)*.27,(vw-40)/(n*1.35)),56,260));
+    const H=curH=roomH();fit();
     s.style.setProperty('--H',H+'px');s.style.setProperty('--W',Math.round(H*1.25)+'px');
     $('#zAsk').textContent='🔈 '+word+' 공룡부터 차례로 눌러 줘!';
     $('#zHint').textContent=desc?'🐘 크다 ▶ ▶ ▶ 작다 🐜':'🐜 작다 ▶ ▶ ▶ 크다 🐘';

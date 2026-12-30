@@ -53,7 +53,15 @@ window.__layout = (() => {
       const fs = parseFloat(doc.defaultView.getComputedStyle(n.parentElement).fontSize)
       /* 글자 줄 상자는 실제 글자보다 큼 → 글자 크기만큼만 */
       const top = Math.min(...l.map((r) => r.top)), bottom = Math.max(...l.map((r) => r.bottom)), pad = Math.max(0, (l[0].height - fs) / 2)
-      out.push({ e: n.parentElement, kind: 'txt', txt: n.data.trim(), fs, r: shift({ left: Math.min(...l.map((r) => r.left)), right: Math.max(...l.map((r) => r.right)), top: top + pad, bottom: bottom - pad }, dx, dy) })
+      /* 22차: KGlyph 는 그려진 모양을 가운데로 옮긴 글자 → 글자 상자가 아니라 그려진 너비로 */
+      let ink = null
+      if (n.parentElement.hasAttribute('data-kglyph') && l.length === 1) {
+        const x = (window.__mx ??= doc.createElement('canvas').getContext('2d')); x.font = fs + 'px Jua'; const m = x.measureText(n.data), x0 = l[0].left + (l[0].width - m.width) / 2 - m.actualBoundingBoxLeft
+        const base = l[0].top + (l[0].height - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent
+        ink = { top: base - m.actualBoundingBoxAscent, bottom: base + m.actualBoundingBoxDescent }
+        l[0] = { left: x0, right: x0 + m.actualBoundingBoxRight + m.actualBoundingBoxLeft, top: l[0].top, bottom: l[0].bottom, width: l[0].width, height: l[0].height }
+      }
+      out.push({ e: n.parentElement, kind: 'txt', txt: n.data.trim(), fs, r: shift({ left: Math.min(...l.map((r) => r.left)), right: Math.max(...l.map((r) => r.right)), top: ink?.top ?? top + pad, bottom: ink?.bottom ?? bottom - pad }, dx, dy) })
     }
     return out
   }
@@ -65,10 +73,12 @@ window.__layout = (() => {
       const cards = [...doc.querySelectorAll('button,[role=button],[data-opt],a.big-btn')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 20 && r.height > 20 && !styleHidden(e) })
         .map((e) => ({ e, r: shift(e.getBoundingClientRect(), dx, dy) })).filter((c) => c.r.right - c.r.left < W * 0.97 || c.r.bottom - c.r.top < H * 0.6)
       /* 큰 창(팝업)이 떠 있으면 창 안만 (뒤 화면을 덮는 것은 잘못이 아님) */
-      const dialog = doc.querySelector('[role=dialog]')
+      const dialog = [...doc.querySelectorAll('[role=dialog]')].find((e) => !styleHidden(e) && e.getClientRects().length)
       const list = (dialog && !styleHidden(dialog) ? cards.filter((c) => dialog.contains(c.e)) : cards).filter((c) => !c.e.hasAttribute('data-probe-skip') && !c.e.closest('[data-probe-skip]'))
       for (const c of list) {
         const inner = leaves(c.e, dx, dy).filter((x) => !styleHidden(x.e) && !x.e.closest('[data-probe-skip]') && !allowed(x.txt ?? ''))
+        /* ⑥ 22차: 빈 답 카드 (그림도 글자도 없는 답) */
+        if (c.e.matches('[data-opt],.choice') && !leaves(c.e, dx, dy).some((x) => !styleHidden(x.e)) && doc.defaultView.getComputedStyle(c.e).backgroundImage === 'none' && !c.e.querySelector('[style*="background"],[data-pic]')) say(`빈 답 카드 ↔ ${name(c.e)}`)
         for (const x of inner) {
           const cs = x.e.ownerDocument.defaultView.getComputedStyle(x.e)
           if (x.kind === 'pic' && (x.raw.width < 4 || x.raw.height < 4)) { say(`크기 0 그림 ↔ ${name(c.e)}`); continue }
@@ -82,7 +92,7 @@ window.__layout = (() => {
         for (const t of txts) for (const p of pics) { if (p.e.closest('[class*="badge"],[class*="Badge"]')) continue; const [ox, oy] = cut(t.r, p.r); if (ox > GAP && oy > GAP) say(`카드 안 겹침 ${Math.round(Math.min(ox, oy))}px ↔ ${name(c.e)} 의 「${t.txt.slice(0, 10)}」와 그림`) }
         for (let i = 0; i < txts.length; i++) for (let j = i + 1; j < txts.length; j++) { const [ox, oy] = cut(txts[i].r, txts[j].r); if (ox > GAP && oy > GAP) say(`글자끼리 겹침 ↔ ${txts[i].txt.slice(0, 10)} · ${txts[j].txt.slice(0, 10)}`) }
         /* ④ 화면 밖 (아래로 밀어 보는 화면은 옆으로만) */
-        const s = scrolls(c.e), sx = sideways(c.e), off = Math.round(Math.max(sx ? 0 : -c.r.left, sx ? 0 : c.r.right - W, s ? 0 : c.r.bottom - H, s ? 0 : -c.r.top))
+        const s = !window.__strict && scrolls(c.e), sx = sideways(c.e), off = Math.round(Math.max(sx ? 0 : -c.r.left, sx ? 0 : c.r.right - W, s ? 0 : c.r.bottom - H, s ? 0 : -c.r.top))
         if (off > 3) say(`화면 밖 ${off}px ↔ ${name(c.e)}`)
         /* 아이가 누르는 것·읽는 글자 크기 (알림만 — SMALL) */
       }
@@ -115,6 +125,33 @@ window.__layout = (() => {
     })
     return [...new Set(out)]
   }
+  /** 22차 5장 (check:type): 아이가 읽는 글자 — 24px 미만 · 한 문제의 답 글자 크기가 다름 · 칸 안에서 위아래로 치우친 글자 */
+  const cvx = document.createElement('canvas').getContext('2d')
+  function type() {
+    const out = []
+    for (const [doc, dx, dy] of docs()) {
+      const W = doc.defaultView
+      for (const x of leaves(doc.body, dx, dy)) {
+        if (x.kind !== 'txt' || !/[가-힣ㄱ-ㅣA-Za-z]/.test(x.txt) || styleHidden(x.e) || x.r.right < 0 || x.r.left > innerWidth || x.r.top > innerHeight || x.r.bottom < 0) continue
+        if (x.e.closest('[data-parent],[data-adult],[role=dialog] .note') || /어른|부모/.test((x.e.closest('button') ?? x.e).textContent + ((x.e.closest('button') ?? x.e).getAttribute('aria-label') ?? ''))) continue
+        /* 크게·작게 한(scale) 만큼도 셈 */
+        const r = x.e.getBoundingClientRect(), k = x.e.offsetWidth ? r.width / x.e.offsetWidth : 1
+        if (x.fs * Math.min(1, k || 1) < 23.5 && k > 0.8) out.push(`작은 글자 ${Math.round(x.fs)}px ↔ ${x.txt.slice(0, 14)} <${String(x.e.className?.baseVal ?? x.e.className).slice(0, 34) || x.e.tagName + ' ' + String(x.e.parentElement?.className).slice(0, 30)}>`)
+      }
+      const opts = [...doc.querySelectorAll('[data-opt],.choice')].filter((e) => !styleHidden(e)).map((e) => leaves(e, 0, 0).filter((x) => x.kind === 'txt' && /[가-힣ㄱ-ㅣA-Za-z0-9]/.test(x.txt)).map((x) => x.fs)).filter((l) => l.length).map((l) => Math.max(...l))
+      if (opts.length > 1 && Math.max(...opts) - Math.min(...opts) > 1) out.push(`답 글자 크기가 다름 ↔ ${opts.map(Math.round).join(' · ')}px`)
+      if (opts.length && Math.min(...opts) < 29.5) out.push(`답 글자 30px 미만 ↔ ${Math.round(Math.min(...opts))}px`)
+      /* 칸(.kglyph 를 담은 네모) 안에서 실제로 그려진 글자의 위아래 틈 */
+      for (const g of doc.querySelectorAll('[data-kglyph]')) {
+        const box = g.closest('[data-kbox]') ?? g.parentElement, t = g.textContent.trim(); if (!t || styleHidden(g)) continue
+        const cs = W.getComputedStyle(g), fs = parseFloat(cs.fontSize), rg = doc.createRange(); rg.selectNodeContents(g); const r = rg.getBoundingClientRect(), b = box.getBoundingClientRect()
+        cvx.font = fs + 'px Jua, sans-serif'; const m = cvx.measureText(t), k = r.height / (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)
+        const base = r.top + m.fontBoundingBoxAscent * k, up = base - m.actualBoundingBoxAscent * k - b.top, down = b.bottom - base - m.actualBoundingBoxDescent * k
+        if (Math.abs(up - down) > Math.max(3, fs * 0.05)) out.push(`글자가 치우침 ↔ ${t.slice(0, 8)} 위 ${Math.round(up)} · 아래 ${Math.round(down)}px (글자 ${Math.round(fs)}px)`)
+      }
+    }
+    return [...new Set(out)]
+  }
   /** 카드마다 (이름, 그림) — check:pics */
   const picKey = (e) => e.tagName === 'IMG' ? (e.currentSrc || e.src).split('/').slice(-3).join('/') : e.tagName === 'svg' ? 'svg' + e.innerHTML.replace(/[a-z]?r?[0-9a-z]*[«»:_][0-9a-z«»:_]*/gi, '').slice(0, 4000) : ''
   function pics() {
@@ -140,6 +177,6 @@ window.__layout = (() => {
     })
     return out
   }
-  return { probe, small, pics, dinos }
+  return { probe, small, pics, dinos, type }
 })()
 1

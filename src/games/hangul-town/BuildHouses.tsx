@@ -1,5 +1,5 @@
 import { ListenButton } from '../../shared/ListenButton'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, useId } from 'react'
 import { Tap } from '../../shared/Tap'
 import { Finish, retryKey } from '../../shared/learn/Quiz'
 import { mastered, nextItems, recordAnswer } from '../../shared/learn/engine'
@@ -17,6 +17,29 @@ import { Dundeuni } from '../../shared/Dundeuni'
 import { useClay } from '../../shared/art/clay'
 import css from './hangul.module.css'
 import { Pic } from '../../shared/art/Pic'
+import { KGlyph, useGlyphX } from '../../shared/KGlyph'
+import GLYPHS from './data/glyphs.json'
+
+/** 22차 2-2: 완성 글자를 글꼴 그대로 — 받침 부분만 가려 점선. 끼우면 나머지는 그대로 있고 받침만 나타남 */
+function SylBox({ w, put }: { w: string; put: boolean }) {
+  const g = (GLYPHS as unknown as Record<string, [string, string, number, number, number, number]>)[w]
+  const id = useId(), x = useGlyphX(w)
+  if (!g) return <KGlyph t={w} />
+  const [d, up, l, t, r, b] = g
+  const text = <text x={x} y="83.5" fontSize="100" fontFamily="Jua">{w}</text>
+  /* 받침 길은 넓게, 그 위에 첫소리·모음 길을 다시 → 북·눈·문처럼 ㅜ 기둥이 받침과 붙은 글자도 깨끗이 갈라짐 */
+  const jong = (c: string, back: string) => <><path d={d} fill="none" stroke={c} strokeWidth="20" strokeLinecap="round" strokeLinejoin="round" /><path d={up} fill="none" stroke={back} strokeWidth="14" strokeLinejoin="round" /></>
+  const all = (c: string) => <rect x="-20" y="-20" width="140" height="140" fill={c} />
+  return (
+    <svg viewBox="-2 0 104 92" className={css.sylBox} data-raw="" aria-hidden="true">
+      <mask id={id + 'u'} maskUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="140">{all('white')}{jong('black', 'white')}</mask>
+      <mask id={id + 'd'} maskUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="140">{jong('white', 'black')}</mask>
+      <g mask={`url(#${id}u)`}>{text}</g>
+      {put ? <g className={css.jongIn}><g mask={`url(#${id}d)`}>{text}</g></g> : <rect className={css.jongHole} data-anim-scope="" x={l - 5} y={t - 4} width={r - l + 10} height={b - t + 9} rx="9" />}
+    </svg>
+  )
+}
+const LOW_V = 'ㅗㅛㅜㅠㅡ' /* 자음 아래에 붙는 모음 */
 
 /** 19차 4-3 글자 그림 (알아보기): 이미 있는 그림이 글자로 변함 — 그림이 맞는 글자만 (ㅅ 텐트 · ㅇ 공 · ㅁ 상자 · ㄱ 미끄럼틀은 그림이 없어 뺌) */
 const GLYPH_PIC: Record<string, string> = { 'ㅅ': '⛺', 'ㅇ': '⚽', 'ㅁ': '📦' }
@@ -122,15 +145,15 @@ function FactoryRound({ onExit, onAgain }: { onExit: () => void; onAgain: () => 
       <div className={css.line}>
         {/* 19차 3-3: 읽는 방향대로 ㄱ + ㅏ → 가 (왼쪽부터). 합쳐질 때 두 블록이 글자 모양대로 붙음 */}
         {phase === 'cons' && GLYPH_PIC[t.c] && !mastered(t.skill) && <GlyphPic key={i} c={t.c} />}
-        <span className={css.slots + (phase === 'merged' ? ' ' + css.joined : '')}><span className={css.slot + ' ' + css.cTile + (slotC ? ' ' + css.filled : '')}>{slotC}</span><b>+</b><span className={css.slot + ' ' + css.vTile + (slotV ? ' ' + css.filled : '')}>{slotV}</span></span>
+        <span className={css.slots + (phase === 'merged' ? ' ' + css.joined + (LOW_V.includes(t.v) ? ' ' + css.joinLow : '') : '')}><span data-kbox="" className={css.slot + ' ' + css.cTile + (slotC ? ' ' + css.filled : '')}><KGlyph t={slotC} fill={0.95} /></span><b>+</b><span data-kbox="" className={css.slot + ' ' + css.vTile + (slotV ? ' ' + css.filled : '')}><KGlyph t={slotV} fill={0.95} /></span></span>
         <span className={css.arrow}>➡</span>
         {phase === 'merged'
-          ? <span className={css.made}>{syl}</span>
-          : <span className={css.mold} aria-label={'만들 글자 ' + syl}>{syl}</span>}
+          ? <span data-kbox="" className={css.made}><KGlyph t={syl} /></span>
+          : <span data-kbox="" className={css.mold} aria-label={'만들 글자 ' + syl}><KGlyph t={syl} /></span>}
       </div>
       <div className={css.tray}>
-        <div className={css.trayRow} aria-label="자음 블록">{consOpts.map((c) => <Tap key={c} className={[css.block, css.cTile, phase !== 'cons' && css.off, coach.glow === c && css.glow].filter(Boolean).join(' ')} onTap={() => tapC(c)}>{c}</Tap>)}</div>
-        {!keepV && <div className={css.trayRow} aria-label="모음 블록">{vowOpts.map((v) => <Tap key={v} className={[css.block, css.vTile, phase !== 'vow' && css.off, coach.glow === v && css.glow].filter(Boolean).join(' ')} onTap={() => tapV(v)}>{v}</Tap>)}</div>}
+        <div className={css.trayRow} aria-label="자음 블록">{consOpts.map((c) => <Tap key={c} data-kbox="" className={[css.block, css.cTile, phase !== 'cons' && css.off, coach.glow === c && css.glow].filter(Boolean).join(' ')} onTap={() => tapC(c)}><KGlyph t={c} fill={0.95} /></Tap>)}</div>
+        {!keepV && <div className={css.trayRow} aria-label="모음 블록">{vowOpts.map((v) => <Tap key={v} className={[css.block, css.vTile, phase !== 'vow' && css.off, coach.glow === v && css.glow].filter(Boolean).join(' ')} onTap={() => tapV(v)}><KGlyph t={v} fill={0.95} /></Tap>)}</div>}
       </div>
     </div>
   )
@@ -164,8 +187,8 @@ function JongSwap({ onDone }: { onDone: () => void }) {
   return (
     <div className={css.line + ' ' + css.swapLine}>
       <span className={css.wpic}>{cur ? <Pic e={cur[2]} className={css.emo} key={cur[1]} /> : <span className={css.emo}>❔</span>}</span>
-      <span className={css.made + ' ' + css.small + ' ' + css.jBox + (cur ? ' ' + css.jPut : '')} key={cur?.[1] ?? 'b'}>{cur ? cur[1] : <><span className={css.jTop}>{set.base}</span><span className={css.jHole} data-anim-scope="" aria-hidden="true" /></>}</span>
-      <div className={css.trayRow}>{set.js.map((j) => <Tap key={j[0]} className={css.block + ' ' + css.jTile + (tried.includes(j[0]) ? ' ' + css.tried : '')} onTap={() => void tap(j)}>{j[0]}</Tap>)}</div>
+      <span className={css.made + ' ' + css.small + ' ' + css.jBox} aria-label={cur ? cur[1] : set.base + ' 받침 자리'}><SylBox key={cur?.[1] ?? 'b'} w={cur ? cur[1] : set.js[0][1]} put={!!cur} /></span>
+      <div className={css.trayRow}>{set.js.map((j) => <Tap key={j[0]} className={css.block + ' ' + css.jTile + (tried.includes(j[0]) ? ' ' + css.tried : '')} onTap={() => void tap(j)}><KGlyph t={j[0]} fill={0.95} /></Tap>)}</div>
     </div>
   )
 }
@@ -222,7 +245,7 @@ function BridgeRound({ onExit, onAgain }: { onExit: () => void; onAgain: () => v
   )
   return (
     <div className={css.build}>
-      <div className={css.bHead}>
+      <div className={css.bHead + ' ' + css.bHeadTall}>
         <span className={css.qTitle}>🪵 받침 다리</span>
         {t && <ListenButton onTap={() => void sayText(T.word(t.w))} />}
       </div>
@@ -237,9 +260,9 @@ function BridgeRound({ onExit, onAgain }: { onExit: () => void; onAgain: () => v
           <div className={css.line}>
             <span className={css.wpic}><span className={css.emo}>{t.e}</span></span>
             {/* 19차 3-3: 받침 자리는 글자 안 아래쪽 — 끼우면 고 → 곰 */}
-            <span className={css.made + ' ' + css.small + ' ' + css.jBox + (put ? ' ' + css.jPut : '')} aria-label={put ? t.w : t.base + ' 받침 자리'}>{put ? t.w : <><span className={css.jTop}>{t.base}</span><span className={css.jHole} data-anim-scope="" aria-hidden="true" /></>}</span>
+            <span className={css.made + ' ' + css.small + ' ' + css.jBox} aria-label={put ? t.w : t.base + ' 받침 자리'}><SylBox w={t.w} put={put} /></span>
           </div>
-          <div className={css.tray}><div className={css.trayRow} aria-label="받침 블록">{opts.map((j) => <Tap key={j} className={[css.block, css.jTile, put && css.off, coach.glow === j && css.glow].filter(Boolean).join(' ')} onTap={() => void tap(j)}>{j}</Tap>)}</div></div>
+          <div className={css.tray}><div className={css.trayRow} aria-label="받침 블록">{opts.map((j) => <Tap key={j} className={[css.block, css.jTile, put && css.off, coach.glow === j && css.glow].filter(Boolean).join(' ')} onTap={() => void tap(j)}><KGlyph t={j} fill={0.95} /></Tap>)}</div></div>
         </>
       )}
     </div>

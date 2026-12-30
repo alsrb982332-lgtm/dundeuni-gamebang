@@ -21,7 +21,7 @@
 .mode.hyeong { background: #DDEEFC; box-shadow: var(--sh-2), inset 0 0 0 6px #6EA6DA; transform: rotate(2deg) }
 .mode:global(.pressing) { transform: scale(.96) }
 .mode .mn { font-size: clamp(26px, 4.6vh, 38px) }
-.mode .ms { font-size: clamp(16px, 2.6vh, 22px); color: #5D6B85 }
+.mode .ms { font-size: clamp(24px, 2.6vh, 28px); color: #5D6B85 }
 
 /* 습관 고르기 */
 .habits { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(140px, min(26vw, 200px)), 1fr)); gap: clamp(12px, 2.4vw, 24px); width: min(100%, 900px) }
@@ -106,13 +106,13 @@
 .slot { --cw: min(15vw, 17vh, 150px); width: max(var(--cw), 96px); height: max(calc(var(--cw) * 1.05), 100px); border-radius: 22px; border: 4px dashed var(--grid-strong); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; color: var(--ink) }
 .slot .num { position: absolute; top: 4px; left: 8px; font-size: 22px; color: var(--muted) }
 .slot .sicon { font-size: calc(max(var(--cw), 96px) * .42) }
-.slot .lb { font-size: clamp(13px, 2vh, 17px); text-align: center; word-break: keep-all; line-height: 1.1 }
+.slot .lb { font-size: clamp(24px, 2vh, 28px); text-align: center; word-break: keep-all; line-height: 1.1 }
 .slot.next { border-color: var(--kc); background: rgba(142,123,219,.08); animation: invite 1.2s ease-in-out infinite }
 .slot.full { border: 4px solid var(--green); background: var(--sheet); animation: slotIn .45s cubic-bezier(.3,1.6,.5,1) }
 @keyframes slotIn { from { transform: scale(.6) } }
 .slot.show { box-shadow: 0 0 0 8px rgba(255,203,47,.7); transform: scale(1.06) }
 .tray { display: flex; gap: clamp(10px, 2vw, 22px); justify-content: center; flex-wrap: wrap; min-height: 120px }
-.hyeong .scard { --cw: min(17vw, 19vh, 170px) }
+.hyeong .scard { --cw: min(17vw, 26vh, 238px) }
 
 /* ---------- 완성 ---------- */
 .complete { gap: 14px }
@@ -159,7 +159,7 @@
 .mouth.z-inside .tongue { fill: #FFB3C2 }
 .mouth.z-inside .tooth { fill: #FFF3B8 }
 .zone-steps { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center }
-.zone-steps span { background: var(--sheet); border-radius: 999px; padding: 8px 16px; font-size: clamp(18px, 3vh, 24px); box-shadow: var(--sh-1); opacity: .6 }
+.zone-steps span { background: var(--sheet); border-radius: 999px; padding: 8px 16px; font-size: clamp(24px, 3vh, 28px); box-shadow: var(--sh-1); opacity: .6 }
 .zone-steps .now { opacity: 1; box-shadow: var(--sh-1), inset 0 0 0 3px var(--kc) }
 .zone-steps .done { opacity: 1; color: var(--green) }
 
@@ -171,20 +171,20 @@
 .sticker-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center }
 .board { gap: 14px }
 .totals { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center }
-.tot { background: var(--sheet); border-radius: 999px; padding: 8px 18px 8px 8px; display: flex; align-items: center; gap: 10px; font-size: 22px; box-shadow: var(--sh-2) }
+.tot { background: var(--sheet); border-radius: 999px; padding: 8px 18px 8px 8px; display: flex; align-items: center; gap: 10px; font-size: 24px; box-shadow: var(--sh-2) }
 .tot b { font-weight: normal; font-size: 30px; color: var(--kc) }
 .tot.gold b { color: #C99400 }
 .day { width: min(100%, 900px); background: var(--sheet); border-radius: 28px; padding: 14px 18px; box-shadow: var(--sh-2); display: flex; flex-direction: column; gap: 8px }
-.day h3 { font-size: 22px; color: var(--muted) }
+.day h3 { font-size: 24px; color: var(--muted) }
 .day-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
 .day-row .hsticker { --hs: 52px }
-.tag { background: var(--chip); border-radius: 999px; padding: 4px 12px; font-size: 17px; margin-right: 4px }
+.tag { background: var(--chip); border-radius: 999px; padding: 4px 12px; font-size: 24px; margin-right: 4px }
 .tag.gold { background: #FFF0B3; color: #8A6500 }
 .none { color: var(--muted) }
 
 @media (max-aspect-ratio: 1/1) {
   .dstage { height: min(28vh, 300px) }
-  .hyeong .scard { --cw: min(28vw, 15vh, 170px) }
+  .hyeong .scard { --cw: min(29vw, 19vh, 238px) }
   .slot { --cw: min(17vw, 13vh, 150px) }
   .dong .scard { --cw: min(26vw, 20vh, 220px) }
   .dong-row .arrow { display: none }
@@ -224,7 +224,7 @@
 /* 습관 고르기: 아침 · 낮 · 저녁 */
 .habit-pick { justify-content: flex-start; gap: clamp(14px, 2.4vh, 26px); padding-top: 4px }
 .themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: min(100%, 720px) }
-.theme { min-height: 96px; border-radius: 28px; background: var(--sheet); box-shadow: var(--sh-2); display: flex; align-items: center; justify-content: center; gap: 10px; font-size: clamp(22px, 3.4vh, 32px); transition: transform .2s }
+.theme { min-height: 96px; border-radius: 28px; background: var(--sheet); box-shadow: var(--sh-2); display: flex; align-items: center; justify-content: center; gap: 10px; font-size: clamp(24px, 3.4vh, 32px); transition: transform .2s }
 .theme .ti { font-size: 1.5em }
 .theme[aria-pressed="true"] { transform: translateY(-4px) }
 .th-morning[aria-pressed="true"] { background: #FFE7A8; box-shadow: 0 6px 0 #E3B94A }
@@ -235,7 +235,7 @@
 .habits.scene-morning { background: linear-gradient(#FFF6DC, #FFFBEF) }
 .habits.scene-day { background: linear-gradient(#E4F4FF, #F5FBFF) }
 .habits.scene-night { background: linear-gradient(#DCDDF5, #EEEFFB) }
-.hcard { min-height: max(150px, min(20vh, 230px)); position: relative }
+.hcard { min-height: max(150px, min(17.5vh, 230px)); position: relative }
 .hcard:nth-child(odd), .hcard:nth-child(even) { transform: none }
 .hcard .sicon { font-size: clamp(64px, 9vh, 110px) }
 .hcard.did { box-shadow: var(--sh-2), inset 0 0 0 5px #F7C531 }
@@ -277,7 +277,7 @@
 
 /* 21차: 가로로 눕힌 태블릿 — 습관 카드를 화면 높이에 맞게 크게 */
 @media (orientation: landscape) {
-  .habits .hcard, .hcard { min-height: max(150px, min(32vh, 260px)) }
+  .habits .hcard, .hcard { min-height: max(150px, min(27vh, 260px)) }
 }
 
 /* 23차 (형 방 요청 12): 생활 영어 · 양치 세기 · 정리 놀이 */
@@ -288,6 +288,7 @@
 .sortGame { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 20px; padding: 24px 16px }
 .sortBack { position: absolute; right: 16px; top: 14px }
 .sortItems { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; min-height: 280px; align-content: center }
+.sortItems.four { grid-template-columns: repeat(2, 1fr) } /* 22차: 4개면 2×2 */
 .sortItem { width: clamp(110px, 22vw, 150px); height: clamp(110px, 22vw, 150px); border-radius: 30px; background: #fff; box-shadow: var(--sh-2); font-size: clamp(60px, 12vw, 84px) }
 .sortItem.on { box-shadow: var(--sh-2), 0 0 0 6px #FFCB2F; transform: translateY(-6px) }
 .sortBins { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; width: min(100%, 760px) }
@@ -307,3 +308,8 @@
   .sortBin { min-height: min(46vh, 260px) }
 }
 @media (prefers-reduced-motion: reduce) { .brushCount, .sortBin.wobble { animation: none } }
+
+/* 22차: 놀이 화면은 한 화면에 — 그림 카드가 아래로 잘리지 않게 장면이 먼저 줄어듦, 세로에서 카드 4장이면 2×2 */
+.play .dstage { flex: 0 1 auto; min-height: 170px }
+.play .slots, .play .tray { flex-shrink: 0 }
+@media (max-aspect-ratio: 1/1) { .hyeong .tray:has(> :nth-child(4):last-child) { max-width: min(560px, 78vw) } }

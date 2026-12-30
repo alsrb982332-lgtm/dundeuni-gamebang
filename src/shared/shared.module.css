@@ -24,13 +24,13 @@
 .cardArt { position: relative; flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; border-radius: 22px; overflow: hidden; padding: min(6%, 14px); isolation: isolate } /* 21차: % 여백은 너비 기준이라 가로 화면 넓은 카드에서 그림이 점처럼 작아졌음 */
 .cardArt::before { content: ""; position: absolute; inset: 0; background: var(--kc, var(--grid)); opacity: .16; z-index: -1 }
 .cardArt svg { width: 100%; height: 100%; max-height: 100% }
-.cardLabel { font-size: clamp(19px, 2.7vh, 26px); color: var(--ink); text-align: center; word-break: keep-all; line-height: 1.15; letter-spacing: -.01em; display: flex; align-items: center; justify-content: center; gap: 8px }
+.cardLabel { font-size: clamp(24px, 2.7vh, 28px); color: var(--ink); text-align: center; word-break: keep-all; line-height: 1.15; letter-spacing: -.01em; display: flex; align-items: center; justify-content: center; gap: 8px }
 .cardLabel::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--kc, var(--grid)); flex: 0 0 auto }
 .glow { box-shadow: var(--sh-2), 0 0 0 5px rgba(255, 203, 47, .55) }
 .dim { opacity: .45; filter: grayscale(.5) }
 .badge {
   position: absolute; top: 18px; right: 18px; background: var(--sheet); color: var(--ink);
-  border-radius: 999px; padding: 4px 12px; font-size: 18px; box-shadow: var(--sh-1);
+  border-radius: 999px; padding: 4px 12px; font-size: 24px; box-shadow: var(--sh-1);
 }
 
 @keyframes bounce { 50% { transform: translateY(-6px) } }

@@ -21,7 +21,7 @@
 @keyframes wipe { from { transform: rotate(-8deg) } to { transform: rotate(8deg) } }
 .count { position: absolute; left: 50%; top: 50%; font-size: 180px; color: #fff; text-shadow: 0 6px 0 rgba(0,0,0,.25); transform: translate(-50%, -50%); animation: pop .5s cubic-bezier(.3,1.6,.5,1) }
 @keyframes pop { from { transform: translate(-50%, -50%) scale(.4); opacity: 0 } to { transform: translate(-50%, -50%) scale(1); opacity: 1 } }
-.mission { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); padding: 10px 22px; border-radius: 24px; background: #FFFDF5; font-size: clamp(22px, 3.6vw, 30px); white-space: nowrap; box-shadow: 0 6px 0 rgba(0,0,0,.12); animation: slide .4s ease-out }
+.mission { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); padding: 10px 22px; border-radius: 24px; background: #FFFDF5; font-size: clamp(24px, 3.6vw, 30px); white-space: nowrap; box-shadow: 0 6px 0 rgba(0,0,0,.12); animation: slide .4s ease-out }
 .mission span { margin-right: 8px }
 @keyframes slide { from { opacity: 0; transform: translate(-50%, -20px) } to { opacity: 1; transform: translateX(-50%) } }
 

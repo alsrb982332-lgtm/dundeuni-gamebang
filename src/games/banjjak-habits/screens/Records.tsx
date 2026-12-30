@@ -1,3 +1,4 @@
+import { EmptyBoard } from '../../../shared/EmptyBoard'
 import { cx } from '../cx'
 import { useEffect, useState } from 'react'
 import { Tap } from '../../../shared/Tap'
@@ -45,7 +46,7 @@ export function Board({ records, totals, onBack }: { records: Rec; totals: { pla
         <div className={cx('totals')}>
           <div className={cx('tot')}><HabitSticker icon="⭐" /> 습관 스티커 <b>{totals.play}</b></div>
         </div>
-        {!days.length && <p className={cx('sub')}>아직 스티커가 없어요. 놀이를 하면 스티커가 생겨요!</p>}
+        {!days.length && <EmptyBoard onGo={onBack} />}
         {days.map(([d, r]) => (
           <section key={d} className={cx('day')}>
             <h3>{+d.slice(5, 7)}월 {+d.slice(8)}일</h3>

@@ -137,6 +137,9 @@ async function extraLines(load) {
     if (a.trim()) out.push([a.trim().replace(/,$/, ''), 'en-US'])
     if (b.replace(/[.!?,\s]/g, '')) out.push([b.trim(), 'en-US'])
   }
+  /* 22차: 놀이 이름 뒤에는 환영 말의 뒷문장만 · That's a ○○. 는 앞마디 + 낱말 파일 */
+  for (const t of ['오늘은 어떤 나라를 만들까?', '어떤 노래로 춤출까?', '무엇을 해 볼까?']) out.push([t, 'ko-KR'])
+  for (const t of ["That's a…", "That's an…", "That's…"]) out.push([t, 'en-US'])
   out.push(['Hmm… look again!', 'en-US'], ['형', 'ko-KR'], ['동생', 'ko-KR'])
   /* 16차: 울음소리 흉내말 · 누구 소리일까 · 영어 동요 · 상상 놀이 입구 */
   for (const t of (await load('/src/shared/voiceFx.ts')).voiceFxLines()) out.push([t, 'ko-KR'])
@@ -297,6 +300,8 @@ export async function collectLines() {
     V.setVoiceVars({ 형: '형', 동생: '동생', 이름: '동생' })
     for (const [k, t] of Object.entries(lines)) if (t.includes('{이름')) add(V.fill(t), V.langOf(k))
     V.setVoiceVars({ 형: '형', 동생: '동생', 이름: '형' })
+    /* 22차 4-2: 게임끼리 이름표가 같으면(board·hello …) 나중 것만 남아 앞 문장이 빠졌음 → voice.json 을 하나씩 다시 봄 */
+    for (const f of fs.readdirSync('src', { recursive: true }).map(String).filter((f) => /voice\.json$/.test(f)).sort()) for (const [k, t] of Object.entries(JSON.parse(fs.readFileSync('src/' + f, 'utf8')))) if (typeof t === 'string' && t !== lines[k] && k !== 'who' && /[가-힣]/.test(t)) add(V.fill(t), 'ko-KR', undefined, 'line:' + k)
     const extra = await extraLines((f) => server.ssrLoadModule(f))
     for (const [t, l, tone, src] of extra) add(t, l, tone, src ?? 'extra')
     /* 19차: 1단계 복사본이 조립하는 문장 (scripts/collect-legacy.mjs 가 게임 데이터로 만들어 둔 것) */

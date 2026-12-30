@@ -125,8 +125,7 @@ function TownMap({ onPick, onGuest }: { onPick: (p: PlayId) => void; onGuest?: (
     setBusy(p)
     stopVoice() /* 23차: 집에 들어가는 누름 — 앞 안내 정리 */
     /* 19차 3-2: 누르면 먼저 들어가고 집 이름은 들어가면서 (첫 문제까지 4초 안) */
-    onPick(p)
-    setTimeout(() => void sayKo('et_' + p), 90)
+    void goThenSay(() => onPick(p), 'et_' + p)
   }
   const houses = HOUSES.filter((h) => (h.id === 'song' ? songShown : baby ? OLD.includes(h.id) || h.id === 'library' || h.id === 'fishing' : true))
   return (

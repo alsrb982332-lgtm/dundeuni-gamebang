@@ -16,7 +16,7 @@ import { cap, countLines, enOf, EN, storyLines } from './english'
 import { playSfx, sfx } from '../../shared/sfx'
 import { celebrate } from '../../shared/fx'
 import { useAlive } from '../../shared/useAlive'
-import { autoPlace, drawerList, H, habitat, landOf, habitatLine, inWater, MAX_STICKERS, nextU, MON_K, placeJoke, pushUndo, STICKER_DATA, stickerById, W, type Mode, type Placed, type Project, type Scene, type StickerDef, type Weather, type World } from './logic'
+import { autoPlace, drawerList, H, habitat, landOf, habitatLine, inWater, MAX_STICKERS, nextU, crowdScale, ownCount, MON_K, placeJoke, pushUndo, STICKER_DATA, stickerById, W, type Mode, type Placed, type Project, type Scene, type StickerDef, type Weather, type World } from './logic'
 import { Board, STAMPS, type Tool } from './Canvas'
 import { StickerArt, type ArtCtx } from './StickerArt'
 import { WorldPicker } from './WorldPicker'
@@ -99,7 +99,7 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, last
   /** 부탁 시작: 필요한 것(나무·강아지 셋 …)을 먼저 놓고 말함 */
   const startDun = (a: DunAsk, sc = scene, say1 = true) => {
     const st = stageFor(a.rule, sc, nextU(sc))
-    const next: Scene = { ...sc, stickers: [...sc.stickers, ...st.add], ...(st.weather ? { weather: st.weather } : {}) }
+    const next: Scene = { ...sc, stickers: [...sc.stickers, ...st.add.map((x) => ({ ...x, a: true as const }))], ...(st.weather ? { weather: st.weather } : {}) }
     if (st.add.length || st.weather) { commit(next); sfx.boing() }
     const d = begin(a, next)
     dunBusy.current = false; touched.current = null
@@ -115,8 +115,8 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, last
     const missed = Object.entries(ls.items).filter(([, v]) => v.miss > 0 && v.last >= yes && v.due).map(([k]) => k.slice(k.indexOf(':') + 1))
     const avail = (id: string) => { const dr = stickerById(id)?.drawer ?? ''; return drawers.some((x) => x.id === dr) && drawerList(dr, mode, off).some((x) => x.id === id) }
     const forced = (window as { ddDun?: string }).ddDun /* 점검용 (check:canvas): 이 부탁을 냄 */
-    const a = (forced ? askById(forced) : null) ?? pickAsk({ sc: scene, log: dohwajiStore.get().asks ?? {}, day, stage: stageOf, now: new Set(AREAS.flatMap((x) => currentSkills(x).map((s) => s.id))), missed, used: dunUsed.current, avail, room: maxItems - shown(scene) })
-    if (!a) { void say(maxItems - shown(scene) < 5 ? 'dh_full2' : 'dh_ask_rest'); return }
+    const a = (forced ? askById(forced) : null) ?? pickAsk({ sc: scene, log: dohwajiStore.get().asks ?? {}, day, stage: stageOf, now: new Set(AREAS.flatMap((x) => currentSkills(x).map((s) => s.id))), missed, used: dunUsed.current, avail, room: MAX_STICKERS - shown(scene) })
+    if (!a) { void say(ownCount(scene) >= maxItems ? 'dh_full' : 'dh_ask_rest'); return }
     startDun(a)
   }
   const dunDone = async (d: DunState, hop: number[], pre: Part[] = []) => {
@@ -228,9 +228,9 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, last
 
   /* 스티커 붙이기: at 이 없으면 자동 자리 잡기 (탭), 있으면 놓은 곳 (끌기) */
   const add = (def: StickerDef, m?: SentMonster, at?: { x: number; y: number }, quiet = false) => {
-    if (scene.stickers.filter((s) => !stickerById(s.id)?.hidden).length >= maxItems) {
-      sfx.hmm()
-      if (DC.maxItems < MAX_STICKERS) { void say('dh_full2'); setFullGlow(true); setTimeout(() => alive() && setFullGlow(false), 4000) } else void say('dh_full')
+    if (planOn) setPlanOn(false) /* 22차 3-3: 직접 붙이기 시작하면 「오늘은 누가 나올까?」 줄을 접음 */
+    if (ownCount(scene) >= maxItems) {
+      sfx.hmm(); void say('dh_full'); setFullGlow(true); setTimeout(() => alive() && setFullGlow(false), 4000)
       return
     }
     /* 21차 4-2: 위치 부탁에서 같은 것을 또 누르면 새로 붙이지 않고 방금 붙인 것을 옮김 */
@@ -239,6 +239,7 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, last
       const p1 = mine && (tapHelps(dun, def.id) ? spotFor(dun, scene) : autoPlace(def, scene))
       if (mine && p1) { touched.current = mine.u; commit({ ...scene, stickers: scene.stickers.map((s) => (s.u === mine.u ? { ...s, x: Math.round(p1.x), y: Math.round(p1.y) } : s)) }); flash(mine.u); sfx.boing(); return }
     }
+    const k = (m ? MON_K : 1) * (dun || at ? 1 : crowdScale(scene.stickers.length))
     let u = nextU(scene)
     const list: Placed[] = [...scene.stickers]
     let pos: { x: number; y: number }
@@ -247,14 +248,14 @@ export function Decorate({ start, mode, level, rules, ctx, names, monsters, last
     else if (at) {
       pos = at
       if (def.place === 'water' && !inWater(scene.world, at.x, at.y) && !scene.stickers.some((s) => s.id === 'pond' && Math.abs(s.x - at.x) < 160 && Math.abs(s.y - at.y) < 70)) {
-        list.push({ u: u++, id: 'pond', x: at.x, y: at.y + 20, s: 1, f: false })
+        list.push({ u: u++, id: 'pond', x: at.x, y: at.y + 20, s: 1, f: false, a: true })
       }
     } else {
-      const a = autoPlace(def, scene)
+      const a = autoPlace(def, scene, Math.random, k)
       pos = a
-      if (a.extra) list.push({ u: u++, id: a.extra.id, x: Math.round(a.extra.x), y: Math.round(a.extra.y), s: 1, f: false })
+      if (a.extra) list.push({ u: u++, id: a.extra.id, x: Math.round(a.extra.x), y: Math.round(a.extra.y), s: 1, f: false, a: true })
     }
-    const p: Placed = { u, id: def.id, x: Math.round(pos.x), y: Math.round(pos.y), s: help && dun?.a.rule.k === 'pattern' ? sizeIn(def.id) : 1, f: false, ...(m ? { k: MON_K, m: { id: m.id, color: m.color } } : {}) }
+    const p: Placed = { u, id: def.id, x: Math.round(pos.x), y: Math.round(pos.y), s: help && dun?.a.rule.k === 'pattern' ? sizeIn(def.id) : 1, f: false, ...(k !== 1 ? { k } : {}), ...(m ? { m: { id: m.id, color: m.color } } : {}) }
     list.push(p)
     if (dun) touched.current = u
     commit({ ...scene, stickers: list })

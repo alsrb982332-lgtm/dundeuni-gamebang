@@ -703,6 +703,7 @@ body.baby .nm-bar button{min-height:140px;min-width:200px;font-size:34px;border-
 body.covered .top,body.covered .ranges,body.covered .ops,body.covered .chips,body.covered main.stage{visibility:hidden}
 body.baby .top,body.baby #chips,body.baby #ranges,body.baby #opsBar{display:none!important}
 </style>
+<style>.maker{font-size:24px!important}</style> <!-- 22차 2-3 -->
 </head>
 <body>
 <header class="top">
@@ -868,6 +869,9 @@ body.baby .top,body.baby #chips,body.baby #ranges,body.baby #opsBar{display:none
   </div>
 </div>
 
+<!-- 22차 2-1: 글꼴 Jua 안을 지나가는 획 (글자 2,350자 · 자모) — 순서와 판정에만 쓰고 모양은 글꼴로 그림 -->
+<script src="syl-strokes.js"></script>
+<script src="jamo-strokes.js"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s);
@@ -893,6 +897,47 @@ function resample(poly,step){
   if(Math.hypot(last[0]-pl[0],last[1]-pl[1])>0.2) out.push(last.slice());
   return out;
 }
+
+/* ---------- 22차 2-1: 글자 모양 = 글꼴 Jua 그대로, 획 = 그 안을 지나가는 길 ----------
+   SYLDB[글자] = 'c15 16 43 16|v72 13 72 79|J48 71 26 9' (소문자 꺾은선, 대문자 동그라미 · c 첫소리 v 모음 j 받침), 표에 없는 글자는 예전 방식(sylParts)
+   JAMODB[자모] = [글꼴 크기, 밑줄 자리, 획]. 자리는 모두 0~100 칸 */
+const SYLDB=window.DD_SYL||{},JAMODB=window.DD_JAMO||{},_sd={};
+const hasGlyph=ch=>!!(SYLDB[ch]||JAMODB[ch]);
+function sylFont(ch){
+  if(!hasGlyph(ch))return null;if(_sd[ch])return _sd[ch];
+  return _sd[ch]=(SYLDB[ch]||JAMODB[ch][2]).split('|').map(t=>{const k=t[0],n=t.slice(1).split(' ').map(Number);
+    return {k:{c:'cho',v:'jung',j:'jong'}[k.toLowerCase()],s:k===k.toUpperCase()?E(n[0],n[1],n[2],n[3],-90,-450):n.reduce((o,x,i)=>(i%2?o[o.length-1].push(x):o.push([x]),o),[])};});
+}
+const glyphPx=ch=>JAMODB[ch]&&!SYLDB[ch]?JAMODB[ch][0]:100, glyphBase=ch=>JAMODB[ch]&&!SYLDB[ch]?JAMODB[ch][1]:83.5;
+/* 칠하는 굵기(칸 단위): 글꼴 획보다 조금 굵게 → 글꼴 모양으로 잘라 냄 */
+const glyphPen=ch=>glyphPx(ch)*.17;
+/* 0~100 칸이 (ox,oy) 에서 u 배일 때 글꼴 글자를 획과 같은 자리에 */
+function glyphFill(x,ch,ox,oy,u,col){
+  x.save();x.font=(glyphPx(ch)*u)+'px Jua';x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle=col;const m=x.measureText(ch);
+  x.fillText(ch,ox+50*u-(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2,oy+glyphBase(ch)*u);x.restore();
+}
+/* 쓰기 전에 그 글자의 글꼴을 다 불러옴 — Jua 는 글자마다 파일이 나뉘어 있어 글자를 같이 넘겨야 함. 2초 넘으면 그냥 시작 */
+function ddFont(t){
+  try{if(!document.fonts||document.fonts.check('80px Jua',t))return Promise.resolve();return Promise.race([document.fonts.load('80px Jua',t),new Promise(r=>setTimeout(r,2000))]).catch(()=>{});}catch(e){return Promise.resolve();}
+}
+/* 큰 쓰기 칸·작은 칸: 그은 만큼 색마다 굵게 칠한 뒤 글꼴 모양만 남긴 판 (바뀔 때만 다시 그림) */
+const gLay={c:null,key:''};
+function glyphLayer(ch,list,ox,oy,u,w,h,key,full){
+  const c=gLay.c||(gLay.c=document.createElement('canvas'));
+  if(gLay.key===key&&c.width===w&&c.height===h)return c;
+  gLay.key=key;if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
+  const y=c.getContext('2d');y.globalCompositeOperation='source-over';y.clearRect(0,0,w,h);y.lineCap='round';y.lineJoin='round';
+  if(full)glyphFill(y,ch,ox,oy,u,full); /* 다 쓰면 글꼴 글자로 가득 */
+  y.lineWidth=glyphPen(ch)*u;
+  list.forEach(([st,col])=>{if(!st.length)return;y.strokeStyle=col;y.beginPath();st.forEach((q,i)=>i?y.lineTo(ox+q[0]*u,oy+q[1]*u):y.moveTo(ox+q[0]*u,oy+q[1]*u));if(st.length<2)y.lineTo(ox+st[0][0]*u+.1,oy+st[0][1]*u);y.stroke();});
+  y.globalCompositeOperation='destination-in';glyphFill(y,ch,ox,oy,u,'#000');y.globalCompositeOperation='source-over';
+  return c;
+}
+try{document.fonts&&document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',()=>{gLay.key='';stillDrawn=false;if(typeof nmQueue==='function'&&NW.word)nmQueue();document.querySelectorAll('text[data-mid]').forEach(t=>t.setAttribute('x',glyphX(t.dataset.mid).toFixed(1)));});}catch(e){}
+/* SVG 글자: 그려진 모양의 가운데가 칸 가운데(50)로 오는 x */
+let _mx=null;
+function glyphX(ch){_mx=_mx||document.createElement('canvas').getContext('2d');_mx.font=glyphPx(ch)+'px Jua';const m=_mx.measureText(ch);return 50-(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2;}
+const glyphText=(ch,col)=>'<text data-mid="'+ch+'" x="'+glyphX(ch).toFixed(1)+'" y="'+glyphBase(ch)+'" font-family="Jua" font-size="'+glyphPx(ch)+'" fill="'+col+'">'+ch+'</text>';
 
 /* ---------- 한글 ㄱ~ㅎ (획 순서대로) ---------- */
 const KOR=[
@@ -993,6 +1038,7 @@ const LOWD={
   y:[L(32,44,50,76),L(70,44,42,98)],z:[L(32,44,68,44,32,86,68,86)]
 };
 const LOWER=ALPHA.map(c=>{const g=c.g.toLowerCase();return {g,name:g,word:c.word.toLowerCase(),emoji:c.emoji,strokes:LOWD[g]};});
+KOR.concat(VOWEL).forEach(c=>{const g=sylFont(c.g);if(g){c.old=c.strokes;c.strokes=g.map(p=>p.s);}}); /* 22차 2-1 6번: 자모도 글꼴에 맞춘 획 */
 const SETS={kor:KOR,vow:VOWEL,alpha:ALPHA,lower:LOWER,num:NUM};
 const isEnMode=()=>mode==='alpha'||mode==='lower';
 const isKoMode=()=>mode==='kor'||mode==='vow';
@@ -1359,7 +1405,7 @@ function hint(){ $('#reward').innerHTML='<small>초록 점에서 시작해요</s
 function savePos(){kset('pos',{mode,idx,play});}
 function setChar(i,say=true){
   const n=SETS[mode].length; idx=((i%n)+n)%n;
-  P=cur().strokes.map(s=>resample(s,1));
+  P=cur().strokes.map(s=>resample(s,1));if(isKoMode())ddFont(cur().g);
   mini=-1;doneMini=[];document.body.classList.remove('won');updateNumSide();
   si=0;prog=0;finished=false;drawing=false;lastTick=0;demo=null;trail=[];misses=0;flashT=-1e9;wid=1;sfail=0;sdemo=null;
   $('#glyph').textContent=cur().g;$('#label').textContent=cur().name;
@@ -1515,10 +1561,12 @@ window.__ddTraceTest={
     o.green=hit/(d.length/4);return o;
   },
   open(w){if($('#start'))$('#start').hidden=true;$('#nameArea').hidden=false;nmStart({w,who:'etc'});},
+  /* 22차 2-1 (check:glyphs): 이름·미션 칸에 글자 하나를 si 번째 획까지 쓴 모습으로 (si 가 없으면 다 쓴 모습) → 그림판 */
+  async look(w,si){if($('#start'))$('#start').hidden=true;$('#nameArea').hidden=false;await ddFont(w);NW.morph=null;nmPrev=null;nmStart({w,who:'etc'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));NW.morph=null;NW.si=si==null?NW.P.length:si;nmDraw();NW.lock=true;return nmG;},
   find(m,g){return SETS[m].findIndex(c=>c.g===g||String(c.count)===g);},
   set(m,i){mode=m;setChar(i,false);return SETS[m].length;},
   main(frac){setChar(idx,false);for(let k=0;k<P.length&&!finished&&mini<0;k++){const s=si,st=P[s],n=Math.floor(frac*(st.length-1));activeId=7;drawing=true;for(let j=0;j<=n&&drawing&&si===s;j++)feed(st[j]);up({pointerId:7});if(si===s)break;}return {done:finished||mini>=0,si,n:P.length,g:cur().g};},
-  async name(w,frac){if($('#start'))$('#start').hidden=true;$('#nameArea').hidden=false;nmStart({w,who:'etc'});await new Promise(r=>setTimeout(r,150));
+  async name(w,frac){if($('#start'))$('#start').hidden=true;$('#nameArea').hidden=false;await ddFont(w);nmStart({w,who:'etc'});await new Promise(r=>setTimeout(r,150));
     const r=nmI.getBoundingClientRect(),ev=u=>{const p=nmU2P(u);return {clientX:r.left+p[0],clientY:r.top+p[1],pointerId:9,pointerType:'mouse',preventDefault(){}}};
     const i0=NW.i;
     while(NW.i===i0&&!NW.lock&&NW.si<NW.P.length){const s=NW.si,st=NW.P[s],n=Math.floor(frac*(st.length-1));nmS_down(ev(st[0]));for(let j=1;j<=n&&NW.drawing;j++)nmS_move(ev(st[j]));if(NW.drawing)nmS_up(ev(st[n]));if(NW.si===s)break;}
@@ -1594,14 +1642,23 @@ function draw(now,dt){
 
   ctx.globalAlpha=level===3?.45:1;
   ctx.strokeStyle=C.guide;ctx.lineWidth=14*f;
-  P.forEach(st=>poly(st,0,st.length-1));
+  const GG=isKoMode()&&hasGlyph(cur().g)?cur().g:null; /* 22차 2-1: 한글 자모는 글꼴 모양으로 */
+  const gu=mini<0?1:MINI_S,gx=mini<0?0:MINI_C[mini][0]-50*MINI_S,gy=mini<0?0:MINI_C[mini][1]-50*MINI_S;
+  if(GG)glyphFill(ctx,GG,gx,gy,gu,C.guide);
+  else P.forEach(st=>poly(st,0,st.length-1));
   ctx.globalAlpha=1;
 
-  doneMini.forEach(Pd=>Pd.forEach((st,k)=>{ctx.strokeStyle=ink(k);ctx.lineWidth=9*f;poly(st,0,st.length-1);}));
+  if(GG)doneMini.forEach((Pd,m)=>{const mx=MINI_C[m][0]-50*MINI_S,my=MINI_C[m][1]-50*MINI_S;glyphFill(ctx,GG,mx,my,MINI_S,ink(0));});
+  else doneMini.forEach(Pd=>Pd.forEach((st,k)=>{ctx.strokeStyle=ink(k);ctx.lineWidth=9*f;poly(st,0,st.length-1);}));
+  if(GG&&!demo){const n=finished?P.length:si,sc=DPR*size/100,list=[];
+    for(let k=0;k<n;k++)list.push([P[k],ink(k)]);if(!finished&&prog>0)list.push([P[si].slice(0,prog+1),ink(si)]);
+    if(list.length&&!(finished&&mini>=0)){const back=q=>mini<0?q:q.map(([a,b])=>[(a-gx)/gu,(b-gy)/gu]);
+      const lay=glyphLayer(GG,list.map(([q,c])=>[back(q),c]),gx*sc,gy*sc,gu*sc,board.width,board.height,[GG,mini,si,prog,finished,board.width].join(),finished?ink(P.length-1):'');
+      ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(lay,0,0);ctx.restore();}}
   if(demo){drawDemo(now,f);}
   else{
     const n=finished?P.length:si;
-    for(let k=0;k<n;k++){ctx.strokeStyle=ink(k);ctx.lineWidth=9*f;poly(P[k],0,P[k].length-1);}
+    if(!GG)for(let k=0;k<n;k++){ctx.strokeStyle=ink(k);ctx.lineWidth=9*f;poly(P[k],0,P[k].length-1);}
     if(!finished){
       const st=P[si];
       if(level<3){ctx.strokeStyle=C.gs;ctx.lineWidth=.9;ctx.setLineDash([2.2,2.2]);poly(st,prog,st.length-1);ctx.setLineDash([]);}
@@ -1609,7 +1666,7 @@ function draw(now,dt){
       /* 18차 2번: 끝점 = 작은 별 (어디까지 가야 하는지) */
       ctx.fillStyle='#FFC93C';ddStar(st[st.length-1],3.6*Math.max(.7,f),0);ctx.fillStyle='#FFF6C8';ddStar(st[st.length-1],1.5*Math.max(.7,f),0);
       if(sdemo&&sdemo.k===si){const k=Math.max(0,(now-sdemo.t0)/1400);/* 22차 1-3: 느린 기기에서 그리기 시각이 더 이르면 -1 번째 점을 찾다 멈췄음 */if(k>1.35)sdemo=null;else{const u=Math.floor(Math.min(1,k)*(st.length-1));ctx.globalAlpha=.45;ctx.strokeStyle=ink(si);ctx.lineWidth=7*f;poly(st,0,u);ctx.globalAlpha=1;ctx.fillStyle='#fff';circle(st[u],4*Math.max(.7,f));ctx.fillStyle=ink(si);circle(st[u],2.6*Math.max(.7,f));}}
-      ctx.strokeStyle=ink(si);ctx.lineWidth=9*f;poly(st,0,prog);
+      if(!GG){ctx.strokeStyle=ink(si);ctx.lineWidth=9*f;poly(st,0,prog);}
       const p=st[prog],pulse=reduce?0:Math.sin(now/220)*1.1*f;
       if(prog===0){
         const ft=(now-flashT)/900;
@@ -1839,7 +1896,7 @@ const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',JUNG='ㅏ�
 const JONG=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
 function jamo(ch){const k=ch.charCodeAt(0)-0xAC00;if(k<0||k>11171)return null;return [CHO[Math.floor(k/588)],JUNG[Math.floor(k%588/28)],JONG[k%28]].filter(Boolean);}
 /* 글자를 자음·모음 조각으로 그려서, 배운 자음만 색칠 */
-const CONS={};KOR.forEach(k=>{CONS[k.g]=k.strokes;});
+const CONS={};KOR.forEach(k=>{CONS[k.g]=k.old||k.strokes; /* 조립용은 예전 모양 */});
 const VOW={
   'ㅣ':[L(50,0,50,100)],
   'ㅏ':[L(35,0,35,100),L(35,48,85,48)],
@@ -1881,7 +1938,15 @@ function sylSVG(ch,target){
   const cho=CHO[Math.floor(k/588)],jung=JUNG[Math.floor(k%588/28)],jong=JONG[k%28];
   const type=VSET.indexOf(jung)>=0?'V':HSET.indexOf(jung)>=0?'H':COMBO[jung]?'C':null;
   if(!type) return null;
-  /* 19차 2장: 쓰기와 같은 글자 배치 (sylParts) — 배우는 자모만 색 */
+  /* 22차 2-1: 글꼴 글자 그대로, 배우는 자모의 길만 굵게 칠해 글꼴 모양으로 자름 */
+  if(SYLDB[ch]){
+    const isC=CHO.indexOf(target)>=0,nV=COMBO[jung]?VOW[COMBO[jung][0]].length:0;let vi=-1;
+    const hit=sylFont(ch).filter(p=>{if(p.k==='jung')vi++;return p.k==='cho'?isC&&cho===target:p.k==='jong'?isC&&jong===target:jung===target||(COMBO[jung]&&(vi<nV?COMBO[jung][0]:COMBO[jung][1])===target);});
+    const id='gc'+(sylSVG.n=(sylSVG.n||0)+1);
+    const line=p=>'<path d="'+p.s.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ')+'" fill="none" stroke="var(--kc)" stroke-width="'+glyphPen(ch)+'" stroke-linecap="round" stroke-linejoin="round"/>';
+    return '<svg class="sylsvg" viewBox="-6 -6 112 112" role="img" aria-label="'+ch+'">'+(hit.length?'<clipPath id="'+id+'">'+glyphText(ch,'#000')+'</clipPath>':'')+glyphText(ch,'var(--ink)')+(hit.length?'<g clip-path="url(#'+id+')">'+hit.map(line).join('')+'</g>':'')+'</svg>';
+  }
+  /* 표에 없는 글자: 예전 배치 (sylParts) */
   const sp=typeof sylParts==='function'?sylParts(ch):null;if(!sp) return null;
   const parts=sp.map(x=>({p:x.s,hit:x.j===target||x.v===target}));
   const d=p=>p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');
@@ -2361,25 +2426,27 @@ const OV=(cx,cy,rx,ry,n=36)=>Array.from({length:n+1},(_,i)=>{const a=-Math.PI/2-
 const SV=(y0,l,r)=>[[...QB([50,y0],[48,y0+(100-y0)*.62],[l,100])],[...QB([50,y0+(100-y0)*.36],[62,y0+(100-y0)*.72],[r,100])]];
 function jShape(c,pos){
   const slant=pos==='V';
-  if(c==='ㄱ')return slant?[[[0,0],[100,0],...QB([100,0],[92,62],[8,100])]]:[[[0,0],[100,0],[pos==='J'?100:93,100]]];
-  if(c==='ㅋ')return slant?[[[0,0],[100,0],...QB([100,0],[92,62],[8,100])],[[4,46],[90,42]]]:[[[0,0],[100,0],[pos==='J'?100:93,100]],[[0,48],[97,48]]];
+  if(c==='ㄱ')return slant?[[[0,0],[100,0],...QB([100,0],[96,62],[24,100])]]:[[[0,0],[100,0],[pos==='J'?100:93,100]]];
+  if(c==='ㅋ')return slant?[[[0,0],[100,0],...QB([100,0],[96,62],[24,100])],[[4,46],[92,42]]]:[[[0,0],[100,0],[pos==='J'?100:93,100]],[[0,48],[97,48]]];
   if(c==='ㄴ')return slant?[[[0,0],[0,96],...QB([0,96],[55,98],[100,86])]]:[[[0,0],[0,100],[100,100]]];
   if(c==='ㅅ')return SV(0,0,100);
   if(c==='ㅈ')return [[[6,0],[94,0],[54,8],...QB([54,8],[48,64],[0,100])],SV(6,0,100)[1]];
   if(c==='ㅊ')return [[[50,0],[50,16]],[[6,24],[94,24],[54,30],...QB([54,30],[48,72],[0,100])],SV(26,0,100)[1]];
   if(c==='ㅇ')return [OV(50,50,50,50)];
-  if(c==='ㅎ')return [[[50,0],[50,16]],[[0,28],[100,28]],OV(50,70,36,30)];
+  if(c==='ㅎ')return [[[50,0],[50,14]],[[0,26],[100,26]],OV(50,71,44,29)];
   return null;
 }
 function jBB(p){let a=1e9,b=1e9,c=-1e9,d=-1e9;p.forEach(q=>q.forEach(([x,y])=>{a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y);}));return[a,b,c,d];}
-function jFit(p,r,cap){const[a,b,c,d]=jBB(p);let w=r[2]-r[0],h=r[3]-r[1];if(w>h*cap)w=h*cap;if(h>w*1.25)h=w*1.25;const ox=(r[0]+r[2]-w)/2,oy=(r[1]+r[3]-h)/2;
+/* 22차 2-1: 높이 제한 1.25 → 1.55 (첫소리가 납작하고 작게 뜨던 원인), 반쪽 자음은 3 */
+function jFit(p,r,cap,tall=1.55){const[a,b,c,d]=jBB(p);let w=r[2]-r[0],h=r[3]-r[1];if(w>h*cap)w=h*cap;if(h>w*tall)h=w*tall;const ox=(r[0]+r[2]-w)/2,oy=(r[1]+r[3]-h)/2;
   const sx=c-a<2?0:w/(c-a),sy=d-b<2?0:h/(d-b);return p.map(q=>q.map(([x,y])=>[c-a<2?(r[0]+r[2])/2:ox+(x-a)*sx,d-b<2?(r[1]+r[3])/2:oy+(y-b)*sy]));}
-const jCap=c=>({'ㅇ':1.5,'ㅎ':1.7}[c]||2.6);
+const jCap=(c,pos)=>c==='ㅇ'?(pos==='J'?2:1.45):c==='ㅎ'?1.35:'ㅅㅈㅊ'.includes(c)?(pos==='J'?2.2:1.55):(pos==='J'?2.6:2);
+const CHO_R={'ㅏ':59,'ㅑ':59,'ㅣ':63,'ㅐ':57,'ㅒ':57,'ㅓ':54,'ㅕ':54,'ㅔ':52,'ㅖ':52}; /* 첫소리 오른쪽 끝 (모음마다) */
 /* [받침 없음, 받침 있음] — 100×100 칸 */
 const RJ={
-  V:[{cho:[8,20,50,80],v:[62,5,94,95]},{cho:[9,8,49,46],v:[62,4,94,54],jong:[24,69,86,95]}],
-  H:[{cho:[18,9,82,46],'ㅗ':[5,55,95,95],'ㅜ':[5,50,95,96],'ㅡ':[5,60,95,90]},{cho:[20,5,80,30],'ㅗ':[5,40,95,62],'ㅜ':[5,35,95,59],'ㅡ':[5,38,95,58],jong:[21,70,81,96]}],
-  C:[{cho:[8,10,52,42],h:[4,52,62,88],v:[74,5,96,95]},{cho:[9,6,50,28],h:[4,37,60,58],v:[74,4,96,60],jong:[24,71,86,96]}]};
+  V:[{cho:[9,14,0,84],v:[62,5,94,95]},{cho:[9,6,0,49],v:[62,4,94,56],jong:[20,68,86,95]}],
+  H:[{cho:[17,7,83,49],'ㅗ':[5,60,95,96],'ㅜ':[5,50,95,97],'ㅡ':[5,64,95,96],eu:[17,12,83,58]},{cho:[18,4,82,32],'ㅗ':[5,42,95,60],'ㅜ':[5,37,95,62],'ㅡ':[5,38,95,58],jong:[19,71,83,96]}],
+  C:[{cho:[8,9,56,43],h:[4,53,62,88],v:[74,5,96,95]},{cho:[9,5,54,28],h:[4,38,60,57],v:[74,4,96,60],jong:[22,71,86,96]}]};
 const jBox=(p,r)=>p.map(q=>q.map(([x,y])=>[r[0]+x/100*(r[2]-r[0]),r[1]+y/100*(r[3]-r[1])]));
 /** 글자 하나 → 조각들 [{k:'cho'|'jung'|'jong', j:자모, s:획들}] (쌍자음·겹받침은 반쪽마다 따로) */
 function sylParts(ch){
@@ -2390,25 +2457,27 @@ function sylParts(ch){
   const B=RJ[type][jong?1:0],out=[];
   const cons=(c,r,pos,kk,whole)=>{
     const pr=DOUBLE[c]?[DOUBLE[c],DOUBLE[c]]:JONGC[c];
-    if(pr){const m=(r[0]+r[2])/2;
-      /* 쌍자음·겹받침: 반쪽 사이를 더 띄우고, 왼쪽 반은 곧은 모양 (빵·꽃·딸이 빽빽하지 않게) */
-      const g=pos==='J'?7:6,l=pos==='V'?[r[0]-3,r[1],m-g,r[3]]:[r[0]-7,r[1],m-g,r[3]],q=pos==='V'?[m+g,r[1],r[2]+3,r[3]]:[m+g,r[1],r[2]+7,r[3]];
-      cons(pr[0],l,pos==='V'?'H':pos,kk,c);cons(pr[1],q,pos,kk,c);return;}
+    /* 쌍자음·겹받침: 반쪽은 좁아도 키는 홑자음과 같게 (22차) */
+    if(pr){const v=pos==='V',o=pos==='J'?7:v?5:6,L0=v?r[0]-4:r[0]-o,R0=v?r[2]:r[2]+o,m=(L0+R0)/2,g=pos==='J'?6.5:5.5;
+      cons(pr[0],[L0,r[1],m-g,r[3]],v?'H':pos,kk,c);cons(pr[1],[m+g,r[1],R0,r[3]],v?'H':pos,kk,c);return;}
     if(!CONS[c])throw 0;
-    out.push({k:kk,j:whole||c,s:jFit(jShape(c,pos)||CONS[c],r,jCap(c))});
+    out.push({k:kk,j:whole||c,s:jFit(jShape(c,pos)||CONS[c],r,jCap(c,pos),whole?3.6:1.55)});
   };
   const vow=(v,r)=>{if(!VOW[v])throw 0;out.push({k:'jung',j:jung,v,s:jBox(VOW[v],r)});};
   try{
-    const cr=B.cho.slice();if('ㅓㅔㅕㅖ'.indexOf(jung)>=0)cr[2]-=4;
+    const cr=(jung==='ㅡ'&&!jong?B.eu:B.cho).slice();if(type==='V')cr[2]=CHO_R[jung];
     cons(cho,cr,type==='V'?'V':'H','cho');
     if(type==='V')vow(jung,B.v);
     else if(type==='H')vow(jung,B[{'ㅛ':'ㅗ','ㅠ':'ㅜ'}[jung]||jung]);
     else{vow(COMBO[jung][0],B.h);vow(COMBO[jung][1],B.v);}
     if(jong)cons(jong,B.jong,'J','jong');
+    /* 22차: 글자를 칸 가운데로 (기·이·미·치가 왼쪽으로 치우치지 않게) */
+    {const b=jBB(out.flatMap(p=>p.s)),dx=50-(b[0]+b[2])/2;out.forEach(p=>{p.s=p.s.map(t=>t.map(([x,y])=>[x+dx,y]));});}
   }catch(e){return null;}
   return out;
 }
 function sylStrokes(ch){
+  const fs=sylFont(ch);if(fs)return fs.map(p=>p.s); /* 22차 2-1: 표에 없으면 예전 방식 그대로 */
   const k=ch.charCodeAt(0)-0xAC00;
   if(k<0||k>11171){
     if(CONS[ch]) return CONS[ch];
@@ -2421,7 +2490,7 @@ function sylStrokes(ch){
   return ps?ps.flatMap(p=>p.s):null;
 }
 window.ddSylStrokes=sylStrokes; /* 시험용 */
-window.ddSylParts=sylParts; /* 시험용 (19차 글자 배치 검사) */
+window.ddSylParts=sylParts;window.ddGlyph={sylFont,glyphFill,ddFont,has:hasGlyph,db:()=>[SYLDB,JAMODB]}; /* 시험용 */
 const IS_DONG_ROOM=(()=>{try{return window.parent!==window&&window.parent.ddRoom&&window.parent.ddRoom()==='dong';}catch(e){return false;}})();
 const MY_ROLE=(()=>{try{return (window.parent!==window&&window.parent.ddRoom&&window.parent.ddRoom())||'hyeong';}catch(e){return 'hyeong';}})();
 function nameWords(){
@@ -2500,7 +2569,9 @@ function nmS_move(e){
     if(near>tol*1.5) return nmS_fail();
   }
   t.push(u);nmSeg(a,u);
-  if(NW.prog>=st.length-2&&dist(st[st.length-1],u)<tol) return nmS_strokeDone(); /* 18차 2번: 끝점에 닿아야 */
+  /* 18차 2번: 끝점에 닿아야 · 22차 2-1: 글꼴 글자의 짧은 획(ㅏ 의 가로 등)은 끝점 폭을 획 길이의 15%까지, 끝까지 갔으면 옆으로 조금 비껴도 됨 */
+  const R=Math.max(1,Math.min(tol,stLen(st)*.15*NW.wid));
+  if(NW.prog>=st.length-2&&(segDist(st[st.length-1],a,u)<R||endPass(st,u,R,tol))) return nmS_strokeDone();
   nmQueue();
 }
 function nmS_up(e){
@@ -2558,7 +2629,7 @@ function nmDraw(){
   x.clearRect(0,0,NW.w,NW.h);
   if(NW.morph){
     const t=Math.min(1,(performance.now()-NW.morph.t0)/300),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
-    x.lineCap='round';x.lineJoin='round';x.strokeStyle=nmCol();x.lineWidth=lw;
+    x.lineCap='round';x.lineJoin='round';x.strokeStyle=nmCol();x.lineWidth=hasGlyph(NW.syl[NW.i])?S*.115:lw;
     NW.morph.to.forEach((st,i)=>{const fr=NW.morph.from[i];x.globalAlpha=fr?1:e;nmPath(x,fr?st.map((q,k)=>[fr[k][0]+(q[0]-fr[k][0])*e,fr[k][1]+(q[1]-fr[k][1])*e]):st);x.stroke();});
     x.globalAlpha=1;
     if(t<1){nmQueue();return;}
@@ -2570,10 +2641,19 @@ function nmDraw(){
   x.lineCap='round';x.lineJoin='round';
   /* 모든 획: 연하게 */
   x.strokeStyle=C.guide||'#EFE9DF';x.lineWidth=lw;
-  NW.P.forEach(st=>{nmPath(x,st);x.stroke();});
+  /* 22차 2-1: 본보기도 다 쓴 글자도 글꼴 그대로 */
+  const FG=hasGlyph(NW.syl[NW.i])?NW.syl[NW.i]:null,gu=S/112,gx=NW.ox+6*gu,gy=NW.oy+6*gu;
+  if(FG){glyphFill(x,FG,gx,gy,gu,C.guide||'#EFE9DF');if(NW.P.length&&NW.si>=NW.P.length){glyphFill(x,FG,gx,gy,gu,nmCol());nmIx.clearRect(0,0,NW.w,NW.h);return;}}
+  else NW.P.forEach(st=>{nmPath(x,st);x.stroke();});
   /* 다 쓴 획 + 지금 획에서 따라온 만큼: 색 (23차 심화: 칠하지 않음 — 아이가 그은 선만 잉크 판에) */
   x.strokeStyle=nmCol();
-  if(!NSTRICT) NW.P.forEach((st,i)=>{
+  if(!NSTRICT&&FG){ /* 굵게 칠한 뒤 글꼴 모양만 남김 */
+    const o=NW.off||(NW.off=document.createElement('canvas')),y=o.getContext('2d'),d=nmG.width/NW.w;
+    if(o.width!==nmG.width||o.height!==nmG.height){o.width=nmG.width;o.height=nmG.height;}
+    y.setTransform(d,0,0,d,0,0);y.globalCompositeOperation='source-over';y.clearRect(0,0,NW.w,NW.h);y.strokeStyle=nmCol();y.lineWidth=glyphPen(FG)*gu;y.lineCap='round';y.lineJoin='round';
+    NW.P.forEach((st,i)=>{const t=i<NW.si?st:i===NW.si&&NW.prog>0?st.slice(0,NW.prog+1):null;if(t){nmPath(y,t);y.stroke();}});
+    y.globalCompositeOperation='destination-in';glyphFill(y,FG,gx,gy,gu,'#000');x.drawImage(o,0,0,NW.w,NW.h);
+  } else if(!NSTRICT) NW.P.forEach((st,i)=>{
     if(i<NW.si){nmPath(x,st);x.stroke();}
     else if(i===NW.si&&NW.prog>0){nmPath(x,st.slice(0,NW.prog+1));x.stroke();}
   });
@@ -2653,6 +2733,9 @@ function nmPick(page){
   }));
 }
 function nmStart(x){
+  /* 22차 2-1: 글꼴이 늦으면 다른 글꼴로 그려지므로 그 낱말의 글꼴부터 (이미 있으면 바로) */
+  let ok=true;try{ok=!document.fonts||document.fonts.check('80px Jua',x.w);}catch(e){}
+  if(!ok&&!x._f){x._f=1;NW.word=x;NW.syl=[...x.w];NW.i=0;NW.P=[];ddFont(x.w).then(()=>{if(NW.word===x)nmStart(x);});return;}
   if(!MS) NW.hintLv=0;
   NW.run=(NW.run||0)+1;NW.word=x;NW.syl=[...x.w];NW.i=0;NW.keep=[];NW.stars=[];
   $('#nmPick').hidden=true;if($('#nmMore'))$('#nmMore').hidden=true;
@@ -2733,7 +2816,7 @@ function nmThumb(){
     const n=NW.syl.length,sz=160,c=document.createElement('canvas');c.width=n*sz;c.height=sz;
     const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.lineCap='round';x.lineJoin='round';
     for(let i=0;i<n;i++){x.strokeStyle='#E8E1D4';x.lineWidth=2;x.strokeRect(i*sz+3,3,sz-6,sz-6);
-      x.strokeStyle='#EDE6DA';x.lineWidth=sz*.075;(sylStrokes(NW.syl[i])||[]).forEach(t=>{x.beginPath();t.forEach((q,j)=>{const px=i*sz+(q[0]+6)/112*sz,py=(q[1]+6)/112*sz;j?x.lineTo(px,py):x.moveTo(px,py);});x.stroke();});}
+      x.strokeStyle='#EDE6DA';x.lineWidth=sz*.075;if(hasGlyph(NW.syl[i]))glyphFill(x,NW.syl[i],i*sz+6/112*sz,6/112*sz,sz/112,'#EDE6DA');else (sylStrokes(NW.syl[i])||[]).forEach(t=>{x.beginPath();t.forEach((q,j)=>{const px=i*sz+(q[0]+6)/112*sz,py=(q[1]+6)/112*sz;j?x.lineTo(px,py):x.moveTo(px,py);});x.stroke();});}
     x.lineWidth=sz*.05;
     NW.keep.forEach(k=>{x.strokeStyle=ink(k.i);k.t.forEach(t=>{x.beginPath();t.forEach((q,i)=>{const px=k.i*sz+(q[0]+6)/112*sz,py=(q[1]+6)/112*sz;i?x.lineTo(px,py):x.moveTo(px,py);});x.stroke();});});
     return c.toDataURL('image/png');

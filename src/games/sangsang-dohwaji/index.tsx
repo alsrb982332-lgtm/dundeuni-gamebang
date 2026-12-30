@@ -94,7 +94,7 @@ function Big({ onExit, openGuest }: GameProps) {
   const startProject = (p: Project) => {
     const sc = newScene(p.world)
     let u = 1
-    sc.stickers = p.preset.map((x) => ({ u: u++, id: x.id, x: x.x, y: x.y, s: 1 as const, f: false }))
+    sc.stickers = p.preset.map((x) => ({ u: u++, id: x.id, x: x.x, y: x.y, s: 1 as const, f: false, a: true as const }))
     sc.project = p.id
     go({ s: 'deco', n: Date.now(), scene: sc, pid: newId(), project: p })
   }

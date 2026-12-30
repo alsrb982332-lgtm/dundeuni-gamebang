@@ -33,6 +33,7 @@ const ENUM = {
     A('엄마 공룡이 울면서 아기를 찾고 있어! 아기 '+jo(d.name,'을','를')+' 손가락으로 끌어서 엄마한테 데려다줘! 맛있는 간식도 냠냠 먹고 가자! 알도 주워 가자!');
     A('벌떡! '+jo(d.name,'이','가')+' 일어났어!');
   }});
+  T(()=>{for(const k of Object.keys(FOODBIN))A(FOODBIN[k].say+' 먹어.')});
   T(()=>{for(const k of Object.keys(FOODBIN))A(FOODBIN[k].l+',');const ks=Object.keys(FOODBIN);
     for(const b of [ks.slice(0,2),ks])A(b.map(k=>FOODBIN[k].l).join(', ')+' 중에 어디로 갈까?');});
   T(()=>{for(const n of [0,1,2,3,4,5,6,7,8]){A('풀 '+n+'마리, 고기 '+n+'마리를 나눴어요.');A('고기 '+n+'마리, 물고기 '+n+'마리를 나눴어요.');A('동그라미 '+n+'개, 세모 '+n+'개, 네모 '+n+'개를 찾았어요.');A('뼈를 찾았다! '+n+'개 남았어.');A(n+'번 반복!')}});
@@ -51,7 +52,7 @@ const ENUM = {
   T(()=>{for(const k of Object.keys(SETS)){const en=k==='alpha'||k==='lower';for(const c of SETS[k]){if(!c||typeof c!=='object')continue;
     (en?E:A)(c.say||c.word);if(c.name){A(c.name+'!');A(c.name);if(!en)for(const p of PRAISE)A(p+' '+c.name+'!')}if(c.g&&en)E(c.g);
     try{mode=k;for(const [w] of wordsFor(c))(en?E:A)(w)}catch(e){}}}});
-  T(()=>{for(const p of PRAISE)A(p);A('다시 들어봐요')});
+  T(()=>{for(const p of PRAISE)A(p);A('다시 들어봐요');A('같이 써 보자')});
   T(()=>{const W=x=>Array.isArray(x)?x[0]:(x&&(x.w||x.word))||'';for(const x of [].concat(ADV_KOR))A(W(x));for(const x of [].concat(ADV_EN))E(String(W(x)).toLowerCase())});
   T(()=>{for(const c of Object.keys(CNAME))A(CNAME[c]+',');for(const v of Object.keys(VNAME))A(VNAME[v]+',');for(let i=0;i<19;i++)for(let j=0;j<21;j++)A(String.fromCharCode(0xAC00+(i*21+j)*28)+'!')});
   T(()=>{for(let a=0;a<=10;a++)for(let b=0;b<=10;b++)for(const op of ['add','sub'])A(numQ({a,b,op})+'?');for(let n=0;n<=20;n++){A(sinoZ(n)+'!');A(native(Math.max(1,n)))}});
@@ -70,6 +71,7 @@ const ENUM = {
   T(()=>{for(let N=2;N<=R;N++){for(let k=1;k<=N;k++)A(josa(nat(N),'을','를')+' 잘라서 '+cnt(k)+' 묶음을 만들어 봐요!');for(let L=1;L<N;L++)A(josa(nat(N),'은','는')+' '+josa(nat(L),'과','와')+' '+nat(N-L)+'!')}for(let k=1;k<=R;k++)A(cnt(k)+' 묶음을 다시 만들어 볼까?')});
   T(()=>{for(const p of PRAISE)A(p)});
   T(()=>{for(const k of Object.keys(MODES))A(MODES[k].name)});
+  A('기본!');A('심화!');A('여섯까지 세어 보자');A('열하나까지 세어 보자');
   A('ⓝ, 오늘도 잘했어! 내일 또 놀자');
   return O})()`,
 }

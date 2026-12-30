@@ -12,7 +12,7 @@ html { touch-action: pan-x pan-y !important }
 :root { --toy: rgba(35, 45, 80, .10) !important }
 body, .start { background-image: none !important }
 .deco, #deco { display: none !important }
-.maker { transform: none !important; box-shadow: none !important; background: rgba(255, 203, 47, .22) !important; color: #8A5A00 !important; font-size: 18px !important }
+.maker { transform: none !important; box-shadow: none !important; background: rgba(255, 203, 47, .22) !important; color: #8A5A00 !important; font-size: 24px !important }
 .title { text-shadow: none !important }
 .title span { transform: none !important }
 .kid, .icon, .home-btn, .bye-btn, .kid-btn, .sub-door, .go-start { box-shadow: 0 2px 4px rgba(35,45,80,.05), 0 12px 30px -6px rgba(35,45,80,.16) !important }

@@ -160,6 +160,7 @@ export function Pond({ world, mode, level, settings, ctx, isNew, onDone, en = fa
   useEffect(() => {
     let raf = 0, last = performance.now()
     const frame = (now: number) => {
+      raf = requestAnimationFrame(frame) /* 22차: 먼저 예약 — 한 장이 틀려도 멈추지 않게 */
       const dt = Math.min(0.05, (now - last) / 1000); last = now
       const h = hook.current
       if (h && !h.settled) { h.cy = Math.min(h.y, h.cy + 520 * dt); if (h.cy >= h.y) h.settled = true }
@@ -235,7 +236,6 @@ export function Pond({ world, mode, level, settings, ctx, isNew, onDone, en = fa
         if (b && (phase.current === 'bite')) { const m = mouthAt(bite.current!.uid, b); ex.setAttribute('transform', `translate(${m.x} ${m.y - 110 * b.sc})`); ex.style.display = '' }
         else ex.style.display = 'none'
       }
-      raf = requestAnimationFrame(frame)
     }
     raf = requestAnimationFrame(frame)
     const vis = () => { if (document.hidden) cancelAnimationFrame(raf); else { last = performance.now(); raf = requestAnimationFrame(frame) } }

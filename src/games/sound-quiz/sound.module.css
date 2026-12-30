@@ -11,7 +11,7 @@
   font: inherit; color: inherit; padding: 16px;
 }
 .menuBtn b { font-weight: 400; font-size: clamp(24px, 4vw, 32px) }
-.menuBtn small { font-size: 20px; color: var(--muted) }
+.menuBtn small { font-size: 24px; color: var(--muted) }
 .menuPic { font-size: clamp(64px, 11vw, 96px); line-height: 1 }
 :global(.pressing).menuBtn, :global(.pressing).opt, :global(.pressing).cell { transform: scale(.96) }
 
@@ -39,10 +39,12 @@
 .emoji { font-size: clamp(84px, 14vw, 120px); line-height: 1.1 }
 .monPic { width: clamp(110px, 17vw, 150px); height: clamp(110px, 17vw, 150px); display: block }
 .monPic svg, .monCv { width: 100%; height: 100%; display: block }
-.name { font-size: clamp(22px, 3.6vw, 28px) }
+.name { font-size: clamp(24px, 3.6vw, 28px) }
 .dim { opacity: .45 }
 .hit { animation: hop .7s ease-in-out 2; outline: 6px solid #7FD08A }
 .lit { animation: hop .5s ease-in-out; outline: 6px solid #FFC94A }
+.poke { animation: poke .4s ease }
+@keyframes poke { 30% { transform: rotate(-4deg) scale(.96) } 70% { transform: rotate(4deg) } }
 .hint { position: relative }
 .hint::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 12px rgba(255, 201, 74, .55); opacity: 0; animation: glow 1.6s ease-in-out infinite; pointer-events: none }
 @keyframes hop { 0%, 100% { transform: none } 40% { transform: translateY(-16px) scale(1.05) } }
@@ -71,14 +73,14 @@
 .band { min-height: 104px; display: flex; gap: 10px; align-items: center; justify-content: center; background: rgba(255, 255, 255, .6); border-radius: 26px; padding: 8px 18px; width: min(92vw, 700px) }
 .bandOne { width: 88px; height: 88px; display: grid; place-items: center; border-radius: 22px; background: #fff }
 .bandOne .emoji { font-size: 60px }
-.bandHint { color: var(--muted); font-size: 22px }
+.bandHint { color: var(--muted); font-size: 24px }
 .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; width: min(94vw, 760px) }
 .cell {
   border: 0; border-radius: 24px; background: #fff; box-shadow: var(--sh-1, 0 3px 10px rgba(31, 42, 68, .12));
   min-height: 132px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: inherit; color: inherit;
 }
 .cell .emoji { font-size: clamp(52px, 8vw, 70px) }
-.cell .name { font-size: 20px }
+.cell .name { font-size: 24px }
 
 /* 다 했어 */
 .doneSub { margin: 0; font-size: 24px; color: var(--muted) }

@@ -77,15 +77,16 @@ export type Result = { item: string; skill: string; firstTry: boolean }
 export const LearnEmbed = createContext<{ done: (r: Result[]) => void } | null>(null)
 
 /** 19차 1-3: 글자 카드의 긴 낱말(balloon·banana)이 카드 끝에 닿지 않게 — 글자 수만큼 글씨를 줄임 (21차: 카드 너비는 CSS 가 칸 수로 셈 --cw) */
-const fitLab = (t: string) => { const w = [...t].reduce((n, c) => n + (/[ㄱ-힣]/.test(c) ? 1 : 0.6), 0); return ({ ['--w']: w } as CSSProperties) }
+/* 22차 2-3: 한 문제의 답 글자는 모두 같은 크기 — 가장 긴 답에 맞춤 */
+const labW = (t: string) => [...t].reduce((n, c) => n + (/[ㄱ-힣]/.test(c) ? 1 : 0.6), 0)
 export function Choices({ opts, onPick, dim, glow, done, cols, text, point }: { opts: Opt[]; onPick: (id: string, el: HTMLElement | null) => void; dim?: Set<string>; glow?: string; done?: string; cols?: number; text?: boolean; point?: string }) {
   return (
-    <div className={css.choices + (text ? ' ' + css.textOpts : '')} style={{ ['--cols' as string]: cols ?? Math.min(opts.length, opts.length === 4 ? 2 : 3) }}>
+    <div className={css.choices + (text ? ' ' + css.textOpts : '')} style={{ ['--cols' as string]: cols ?? Math.min(opts.length, opts.length === 4 ? 2 : 3), ['--w' as string]: Math.max(1, ...opts.map((o) => labW(o.label ?? ''))) }}>
       {opts.map((o) => (
         <Tap key={o.id} data-opt="" data-pt={point === o.id ? '' : undefined} className={[css.opt, dim?.has(o.id) && css.dim, glow === o.id && css.glow, done === o.id && css.right].filter(Boolean).join(' ')}
           style={o.style} aria-label={o.label ?? o.id} onTap={(e) => onPick(o.id, (e?.currentTarget as HTMLElement) ?? null)}>
           {o.pic != null && <span className={css.pic}>{o.pic}</span>}
-          {o.label && <span className={css.lab} style={fitLab(o.label)}>{o.label}</span>}
+          {o.label && <span className={css.lab}>{o.label}</span>}
           {point === o.id && <Pic e="👆" className={css.finger} />}
         </Tap>
       ))}
