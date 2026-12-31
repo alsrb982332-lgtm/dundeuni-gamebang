@@ -36,3 +36,7 @@ Thumbs.db
 scripts/voice-missing.json
 .voice-usage.json
 scripts/voice-long.json
+
+# 영어 대화 친구 버디 (이 PC 에서만. 아이 이름·녹음·클로드 열쇠가 들어 있음 — 절대 올리지 않음)
+/dundeuni-talk/
+claude-key.txt
