@@ -11,16 +11,19 @@ import { englishSettings, finishPlay, kid, noteTalk, type KidId } from '../../pr
 import { word } from '../../logic'
 import { hushEnglish, sayEn, sayKo } from '../../voice'
 import { Speaker, WordPic } from '../../ui'
+import { Pic as FluentPic } from '../../../../shared/art/Pic'
 import type { PlayProps } from '../../index'
-import { Dots, NextBtn, Pic } from '../common'
-import { useMic } from './useMic'
-import { SayCheck } from '../../SayCheck'
+import { Dots, Pic } from '../common'
 import css from '../courses.module.css'
 
 /* 📞 과정 E: 든든이 전화 놀이 (Talk Time)
    따르릉 → 눌러서 받기 → 영어 마을 친구가 묻기 → 대답 카드(그림+영어) 고르기 → 앱이 그 대답을 읽음
-   → 🎤 꾹 누르고 따라 말하기 → 목소리가 잘 들렸는지 확인(SayCheck, 들렸으면 내 목소리를 다시 들려주고 저절로 다음, 채점·저장 없음) → 친구 반응 → 4턴이면 통화 끝 → 스티커
+   → 「따라 말해 볼까?」 → 친구가 2초 귀 기울임(따라 말해도 되고 안 해도 됨, 화면을 누르면 바로 다음) → 친구 반응 → 4턴이면 통화 끝 → 스티커
+   23번 의뢰서 (2026-12-31): 녹음·「내 목소리 다시 듣기」를 뺌 — 마이크를 쓰지 않음 (useMic·SayCheck 파일은 남겨 둠)
    {name} 은 부모 설정의 영어 이름 표기로 읽음. 비어 있으면 그 부분만 한국어 목소리로 이름을 읽음 */
+
+/** 따라 말할 시간 (조용히) */
+const LISTEN_MS = 2000
 
 export default function Talk({ who, onDone }: PlayProps) {
   const alive = useAlive()
@@ -35,7 +38,9 @@ export default function Talk({ who, onDone }: PlayProps) {
   const [bubble, setBubble] = useState('')
   const [chosen, setChosen] = useState<Answer | null>(null)
   const [wob, setWob] = useState('')
-  const mic = useMic(phase !== 'ring')
+  const [listening, setListening] = useState(false)
+  /** 몇 번째 「따라 말하기」인가 — 화면을 눌러 넘어갔거나 다시 들으면 앞 차례는 버림 */
+  const sayRun = useRef(0)
   const turn = topic.turns[t]
   const answered = useRef(false)
 
@@ -89,11 +94,24 @@ export default function Talk({ who, onDone }: PlayProps) {
     celebrate('stars', { origin: el })
     setChosen(a)
     setPhase('say')
+    await myTurn(a)
+  }
+  /** 대답을 읽어 주고 → 「따라 말해 볼까?」 → 2초 조용히 귀 기울임 → 저절로 반응 */
+  const myTurn = async (a: Answer) => {
+    const run = ++sayRun.current
+    const on = () => alive() && sayRun.current === run
+    setListening(false)
     await sayName(a.t)
-    if (!alive()) return
-    if (mic.state === 'on') await sayKo('et_talk_say')
+    if (!on()) return
+    await sayKo('et_talk_say')
+    if (!on()) return
+    setListening(true)
+    await sleep(LISTEN_MS)
+    if (on()) await react()
   }
   const react = async () => {
+    sayRun.current++
+    setListening(false)
     hushEnglish()
     setPhase('react')
     const r = chosen?.r ?? turn.r
@@ -129,11 +147,11 @@ export default function Talk({ who, onDone }: PlayProps) {
     )
   }
   return (
-    <div className={css.page + ' ' + css.talkBg}>
-      <Speaker onTap={() => void (phase === 'say' && chosen ? sayName(chosen.t) : sayName(turn.q))} />
+    <div className={css.page + ' ' + css.talkBg} data-talk={phase} onPointerDown={(e) => { /* click 이면 답을 누른 손가락의 뒤따르는 click 이 여기로 와서 바로 넘어감 */ if (phase === 'say' && !(e.target as Element).closest('button')) void react() }}>
+      <Speaker onTap={() => void (phase === 'say' && chosen ? myTurn(chosen) : sayName(turn.q))} />
       <Dots n={topic.turns.length} i={t} />
       <div className={css.caller}>
-        <div className={css.screen}><WordPic pic={friend.pic} className={css.callerPic} /></div>
+        <div className={css.screen + (listening ? ' ' + css.leanIn : '')}><WordPic pic={friend.pic} className={css.callerPic} />{listening && <span className={css.ear}><FluentPic e="👂" /></span>}</div>
         {bubble && <p className={css.talkBubble} lang="en" key={bubble + t}>{shown(bubble)}</p>}
       </div>
       {turn.show && (phase === 'q' || phase === 'pick') && <Pic tok={turn.show} className={css.showPic} />}
@@ -151,9 +169,6 @@ export default function Talk({ who, onDone }: PlayProps) {
       {phase === 'say' && chosen && (
         <div className={css.sayBox}>
           <p className={css.mine} lang="en">{shown(chosen.t)}</p>
-          {mic.state === 'on'
-            ? <SayCheck key={t} mic={mic} text={shown(chosen.t)} replay={() => sayName(chosen.t)} onDone={() => void react()} />
-            : <NextBtn show onTap={() => void react()} label="다음 ▶" />}
         </div>
       )}
     </div>

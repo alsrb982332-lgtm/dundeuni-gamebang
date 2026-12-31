@@ -14,6 +14,9 @@ import { hasWord, shuffleR, SIGHT_LIST, starOf, word, WORD_LIST, type Stats, typ
     노래하는 목소리 AI 를 붙이면 engine.ts 의 setSongVoice / public/audio/en/songs 파일이 먼저 */
 export const SONG_ROOM = false /* 16차 뒤 부모 요청: 아이에게 아직 어려워서 다시 닫음 (동요 11곡은 만들어 둠) */
 
+/** 🦜 앵무새 따라쟁이: 23번 의뢰서(2026-12-31)로 숨김 — 자기 목소리를 다시 들려주는 놀이를 뺌 (코드·기록·스티커는 남김) */
+export const PARROT_ROOM = false
+
 export type CourseId = 'library' | 'sight' | 'blend' | 'talk' | 'song' | 'plus'
 export const COURSES: CourseId[] = ['library', 'sight', 'blend', 'talk', 'song', 'plus']
 

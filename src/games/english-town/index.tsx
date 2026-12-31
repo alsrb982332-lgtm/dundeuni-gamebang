@@ -15,7 +15,7 @@ import { sleep } from '../../shared/storage'
 import { HouseIcon } from './HouseIcon'
 import { PlayHeader } from './PlayHeader'
 import { englishSettings, PLAY_NAME, startPlay, type KidId, type PlayId, type Who, useKid } from './progress'
-import { SONG_ROOM } from './course'
+import { PARROT_ROOM, SONG_ROOM } from './course'
 import { DailyPath, MailboxBtn, MailOverlay, TownLayer } from './daily/Daily'
 import { hushEnglish, sayKo, sayWord } from './voice'
 import { WordPic } from './ui'
@@ -127,7 +127,7 @@ function TownMap({ onPick, onGuest }: { onPick: (p: PlayId) => void; onGuest?: (
     /* 19차 3-2: 누르면 먼저 들어가고 집 이름은 들어가면서 (첫 문제까지 4초 안) */
     void goThenSay(() => onPick(p), 'et_' + p)
   }
-  const houses = HOUSES.filter((h) => (h.id === 'song' ? songShown : baby ? OLD.includes(h.id) || h.id === 'library' || h.id === 'fishing' : true))
+  const houses = HOUSES.filter((h) => (h.id === 'song' ? songShown : h.id === 'parrot' && !PARROT_ROOM ? false : baby ? OLD.includes(h.id) || h.id === 'library' || h.id === 'fishing' : true))
   return (
     <div className={css.map}>
       <header className={css.mapTop}>
@@ -136,7 +136,8 @@ function TownMap({ onPick, onGuest }: { onPick: (p: PlayId) => void; onGuest?: (
         <WhoChip />
       </header>
       {!baby && set.who !== 'both' && <DailyPath kid={k} onPick={(p) => void pick(p)} />}
-      <div className={css.town3}>
+      {/* 23번: 앵무새 집이 빠져 14칸이면 마지막 줄이 비지 않게 나눠 채움 */}
+      <div className={css.town3} data-n={houses.length + (baby ? 0 : 1 + (onGuest && guestsOf('english-town').some((g) => g.id === 'alpha-monster') ? 1 : 0))}>
         {houses.map((h) => (
           <Tap key={h.id} className={css.house + (busy === h.id ? ' ' + css.picked : '') + (locked(h.id) ? ' ' + css.houseLocked : '')} aria-label={PLAY_NAME[h.id] + (locked(h.id) ? ' (잠김)' : '')} onTap={() => void pick(h.id)}
             style={{ '--roof': h.roof, '--wall': h.wall } as CSSProperties}>

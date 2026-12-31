@@ -3,7 +3,7 @@ import { Route, Routes } from 'react-router'
 import { Tap } from '../shared/Tap'
 import { Friend, PALETTE } from '../shared/art/Art'
 import type { Kind } from '../shared/art/svg'
-import { DEFAULT_NAMES, settingsStore, useSettings, type ColorKey, type Role } from '../shared/settings'
+import { DEFAULT_NAMES, ilgiOn, settingsStore, useSettings, type ColorKey, type Role } from '../shared/settings'
 import { isBabyRoom, ROOM } from '../shared/room'
 import { has } from '../shared/roomFeatures'
 import { stickerStore } from '../shared/useStickers'
@@ -53,7 +53,7 @@ const GROUPS: [GroupId, string, string][] = [
   ['record', '📊 기록 · 백업', '많이 한 놀이 · 이름 쓰기 그림 모음 · 기록 내보내기 · 화면 고정'],
 ]
 type GameTab = 'onoff' | 'dino' | 'english' | 'sangsang' | 'dance' | 'story'
-const GAME_TABS: [GameTab, string][] = [['onoff', '켜고 끄기'], ['dino', '🦖 공룡나라'], ['english', '🏡 영어 마을'], ['sangsang', '🎨 상상 놀이'], ['dance', '💃 댄스 · 🪞 거울'], ['story', '📚 동화책 · 🌙 일기']]
+const GAME_TABS: [GameTab, string][] = [['onoff', '켜고 끄기'], ['dino', '🦖 공룡나라'], ['english', '🏡 영어 마을'], ['sangsang', '🎨 상상 놀이'], ['dance', '💃 댄스 · 🪞 거울'], ['story', '📚 동화책 · 🌙 잘 시간·일기']]
 
 /* 부모 설정 (어른 확인을 통과해야 들어옴)
    /parent       설정
@@ -187,7 +187,7 @@ function Settings() {
                 <Tap className="toolbtn" onTap={() => playTimeStore.patch({ extraMin: 0, unlockedDay: null })}>오늘 더 준 시간 되돌리기</Tap>
               )}
             </Row>
-            {isBabyRoom() && <p className="note">시간이 되면 하던 판을 마친 뒤 든든이가 「내일 또 만나!」 하고 잠들어요. 마음일기는 시간이 지나도 할 수 있어요.</p>}
+            {isBabyRoom() && <p className="note">시간이 되면 하던 판을 마친 뒤 든든이가 「내일 또 만나!」 하고 잠들어요.{ilgiOn(s) ? ' 마음일기는 시간이 지나도 할 수 있어요.' : ''}</p>}
             <Row title="쉬는 시간 알림">
               <Seg value={s.restReminder ? 1 : 0} options={[[1, '켜기'], [0, '끄기']]} onChange={(v) => set({ restReminder: v === 1 })} />
               <p className="note">쉬지 않고 10분 놀면 「눈을 감고 쉬어 볼까?」 30초 쉬기 화면이 나와요.</p>
@@ -209,7 +209,7 @@ function Settings() {
                 {wr.need > 0 && <Tap className="toolbtn" onTap={() => writingStore.set({ ...wr, need: 0, otherSec: 0 })}>지금 바로 열어 주기</Tap>}
               </Row>
             )}
-            <p className="note">잘 시간 알림은 「🎮 놀이별 › 마음일기」에 있어요.</p>
+            <p className="note">잘 시간 알림은 「🎮 놀이별 › 🌙 잘 시간」에 있어요.</p>
             </>)}
             {tab === 'sound' && (<>
             <Row title="소리 크기">
@@ -342,7 +342,7 @@ function Settings() {
             <Row title="📚 동화책">
               <Suspense fallback={<p className="note">불러오는 중…</p>}><StorySettings /></Suspense>
             </Row>
-            <Row title="🌙 마음일기 · 잘 시간">
+            <Row title="🌙 잘 시간">
               <Suspense fallback={<p className="note">불러오는 중…</p>}><IlgiSettings /></Suspense>
             </Row>
               </>)}

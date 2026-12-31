@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   BOOK_EXTRA, BOOK_LIST, blendNext, blendRound, bookQuiz, bookWordOk, FRAMES, fillFrame, itemsFor, lettersToNext, lineAt, nextTopic, picOf,
-  plusRound, reviewPlay, shelf, sightRound, SONG_LIST, SONG_ROOM, splitBlank, todayPath, tokens, TOPICS, TOWN_ITEMS, weekWords, withName, wordByEn, DEFAULT_WEEK,
+  plusRound, reviewPlay, shelf, sightRound, SONG_LIST, SONG_ROOM, PARROT_ROOM, splitBlank, todayPath, tokens, TOPICS, TOWN_ITEMS, weekWords, withName, wordByEn, DEFAULT_WEEK,
 } from './course'
 import { hasWord, SIGHT_LIST, word } from './logic'
 import { dailyOf, freshKid, migrateProgress } from './progress'
@@ -135,6 +135,7 @@ describe('과정 E 전화 놀이', () => {
 
 describe('과정 A 노래방 (꺼 둠)', () => {
   it('지금은 닫아 둠 (부모 요청 — 아직 어려움)', () => expect(SONG_ROOM).toBe(false))
+  it('23번: 앵무새 따라쟁이도 닫아 둠', () => expect(PARROT_ROOM).toBe(false))
   it('32곡 = 알파벳 26 + 주제 6, 줄 시작 시각이 늘어남, 낱말 id 가 있음', () => {
     expect(SONG_LIST.filter((s) => s.kind === 'abc')).toHaveLength(26)
     expect(SONG_LIST.filter((s) => s.kind === 'theme')).toHaveLength(6)

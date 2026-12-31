@@ -4,28 +4,44 @@ import * as D from './sangsang-dohwaji/logic'
 import { kidRec, monsterStore, recordCopyOk, recordMonster } from './monster-maker/progress'
 import { galleryOf, savePicture, GALLERY_MAX } from './sangsang-dohwaji/progress'
 import STICKERS_JSON from './sangsang-dohwaji/data/stickers.json'
-import { GAMES, guestsOf, inRoom, mainGames } from './registry'
+import { GAMES, guestsOf, hostOf, inRoom, mainGames } from './registry'
 
 /* 3차: 괴물 그림판 · 상상도화지 규칙 시험 (2026-11-30) */
 const seq = (...v: number[]) => { let i = 0; return () => v[i++ % v.length] }
 beforeEach(() => localStorage.clear())
 
 describe('게임 목록', () => {
+  it('23번: 마음일기를 숨기면 형 방은 괴물 연구소, 동생 방은 댄스파티가 맨 끝 (어느 때나 8장)', () => {
+    const ids = (l: { id: string }[]) => l.map((g) => g.id)
+    for (const [room, stand, host] of [['hyeong', 'monster-maker', 'hyeonga-rang'], ['dong', 'dance-party', 'sound-quiz']] as const) {
+      const on = ids(mainGames(room, true)), off = ids(mainGames(room, false))
+      expect(on).toHaveLength(8); expect(off).toHaveLength(8)
+      expect(off.slice(0, 7)).toEqual(on.slice(0, 7))
+      expect(on[7]).toBe('maeum-ilgi'); expect(off[7]).toBe(stand)
+      expect(ids(guestsOf(host, room, false))).not.toContain(stand); expect(ids(guestsOf(host, room, true))).toContain(stand)
+      const g = GAMES.find((x) => x.id === stand)!
+      expect(hostOf(g, room, false)).toBeUndefined(); expect(hostOf(g, room, true)).toBe(host)
+      expect(inRoom(GAMES.find((x) => x.id === 'maeum-ilgi')!, room, false)).toBe(false)
+    }
+    expect(ids(mainGames('hyeong'))).not.toContain('maeum-ilgi') /* 처음 값 = 숨김 */
+    expect(ids(guestsOf('hyeonga-rang', 'hyeong', false)).sort()).toEqual(['dance-party', 'puzzle', 'sangsang-dohwaji', 'sound-quiz'])
+    expect(guestsOf('sound-quiz', 'dong', false)).toEqual([])
+  })
   it('18차-B: 방마다 메인 카드 — 형 방 = 공룡나라·따라 쓰기·블록·영어 마을·상상 놀이·마음·습관 / 동생 방 = 쉬운 놀이 6개', () => {
-    expect(mainGames('hyeong').map((g) => g.id)).toEqual(['dino', 'hangul-town', 'num-think', 'english-town', 'hyeonga-rang', 'heart-hub', 'storybook', 'maeum-ilgi'])
+    expect(mainGames('hyeong', true).map((g) => g.id)).toEqual(['dino', 'hangul-town', 'num-think', 'english-town', 'hyeonga-rang', 'heart-hub', 'storybook', 'maeum-ilgi'])
     /* 13차: 따라 쓰기는 한글 마을 안, 블록 놀이는 수·생각 놀이터 안 */
     expect(guestsOf('hangul-town', 'hyeong').map((g) => g.id)).toEqual(['trace'])
     expect(guestsOf('num-think', 'hyeong').map((g) => g.id)).toEqual(['blocks'])
-    expect(mainGames('dong').map((g) => g.id)).toEqual(['dino', 'baby-words', 'baby-nums', 'sound-quiz', 'baby-imagine', 'heart-hub', 'storybook', 'maeum-ilgi'])
+    expect(mainGames('dong', true).map((g) => g.id)).toEqual(['dino', 'baby-words', 'baby-nums', 'sound-quiz', 'baby-imagine', 'heart-hub', 'storybook', 'maeum-ilgi'])
     expect(GAMES.find((g) => g.id === 'hyeonga-rang')?.name).toBe('상상 놀이')
-    for (const id of ['sangsang-dohwaji', 'puzzle', 'monster-maker', 'sound-quiz', 'dance-party']) expect(guestsOf('hyeonga-rang', 'hyeong').map((g) => g.id)).toContain(id)
+    for (const id of ['sangsang-dohwaji', 'puzzle', 'monster-maker', 'sound-quiz', 'dance-party']) expect(guestsOf('hyeonga-rang', 'hyeong', true).map((g) => g.id)).toContain(id)
     expect(guestsOf('heart-hub', 'dong').map((g) => g.id).sort()).toEqual(['banjjak-habits', 'maeum-nalssi'])
     expect(guestsOf('baby-imagine', 'dong').map((g) => g.id).sort()).toEqual(['monster-maker', 'puzzle', 'sangsang-dohwaji', 'trace'])
     expect(GAMES.filter((g) => inRoom(g, 'hyeong')).some((g) => /^baby-|play-path/.test(g.id))).toBe(false)
     expect(guestsOf('heart-hub', 'hyeong').map((g) => g.id).sort()).toEqual(['banjjak-habits', 'maeum-nalssi'])
     expect(guestsOf('english-town', 'hyeong').map((g) => g.id)).toEqual(['alpha-monster'])
     expect(guestsOf('english-town', 'dong')).toEqual([])
-    expect(guestsOf('sound-quiz', 'dong').map((g) => g.id)).toEqual(['dance-party'])
+    expect(guestsOf('sound-quiz', 'dong', true).map((g) => g.id)).toEqual(['dance-party'])
     expect(guestsOf('sound-quiz', 'hyeong')).toEqual([])
     expect(guestsOf('hyeonga-rang', 'hyeong').map((g) => g.id)).not.toContain('magic-mirror')
     expect(GAMES.filter((g) => inRoom(g, 'dong') || inRoom(g, 'hyeong')).map((g) => g.id)).not.toContain('magic-mirror')

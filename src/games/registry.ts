@@ -1,5 +1,6 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 import { ROOM, type RoomId } from '../shared/room'
+import { ilgiOn } from '../shared/settings'
 
 /* 게임 목록 — 여기에 한 줄만 추가하면 메인 화면에 게임이 나옵니다.
 
@@ -84,26 +85,27 @@ export const GAMES: Game[] = [
 ]
 
 /** 18차: 이 방에 있는 게임인가 (방 고르기·시험에서는 모두) */
-export const inRoom = (g: Game, room: RoomId | null = ROOM) => !room || !g.rooms || g.rooms.includes(room)
+export const inRoom = (g: Game, room: RoomId | null = ROOM, ilgi = ilgiOn()) => (g.id !== 'maeum-ilgi' || !room || ilgi) && (!room || !g.rooms || g.rooms.includes(room))
+/** 23번 의뢰서 4장: 마음일기를 쉬는 동안 그 자리(메인 맨 끝)에 나오는 놀이 — 마음일기를 켜면 원래 있던 놀이 안으로 돌아감. 어느 때나 8장 */
+const STAND_IN: Record<RoomId, string> = { hyeong: 'monster-maker', dong: 'dance-party' }
 /** 18차: 이 방에서 이 게임이 들어가는 곳 (없으면 메인 카드) */
-export const hostOf = (g: Game, room: RoomId | null = ROOM): string | undefined =>
-  room && g.roomHost && room in g.roomHost ? g.roomHost[room] ?? undefined : g.host
+export const hostOf = (g: Game, room: RoomId | null = ROOM, ilgi = ilgiOn()): string | undefined =>
+  room && !ilgi && STAND_IN[room] === g.id ? undefined : room && g.roomHost && room in g.roomHost ? g.roomHost[room] ?? undefined : g.host
 /** 방마다 이름이 다른 게임 (17차: 동생 방 카드 이름) */
 const DONG_NAME: Record<string, string> = { dino: '아기 공룡나라', 'sound-quiz': '동물 소리 놀이', trace: '쭉쭉 선 긋기', 'dance-party': '아기 댄스파티', 'monster-maker': '괴물 연구소' }
 if (ROOM === 'dong') for (const g of GAMES) if (DONG_NAME[g.id]) g.name = DONG_NAME[g.id]
 /** 18차: 방마다 메인 카드 순서 */
 const ORDER: Record<RoomId, string[]> = {
-  hyeong: ['dino', 'hangul-town', 'num-think', 'english-town', 'hyeonga-rang', 'heart-hub', 'storybook', 'maeum-ilgi'],
-  dong: ['dino', 'baby-words', 'baby-nums', 'sound-quiz', 'baby-imagine', 'heart-hub', 'storybook', 'maeum-ilgi'], /* 17차 C-1 */
+  hyeong: ['dino', 'hangul-town', 'num-think', 'english-town', 'hyeonga-rang', 'heart-hub', 'storybook', 'maeum-ilgi', STAND_IN.hyeong],
+  dong: ['dino', 'baby-words', 'baby-nums', 'sound-quiz', 'baby-imagine', 'heart-hub', 'storybook', 'maeum-ilgi', STAND_IN.dong], /* 17차 C-1 */
 }
-export const mainGames = (room: RoomId | null = ROOM) => {
-  const list = GAMES.filter((g) => inRoom(g, room) && !hostOf(g, room))
+/** 메인 화면에 카드로 나오는 게임 (마음일기 보이기에 따라 바뀌므로 그릴 때마다 부름) */
+export const mainGames = (room: RoomId | null = ROOM, ilgi = ilgiOn()) => {
+  const list = GAMES.filter((g) => inRoom(g, room, ilgi) && !hostOf(g, room, ilgi))
   if (!room) return list
   return [...list].sort((a, b) => ORDER[room].indexOf(a.id) - ORDER[room].indexOf(b.id))
 }
-/** 메인 화면에 카드로 나오는 게임 (지금 방) */
-export const MAIN_GAMES = mainGames()
 /** 이 게임 안에 들어가는 게임 (지금 방) */
-export const guestsOf = (hostId: string, room: RoomId | null = ROOM) => GAMES.filter((g) => inRoom(g, room) && hostOf(g, room) === hostId)
+export const guestsOf = (hostId: string, room: RoomId | null = ROOM, ilgi = ilgiOn()) => GAMES.filter((g) => inRoom(g, room, ilgi) && hostOf(g, room, ilgi) === hostId)
 
 export const gameById = (id: string | undefined) => GAMES.find((g) => g.id === id)

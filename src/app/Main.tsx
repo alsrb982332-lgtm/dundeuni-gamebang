@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { GAMES, MAIN_GAMES, gameById, hostOf } from '../games/registry'
+import { GAMES, gameById, hostOf, mainGames } from '../games/registry'
 import { playedStore, playedToday } from '../shared/playedToday'
 import { Card } from '../shared/BigButton'
 import { GameArt, StarSticker } from '../shared/art/Art'
@@ -14,6 +14,7 @@ import { withAuto } from '../shared/audioBus'
 import { sfx } from '../shared/sfx'
 import { useAlive } from '../shared/useAlive'
 import { useGo } from '../kids-mode/BackGuard'
+import { isBedDark } from '../kids-mode/bedtime'
 import { isOver, playTimeStore, timeFree } from '../parent/playtime'
 import { ParentGate } from '../parent/ParentGate'
 import { unlockParent } from '../parent/access'
@@ -57,7 +58,7 @@ export function Main() {
   const ps = pathStore.use()
   const pathOn = ROOM === 'dong' && !over && !pathDone(ps) && !s.gamesOff.includes('play-path')
   const locked = (id: string) => (left > 0 && id !== WRITE_GAME) || (nameL > 0 && id !== WRITE_GAME && id !== 'maeum-ilgi')
-  const list = MAIN_GAMES.filter((g) => !s.gamesOff.includes(g.id))
+  const list = mainGames().filter((g) => !s.gamesOff.includes(g.id))
   /* 18차 7번: 오늘 한 놀이 (묶음 카드는 안의 놀이 하나라도) — 메인을 볼 때마다 날짜를 다시 봄 */
   playedStore.use()
   const done = new Set<string>()
@@ -74,6 +75,7 @@ export function Main() {
 
   useEffect(() => {
     const t = setTimeout(async () => {
+      if (isBedDark()) return /* 23번: 「잘 자」 하고 돌아온 때는 놀자고 하지 않음 */
       if (over) return void withAuto('limit', () => say('sleepy'))
       if (nameL > 0) return void withAuto('mission', () => say('ms_name'))
       if (left > 0) return void withAuto('mission', () => say(again || left < goal ? 'write_main_left' : 'write_main', { vars: { count: kcount(left) } }))

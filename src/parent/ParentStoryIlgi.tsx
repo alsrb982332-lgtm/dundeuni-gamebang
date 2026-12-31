@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Tap } from '../shared/Tap'
 import { kidConfig } from '../shared/kidConfig'
+import { ilgiOn, settingsStore, useSettings } from '../shared/settings'
 import { ilgiStore, allClips, deleteClip, getClip } from '../games/maeum-ilgi/store'
 import { fetchWeather, MOODS, PLACES } from '../games/maeum-ilgi/logic'
 import { storyStore, patchBook, removeBook, ageOfRoom } from '../games/storybook/progress'
@@ -20,6 +21,18 @@ export function Ilgi() {
   const [est, setEst] = useState('')
   const [wxMsg, setWxMsg] = useState('')
   const [freeGB, setFreeGB] = useState<number | null>(null)
+  const shown = ilgiOn(useSettings())
+  const [view, setView] = useState<{ id: string; url: string; mime: string } | null>(null)
+  useEffect(() => () => { if (view) URL.revokeObjectURL(view.url) }, [view])
+  /** 23번: 마음일기가 숨어 있어도 찍어 둔 것을 여기서 봄 */
+  const play = async (id: string) => { const c = await getClip(id); if (c) setView({ id, url: URL.createObjectURL(c.blob), mime: c.mime }) }
+  const drop = async (x: { id: string; day: string }) => {
+    if (!confirm('이 영상을 태블릿에서 지울까요? 기분·질문 기록과 달력 사진은 남아요.')) return
+    setView(null)
+    await deleteClip(x.id)
+    ilgiStore.set((v) => { const rec = v.days[x.day]; return rec ? { ...v, days: { ...v.days, [x.day]: { ...rec, clips: rec.clips.filter((c) => c !== x.id), qs: rec.qs.map((q) => (q.clip === x.id ? { ...q, clip: undefined } : q)) } } } : v })
+    reload()
+  }
   const reload = () => void allClips().then((l) => setClips(l as never))
   useEffect(() => {
     reload()
@@ -53,14 +66,18 @@ export function Ilgi() {
   const sadRun = (() => { let n = 0; const d = new Date(); for (let i = 0; i < 7; i++) { const k = d.toISOString().slice(0, 10); const m = r.days[k]?.mood; if (m === 'sad' || m === 'angry') n++; else if (m) break; d.setDate(d.getDate() - 1) } return n })()
   return (
     <section className="row">
-      <h3>🌙 마음일기</h3>
+      <h3>마음일기 보이기 {shown ? '' : '(지금은 쉬는 중)'}</h3>
+      <div className="seg">{([[1, '보이기'], [0, '숨기기']] as const).map(([v, l]) => <Tap key={v} aria-pressed={shown === (v === 1)} onTap={() => settingsStore.patch({ ilgiShow: v === 1 })}>{l}</Tap>)}</div>
+      <p className="note">아이 대답을 알아듣고 받아 줄 수 있을 때까지 쉬어요. 숨겨도 찍어 둔 영상과 달력은 그대로 남아 있고, 켜면 메인 맨 끝에 다시 나와요. (이 방만 바뀌어요)</p>
       <h3>잘 시간 알려 주기</h3>
       <div className="seg">{([[1, '켜기'], [0, '끄기']] as const).map(([v, l]) => <Tap key={v} aria-pressed={c.bedOn === (v === 1)} onTap={() => put({ bedOn: v === 1 })}>{l}</Tap>)}</div>
       <div className="name-row">
         <label>평일 <input className="text-in" type="time" value={c.weekday} onChange={(e) => put({ weekday: e.target.value })} /></label>
         <label>주말 <input className="text-in" type="time" value={c.weekend} onChange={(e) => put({ weekend: e.target.value })} /></label>
       </div>
-      <p className="note">게임방을 쓰는 동안 10분 전·3분 전에 마음이가 알려 주고, 시각이 되면 화면이 어두워지며 마음일기로 가요. 웹앱이라 다른 앱 위로 뜨거나 화면을 잠그지는 못해요 — 완전히 막으려면 구글 패밀리 링크의 취침 시간을 함께 쓰세요.</p>
+      <p className="note">게임방을 쓰는 동안 10분 전·3분 전에 마음이가 알려 주고, 시각이 되면 화면이 어두워지며 {shown ? '마음일기로 가요.' : '「잘 자, 내일 또 놀자!」 하고 30초 뒤 메인으로 돌아가요.'} 웹앱이라 다른 앱 위로 뜨거나 화면을 잠그지는 못해요 — 완전히 막으려면 구글 패밀리 링크의 취침 시간을 함께 쓰세요.</p>
+      <details className="fold" open={shown || undefined}>
+      <summary>마음일기 설정 · 찍어 둔 영상 {clips.length}개</summary>
       <h3>날씨 인사 동네</h3>
       <div className="name-row">
         <select className="text-in" value={c.place} onChange={(e) => { put({ place: e.target.value }); setWxMsg('') ; if (e.target.value) void fetchWeather(e.target.value).then((w) => { if (w) { ilgiStore.patch({ wx: w }); setWxMsg('날씨를 받아 왔어요.') } else setWxMsg('지금은 날씨를 못 받아요 (인터넷 확인).') }) }}>
@@ -79,11 +96,23 @@ export function Ilgi() {
           <b>{m}</b> <span>{clips.filter((x) => x.day.startsWith(m)).length}개</span>
           <Tap className="toolbtn" onTap={() => void download(m)}>⬇️ 내려받기</Tap>
           <Tap className="toolbtn" disabled={!saved(m)} onTap={() => void clean(m)}>🧹 정리</Tap>
+          <details className="fold" style={{ flexBasis: '100%' }}>
+            <summary>▶ 영상 보기</summary>
+            {clips.filter((x) => x.day.startsWith(m)).sort((a, b) => (a.day < b.day ? 1 : -1)).map((x) => (
+              <div key={x.id} className="name-row">
+                <span>{x.day} · {x.q}</span>
+                <Tap className="toolbtn" onTap={() => void play(x.id)}>▶ 보기</Tap>
+                <Tap className="toolbtn" onTap={() => void drop(x)}>지우기</Tap>
+                {view?.id === x.id && (view.mime.startsWith('audio') ? <audio src={view.url} controls autoPlay /> : <video src={view.url} controls autoPlay playsInline style={{ width: 'min(100%, 420px)', borderRadius: 18 }} />)}
+              </div>
+            ))}
+          </details>
         </div>
       ))}
       {months.length > 0 && <p className="note">정리는 그 달을 내려받은 뒤에만 할 수 있어요. 정리해도 달력의 기분·질문·사진은 남아요.</p>}
       <h3>지난 7일 마음</h3>
       <p className="note">{MOODS.filter((m) => moodCount[m.id]).map((m) => `${m.e} ${m.ko} ${moodCount[m.id]}일`).join(' · ') || '아직 기록이 없어요'}{sadRun >= 3 && ' — ⚠️ 슬퍼요·화나요가 3일 넘게 이어졌어요. 한번 이야기 나눠 보세요.'}</p>
+      </details>
     </section>
   )
 }

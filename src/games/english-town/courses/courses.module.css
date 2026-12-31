@@ -169,6 +169,10 @@
 @keyframes ring { 0%, 50%, 100% { transform: rotate(0) } 10%, 30% { transform: rotate(-9deg) } 20%, 40% { transform: rotate(9deg) } }
 .caller { display: flex; flex-direction: column; align-items: center; gap: 12px }
 .screen { width: clamp(170px, 32vw, 250px); aspect-ratio: 3/4; border-radius: 34px; background: #3B3651; padding: 14px; display: grid; place-items: center; box-shadow: var(--sh-2) }
+.screen { position: relative; transition: transform .35s ease }
+/* 23번: 따라 말할 때 친구가 귀를 기울임 */
+.leanIn { transform: rotate(-7deg) scale(1.06) }
+.ear { position: absolute; right: -34px; top: 26%; width: 84px; height: 84px; display: grid; place-items: center; font-size: 70px }
 .callerPic { width: 90%; height: 80%; font-size: clamp(100px, 20vw, 170px); background: #DDF2FB; border-radius: 24px; display: grid; place-items: center }
 .talkBubble { margin: 0; padding: 10px 26px; border-radius: 30px; background: #fff; box-shadow: var(--sh-2), inset 0 0 0 4px #F7C9D1; font-family: 'Jua', system-ui, sans-serif; font-size: clamp(30px, 4.6vh, 46px); color: #2E3350; text-align: center; animation: pop .35s ease-out }
 .showPic { width: 120px; height: 120px; font-size: 100px }

@@ -265,6 +265,18 @@
   .playHeadIc { width: 56px; height: 56px }
 }
 
+/* 23번 의뢰서: 집 14칸 — 세로 3칸×4줄 + 넓은 2칸, 가로 5칸×2줄 + 넓은 4칸 (한쪽으로 몰리지 않게) */
+@media (orientation: portrait) {
+  .town3[data-n="14"] { grid-template-columns: repeat(6, minmax(0, 1fr)) }
+  .town3[data-n="14"] > button { grid-column: span 2 }
+  .town3[data-n="14"] > button:nth-of-type(n + 13) { grid-column: span 3 }
+}
+@media (orientation: landscape) {
+  .town3[data-n="14"] { grid-template-columns: repeat(20, minmax(0, 1fr)); column-gap: 16px }
+  .town3[data-n="14"] > button { grid-column: span 4 }
+  .town3[data-n="14"] > button:nth-of-type(n + 11) { grid-column: span 5 }
+}
+
 /* ---------- 23차 (2026-12-25): 알파벳 기차역 — 한 화면에 기차 5대 (요청 9) ---------- */
 .station { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(14px, 3vh, 30px); padding: 80px 12px 24px }
 .stationRow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(8px, 1.6vw, 18px); width: min(100%, 1100px) }

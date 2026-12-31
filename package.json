@@ -22,6 +22,8 @@
     "check:update": "node scripts/check-update.mjs",
     "check:art": "node scripts/check-rooms.mjs art",
     "check:baby": "node scripts/check-baby.mjs",
+    "check:mic": "node scripts/check-mic.mjs",
+    "check:bed": "node scripts/check-bed.mjs",
     "check:quiet": "node scripts/check-quiet.mjs",
     "check:items": "vitest run src/shared/learn/items.test.ts",
     "check:strokes": "node scripts/check-strokes.mjs",

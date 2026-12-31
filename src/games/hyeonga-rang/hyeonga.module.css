@@ -237,4 +237,10 @@
   .all-games { grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100% }
   .all-games[data-n="4"], .all-games[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   .all-games[data-n="7"], .all-games[data-n="8"] { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+  /* 23번 의뢰서: 5장 — 윗줄 3장, 아랫줄 큰 2장 */
+  .all-games[data-n="5"] { grid-template-columns: repeat(6, minmax(0, 1fr)) }
+  .all-games[data-n="5"] > * { grid-column: span 2 }
+  .all-games[data-n="5"] > :nth-child(n + 4) { grid-column: span 3 }
 }
+/* 23번: 세로 화면에서 마지막 줄 한 장은 크게 */
+@media (orientation: portrait) { .all-games > :last-child:nth-child(odd) { grid-column: 1 / -1 } }

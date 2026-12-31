@@ -13,7 +13,7 @@ export const PLAY_INFO: Record<PlayId, { en: string; how: string }> = {
   library: { en: 'Picture Books', how: '그림책을 듣고 같이 읽어요' },
   sight: { en: 'Sight Words', how: '자주 보는 단어를 찾아 콕!' },
   blend: { en: 'Sound Factory', how: '소리 블록을 쭉 밀어 낱말을 만들어요' },
-  talk: { en: 'Talk Time', how: '친구 질문에 대답하고 🎤 따라 말해요' },
+  talk: { en: 'Talk Time', how: '친구 질문에 대답을 골라요' },
   song: { en: 'Sing Along', how: '노래를 듣고 따라 불러요' },
   plus: { en: 'Phonics Plus', how: '두 글자가 만드는 소리를 배워요' },
   fishing: { en: 'Fishing Fun', how: '영어 부탁을 듣고 물고기·장난감을 낚아요' },

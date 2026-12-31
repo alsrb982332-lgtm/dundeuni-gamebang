@@ -143,6 +143,8 @@ export const NIGHT: Line[] = [L('n1', '하아암~ 마음이도 졸리다. {N아}
 export const STICKER = L('st1', '오늘의 스티커! 달력에 콕 붙여 줄게.')
 export const STREAK7 = L('st7', '크앙~ 일곱 밤 연속이야! 축하해! 공룡 알 케이크!')
 export const BEDTIME: Line[] = [L('bt10', '곧 잘 시간이야~ 마음이가 기다릴게.'), L('bt3', '이제 조금만 더 놀고 마음이랑 이야기하자~'), L('bt0', '이제 잘 시간이야. 마음이한테 오늘 이야기 해 줄래?')]
+/** 23번 의뢰서: 마음일기가 쉬는 동안 — 10분 전·3분 전 / 잘 시간 */
+export const BEDTIME_OFF: Line[] = [L('bto', '곧 잘 시간이야~ 조금만 더 놀자.'), L('bto0', '이제 잘 시간이야. 잘 자, 내일 또 놀자!')]
 
 /* ---------- 고르기 (최근 3일 안에 쓴 건 피함) ---------- */
 export type Used = Record<string, string>
@@ -243,7 +245,7 @@ export const freshWx = (w: WxData | null | undefined, now = Date.now()) => (w &&
 export function voiceTexts(): string[] {
   const out = new Set<string>()
   const all: Line[] = [...INTRO, ...INTRO_FIRST, ...HELLO, ...WEEKDAY.flat(), ...HOLIDAY_DAY, ...Object.values(WX_TODAY).flat(), ...Object.values(WX_TOMORROW).flat() as Line[], ...Object.values(SPECIAL_WX) as Line[],
-    ...BRIDGE, ...HELP, ...REACT, ...Object.values(REACT_MOOD).flat() as Line[], COMFORT, QUIET, ...THANKS, ...NIGHT, STICKER, STREAK7, ...BEDTIME]
+    ...BRIDGE, ...HELP, ...REACT, ...Object.values(REACT_MOOD).flat() as Line[], COMFORT, QUIET, ...THANKS, ...NIGHT, STICKER, STREAK7, ...BEDTIME, ...BEDTIME_OFF]
   for (const l of all) out.add(voice(l.t))
   for (const a of ATTN) for (const t of a.t) out.add(voice(t))
   for (const m of MOODS) { out.add(m.say); out.add(m.ko + '!'); for (const w of m.why) out.add(w) }
