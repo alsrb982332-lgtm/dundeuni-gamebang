@@ -13,6 +13,7 @@ import { ROOM } from './shared/room'
 import { has } from './shared/roomFeatures'
 import { installNoTTS } from './shared/noTTS'
 import { k } from './shared/storage'
+import { takeBuddyLink } from './shared/buddyLink'
 
 /* 4차: 「누가 놀까」 고르기 없앰 · 18차: 방이 아이를 정함 (형 방 = 형, 동생 방 = 동생 모드) — 방 안에서는 바꿀 수 없음 */
 if (profileStore.get().who !== ROOM) profileStore.patch({ who: ROOM })
@@ -22,6 +23,7 @@ if (has('bigUi')) document.documentElement.dataset.ui = 'big'
 if (ROOM === 'dong') document.documentElement.dataset.age = 'baby' /* 17차: 아기 방은 누르는 것을 더 크게 */
 if (has('noTTS')) installNoTTS() /* 14차 C-2: 기계 목소리 0 */
 import App from './App'
+if (ROOM === 'hyeong') takeBuddyLink() /* 버디 첫 화면의 「게임방에 버디 연결하기」 로 왔을 때 */
 import { installNoZoom } from './kids-mode/noZoom'
 import { installAutoFullscreen } from './kids-mode/device'
 import { loadPremade, registerLines } from './shared/useVoice'

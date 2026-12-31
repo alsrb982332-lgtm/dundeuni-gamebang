@@ -61,6 +61,8 @@ export type Settings = {
   quietTo?: string
   /** 23번 의뢰서: 마음일기 보이기 (방마다, 안 만졌으면 flags.ts ILGI_READY) */
   ilgiShow?: boolean
+  /** 내 친구 버디 주소 (이 기기에만, 비면 PC 자기 주소) — shared/buddyLink.ts */
+  buddyUrl?: string
 }
 
 /** 19차: 이름 쓰기 낱말 — 누구 이름인지(아바타·칭찬 말) */

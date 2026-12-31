@@ -21,13 +21,15 @@ type Props = {
   color?: string
   /** 놀이 시간이 끝나도 할 수 있는 놀이 */
   free?: boolean
+  /** 쉬는 시간을 놀이가 끝난 뒤로 미룸 (버디 — 말하는 중에 덮지 않음, 버디 만남은 10분에 저절로 끝남) */
+  noRest?: boolean
 }
 
-export function GameShell({ children, onHome, onTimeUp, color, free }: Props) {
+export function GameShell({ children, onHome, onTimeUp, color, free, noRest }: Props) {
   const s = useSettings()
   const pt = playTimeStore.use()
   const over = isOver(pt, s.dailyLimitMin)
-  const rest = isRestDue(pt, s.restReminder)
+  const rest = !noRest && isRestDue(pt, s.restReminder)
 
   /* 17차 E-3: 동생 방 — 하던 판을 마치고(큰 축하 뒤) 잠듦. 놀이 고르기 화면이면 바로, 판이 길어도 3분까지만 */
   useEffect(() => {

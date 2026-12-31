@@ -153,7 +153,7 @@ const half = Math.ceil(SCREENS.length / 2)
 await Promise.all([
   acts(),
   screens(SCREENS.slice(0, half)), screens(SCREENS.slice(half)),
-  taps([['괴물 연구소 괴물', ROOM_ARG === 'dong' ? ['상상 놀이', '괴물 연구소'] : ['괴물 연구소'], A('monster')], ['습관 놀이 든든이', ['습관 놀이', '반짝반짝'], A('dundun')]]),
+  taps([['괴물 연구소 괴물', ['상상 놀이', '괴물 연구소'], A('monster')], ['습관 놀이 든든이', ['습관 놀이', '반짝반짝'], A('dundun')]]),
   taps([['마음일기 마음이', ['마음일기'], A('maeumi')]], true),
   taps([...(ROOM_ARG === 'dong' ? [] : [['공룡나라 든든이', ['공룡나라'], '#buddy', true], ['도와주기 뒤 도감 공룡', ['공룡나라'], '.dx-in', true, `const d=document.querySelector('iframe').contentDocument;d.querySelectorAll('.tile')[0].click();setTimeout(()=>{d.querySelector('#dexBtn').click();d.querySelector('.dex.got').click()},300)`]])]),
 ])

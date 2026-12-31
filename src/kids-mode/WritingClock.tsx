@@ -24,7 +24,7 @@ export function WritingClock() {
   const { pathname } = useLocation()
   const m = pathname.match(/^\/play\/([^/]+)/)
   /* 13차: 마음일기는 시간을 세지 않음 (쓰기 미션) */
-  const other = !!m && m[1] !== WRITE_GAME && m[1] !== 'maeum-ilgi' && m[1] !== 'today-learn'
+  const other = !!m && m[1] !== WRITE_GAME && m[1] !== 'maeum-ilgi' && m[1] !== 'buddy-talk' && m[1] !== 'today-learn'
   const ref = useRef(other)
   ref.current = other
 

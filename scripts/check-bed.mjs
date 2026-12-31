@@ -65,7 +65,7 @@ async function hide(room) {
   const c = await state(); await shot(b, `메인_${room}_세로`)
   await b.go(srv.url + room + '/#/play/maeum-ilgi', 2500); const h = await b.ev(HASH)
   await set(true); const d = await state()
-  const stand = room === 'dong' ? /댄스파티/ : /괴물 연구소/
+  const stand = room === 'dong' ? /댄스파티/ : /내 친구 버디/
   ok(room, '켬 메인 8장, 맨 끝 마음일기', a.cards.length === 8 && /마음일기/.test(a.cards[7]), a.cards.join(', '))
   ok(room, '숨김 메인 8장, 맨 끝 새 카드, 나머지 자리 그대로', c.cards.length === 8 && stand.test(c.cards[7]) && c.cards.slice(0, 7).join() === a.cards.slice(0, 7).join(), c.cards.join(', '))
   ok(room, '숨긴 주소로 열면 메인', h === '#/main', h)

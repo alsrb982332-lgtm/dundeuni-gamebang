@@ -11,9 +11,9 @@ const seq = (...v: number[]) => { let i = 0; return () => v[i++ % v.length] }
 beforeEach(() => localStorage.clear())
 
 describe('게임 목록', () => {
-  it('23번: 마음일기를 숨기면 형 방은 괴물 연구소, 동생 방은 댄스파티가 맨 끝 (어느 때나 8장)', () => {
+  it('23번: 마음일기를 숨기면 형 방은 내 친구 버디, 동생 방은 댄스파티가 맨 끝 (어느 때나 8장)', () => {
     const ids = (l: { id: string }[]) => l.map((g) => g.id)
-    for (const [room, stand, host] of [['hyeong', 'monster-maker', 'hyeonga-rang'], ['dong', 'dance-party', 'sound-quiz']] as const) {
+    for (const [room, stand, host] of [['hyeong', 'buddy-talk', 'hyeonga-rang'], ['dong', 'dance-party', 'sound-quiz']] as const) {
       const on = ids(mainGames(room, true)), off = ids(mainGames(room, false))
       expect(on).toHaveLength(8); expect(off).toHaveLength(8)
       expect(off.slice(0, 7)).toEqual(on.slice(0, 7))
@@ -24,7 +24,7 @@ describe('게임 목록', () => {
       expect(inRoom(GAMES.find((x) => x.id === 'maeum-ilgi')!, room, false)).toBe(false)
     }
     expect(ids(mainGames('hyeong'))).not.toContain('maeum-ilgi') /* 처음 값 = 숨김 */
-    expect(ids(guestsOf('hyeonga-rang', 'hyeong', false)).sort()).toEqual(['dance-party', 'puzzle', 'sangsang-dohwaji', 'sound-quiz'])
+    expect(ids(guestsOf('hyeonga-rang', 'hyeong', false)).sort()).toEqual(['dance-party', 'monster-maker', 'puzzle', 'sangsang-dohwaji', 'sound-quiz'])
     expect(guestsOf('sound-quiz', 'dong', false)).toEqual([])
   })
   it('18차-B: 방마다 메인 카드 — 형 방 = 공룡나라·따라 쓰기·블록·영어 마을·상상 놀이·마음·습관 / 동생 방 = 쉬운 놀이 6개', () => {

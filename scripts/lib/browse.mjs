@@ -35,11 +35,11 @@ export function serveDist(root = 'dist', base = '/dundeuni-gamebang/', extra = '
   return new Promise((res) => srv.listen(0, '127.0.0.1', () => res({ url: `http://127.0.0.1:${srv.address().port}${base}`, reqs, close: () => srv.close() })))
 }
 
-export async function openBrowser({ w = 800, h = 1280 } = {}) {
+export async function openBrowser({ w = 800, h = 1280, args = [] } = {}) {
   const exe = BROWSERS.find((p) => fs.existsSync(p))
   if (!exe) throw new Error('Edge/Chrome 을 찾지 못했어요 (CHROME 환경변수로 경로를 줄 수 있어요)')
   const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'ddchk-'))
-  const p = spawn(exe, ['--headless=new', '--disable-gpu', '--no-first-run', '--mute-audio', '--autoplay-policy=no-user-gesture-required', `--user-data-dir=${prof}`, '--remote-debugging-port=0', 'about:blank'], { stdio: 'ignore' })
+  const p = spawn(exe, ['--headless=new', '--disable-gpu', '--no-first-run', '--mute-audio', '--host-resolver-rules=MAP localhost:8790 127.0.0.1:9' /* 부모가 켜 둔 진짜 버디를 검사가 누르지 않게 */, '--autoplay-policy=no-user-gesture-required', `--user-data-dir=${prof}`, '--remote-debugging-port=0', ...args, 'about:blank'], { stdio: 'ignore' })
   /* 21차: 통로 번호는 브라우저가 빈 것을 고르고 프로필 폴더에 적어 줌 (무작위로 고르면 동시에 여럿 띄울 때 부딪쳐 멈췄음) */
   let port = 0
   for (let i = 0; i < 150 && !port; i++) { try { port = +fs.readFileSync(path.join(prof, 'DevToolsActivePort'), 'utf8').split('\n')[0] } catch { /* 기다림 */ } if (!port) await sleep(100) }
@@ -75,7 +75,7 @@ export async function openBrowser({ w = 800, h = 1280 } = {}) {
 }
 
 /** 형 방에서 검사할 화면 (게임마다 주소) */
-export const HYEONG_SCREENS = ['/main', '/play/today-learn', '/play/hangul-town', '/play/num-think', '/play/english-town', '/play/hyeonga-rang', '/play/heart-hub', '/play/storybook', '/play/maeum-ilgi', '/play/dino', '/play/trace', '/play/sound-quiz', '/play/sangsang-dohwaji', '/play/monster-maker', '/play/puzzle', '/play/maeum-nalssi', '/play/banjjak-habits', '/mydino']
+export const HYEONG_SCREENS = ['/main', '/play/today-learn', '/play/hangul-town', '/play/num-think', '/play/english-town', '/play/hyeonga-rang', '/play/heart-hub', '/play/storybook', '/play/maeum-ilgi', '/play/dino', '/play/trace', '/play/sound-quiz', '/play/sangsang-dohwaji', '/play/monster-maker', '/play/puzzle', '/play/maeum-nalssi', '/play/banjjak-habits', '/play/buddy-talk', '/mydino']
 
 /** 동생 방에서 검사할 화면 (17차) */
 export const DONG_SCREENS = ['/main', '/play/play-path', '/play/dino', '/play/baby-words', '/play/baby-nums', '/play/baby-imagine', '/play/sound-quiz', '/play/heart-hub', '/play/storybook', '/play/maeum-ilgi', '/play/monster-maker', '/play/sangsang-dohwaji', '/play/puzzle', '/play/trace', '/play/dance-party', '/play/maeum-nalssi', '/play/banjjak-habits', '/mydino']

@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router'
 import { Tap } from '../shared/Tap'
 import { Friend, PALETTE } from '../shared/art/Art'
 import type { Kind } from '../shared/art/svg'
+import { BuddySettings } from './BuddySettings'
 import { DEFAULT_NAMES, ilgiOn, settingsStore, useSettings, type ColorKey, type Role } from '../shared/settings'
 import { isBabyRoom, ROOM } from '../shared/room'
 import { has } from '../shared/roomFeatures'
@@ -307,6 +308,7 @@ function Settings() {
             </Row>
               </>)}
               {gtab === 'english' && (<>
+            {ROOM === 'hyeong' && <Row title="🤖 내 친구 버디 (집 PC 와 연결)"><BuddySettings /></Row>}
             <Row title="🏡 든든 영어 마을">
               <Suspense fallback={<p className="note">불러오는 중…</p>}><ParentEnglish /></Suspense>
             </Row>

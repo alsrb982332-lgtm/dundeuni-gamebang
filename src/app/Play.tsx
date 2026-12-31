@@ -12,7 +12,7 @@ import { useWriteLeft, WriteBadge, WriteCall } from '../shared/WriteFirst'
 import { WRITE_GAME } from '../shared/writing'
 import { Companion } from '../shared/Companion'
 import { goMission, MissionCall, MissionStamps, MissionSuccess, useMissionGate } from '../shared/MissionUI'
-import { missionRoom } from '../shared/mission'
+import { missionRoom, nameLeft } from '../shared/mission'
 import { LearnPop } from '../shared/learn/LearnPop'
 import css from './app.module.css'
 
@@ -32,7 +32,7 @@ export function Play() {
   const { left } = useWriteLeft()
   const isWrite = game?.id === WRITE_GAME
   /* 13차 A-2: 형 방 쓰기 미션 — 따라 쓰기·마음일기는 잠그지 않음 */
-  const mission = useMissionGate(game?.id ?? '', !game || isWrite || game.id === 'maeum-ilgi' || game.id === 'today-learn' || !missionRoom())
+  const mission = useMissionGate(game?.id ?? '', !game || isWrite || game.id === 'maeum-ilgi' || game.id === 'today-learn' || (game.id === 'buddy-talk' && nameLeft() === 0) || !missionRoom())
   const [success, setSuccess] = useState<{ kind: 'name' | 'mix'; back?: string } | null>(null)
   useEffect(() => {
     if (!isWrite) return
@@ -53,7 +53,7 @@ export function Play() {
   if (left > 0 && !isWrite) return <WriteCall key="call" onGo={() => go('/play/' + WRITE_GAME)} />
   if (mission) return <MissionCall key={'m' + mission} kind={mission} onGo={() => { goMission(mission, '/play/' + game.id); go('/play/' + WRITE_GAME) }} />
   return (
-    <GameShell onHome={home} onTimeUp={() => go('/sleep')} free={free} color={game.color}>
+    <GameShell onHome={home} onTimeUp={() => go('/sleep')} free={free} noRest={game.id === 'buddy-talk'} color={game.color}>
       {game.kind === 'legacy' ? (
         <LegacyFrame key={game.id} game={game} onOpen={(g) => go('/play/' + g)} />
       ) : (

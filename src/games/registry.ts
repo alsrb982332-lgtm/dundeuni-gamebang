@@ -69,6 +69,8 @@ export const GAMES: Game[] = [
   /* 18차-C: 부모 의뢰서 두 개 — 내가 주인공 동화책 · 마음일기 (두 방 모두, 동생 방은 3살 맞춤) */
   { id: 'storybook', name: '내가 주인공 동화책', color: '#F2A65A', kind: 'module', component: lazy(() => import('./storybook')) },
   { id: 'maeum-ilgi', name: '마음일기', color: '#7CC47F', kind: 'module', component: lazy(() => import('./maeum-ilgi')) },
+  /* 2026-12-31 (부모 요청): 내 친구 버디 — 집 PC 의 영어 대화 친구를 화면 안에 띄움 (shared/buddyLink.ts). 마음일기를 쉬는 동안 그 자리, 켜면 상상 놀이 안 */
+  { id: 'buddy-talk', name: '내 친구 버디', color: '#E8574F', kind: 'module', component: lazy(() => import('./buddy-talk')), host: 'hyeonga-rang', rooms: ['hyeong'] },
   /* 다른 게임 안에 들어가는 게임 (메인 카드 없음 — 방마다 다르면 roomHost) */
   { id: 'maeum-nalssi', name: '마음 날씨', color: '#E9B92A', kind: 'module', component: lazy(() => import('./maeum-nalssi')), host: 'heart-hub' },
   { id: 'banjjak-habits', name: '반짝반짝 습관 놀이', color: '#9D7FDA', kind: 'module', component: lazy(() => import('./banjjak-habits')), host: 'heart-hub' },
@@ -87,7 +89,7 @@ export const GAMES: Game[] = [
 /** 18차: 이 방에 있는 게임인가 (방 고르기·시험에서는 모두) */
 export const inRoom = (g: Game, room: RoomId | null = ROOM, ilgi = ilgiOn()) => (g.id !== 'maeum-ilgi' || !room || ilgi) && (!room || !g.rooms || g.rooms.includes(room))
 /** 23번 의뢰서 4장: 마음일기를 쉬는 동안 그 자리(메인 맨 끝)에 나오는 놀이 — 마음일기를 켜면 원래 있던 놀이 안으로 돌아감. 어느 때나 8장 */
-const STAND_IN: Record<RoomId, string> = { hyeong: 'monster-maker', dong: 'dance-party' }
+const STAND_IN: Record<RoomId, string> = { hyeong: 'buddy-talk', dong: 'dance-party' }
 /** 18차: 이 방에서 이 게임이 들어가는 곳 (없으면 메인 카드) */
 export const hostOf = (g: Game, room: RoomId | null = ROOM, ilgi = ilgiOn()): string | undefined =>
   room && !ilgi && STAND_IN[room] === g.id ? undefined : room && g.roomHost && room in g.roomHost ? g.roomHost[room] ?? undefined : g.host
