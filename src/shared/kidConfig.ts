@@ -65,6 +65,8 @@ export type DohwajiCfg = {
   /** 영어 배우기 (톡톡 단어·미션·세어 보기·내 그림 이야기·단어 앨범) */
   english: boolean
 }
+/** 25번 1-3: 누르는 간격 (말이 끝나고 tailMs 뒤, 적어도 minMs, 길어도 maxMs) — shared/pace.ts */
+export type PaceCfg = { minMs: number; tailMs: number; maxMs: number }
 /** 하루 새 영어 낱말 수 (요청 12 — 여러 놀이에서 다시 나오게) */
 export type LearnCfg = { newWordsPerDay: number }
 /** 마음 날씨 (요청 12) */
@@ -92,6 +94,7 @@ export type KidConfig = {
   diary: DiaryCfg
   dohwaji: DohwajiCfg
   learn: LearnCfg
+  pace: PaceCfg
   heart: HeartCfg
   habits: HabitsCfg
   story: StoryCfg
@@ -106,6 +109,7 @@ export const KID_CONFIG: Record<RoomId, KidConfig> = {
     diary: { strict: true, maxSec: 60, silenceMs: 4000, doneAfterMs: 2000, cheerMs: 10000, preMs: 300, tailMs: 500, retakes: 2, lowSpaceGB: 1 },
     dohwaji: { maxItems: 50 /* 22차 부모 요청: 최대 50개 */, mergeInk: true, pauseIdle: true, english: true },
     learn: { newWordsPerDay: 4 },
+    pace: { minMs: 1500, tailMs: 300, maxMs: 3000 },
     heart: { openFeel: true, english: true, extras: true },
     habits: { english: true, count: true, sort: true },
     story: { review: true, tapWords: true },
@@ -116,8 +120,9 @@ export const KID_CONFIG: Record<RoomId, KidConfig> = {
     trace: { name: { strict: false, startTol: 20, tol: 18, fill: 0.7, look: 14, failDemo: 1, widen: 1.5, layout: 'spec' } },
     coach: { idleMs: 6000, idleMax: 2, removeAt: 1, glowAt: 1 },
     diary: { strict: true, maxSec: 20, silenceMs: 5000, doneAfterMs: 1500, cheerMs: 8000, preMs: 300, tailMs: 500, retakes: 1, lowSpaceGB: 1 },
-    dohwaji: { maxItems: 50, mergeInk: true, pauseIdle: true, english: false },
+    dohwaji: { maxItems: 50, mergeInk: true, pauseIdle: true, english: true },
     learn: { newWordsPerDay: 2 },
+    pace: { minMs: 1500, tailMs: 300, maxMs: 4000 },
     heart: { openFeel: true, english: false, extras: true },
     habits: { english: false, count: false, sort: true },
     story: { review: true, tapWords: true },

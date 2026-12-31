@@ -61,6 +61,9 @@ export type Settings = {
   quietTo?: string
   /** 23번 의뢰서: 마음일기 보이기 (방마다, 안 만졌으면 flags.ts ILGI_READY) */
   ilgiShow?: boolean
+  /** 25번: 영어 뒤에 우리말 뜻도 (방마다, 안 만졌으면 형 방 끔·동생 방 켬 — heardWords.ts koToo) · 누르는 간격 ms (안 만졌으면 kidConfig.pace) */
+  koToo?: boolean
+  paceMs?: number
   /** 내 친구 버디 주소 (이 기기에만, 비면 PC 자기 주소) — shared/buddyLink.ts */
   buddyUrl?: string
 }
@@ -135,7 +138,7 @@ export const DEFAULT_SETTINGS: Settings = {
 /* 18차: 형제별 방 — 설정을 둘로 나눠 저장 (화면 코드는 지금처럼 settingsStore 하나만 봄)
    - 기기 공통 dundeuni:settings : 아이 이름·아바타·목소리·소리 크기·축하 효과·화면 고정 안내 …
    - 방별 dundeuni:<방>:roomSettings : 하루 놀이 시간·쉬는 시간·켜고 끈 게임·쓰기 먼저 (처음엔 예전 설정값으로 시작) */
-export const ROOM_FIELDS = ['dailyLimitMin', 'restReminder', 'gamesOff', 'writeFirst', 'writeGoal', 'writeEveryMin', 'missionName', 'missionWords', 'ilgiShow'] as const
+export const ROOM_FIELDS = ['dailyLimitMin', 'restReminder', 'gamesOff', 'writeFirst', 'writeGoal', 'writeEveryMin', 'missionName', 'missionWords', 'ilgiShow', 'koToo', 'paceMs'] as const
 type RoomField = (typeof ROOM_FIELDS)[number]
 type RoomPart = { version: 1 } & Pick<Settings, RoomField>
 const pickRoom = (v: Settings): Pick<Settings, RoomField> => Object.fromEntries(ROOM_FIELDS.map((f) => [f, v[f]])) as Pick<Settings, RoomField>
@@ -155,7 +158,7 @@ export const settingsStore = {
   set(next: Settings | ((v: Settings) => Settings)) {
     const v = typeof next === 'function' ? next(merged) : next
     roomStore.set({ version: 1, ...pickRoom(v) })
-    deviceStore.set({ ...v, ilgiShow: undefined }) /* 23번: 방에서만 정하는 값 — 기기 칸에 두면 다른 방으로 새어 나감 */
+    deviceStore.set({ ...v, ilgiShow: undefined, koToo: undefined, paceMs: undefined }) /* 23번: 방에서만 정하는 값 — 기기 칸에 두면 다른 방으로 새어 나감 */
   },
   patch(p: Partial<Settings>) { settingsStore.set((v) => ({ ...v, ...p })) },
   reload() { deviceStore.reload(); roomStore.reload() },

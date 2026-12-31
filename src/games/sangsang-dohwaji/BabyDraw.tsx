@@ -15,6 +15,8 @@ import { useSettings } from '../../shared/settings'
 import { todayKey } from '../../shared/storage'
 import { useComplete } from '../../shared/useComplete'
 import { say, sayText, stopVoice } from '../../shared/useVoice'
+import { usePace } from '../../shared/pace'
+import { sayWord, warmWords } from './wordTalk'
 import { noteUse } from '../../parent/usage'
 import { sharedMonsters } from '../monster-maker/progress'
 import { bring, canvasMonsters, labStore, moveOldDex } from '../monster-lab/store'
@@ -24,7 +26,7 @@ import { recordAnswer } from '../../shared/learn/engine'
 import { addLine, BABY_ART, BABY_WORLDS, babyScale, babySpot, bigLine, canAdd, smallLine, todayFirst, whereLine, type BabyWorld } from './baby'
 import { SceneView } from './Canvas'
 import { todayTwo } from '../baby-play/todayTwo'
-import { newScene, nextU, W, type Placed, type Scene } from './logic'
+import { newScene, nextU, speaks, W, type Placed, type Scene } from './logic'
 import { finishedDrawing, galleryOf, savePicture, type Picture } from './progress'
 import css from './baby-draw.module.css'
 
@@ -34,14 +36,14 @@ type Screen = { s: 'home' } | { s: 'world' } | { s: 'draw'; w: BabyWorld; scene:
 const worldOf = (land: string) => BABY_WORLDS.find((w) => w.land === land) ?? BABY_WORLDS[0]
 const blank = (w: BabyWorld) => newScene({ season: w.land === 'field' ? 'spring' : 'summer', land: w.land, sky: 'day' })
 
-/** 스티커를 눌렀을 때: 소리 + 이름 */
-function hello(p: { id: string; m?: { id: string } }, line?: string) {
-  if (p.m && isRecipeId(p.m.id)) { sfx.boing(); void sayMonster(p.m.id); return }
+/** 스티커를 눌렀을 때: 소리 + 영어 이름 (+ 우리말). 말이 끝날 때까지 다음 것은 안 눌림 */
+function hello(p: { id: string; m?: { id: string } }, pace: ReturnType<typeof usePace>, o: { n?: number; koCount?: string; board?: boolean } = {}): Promise<void> {
+  if (p.m && isRecipeId(p.m.id)) { sfx.boing(); return pace.hold(sayMonster(p.m.id), o) }
   const a = BABY_ART[p.id]
-  if (p.m || !a) { sfx.boing(); return }
+  if (p.m || !a) { sfx.boing(); return pace.hold(null, o) }
   const c = a.cry ? critter(a.cry) : undefined
   if (c) crySound(c); else playSfx(a.sfx)
-  void sayText(line ?? a.w + '!')
+  return sayWord(p.id, { ...o, ko: a.w }) /* 25번 1-1: 「Lion! 사자!」 */
 }
 const note = (skill: string, item: string, firstTry = true) => recordAnswer({ skill, item, firstTry, game: 'dohwaji' })
 
@@ -78,6 +80,8 @@ function Draw({ w, start, ctx, onDone, hi }: { w: BabyWorld; start: Scene; hi?: 
   const [page, setPage] = useState(0)
   const [hop, setHop] = useState<number[]>([])
   const complete = useComplete()
+  const pace = usePace()
+  const word = useRef<Promise<void>>(Promise.resolve())
   /* 21차 4-5: 한 번만 부탁 「강아지 어디 있지?」 (스티커 두 개를 붙인 뒤, 지금 쪽 여섯 개 가운데서) */
   const [seek, setSeek] = useState<{ id: string; miss: boolean } | null>(null)
   const asked = useRef(false)
@@ -89,12 +93,13 @@ function Draw({ w, start, ctx, onDone, hi }: { w: BabyWorld; start: Scene; hi?: 
   const mons = useMemo(() => { const l = off ? [] : canvasMonsters(6, album, sent).map((m) => m.id); return l.length || off ? l : [recipeId(FIRST)] }, [sent, album, off])
   const today = useMemo(todayTwo, [])
   const pages = useMemo(() => {
-    const all: { id: string; m?: string }[] = todayFirst(w, today).map((id) => ({ id }))
+    const all: { id: string; m?: string }[] = todayFirst(w, today).filter(speaks).map((id) => ({ id }))
     if (mons.length) all.splice(5, 0, { id: 'monster', m: mons[0] })
     all.push(...mons.slice(1).map((m) => ({ id: 'monster', m })))
     return Array.from({ length: Math.ceil(all.length / 6) }, (_, i) => all.slice(i * 6, i * 6 + 6))
   }, [w, mons, today])
   const full = !canAdd(scene)
+  useEffect(() => { warmWords(pages[page].filter((x) => !x.m).map((x) => ({ id: x.id, ko: BABY_ART[x.id].w }))) }, [page, pages])
   const seekT = useRef(0)
   useEffect(() => () => clearTimeout(seekT.current), [])
   const ask = () => (seek ? sayText(whereLine(BABY_ART[seek.id].w)) : say(full ? 'bd_full' : 'bd_pick'))
@@ -102,13 +107,14 @@ function Draw({ w, start, ctx, onDone, hi }: { w: BabyWorld; start: Scene; hi?: 
   const idle = useIdle((k) => { if (k === 1) void ask() }, [scene.stickers.length, page])
   const jump = (u: number) => { setHop([]); clearTimeout(t.current); requestAnimationFrame(() => setHop([u])); t.current = window.setTimeout(() => setHop([]), 900) }
   const add = (it: { id: string; m?: string }) => {
-    if (full) { sfx.pop(); void say('bd_full'); return }
+    if (!pace.open()) return
+    if (full) { sfx.pop(); void pace.hold(say('bd_full')); return }
     const k = babyScale(scene.stickers.length), h = (it.m ? 330 : BABY_ART[it.id].h) * k
     const p: Placed = { u: nextU(scene), id: it.id, ...babySpot(it.id, h, scene), s: 1, f: false, b: true, ...(k < 1 ? { k } : {}), ...(it.m ? { m: { id: it.m } } : {}) }
     const next = { ...scene, stickers: [...scene.stickers, p] }
-    setScene(next); jump(p.u); stopVoice()
+    setScene(next); jump(p.u)
     const same = next.stickers.filter((x) => x.id === it.id && !x.m).length
-    hello(p, it.m ? undefined : addLine(it.id, same, w.land === 'sea'))
+    word.current = hello(p, pace, it.m ? {} : { n: same, koCount: same > 1 ? addLine(it.id, same, w.land === 'sea') : undefined })
     if (!it.m && same === 3) note('num.baby.many', BABY_ART[it.id].w)
     if (seek && !it.m) {
       if (it.id === seek.id) { note('ko.baby.word', BABY_ART[it.id].w, !seek.miss); setSeek(null); celebrate('stars') } else setSeek({ ...seek, miss: true })
@@ -117,9 +123,9 @@ function Draw({ w, start, ctx, onDone, hi }: { w: BabyWorld; start: Scene; hi?: 
       const l = pages[page].filter((x) => !x.m && !next.stickers.some((s) => s.id === x.id))
       /* 오늘의 낱말이 있으면 그것부터 물음 */
       const c = l.find((x) => today.includes(BABY_ART[x.id].w)) ?? l[Math.floor(Math.random() * l.length)]
-      if (c) { clearTimeout(seekT.current); seekT.current = window.setTimeout(() => { setSeek({ id: c.id, miss: false }); void sayText(whereLine(BABY_ART[c.id].w)) }, 1700) }
+      if (c) { clearTimeout(seekT.current); void word.current.then(() => { seekT.current = window.setTimeout(() => { setSeek({ id: c.id, miss: false }); void sayText(whereLine(BABY_ART[c.id].w)) }, 500) }) }
     }
-    if (!canAdd(next)) setTimeout(() => void say('bd_full'), 1400)
+    if (!canAdd(next)) void word.current.then(() => void say('bd_full'))
   }
   const touch = (e: { target: EventTarget | null }) => {
     const el = (e.target as Element | null)?.closest?.('[data-u]')
@@ -128,7 +134,7 @@ function Draw({ w, start, ctx, onDone, hi }: { w: BabyWorld; start: Scene; hi?: 
     /* 누르고 있으면 커다란 것, 큰 것을 다시 누르면 작은 것 */
     if (p.s === 2) { resize(p.u, 0); return }
     if (hold.current) clearTimeout(hold.current.t)
-    jump(p.u); stopVoice(); hello(p)
+    if (pace.open()) { jump(p.u); word.current = hello(p, pace, { board: true }) }
     if (!p.m) hold.current = { u: p.u, done: false, t: window.setTimeout(() => resize(p.u, 2), 550) }
   }
   const letGo = () => { if (hold.current) clearTimeout(hold.current.t); hold.current = null }
@@ -137,7 +143,8 @@ function Draw({ w, start, ctx, onDone, hi }: { w: BabyWorld; start: Scene; hi?: 
     setScene((v) => ({ ...v, stickers: v.stickers.map((x) => (x.u === u ? { ...x, s } : x)) }))
     const p = scene.stickers.find((x) => x.u === u)
     if (!p || !BABY_ART[p.id]) return
-    jump(u); sfx.boing(); stopVoice(); void sayText((s === 2 ? bigLine : smallLine)(BABY_ART[p.id].w))
+    jump(u); sfx.boing()
+    void word.current.then(() => void sayText((s === 2 ? bigLine : smallLine)(BABY_ART[p.id].w))) /* 영어 낱말을 자르지 않게 */
     if (s === 0) note('think.baby.size', BABY_ART[p.id].w)
   }
   const turn = () => { sfx.pop(); setPage((p) => (p + 1) % pages.length) }
@@ -149,7 +156,7 @@ function Draw({ w, start, ctx, onDone, hi }: { w: BabyWorld; start: Scene; hi?: 
       <div className={css.side}>
         <div className={css.six}>
           {pages[page].map((it, i) => (
-            <Tap key={page + '-' + i} className={css.st} data-sticker={it.id} aria-label={it.m ? '내 괴물' : BABY_ART[it.id].w} onTap={() => add(it)}>
+            <Tap key={page + '-' + i} data-paced="" className={css.st} data-sticker={it.id} aria-label={it.m ? '내 괴물' : BABY_ART[it.id].w} onTap={() => add(it)}>
               {it.m ? <MonsterView still recipe={parseRecipe(it.m)!} className={css.stPic} /> : <Pic e={BABY_ART[it.id].e} className={css.stPic} />}
               {idle === 2 && !full && (seek && pages[page].some((x) => x.id === seek.id) ? it.id === seek.id : i === 0) && <Pic e="👆" className={css.finger} />}
             </Tap>
@@ -166,6 +173,7 @@ function Draw({ w, start, ctx, onDone, hi }: { w: BabyWorld; start: Scene; hi?: 
 
 function Show({ scene, ctx, made, onMore, onNew }: { scene: Scene; ctx: { avatars: ReturnType<typeof useSettings>['avatars'] }; made: boolean; onMore: () => void; onNew: () => void }) {
   const [hop, setHop] = useState<number[]>([])
+  const pace = usePace()
   useEffect(() => {
     let on = true
     const run = async () => {
@@ -181,7 +189,7 @@ function Show({ scene, ctx, made, onMore, onNew }: { scene: Scene; ctx: { avatar
   }, [made]) // eslint-disable-line react-hooks/exhaustive-deps
   const touch = (e: { target: EventTarget | null }) => {
     const p = scene.stickers.find((x) => x.u === Number((e.target as Element | null)?.closest?.('[data-u]')?.getAttribute('data-u')))
-    if (p) { setHop([]); requestAnimationFrame(() => setHop([p.u])); stopVoice(); hello(p) } else celebrate('stars')
+    if (p) { if (!pace.open()) return; setHop([]); requestAnimationFrame(() => setHop([p.u])); void hello(p, pace, { board: true }) } else celebrate('stars')
   }
   return (
     <div className={css.show}>

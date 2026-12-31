@@ -1,4 +1,4 @@
-/* 21차 1-4·1-5: npm run check:canvas (먼저 npm run build · 약 40초, 두 방 동시에. 사진: -- <폴더>)
+/* 21차 1-4·1-5: npm run check:canvas (먼저 npm run build · 약 1분, 두 방 동시에. 사진: -- <폴더>)
    ① 형 방: 괴물을 만들고 아무것도 안 눌러도 도화지 서랍에 있음 — 블록 놀이를 꺼도, 앱을 껐다 켜도
    ② 스티커 6개를 붙이고 「움직여라!」 → 5초 뒤에도(말하는 동안에도) 6개가 모두 움직임
    ③ 「도화지에 데려가기」 → 도화지가 바로 열리고 괴물이 서 있음  ④ 동생 방: 스티커 첫 쪽에 괴물
@@ -35,7 +35,7 @@ const hyeong = async () => {
   /* 괴물 1 + 탈것 5 */
   await b.ev(`document.querySelector('image[data-monster]').closest('button').click()`); await sleep(500)
   await press(b, '탈것', 3000); await sleep(500)
-  const add = await b.ev(`(async()=>{const l=[...document.querySelectorAll('[class*=cardStrip] button svg')].map(s=>s.closest('button')).filter(x=>/sCard/.test(x.className)).slice(0,5);for(const x of l){x.click();await new Promise(r=>setTimeout(r,250))}return document.querySelectorAll('svg g[data-u]').length})()`)
+  const add = await b.ev(`(async()=>{const l=[...document.querySelectorAll('[class*=cardStrip] button svg')].map(s=>s.closest('button')).filter(x=>/sCard/.test(x.className)).slice(0,5);const w=ms=>new Promise(r=>setTimeout(r,ms)),free=async()=>{for(let i=0;i<120&&document.documentElement.dataset.pace==='on';i++)await w(50)};for(const x of l){await free();x.click();await w(120)}return document.querySelectorAll('svg g[data-u]').length})()`)
   await shot(b, 'six'); await press(b, '움직여라'); await sleep(5000)
   const MOVE = `(()=>{const us=[...document.querySelectorAll('svg g[data-u]')];const pos=()=>us.map(u=>{const r=u.querySelector('g[class*="mv_"]')?.getBoundingClientRect();return r?r.x+','+r.y:''});const a=pos();return new Promise(res=>setTimeout(()=>{const c=pos();res({n:us.length,move:a.filter((x,i)=>x&&x!==c[i]).length})},700))})()`
   const v = await b.ev(MOVE)

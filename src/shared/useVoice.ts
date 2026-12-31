@@ -3,7 +3,7 @@ import { babyLine } from './baby/lines'
 import { noteHeard } from './heard'
 import { sha1hex } from './sha1'
 import { AUDIO } from './audioConfig'
-import { audioLog, bounceLast, dropAfterVoice, fromPress, listenPress, pressedSince, sameAgain, isQuiet, soundOk, isStrictAudio, onPointer, onQuiet, setInterruptHook, setVoiceActive, sfxWait, voicePlay } from './audioBus'
+import { audioLog, bounceLast, keepVoice, dropAfterVoice, fromPress, listenPress, pressedSince, sameAgain, isQuiet, soundOk, isStrictAudio, onPointer, onQuiet, setInterruptHook, setVoiceActive, sfxWait, voicePlay } from './audioBus'
 import { audioOut } from './sfx'
 
 /* 게임방 공통 목소리 안내
@@ -54,6 +54,8 @@ export const premadeURL = (tk: string) => {
   if (names) { const n = sha1hex(tk).slice(0, 16); return names.has(n) ? TTS_DIR + n + '.mp3' : undefined }
   return premade[tk] ? TTS_DIR + premade[tk] : undefined
 }
+/** 25번 1-2: 이 영어 말의 목소리 파일이 있나 (목록을 아직 못 받았으면 있다고 봄) */
+export const hasVoice = (text: string, lang = 'en-US') => !premadeReady || !!premadeURL(textKey(text, lang))
 /** 부모 설정 「고급 목소리 모두 내려받기」용 */
 export const premadeFiles = () => (names ? [...names].map((n) => TTS_DIR + n + '.mp3') : Object.values(premade).map((f) => TTS_DIR + f))
 let volume = 1
@@ -621,6 +623,9 @@ function queueG(job: Job) {
     look()
   }
 }
+/* 25번 1-1: 누르는 간격(pace)이 따로 있는 놀이는 같은 낱말을 몇 번 눌러도 늘 말함 */
+let repeatFree = false
+export function freeRepeat<T>(f: () => T): T { repeatFree = true; try { return f() } finally { repeatFree = false } }
 /* 22차 4-3: 같은 말을 잇달아 누르면 두 번까지만 (6초 안) */
 let rep = { sig: '', n: 0, at: 0 }
 let fading: HTMLAudioElement | null = null /* 줄여 끄는 중인 말 — 새 말을 틀기 직전에 확실히 끔 (타이머가 늦어도 겹치지 않게) */
@@ -685,9 +690,9 @@ function submit(sig: string, run: () => Promise<void>): Promise<void> {
   for (const j of [cur, pendG, pendP]) if (j && j.sig === sig) { if (fromPress()) bounceLast(); return j.promise }
   if (named?.hold) { const job = mkJob(sig, run); queueG(job); return job.promise } /* 곧 이름이 나옴 */
   const t = performance.now()
-  if (rep.sig === sig && t - rep.at < 6000 && fromPress() && !listenPress()) { if (rep.n >= 2) { rep.at = t; sameAgain(); return Promise.resolve() } rep = { sig, n: rep.n + 1, at: t } } else rep = { sig, n: 1, at: t }
+  if (!repeatFree && rep.sig === sig && t - rep.at < 6000 && fromPress() && !listenPress()) { if (rep.n >= 2) { rep.at = t; sameAgain(); return Promise.resolve() } rep = { sig, n: rep.n + 1, at: t } } else rep = { sig, n: 1, at: t }
   /* 22차 4-1: 앞말이 시작된 뒤로 새로 누르지 않았으면 「저절로 나온 말」 → 앞말을 끊지 않음 */
-  const press = fromPress() && !(cur && !pressedSince(cur.at))
+  const press = fromPress() && !keepVoice() && !(cur && !pressedSince(cur.at))
   /* 14차 B: 안내 중에 듣기·낱말 카드·답을 누름 → 안내를 0.05초에 줄여 끄고(남은 안내는 버림) 완전히 멈춘 뒤 바로 누른 소리.
      마구 누르면 마지막 것 하나만. 빈 곳·배경을 누른 것은 말을 부르지 않으니 안내가 끊기지 않음 */
   if (cur && press) {
@@ -783,8 +788,10 @@ export function joinBuffers(c: BaseAudioContext, bufs: AudioBuffer[]): AudioBuff
   return out
 }
 export type SayPiece = { t: string; lang?: string; tone?: Tone }
-export function sayPieces(list: (string | SayPiece)[], base: { lang?: string; tone?: Tone } = {}): Promise<void> {
-  const ps = list.map((p) => ({ ...base, ...(typeof p === 'string' ? { t: p } : p) })).filter((p) => p.t.trim())
+/** onStart: 소리가 시작될 때 길이(ms)를 알려 줌 (25번 문장 기차 — 글자 불·기차 빠르기) */
+export function sayPieces(list: (string | SayPiece)[], base: { lang?: string; tone?: Tone; onStart?: (ms: number) => void } = {}): Promise<void> {
+  const { onStart, ...rest } = base
+  const ps = list.map((p) => ({ ...rest, ...(typeof p === 'string' ? { t: p } : p) })).filter((p) => p.t.trim())
   if (volume <= 0 || !ps.length) return Promise.resolve()
   const lang = (p: SayPiece) => p.lang ?? 'ko-KR'
   const find = () => ps.map((p) => ({ p, url: findURL(clean(p.t), lang(p), p.tone) }))
@@ -802,6 +809,7 @@ export function sayPieces(list: (string | SayPiece)[], base: { lang?: string; to
       const k = urls.join('|')
       let b = joined.get(k)
       if (!b) { b = joinBuffers(c, await Promise.all(urls.map((u) => decodeURL(c, u)))); joined.set(k, b); if (joined.size > 20) joined.delete(joined.keys().next().value as string) }
+      onStart?.(b.duration * 1000)
       return b
     }, 1)
   }

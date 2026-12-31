@@ -31,6 +31,8 @@
     "check:tap": "node scripts/check-tap.mjs",
     "check:type": "node scripts/check-type.mjs",
     "check:ask": "node scripts/check-ask.mjs",
+    "check:pace": "node scripts/check-pace.mjs",
+    "check:english": "node scripts/check-english.mjs",
     "check:canvas": "node scripts/check-canvas.mjs",
     "check:egg": "node scripts/check-egg.mjs",
     "check:cover": "node scripts/check-cover.mjs",

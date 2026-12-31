@@ -1,4 +1,5 @@
-import { hasBatchim, josa } from '../../shared/useVoice'
+import { hasBatchim, hasVoice, josa } from '../../shared/useVoice'
+import { wordLine } from './words'
 import WORLDS_JSON from './data/worlds.json'
 import STICKERS_JSON from './data/stickers.json'
 import PROJECTS_JSON from './data/projects.json'
@@ -206,9 +207,12 @@ export function inWater(w: World, x: number, y: number) {
   return ((x - water.cx) / water.rx) ** 2 + ((y - water.cy) / water.ry) ** 2 < 1
 }
 
+/** 25번 1-2: 영어 낱말과 그 목소리 파일이 있는 스티커만 */
+export const speaks = (id: string) => { const t = wordLine(id); return !!t && hasVoice(t) }
+
 /** 서랍에 나오는 스티커 (부모가 끈 것·숨은 것 빼고, 동생 모드는 서랍마다 6개) */
 export function drawerList(drawer: string, mode: Mode, off: string[] = []) {
-  const all = STICKERS.filter((s) => s.drawer === drawer && !s.hidden && !s.virtual && !off.includes(s.id))
+  const all = STICKERS.filter((s) => s.drawer === drawer && !s.hidden && !s.virtual && !off.includes(s.id) && speaks(s.id))
   if (mode !== 'dong') return all
   return [...all.filter((s) => s.dong), ...all.filter((s) => !s.dong)].slice(0, 6)
 }

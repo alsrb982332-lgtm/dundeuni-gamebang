@@ -78,9 +78,15 @@ export function audioLog(kind: 'vs' | 've' | 'vx', extra?: number) {
 /* ---------- 14차 B: 누른 것 때문에 안내를 끊기 ---------- */
 let interruptHook: (() => void) | null = null
 export const setInterruptHook = (f: () => void) => { interruptHook = f }
+/* 25번: 누르는 간격 동안(낱말이 나오는 중)에는 다른 말·소리가 그 낱말을 끊지 못함 → 뒤에 이어서 */
+let keep = false
+export const setKeepVoice = (on: boolean) => { keep = on }
+export const keepVoice = () => keep
 /** 안내 중에 답·듣기를 누름 → 안내를 0.05초에 줄여 끔 (남은 안내는 버림) */
 export const interruptVoice = () => interruptHook?.()
 let lastTarget: Element | null = null
+/** 마지막에 누른 것 (25번: 누르는 간격 고리) */
+export const lastPressed = () => lastTarget
 /** 나오고 있는 말의 듣기를 또 누름 → 버튼이 통통 (「나오는 중」) */
 export function bounceLast() {
   const el = lastTarget?.closest?.('button,[role=button],.tile,.card') as HTMLElement | null

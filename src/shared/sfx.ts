@@ -3,7 +3,7 @@
    동시에 울리는 소리 마디는 최대 MAX_VOICES 개 (넘으면 그 소리는 건너뜀), 잡음 소리 재료는 소리를 깨울 때 미리 만들어 둠 */
 import { AUDIO } from './audioConfig'
 import { isBabyRoom } from './room'
-import { fromPress, interruptVoice, isQuiet, isStrictAudio, markSfx, onQuiet, onVoice, voiceActive, whenVoiceEnds } from './audioBus'
+import { fromPress, interruptVoice, keepVoice, isQuiet, isStrictAudio, markSfx, onQuiet, onVoice, voiceActive, whenVoiceEnds } from './audioBus'
 const MAX_VOICES = 10
 let ends: number[] = []
 /** 이 시각(when)에 소리 마디 하나를 더 낼 수 있나 */
@@ -182,7 +182,7 @@ function gated(name: string, ms: number, seqAfterVoice: boolean, play: () => voi
   if (!isStrictAudio()) return play()
   if (voiceActive()) {
     /* 14차 B: 안내 중에 답을 고름 → 안내를 끊고 바로 정답 소리 (그다음 칭찬) */
-    if (seqAfterVoice && fromPress()) { interruptVoice(); play(); markSfx(ms, cap); return }
+    if (seqAfterVoice && fromPress() && !keepVoice()) { interruptVoice(); play(); markSfx(ms, cap); return }
     if (seqAfterVoice) whenVoiceEnds(() => { play(); markSfx(ms, cap) })
     return
   }

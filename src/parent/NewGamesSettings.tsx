@@ -1,12 +1,12 @@
 import { asData } from '../games/sangsang-dohwaji/stickerPic'
 import { useRef, useState } from 'react'
 import { Tap } from '../shared/Tap'
-import { useSettings, nameOf } from '../shared/settings'
+import { settingsStore, useSettings, nameOf } from '../shared/settings'
 import { PARTS, SLOTS, SLOT_NAME, allCombos, NAMES, levelOf as monsterLevel, MY_MONSTERS_MAX } from '../games/monster-maker/logic'
 import { monsterStore, setMonsterSettings, sharedMonsters, type KidKey } from '../games/monster-maker/progress'
 import { ALBUM_MAX, labStore, owned } from '../games/monster-lab/store'
 import { SLOTS as SLOT_LIST } from '../games/monster-lab/recipe'
-import { ROOM } from '../shared/room'
+import { isBabyRoom, ROOM } from '../shared/room'
 import { levelOf as drawLevel, STICKER_DATA, WORLDS } from '../games/sangsang-dohwaji/logic'
 import { deletePicture, dohwajiStore, galleryOf, GALLERY_MAX, setDohwajiSettings, type Picture } from '../games/sangsang-dohwaji/progress'
 import { SceneView } from '../games/sangsang-dohwaji/Canvas'
@@ -85,6 +85,19 @@ function OldMonsterSettings() {
   )
 }
 
+/** 25번 1장: 누르면 나오는 영어 (상상도화지·괴물 연구소·문장 기차가 같이 씀, 방마다) */
+export function TapEnglish() {
+  const s = useSettings()
+  return (
+    <>
+      <h3>누르면 나오는 영어 (이 방)</h3>
+      <div className="name-row">우리말 뜻도 같이<Seg value={(s.koToo ?? isBabyRoom()) ? 1 : 0} options={[[1, '켜기'], [0, '끄기']]} onChange={(v) => settingsStore.patch({ koToo: v === 1 })} /></div>
+      <div className="name-row">누르는 간격<Seg value={s.paceMs ?? 1500} options={[[1000, '빠르게 1초'], [1500, '보통 1.5초'], [2000, '천천히 2초']]} onChange={(v) => settingsStore.patch({ paceMs: v })} /></div>
+      <p className="note">누르면 언제나 영어로 말하고, 낱말이 끝나야 다음 것이 눌려요. 답답해하면 「빠르게」로 바꿔 주세요.</p>
+    </>
+  )
+}
+
 export function DohwajiSettings() {
   const st = dohwajiStore.use()
   const s = useSettings()
@@ -96,6 +109,7 @@ export function DohwajiSettings() {
       <div className="name-row">동물 사는 곳 반응 (형)<Seg value={set.habitat ? 1 : 0} options={[[1, '켜기'], [0, '끄기']]} onChange={(v) => setDohwajiSettings({ habitat: v === 1 })} /></div>
       <div className="name-row">형 레벨<Seg value={set.level} options={[[0, `자동 (지금 ${drawLevel(st.kids.hyeong?.projects.length ?? 0)})`], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']]} onChange={(v) => setDohwajiSettings({ level: v })} /></div>
       <p className="note">레벨 1: 계절+땅 · 2: 날씨 · 3~: 하늘(낮·노을·밤), 크기·뒤집기, 세기 놀이, 만들기 놀이 6개 전부 · 5: 10까지 세기. 만들기 놀이를 완성할수록 천천히 올라가요.</p>
+      <TapEnglish />
       <h3>서랍 켜고 끄기</h3>
       <div className="toggles">
         {STICKER_DATA.drawers.map((d) => {

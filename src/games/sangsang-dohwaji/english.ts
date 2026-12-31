@@ -1,40 +1,10 @@
 import { stickerById, SIZES, type Placed, type Scene } from './logic'
+import { article, enOf, NUM_EN, plural } from './words'
+export { article, cap, EN, enOf, NUM_EN, plural } from './words'
 
-/* 23차 (형 방 수정의뢰서 요청 11): 상상도화지 영어 — 톡톡 단어 · 영어 미션 · 세어 보기 · 내 그림 이야기 · 단어 앨범
-   스티커 영어 이름 (모두 직접 고른 쉬운 낱말) */
-export const EN: Record<string, string> = {
-  house: 'house', apartment: 'apartment', daycare: 'daycare', school: 'school', hospital: 'hospital', firestation: 'fire station', policestation: 'police station',
-  bakery: 'bakery', mart: 'store', castle: 'castle', lighthouse: 'lighthouse', igloo: 'igloo', barn: 'barn',
-  car: 'car', bus: 'bus', truck: 'truck', firetruck: 'fire truck', ambulance: 'ambulance', policecar: 'police car', excavator: 'excavator', train: 'train',
-  boat: 'boat', airplane: 'airplane', 'balloon-air': 'hot air balloon', bicycle: 'bicycle', tractor: 'tractor',
-  baby: 'baby', 'kid-a': 'kid', 'kid-b': 'kid', mom: 'mom', dad: 'dad', grandma: 'grandma', grandpa: 'grandpa', firefighter: 'firefighter', doctor: 'doctor',
-  police: 'police officer', chef: 'chef', zookeeper: 'zookeeper', 'fam-hyeong': 'big brother', 'fam-dong': 'little brother', 'fam-mom': 'mom', 'fam-dad': 'dad',
-  lion: 'lion', elephant: 'elephant', giraffe: 'giraffe', monkey: 'monkey', zebra: 'zebra', panda: 'panda', penguin: 'penguin', polarbear: 'polar bear',
-  whale: 'whale', fish: 'fish', duck: 'duck', bird: 'bird', dog: 'dog', cat: 'cat', rabbit: 'rabbit', cow: 'cow', pig: 'pig', chicken: 'chicken', sheep: 'sheep',
-  tree: 'tree', flower: 'flower', mushroom: 'mushroom', rock: 'rock', pond: 'pond', cloud: 'cloud', sun: 'sun', moon: 'moon', rainbow: 'rainbow', snowman: 'snowman',
-  garden: 'garden', slide: 'slide', swing: 'swing', seesaw: 'seesaw', sandbox: 'sandbox', carousel: 'carousel', ferris: 'Ferris wheel', fountain: 'fountain',
-  bench: 'bench', fence: 'fence', zoogate: 'zoo gate', road: 'road', 'road-curve': 'road', bridge: 'bridge', balloons: 'balloon', parasol: 'parasol', monster: 'monster',
-}
-export const enOf = (id: string) => EN[id] ?? (id.startsWith('sea-') ? 'fish' : '')
-
-const SAME = new Set(['sheep', 'fish'])
-export function plural(w: string) {
-  if (SAME.has(w)) return w
-  if (/(s|x|ch|sh)$/.test(w)) return w + 'es'
-  if (/[^aeiou]y$/.test(w)) return w.slice(0, -1) + 'ies'
-  return w + 's'
-}
-export const article = (w: string) => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w
-export const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
-export const NUM_EN = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
+/* 23차 (형 방 수정의뢰서 요청 11): 상상도화지 영어 — 내 그림 이야기 · 영어 미션. 낱말 표는 words.ts */
 const NUM_KO = ['', '한', '두', '세', '네', '다섯']
 
-/** 세어 보기: 「One, two, three!」 + 「Three cats!」 (2~5개일 때) */
-export function countLines(id: string, n: number): [string, string] | null {
-  const w = enOf(id)
-  if (!w || n < 2 || n > 5) return null
-  return [cap(NUM_EN.slice(1, n + 1).join(', ')) + '!', cap(NUM_EN[n]) + ' ' + plural(w) + '!']
-}
 /** 내 그림 이야기: 「I see a cat.」 (서로 다른 그림 4개까지) */
 export function storyLines(sc: Scene): string[] {
   const seen: string[] = []
