@@ -185,6 +185,7 @@ async function extraLines(load) {
   }
   for (const w of L.WORD_LIST) out.push([`Find the ${w.en}!`, 'en-US'])
   out.push(...(await load('/src/games/english-town/courses/egg-pop/sound.ts')).eggLines()) /* 20번 알 팡팡 새 말 */
+  out.push(...(await load('/src/games/english-town/courses/sen-train/sentence.ts')).trainLines()) /* 25번 5장 영어 문장 기차 */
   /* 18차-C: 내가 주인공 동화책 · 마음일기 — 이야기·제목·활동·마음이 대사 (이름 자리는 「나/너」로 바꾼 문장) */
   const SB = await load('/src/games/storybook/logic.ts')
   for (const t of SB.voiceTexts()) out.push([t, 'ko-KR'])

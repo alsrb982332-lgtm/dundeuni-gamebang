@@ -17,6 +17,7 @@ export const T = {
   s: (s: string) => s,
   syl: (c: string) => c,
   subj: (w: string) => josa(w, '이'),
+  adjWord: (adj: string) => adj,
   subjAdj: (adj: string, w: string) => adj + ' ' + josa(w, '이'),
   obj: (w: string) => josa(w, '을'),
   verb: (v: string) => v + '.',
@@ -34,7 +35,7 @@ export function allLines(): string[] {
   for (const w of WORDS) { add(T.word(w.w)); add(T.find(w.w)); add(T.mim(w.mim)); add(T.mimAsk(w.mim)); add(T.adjFind(w.adj)); add(T.adj(w.adj)); add(T.s(w.s)); add(T.sAsk(w.s)) }
   for (const r of ROWS) for (const c of BASIC_CONS) add(T.syl(join(c, r.v)))
   for (const b of BRIDGE.words) { add(T.word(b.w)); add(T.syl(b.base)) }
-  for (const s of TRAIN.subjects) { add(T.subj(s.w)); add(T.subjAdj(s.adj, s.w)) }
+  for (const s of TRAIN.subjects) { add(T.subj(s.w)); add(T.subjAdj(s.adj, s.w)); add(T.adjWord(s.adj)) }
   for (const o of TRAIN.objects) add(T.obj(o.w))
   for (const v of [...TRAIN.verbs1, ...TRAIN.verbs2]) add(T.verb(v.w))
   for (const p of TRAIN.places) add(T.place(p.w))

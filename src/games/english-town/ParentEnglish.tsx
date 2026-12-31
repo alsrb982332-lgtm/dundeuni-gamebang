@@ -8,9 +8,11 @@ import { englishSettings, englishStore, freshKid, hardWords, PLAY_NAME, type Kid
 import { hasWord, SIGHT_LIST, TRAIN_ORDER, word } from './logic'
 import { BOOK_LIST, homePhrases, SONG_ROOM, TOPICS, VOWELS, type CourseId, type DayPlan } from './course'
 import { sayEn } from './voice'
+import { allowed, currentPattern, enTrainStore, nextPattern, OPEN } from './courses/sen-train/sentence'
+import { learnState } from '../../shared/learn/engine'
 const PrintSheets = lazy(() => import('./print/PrintSheets'))
 const DAYS = ['일', '월', '화', '수', '목', '금', '토']
-const LEARN: [CourseId | '', string][] = [['', '자유 놀이'], ['library', '그림책'], ['blend', '소리 합치기'], ['talk', '전화 놀이'], ['sight', '자주 보는 단어'], ['plus', '파닉스 2단계'], ['song', '노래방']]
+const LEARN: [CourseId | '', string][] = [['', '자유 놀이'], ['library', '그림책'], ['blend', '소리 합치기'], ['talk', '전화 놀이'], ['sight', '자주 보는 단어'], ['sentrain', '문장 기차'], ['plus', '파닉스 2단계'], ['song', '노래방']]
 /** 이번 주 월요일 ~ 일요일 날짜 이름 (YYYY-MM-DD) */
 function weekDays(now = new Date()) {
   const mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7))
@@ -41,6 +43,25 @@ function speakWith(name: string, rate: number) {
   } catch { /* 읽어주기가 없는 기기 */ }
 }
 
+/** 25번 5장: 영어 문장 기차 — 지금 칸 · 만든 문장 · 다음에 배울 문장 */
+const FORM = ['', '1형식 (누가 + 뭐 해)', '2형식 (누가 + 어때)', '3형식 (누가 + 뭐 해 + 무엇을)', '4형식', '5형식']
+function TrainRow() {
+  const st = enTrainStore.use()
+  learnState.use()
+  const now = currentPattern(), next = nextPattern(now)
+  const top = allowed().at(-1)
+  return (
+    <>
+      <div className="name-row">🚆 문장 기차 칸<Seg value={st.fix} options={[[0, '자동'], ...OPEN.map((p) => [p.step, String(p.step)] as [number, string])]} onChange={(v) => enTrainStore.patch({ fix: v })} /></div>
+      <p className="note">
+        지금 <b>{now.step}칸</b> 「{now.ex}」 · {FORM[now.form]}{next && <> · 다음에 배울 문장 「{next.ex}」</>}<br />
+        「자동」은 듣고 만들기 10번 가운데 8번을 첫 번에 맞히면 다음 칸으로 가요. 지금 영어 단계에서는 {top?.step}칸까지 가요 (영어 단계는 배움 기록에서 바꿔요). 4·5형식은 아직 잠가 두었어요.
+        {st.made.length > 0 && <><br />만든 문장: {st.made.join(' ')}</>}
+      </p>
+    </>
+  )
+}
+
 export default function ParentEnglish() {
   const app = useSettings()
   const es = englishSettings.use()
@@ -65,6 +86,7 @@ export default function ParentEnglish() {
       <p className="note">켜면 풍선 팡·심부름은 2단계까지, 소리 합치기는 1단계만 나와요 (잘해도 더 어려워지지 않음).</p>
       <div className="name-row">파닉스 2단계 (sh·ch·th·ck)<Seg value={es.plusOpen ? 1 : 0} options={[[0, '🔒 잠금'], [1, '열기']]} onChange={(v) => set({ plusOpen: v === 1 })} /></div>
       <div className="name-row">소리 합치기 단계<Seg value={es.blendFix} options={[[0, '자동'], [1, '1 합치기'], [2, '2 가족'], [3, '3 바꾸기'], [4, '4 고르기']]} onChange={(v) => set({ blendFix: v })} /></div>
+      <TrainRow />
       <div className="name-row">그림책 레벨<Seg value={es.books} options={[['auto', '차례로 열기'], ['all', '모두 열기']]} onChange={(v) => set({ books: v })} /></div>
       <p className="note">파닉스 2단계는 만 5세 이후용이라 처음엔 잠겨 있어요. 그림책 레벨 2·3은 앞 레벨 책을 2권 읽으면 열려요. 🎤 노래방은 {SONG_ROOM ? '켜져 있어요.' : '지금은 닫아 두었어요 (아직 어려워서).'}</p>
       {(['hyeong', 'dong'] as KidId[]).map((k) => (

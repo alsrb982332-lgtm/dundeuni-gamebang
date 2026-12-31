@@ -69,6 +69,11 @@
     { "id": "en.spell.tiles", "area": "en", "stage": 4, "name": "글자 타일 순서대로", "after": ["en.spell.blank"] },
     { "id": "en.spell.build", "area": "en", "stage": 4, "name": "듣고 낱말 만들기", "after": ["en.spell.tiles"] },
     { "id": "en.sentence", "area": "en", "stage": 4, "name": "짧은 문장", "after": ["en.blend"] },
+    { "id": "en.sent.sv", "area": "en", "stage": 1, "name": "문장 기차 1칸 (The dog runs.)", "extra": true },
+    { "id": "en.sent.i", "area": "en", "stage": 2, "name": "문장 기차 2칸 (I see a cat.)", "after": ["en.sent.sv"], "extra": true },
+    { "id": "en.sent.be", "area": "en", "stage": 3, "name": "문장 기차 3칸 (The frog is happy.)", "after": ["en.sent.i"], "extra": true },
+    { "id": "en.sent.svo", "area": "en", "stage": 3, "name": "문장 기차 4칸 (The lion eats a banana.)", "after": ["en.sent.i"], "extra": true },
+    { "id": "en.sent.adj", "area": "en", "stage": 4, "name": "문장 기차 5칸 (a big banana)", "after": ["en.sent.svo"], "extra": true },
 
     { "id": "think.same", "area": "think", "stage": 1, "name": "같은 것·다른 것" },
     { "id": "think.sort2", "area": "think", "stage": 1, "name": "두 무리로 나누기" },

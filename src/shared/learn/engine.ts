@@ -17,7 +17,7 @@ export const AREAS: Area[] = ['ko', 'num', 'en', 'think']
 export const AREA_NAME: Record<Area, string> = SKILLS.areas as Record<Area, string>
 /** 0 = 아기 단계 (17차 — 동생 방만, 부모가 눌러야 1단계로) */
 export type Stage = 0 | 1 | 2 | 3 | 4
-export type Skill = { id: string; area: Area; stage: Stage; name: string; after?: string[] }
+export type Skill = { id: string; area: Area; stage: Stage; name: string; after?: string[]; /** 25번: 단계 올리기 계산에서는 빼는 기술 (문장 기차) — 기술이 늘어도 지금 쌓은 단계가 막히지 않게 */ extra?: boolean }
 const EVERY = SKILLS.skills as Skill[]
 /** 이 방에서 쓰는 기술 (아기 단계 기술은 동생 방에서만 — 형 방 단계 계산은 그대로) */
 export const SKILL_LIST = isBabyRoom() ? EVERY : EVERY.filter((s) => s.stage > 0)
@@ -138,9 +138,9 @@ export function recordAnswer(a: Answer, now = new Date()): string | undefined {
     const quick = a.quick ? { ...Object.fromEntries(Object.entries(s.quick ?? {}).filter(([d]) => d >= addDays(day, -13))), [day]: (s.quick?.[day] ?? 0) + 1 } : s.quick
     const st0 = { ...s, quick, skills: { ...s.skills, [a.skill]: { ...sr, recent, n: sr.n + 1, ok: sr.ok + (a.firstTry && counted ? 1 : 0), last: day, done } } }
     /* 이 단계 기술의 2/3 이상을 해내면 다음 단계 (부모가 정했으면 그 값 그대로) */
-    if (newly && !s.parent[area] && kidConfig().stage !== 0) {
+    if (newly && !skillById(newly)?.extra && !s.parent[area] && kidConfig().stage !== 0) {
       const stage = areaStage(area, st0)
-      const here = SKILL_LIST.filter((k) => k.area === area && k.stage === stage && issued(k.id)) /* 19차: 낼 놀이가 있는 기술만 셈 */
+      const here = SKILL_LIST.filter((k) => k.area === area && k.stage === stage && !k.extra && issued(k.id)) /* 19차: 낼 놀이가 있는 기술만 셈 */
       if (stage < 4 && here.filter((k) => st0.skills[k.id]?.done).length >= Math.ceil((here.length * 2) / 3)) auto = { ...s.auto, [area]: (stage + 1) as Stage }
     }
     return { ...st0, auto, items: { ...s.items, [key]: next }, log }

@@ -17,6 +17,7 @@ export const PLAY_INFO: Record<PlayId, { en: string; how: string }> = {
   song: { en: 'Sing Along', how: '노래를 듣고 따라 불러요' },
   plus: { en: 'Phonics Plus', how: '두 글자가 만드는 소리를 배워요' },
   fishing: { en: 'Fishing Fun', how: '영어 부탁을 듣고 물고기·장난감을 낚아요' },
+  sentrain: { en: 'Sentence Train', how: '낱말을 차례로 태우면 기차가 출발해요' },
   eggpop: { en: 'Egg Pop', how: '영어를 듣고 맞는 알이 있는 줄을 콕!' },
   spell: { en: 'Spelling Shop', how: '글자 소리를 듣고 낱말을 만들어요' },
 }

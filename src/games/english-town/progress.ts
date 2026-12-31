@@ -11,12 +11,12 @@ import { dayNum, DEFAULT_WEEK, SONG_ROOM, todayPath, type DayPlan } from './cour
    - dundeuni:english:settings — 부모 설정(한국어 뜻·끈 단어·단계 고정) + 지금 노는 사람 */
 
 export const GAME_ID = 'english-town'
-export type PlayId = 'balloon' | 'train' | 'errand' | 'star' | 'parrot' | 'library' | 'sight' | 'blend' | 'talk' | 'song' | 'plus' | 'fishing' | 'spell' | 'eggpop'
+export type PlayId = 'balloon' | 'train' | 'errand' | 'star' | 'parrot' | 'library' | 'sight' | 'blend' | 'talk' | 'song' | 'plus' | 'fishing' | 'spell' | 'eggpop' | 'sentrain'
 export const PLAY_NAME: Record<PlayId, string> = {
   balloon: '동물 풍선 팡', train: '알파벳 기차', errand: '든든이 심부름', star: '별 잇기 글자 놀이', parrot: '앵무새 따라쟁이',
-  library: '그림책 도서관', sight: '자주 보는 단어', blend: '소리 합치기 공장', talk: '든든이 전화 놀이', song: '든든이 노래방', plus: '파닉스 2단계', fishing: '영어 낚시', spell: '스펠링 가게', eggpop: '알 팡팡',
+  library: '그림책 도서관', sight: '자주 보는 단어', blend: '소리 합치기 공장', talk: '든든이 전화 놀이', song: '든든이 노래방', plus: '파닉스 2단계', fishing: '영어 낚시', spell: '스펠링 가게', eggpop: '알 팡팡', sentrain: '문장 기차',
 }
-export const PLAY_ICON: Record<PlayId, string> = { balloon: '🎈', train: '🚂', errand: '🧺', star: '⭐', parrot: '🦜', library: '📚', sight: '👀', blend: '🏭', talk: '📞', song: '🎤', plus: '🔤', fishing: '🎣', spell: '🏪', eggpop: '🥚' }
+export const PLAY_ICON: Record<PlayId, string> = { balloon: '🎈', train: '🚂', errand: '🧺', star: '⭐', parrot: '🦜', library: '📚', sight: '👀', blend: '🏭', talk: '📞', song: '🎤', plus: '🔤', fishing: '🎣', spell: '🏪', eggpop: '🥚', sentrain: '🚆' }
 export type KidId = 'hyeong' | 'dong'
 export type Who = KidId | 'both'
 
@@ -84,7 +84,10 @@ export type EnglishSettings = {
 /** 4세 맞춤일 때 놀이별 가장 높은 단계 */
 export const AGE4 = { balloon: 2, errand: 2, blend: 1 }
 /** 4세 맞춤 요일표: 그림책·전화·소리 합치기(1단계) — 글자 읽기(자주 보는 단어)는 뺌 */
-export const WEEK4: DayPlan = { '1': 'library', '2': 'talk', '3': 'blend', '4': 'library', '5': 'talk' }
+export const WEEK4: DayPlan = { '1': 'library', '2': 'talk', '3': 'blend', '4': 'sentrain', '5': 'talk' }
+/** 25번 전의 4세 맞춤 요일표 — 그대로 쓰고 있었으면 목요일만 문장 기차로 (부모가 바꿨으면 건드리지 않음) */
+export const WEEK4_OLD: DayPlan = { '1': 'library', '2': 'talk', '3': 'blend', '4': 'library', '5': 'talk' }
+export const newWeek = (w: DayPlan): DayPlan => (JSON.stringify(w) === JSON.stringify(WEEK4_OLD) ? WEEK4 : w)
 export const englishSettings = createStore<EnglishSettings>('english:settings', {
   version: 1, koMeaning: true, off: [], balloonFix: 0, errandFix: 0, who: 'hyeong',
   plusOpen: false, week: WEEK4, enName: { hyeong: '', dong: '' }, giftMemo: '', blendFix: 0, books: 'auto', age4: true,
@@ -95,6 +98,12 @@ if (typeof localStorage !== 'undefined' && !localStorage.getItem(storeKey('age4a
   const cur = englishSettings.get()
   englishSettings.patch({ plusOpen: false, books: 'auto', age4: true, ...(JSON.stringify(cur.week) === JSON.stringify(DEFAULT_WEEK) ? { week: WEEK4 } : {}) })
   localStorage.setItem(storeKey('age4a'), '1')
+}
+
+if (typeof localStorage !== 'undefined' && !localStorage.getItem(storeKey('week25'))) {
+  const w = englishSettings.get().week, n = newWeek(w)
+  if (n !== w) englishSettings.patch({ week: n })
+  localStorage.setItem(storeKey('week25'), '1')
 }
 
 /* 18차: 형제별 방 — 노는 사람은 방이 정함 (동생 방 = 아기 모드, 형 방 = 형). 지도의 「노는 사람」 버튼은 방이 있으면 숨김 */

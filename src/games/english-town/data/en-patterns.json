@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "_설명": "25번 5장 영어 문장 기차. patterns = 문장 틀(문장 사다리), form(1~5형식)은 부모 화면에만. open=false 인 틀은 아이 화면에 나오지 않고 목소리도 만들지 않음 — 켤 때 open 만 바꾸면 같은 화면이 그림. base = 처음부터 아는 낱말로 침. un = 셀 수 없음. pl = 규칙대로가 아닌 여러 개",
+  "patterns": [
+    { "id": "sv", "form": 1, "step": 1, "stage": 1, "slots": ["S", "V"], "open": true, "skill": "en.sent.sv", "ex": "The dog runs." },
+    { "id": "i", "form": 3, "step": 2, "stage": 2, "slots": ["S", "V", "O"], "open": true, "skill": "en.sent.i", "subjects": ["I", "We"], "verbs": ["see", "like", "want", "have"], "ex": "I see a cat." },
+    { "id": "be", "form": 2, "step": 3, "stage": 3, "slots": ["S", "C"], "open": true, "skill": "en.sent.be", "ex": "The frog is happy." },
+    { "id": "svo", "form": 3, "step": 4, "stage": 3, "slots": ["S", "V", "O"], "open": true, "skill": "en.sent.svo", "ex": "The lion eats a banana." },
+    { "id": "adj", "form": 3, "step": 5, "stage": 4, "slots": ["S", "V", "M", "O"], "open": true, "skill": "en.sent.adj", "verbs": ["see", "want", "have", "eat", "hug", "wash", "throw", "open", "ride"], "ex": "The lion eats a big banana." },
+    { "id": "svoo", "form": 4, "step": 6, "stage": 4, "slots": ["S", "V", "IO", "O"], "open": false, "verbs": ["give", "show"], "ex": "I give the bear an apple." },
+    { "id": "svoc", "form": 5, "step": 7, "stage": 4, "slots": ["S", "V", "O", "C"], "open": false, "verbs": ["make"], "ex": "I make the bear happy." }
+  ],
+  "S": [
+    { "id": "I", "en": "I", "ko": "나", "pic": "🙋", "base": true }, { "id": "We", "en": "We", "ko": "우리", "pic": "👫", "base": true },
+    { "id": "mom", "en": "Mom", "ko": "엄마", "pic": "👩", "base": true }, { "id": "dad", "en": "Dad", "ko": "아빠", "pic": "👨", "base": true },
+    { "id": "cat", "en": "The cat", "ko": "고양이", "pic": "🐱" }, { "id": "dog", "en": "The dog", "ko": "강아지", "pic": "🐶" }, { "id": "pig", "en": "The pig", "ko": "돼지", "pic": "🐷" },
+    { "id": "cow", "en": "The cow", "ko": "소", "pic": "🐮" }, { "id": "duck", "en": "The duck", "ko": "오리", "pic": "🦆" }, { "id": "lion", "en": "The lion", "ko": "사자", "pic": "🦁" },
+    { "id": "bear", "en": "The bear", "ko": "곰", "pic": "🐻" }, { "id": "rabbit", "en": "The rabbit", "ko": "토끼", "pic": "🐰" }, { "id": "monkey", "en": "The monkey", "ko": "원숭이", "pic": "🐵" },
+    { "id": "elephant", "en": "The elephant", "ko": "코끼리", "pic": "🐘" }, { "id": "tiger", "en": "The tiger", "ko": "호랑이", "pic": "🐯" }, { "id": "frog", "en": "The frog", "ko": "개구리", "pic": "🐸" },
+    { "id": "horse", "en": "The horse", "ko": "말", "pic": "🐴" }, { "id": "giraffe", "en": "The giraffe", "ko": "기린", "pic": "🦒" }, { "id": "panda", "en": "The panda", "ko": "판다", "pic": "🐼" },
+    { "id": "penguin", "en": "The penguin", "ko": "펭귄", "pic": "🐧" }, { "id": "baby", "en": "The baby", "ko": "아기", "pic": "👶", "base": true }, { "id": "robot", "en": "The robot", "ko": "로봇", "pic": "🤖" },
+    { "id": "dinosaur", "en": "The dinosaur", "ko": "공룡", "pic": "🦖" }
+  ],
+  "V1": [
+    { "id": "run", "third": "runs", "ko": "달려요", "pic": "🏃", "move": "dash", "base": true }, { "id": "jump", "third": "jumps", "ko": "뛰어요", "pic": "🤸", "move": "hop", "base": true },
+    { "id": "sleep", "third": "sleeps", "ko": "자요", "pic": "💤", "move": "sleep", "base": true }, { "id": "walk", "third": "walks", "ko": "걸어요", "pic": "👣", "move": "walk", "base": true },
+    { "id": "swim", "third": "swims", "ko": "헤엄쳐요", "pic": "🏊", "move": "swim", "who": ["I", "We", "mom", "dad", "dog", "duck", "bear", "elephant", "tiger", "frog", "penguin", "pig"] },
+    { "id": "dance", "third": "dances", "ko": "춤춰요", "pic": "💃", "move": "spin" }, { "id": "sing", "third": "sings", "ko": "노래해요", "pic": "🎵", "move": "wiggle" },
+    { "id": "fly", "third": "flies", "ko": "날아요", "pic": "🪶", "move": "fly", "who": ["duck", "robot", "dinosaur"] }
+  ],
+  "V2": [
+    { "id": "see", "third": "sees", "ko": "봐요", "pic": "👀", "move": "wiggle", "k": ["any"], "base": true }, { "id": "like", "third": "likes", "ko": "좋아해요", "pic": "💗", "move": "hug", "k": ["any"], "base": true },
+    { "id": "want", "third": "wants", "ko": "갖고 싶어요", "pic": "🤲", "move": "hop", "k": ["any"], "base": true }, { "id": "have", "third": "has", "ko": "가지고 있어요", "pic": "🙌", "move": "wiggle", "k": ["any"], "base": true },
+    { "id": "eat", "third": "eats", "ko": "먹어요", "pic": "😋", "move": "munch", "k": ["food"], "base": true }, { "id": "drink", "third": "drinks", "ko": "마셔요", "pic": "🥤", "move": "munch", "k": ["drink"], "base": true },
+    { "id": "hug", "third": "hugs", "ko": "안아요", "pic": "🤗", "move": "hug", "k": ["pet", "soft"] }, { "id": "wash", "third": "washes", "ko": "씻어요", "pic": "🧼", "move": "wiggle", "k": ["wash"] },
+    { "id": "ride", "third": "rides", "ko": "타요", "pic": "🚴", "move": "ride", "k": ["ride"] }, { "id": "throw", "third": "throws", "ko": "던져요", "pic": "🤾", "move": "toss", "k": ["throw"] },
+    { "id": "open", "third": "opens", "ko": "열어요", "pic": "🔓", "move": "wiggle", "k": ["open"] }
+  ],
+  "O": [
+    { "id": "apple", "ko": "사과", "pic": "🍎", "k": ["food", "wash"] }, { "id": "banana", "ko": "바나나", "pic": "🍌", "k": ["food"] }, { "id": "cookie", "ko": "쿠키", "pic": "🍪", "k": ["food"] },
+    { "id": "carrot", "ko": "당근", "pic": "🥕", "k": ["food", "wash"] }, { "id": "egg", "ko": "달걀", "pic": "🥚", "k": ["food"] }, { "id": "orange", "ko": "오렌지", "pic": "🍊", "k": ["food"] },
+    { "id": "strawberry", "ko": "딸기", "pic": "🍓", "k": ["food"] }, { "id": "potato", "pl": "potatoes", "ko": "감자", "pic": "🥔", "k": ["food", "wash"] },
+    { "id": "milk", "un": true, "ko": "우유", "pic": "🥛", "k": ["drink"] }, { "id": "water", "un": true, "ko": "물", "pic": "💧", "k": ["drink"] }, { "id": "juice", "un": true, "ko": "주스", "pic": "🧃", "k": ["drink"] },
+    { "id": "bread", "un": true, "ko": "빵", "pic": "🍞", "k": ["food"] }, { "id": "cake", "un": true, "ko": "케이크", "pic": "🍰", "k": ["food"] }, { "id": "rice", "un": true, "ko": "밥", "pic": "🍚", "k": ["food"] }, { "id": "cheese", "un": true, "ko": "치즈", "pic": "🧀", "k": ["food"] },
+    { "id": "ball", "ko": "공", "pic": "⚽", "k": ["throw", "soft"] }, { "id": "book", "ko": "책", "pic": "📕", "k": ["open"] }, { "id": "cup", "ko": "컵", "pic": "☕", "k": ["wash"] }, { "id": "hat", "ko": "모자", "pic": "👒", "k": ["throw", "wash"] },
+    { "id": "box", "ko": "상자", "pic": "📦", "k": ["open"] }, { "id": "car", "ko": "자동차", "pic": "🚗", "k": ["ride", "wash"] }, { "id": "bus", "ko": "버스", "pic": "🚌", "k": ["ride"] }, { "id": "train", "ko": "기차", "pic": "🚂", "k": ["ride"] },
+    { "id": "bike", "ko": "자전거", "pic": "🚲", "k": ["ride", "wash"] }, { "id": "boat", "ko": "배", "pic": "⛵", "k": ["ride"] }, { "id": "toy", "ko": "장난감", "pic": "🧸", "k": ["throw", "soft", "wash"] }, { "id": "flower", "ko": "꽃", "pic": "🌸", "k": ["throw"] },
+    { "id": "door", "ko": "문", "pic": "🚪", "k": ["open"] }, { "id": "bag", "ko": "가방", "pic": "👜", "k": ["open"] },
+    { "id": "cat", "ko": "고양이", "pic": "🐱", "k": ["pet"] }, { "id": "dog", "ko": "강아지", "pic": "🐶", "k": ["pet", "wash"] }, { "id": "rabbit", "ko": "토끼", "pic": "🐰", "k": ["pet"] }, { "id": "bird", "ko": "새", "pic": "🐦", "k": ["animal"] },
+    { "id": "fish", "ko": "물고기", "pic": "🐟", "k": ["animal"] }, { "id": "bear", "ko": "곰", "pic": "🐻", "k": ["pet"] }, { "id": "duck", "ko": "오리", "pic": "🦆", "k": ["pet"] }, { "id": "horse", "ko": "말", "pic": "🐴", "k": ["ride", "wash", "pet"] }
+  ],
+  "C": [
+    { "id": "big", "ko": "커요", "pic": "🐋", "look": "big", "base": true }, { "id": "little", "ko": "작아요", "pic": "🐜", "look": "little", "base": true }, { "id": "happy", "ko": "행복해요", "pic": "😊", "look": "hop", "base": true }, { "id": "sad", "ko": "슬퍼요", "pic": "😢", "look": "sad", "base": true },
+    { "id": "hungry", "ko": "배고파요", "pic": "🍽️", "look": "wiggle" }, { "id": "sleepy", "ko": "졸려요", "pic": "😪", "look": "sleep" }, { "id": "fast", "ko": "빨라요", "pic": "⚡", "look": "dash" }, { "id": "cold", "ko": "추워요", "pic": "🥶", "look": "shiver" },
+    { "id": "hot", "ko": "더워요", "pic": "🥵", "look": "sad" }, { "id": "funny", "ko": "웃겨요", "pic": "🤪", "look": "wiggle" }
+  ],
+  "M": [
+    { "id": "big", "ko": "커다란", "pic": "🐋", "base": true }, { "id": "little", "ko": "작은", "pic": "🐜", "base": true }, { "id": "two", "n": 2, "ko": "둘", "pic": "2️⃣", "base": true }, { "id": "three", "n": 3, "ko": "셋", "pic": "3️⃣", "base": true }
+  ],
+  "IO": [ { "id": "bear", "en": "the bear", "ko": "곰", "pic": "🐻" }, { "id": "dog", "en": "the dog", "ko": "강아지", "pic": "🐶" }, { "id": "elephant", "en": "the elephant", "ko": "코끼리", "pic": "🐘" }, { "id": "dinosaur", "en": "the dinosaur", "ko": "공룡", "pic": "🦖" } ],
+  "V5": [ { "id": "make", "third": "makes", "ko": "만들어요", "pic": "✨", "move": "hop", "k": ["any"] } ],
+  "V4": [ { "id": "give", "third": "gives", "ko": "줘요", "pic": "🎁", "move": "hop", "k": ["any"] }, { "id": "show", "third": "shows", "ko": "보여 줘요", "pic": "👀", "move": "hop", "k": ["any"] } ]
+}
