@@ -3,13 +3,15 @@
 .play > *, .show > * { position: relative; z-index: 1 }
 .play > :first-child, .show > :first-child { position: absolute; z-index: 0 }
 .play > :global(.dd-listen) { position: fixed; z-index: 40 }
-.paper, .frame { flex: 0 0 auto; width: 100%; aspect-ratio: 16 / 10; border-radius: 30px; overflow: hidden; background: #fff; box-shadow: 0 0 0 8px #fff, 0 14px 0 6px #e6b878, 0 26px 28px rgba(110, 70, 20, .22) }
+.paper, .frame { position: relative !important; flex: 0 0 auto; width: 100%; aspect-ratio: 16 / 10; border-radius: 30px; overflow: hidden; background: #fff; box-shadow: 0 0 0 8px #fff, 0 14px 0 6px #e6b878, 0 26px 28px rgba(110, 70, 20, .22) }
 .paper svg, .frame svg, .thumb svg { display: block; width: 100%; height: 100% }
 .side { flex: 1 1 auto; min-height: 0; width: 100%; max-width: 880px; display: flex; flex-direction: column; gap: 26px }
 .six { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(140px, 1fr); gap: 28px }
-.st { position: relative; border: 0; border-radius: 34px; background: linear-gradient(#fffefb, #fff1d8); box-shadow: 0 10px 0 #e6b878, 0 16px 18px rgba(110, 70, 20, .2), inset 0 5px 0 #fff; padding: 10px; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center }
+.st { position: relative; border: 0; border-radius: 34px; background: linear-gradient(#fffefb, #fff1d8); box-shadow: 0 10px 0 #e6b878, 0 16px 18px rgba(110, 70, 20, .2), inset 0 5px 0 #fff; padding: 8px 4px; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center }
+.st b { flex: 0 0 auto; font-family: 'Jua', system-ui, sans-serif; font-weight: normal; font-size: 26px; line-height: 1.05; color: #2E3350; pointer-events: none }
+.five { opacity: .42 }
 .st:global(.pressing) { transform: translateY(6px); box-shadow: 0 4px 0 #e6b878, inset 0 5px 0 #fff }
-.stPic { width: 100%; height: 100%; max-height: 150px; object-fit: contain }
+.stPic { width: 100%; flex: 1 1 0; min-height: 0; height: auto; max-height: 150px; object-fit: contain }
 .finger { position: absolute; right: 4%; bottom: 0; width: 90px; height: 90px; pointer-events: none; animation: tapHint .9s ease 3 }
 @keyframes tapHint { 50% { transform: translate(-14px, -20px) scale(.92) } }
 .foot { flex: 0 0 auto; display: flex; gap: 60px; justify-content: center; padding-bottom: 14px }
@@ -21,6 +23,7 @@
 .thumb { position: relative; display: block; width: 100%; height: auto !important; aspect-ratio: 16 / 10; border-radius: 24px; overflow: hidden }
 .mark { position: absolute; right: 5%; bottom: 6%; width: 34% !important; height: 46% !important }
 @media (orientation: landscape) {
+  .thumb { width: auto !important; height: 100% !important; max-width: 100%; margin: 0 auto }
   .play { flex-direction: row; padding: calc(134px + env(safe-area-inset-top, 0px)) 22px 28px; gap: 30px }
   .paper { width: auto; flex: 0 1 52%; min-width: 0 }
   .side { flex: 1 1 48%; align-self: stretch; padding-top: 34px; gap: 22px }

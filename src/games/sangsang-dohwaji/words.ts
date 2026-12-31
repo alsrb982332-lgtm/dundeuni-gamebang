@@ -10,6 +10,7 @@ export const EN: Record<string, string> = {
   police: 'police officer', chef: 'chef', zookeeper: 'zookeeper', 'fam-hyeong': 'big brother', 'fam-dong': 'little brother', 'fam-mom': 'mom', 'fam-dad': 'dad',
   lion: 'lion', elephant: 'elephant', giraffe: 'giraffe', monkey: 'monkey', zebra: 'zebra', panda: 'panda', penguin: 'penguin', polarbear: 'polar bear',
   whale: 'whale', fish: 'fish', duck: 'duck', bird: 'bird', dog: 'dog', cat: 'cat', rabbit: 'rabbit', cow: 'cow', pig: 'pig', chicken: 'chicken', sheep: 'sheep',
+  tiger: 'tiger', bear: 'bear', hippo: 'hippo', rhino: 'rhino', kangaroo: 'kangaroo', koala: 'koala', camel: 'camel', leopard: 'leopard', gorilla: 'gorilla', deer: 'deer', llama: 'llama', sloth: 'sloth', snake: 'snake', horse: 'horse', goat: 'goat', mouse: 'mouse', chick: 'chick', crocodile: 'crocodile', turtle: 'turtle', frog: 'frog', seal: 'seal', dolphin: 'dolphin', shark: 'shark', octopus: 'octopus', crab: 'crab', otter: 'otter', owl: 'owl', eagle: 'eagle', parrot: 'parrot', flamingo: 'flamingo', peacock: 'peacock', swan: 'swan', fox: 'fox', squirrel: 'squirrel', hedgehog: 'hedgehog', bee: 'bee', butterfly: 'butterfly', ladybug: 'ladybug', snail: 'snail',
   tree: 'tree', flower: 'flower', mushroom: 'mushroom', rock: 'rock', pond: 'pond', cloud: 'cloud', sun: 'sun', moon: 'moon', rainbow: 'rainbow', snowman: 'snowman',
   garden: 'garden', slide: 'slide', swing: 'swing', seesaw: 'seesaw', sandbox: 'sandbox', carousel: 'merry-go-round', ferris: 'Ferris wheel', fountain: 'fountain',
   bench: 'bench', fence: 'fence', zoogate: 'zoo', road: 'road', 'road-curve': 'road', bridge: 'bridge', balloons: 'balloon', parasol: 'umbrella', monster: 'monster',
@@ -34,5 +35,20 @@ export const NUM_EN = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'se
 export const wordLine = (id: string) => { const w = enOf(id); return w ? cap(w) + '!' : '' }
 /** 같은 것 2~5개째: 「Two lions!」 */
 export const countLine = (id: string, n: number) => (n < 2 || n > 5 || !enOf(id) ? '' : `${cap(NUM_EN[n])} ${plural(enOf(id))}!`)
+/* ---------- 25번 2장: 색 · 도장 · 나라 · 날씨 ---------- */
+export const COLOR_EN: Record<string, string> = { '#F26B6B': 'red', '#F7A541': 'orange', '#F2D43C': 'yellow', '#5FC46B': 'green', '#4F94E8': 'blue', '#9A6AE0': 'purple', rainbow: 'rainbow' }
+export const COLOR_KO: Record<string, string> = { red: '빨강', orange: '주황', yellow: '노랑', green: '초록', blue: '파랑', purple: '보라', rainbow: '무지개' }
+export const STAMP_EN = ['star', 'heart', 'flower', 'paw', 'drop'] as const
+export const SEASON_EN: Record<string, string> = { spring: 'spring', summer: 'summer', autumn: 'fall', winter: 'winter' }
+export const LAND_EN: Record<string, string> = { field: 'field', mountain: 'mountain', sea: 'sea', volcano: 'volcano', ice: 'ice', forest: 'forest' }
+export const SKY_EN: Record<string, string> = { day: 'day', sunset: 'sunset', night: 'night' }
+export const WEATHER_EN: Record<string, string> = { clear: 'sunny', rain: 'rain', snow: 'snow', wind: 'wind', rainbow: 'rainbow' }
+export const WEATHER_KO: Record<string, string> = { clear: '맑음', rain: '비', snow: '눈', wind: '바람', rainbow: '무지개' }
+export const line = (w: string) => cap(w) + '!'
+/** 스티커 말고 상상도화지가 말하는 영어 모두 (scripts/collect-lines.mjs) */
+export const drawLines = () => [
+  ...Object.values(COLOR_EN), ...STAMP_EN, ...Object.values(COLOR_EN).flatMap((c) => STAMP_EN.map((s) => c + ' ' + s)),
+  ...Object.values(SEASON_EN), ...Object.values(LAND_EN), ...Object.values(SKY_EN), ...Object.values(WEATHER_EN), 'zoo', 'farm', 'sky',
+].filter((w, i, l) => l.indexOf(w) === i).map(line)
 /** 「움직여라!」 중에 누른 동물: 「I'm a lion!」 */
 export const iamLine = (id: string) => `I'm ${article(enOf(id))}!`

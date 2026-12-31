@@ -1,6 +1,6 @@
 import { josa } from '../../shared/useVoice'
 import { zoneOf, nameOf, relOk, type Rel, type Zone } from './asks'
-import { stickerById, STICKERS, type Placed, type Scene, type StickerDef } from './logic'
+import { isNew, stickerById, STICKERS, type Placed, type Scene, type StickerDef } from './logic'
 
 /* 21차 4-3: 내 그림으로 이야기 만들기 — 누가 · 어디에서 · 뭐 해 (문장 기차와 같은 짜임: 토끼가 나무 옆에서 뛰어요) */
 export type Act = 'jump' | 'sleep' | 'dance' | 'run' | 'fly' | 'swim' | 'sing' | 'stop'
@@ -18,7 +18,7 @@ export function actsOf(id: string): Act[] {
   if (d.place === 'water') return ['swim', 'jump', 'sleep']
   return ['jump', 'dance', 'sleep']
 }
-export const whoPiece = (id: string, s = 1) => `${s === 2 ? '커다란 ' : s === 0 ? '작은 ' : ''}${josa(nameOf(id), '이')}`
+export const whoPiece = (id: string, s = 1) => isNew(stickerById(id)) ? josa(nameOf(id), '이') : `${s === 2 ? '커다란 ' : s === 0 ? '작은 ' : ''}${josa(nameOf(id), '이')}`
 const W: Record<Exclude<Zone, 'far'>, string> = { side: '옆', up: '위', down: '아래', front: '앞', back: '뒤' }
 export const wherePiece = (id: string, z: Zone) => `${nameOf(id)} ${W[z === 'far' ? 'side' : z]}에서`
 /** 그림에서 정말로 어디에 있나 (멀리 있으면 옆으로 데려다 줌) */

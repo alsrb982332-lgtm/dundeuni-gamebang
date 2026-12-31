@@ -60,10 +60,17 @@ async function extraLines(load) {
     const name = nm(d.name)
     /* 붙일 때 한마디 (Decorate 와 같게) */
     if (d.siren) KO(`${name} 출동!`)
+    else if (SD.isNew(d)) { /* 25번에 더한 동물은 영어로만 말함 */ }
     else if (d.drawer === 'animal' || d.person) KO(`${J(name, '이')} 왔어!`)
     else if (d.drawer === 'vehicle') KO(`${name} 출발!`)
     if (d.tap) KO(nm(d.tap))
     if (d.hidden) continue
+    if (SD.isNew(d)) { /* 25번 1-6: 새 동물은 짧게 나눈 문장 (sentences 로 잘라 찾음) */
+      for (const t of [d.hint, name + '!', `${name} 어디 있지?`, SD.newLine(d, name, 1), SD.newLine(d, name, 2)]) KO(t)
+      for (const w of SD.allWorlds()) { const h = SD.habitat(d, w); if (h && h !== 'happy') for (const s of SD.habitatLine(d, w, h).split(/(?<=[.!?])\s+/)) KO(s) }
+      for (const t of ['찾아서 콕!', '몇 마리일까?', '같이 세어 보자!']) KO(t)
+      continue
+    }
     /* 찾기·세기 */
     KO(d.hint); KO(`${J(name, '은')} 어디 있지? 찾아서 콕!`); KO(`${J(name, '은')} 어디 있을까?`); KO(`이건 ${J(name, '이야')}.`)
     if (d.counter) { KO(`${J(name, '이')} 몇 ${d.counter}일까? 같이 세어 보자!`); for (let n = 2; n <= 10; n++) KO(`${NM.countWord(n, d.counter)}!`) }
@@ -242,6 +249,11 @@ async function extraLines(load) {
       if (st.drawer === 'animal' || (st.drawer === 'myfish' && st.counter === '마리')) out.push([WD.iamLine(st.id), 'en-US'])
       for (let n = 2; n <= 5; n++) out.push([WD.countLine(st.id, n), 'en-US'])
     }
+    for (const t of WD.drawLines()) out.push([t, 'en-US'])
+    for (const w of Object.values(WD.COLOR_KO).concat(Object.values(WD.WEATHER_KO))) KO(w + '!')
+    for (const w of Object.values((await load('/src/games/hyeonga-rang/games/Coloring/colors.ts')).COLOR_WORDS)) out.push([WD.line(w), 'en-US'])
+    for (const s of SD.STICKERS) if (s.zone === 'zoo') KO(SD.zooLine(s.name))
+    for (const p of SD.PROJECTS) if (p.en) out.push([p.en, 'en-US'])
     const jo = (w, t) => { const c = w.charCodeAt(w.length - 1) - 0xac00; const has = c >= 0 && c <= 11171 && c % 28 > 0; const P = { 을: ['을', '를'], 이: ['이', '가'] }[t]; return w + (P ? (has ? P[0] : P[1]) : t) }
     for (const ms of DE.MISSIONS) { out.push([DE.missionEn(ms), 'en-US']); KO(DE.missionKo(ms, nm, jo)) }
     out.push(['Great job!', 'en-US']); KO('잘했어!')

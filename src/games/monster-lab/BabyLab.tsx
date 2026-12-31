@@ -11,12 +11,14 @@ import { Finish, LearnEmbed, QuizRun, type Q } from '../../shared/learn/Quiz'
 import { actorSound, jingle, sfx } from '../../shared/sfx'
 import { shuffle, sleep, todayKey } from '../../shared/storage'
 import { useAlive } from '../../shared/useAlive'
-import { say, sayPieces, sayText } from '../../shared/useVoice'
+import { say, sayPieces, sayText, speakParts } from '../../shared/useVoice'
 import { noteUse } from '../../parent/usage'
 import { babyWishes, wishName } from './baby'
 import { PartPic } from './Cards'
 import { loadLook } from './draw'
 import { MonsterView, type MonsterHandle } from './MonsterView'
+import { enOfPart, enSay, TICKLE } from './talk'
+import { koToo } from '../../shared/heardWords'
 import { nameSay, randomRecipe, type Recipe, type Slot } from './recipe'
 import { Show } from './Show'
 import { addMonster, gain, labStore, owned, pickGift, type Mon } from './store'
@@ -47,8 +49,8 @@ export function BabyOrders({ back, onExit }: { back: ReactNode; onExit: () => vo
     const qs = ws.map(({ good, bad }, i): Q => {
       const from = r, to = { ...r, [good.slot]: good.id } as Recipe, go: { on?: () => void } = {}
       r = to
-      const card = (id: string) => ({ id, pic: <PartPic slot={good.slot} id={id} color={good.slot === 'color' ? id : from.color} className={css.bCard} /> })
-      return { skill: 'lab', item: good.say, noRecord: true, hero: null, top: <Wishing key={k + '-' + i} who={whos[i]} from={from} to={to} go={go} />, ask: () => sayText(good.say), ans: good.id, cols: 2,
+      const card = (id: string) => ({ id, pic: <PartPic slot={good.slot} id={id} color={good.slot === 'color' ? id : from.color} className={css.bCard} />, text: enOfPart(good.slot, id) })
+      return { skill: 'lab', item: good.say, noRecord: true, hero: null, top: <Wishing key={k + '-' + i} who={whos[i]} from={from} to={to} go={go} />, ask: () => speakParts([[enSay(good.slot, good.id), 'en-US'], ...(koToo() ? [[good.say, 'ko-KR'] as [string, string]] : [])], 'monster-lab') ?? undefined, ans: good.id, cols: 2,
         opts: shuffle([good.id, bad]).map(card), nameOf: (id) => wishName(good.slot, id), after: async () => { go.on?.(); await sayText('고마워!'); await sleep(700) } }
     })
     return { qs, last: r }
@@ -61,7 +63,7 @@ export function BabyOrders({ back, onExit }: { back: ReactNode; onExit: () => vo
   const open = () => {
     const p = pickGift()
     if (!p) return setGift(null)
-    gain(p.slot, p.id); setGift(p); sfx.sparkle(); void sayPieces([nameSay(p.slot, p.id)])
+    gain(p.slot, p.id); setGift(p); sfx.sparkle(); void sayPieces([{ t: enSay(p.slot, p.id), lang: 'en-US' }, ...(koToo() ? [{ t: nameSay(p.slot, p.id) }] : [])])
   }
   if (phase === 'ask') return <>{back}<LearnEmbed.Provider value={{ done: () => alive() && made() }}><QuizRun key={k} qs={set.qs} game="monster-lab" onExit={onExit} doneSay="ml_merge" /></LearnEmbed.Provider></>
   if (phase === 'show' && mon) return (
@@ -95,7 +97,7 @@ function Tickle({ r, onDone }: { r: Recipe; onDone: () => void }) {
   const poke = () => {
     if (end) return
     n.current++; m.current?.pop(); actorSound((['laugh0', 'laugh1', 'laugh2'] as const)[n.current % 3], 500)
-    if (n.current % 3 === 1) void m.current?.say(['아이, 간지러워!'])
+    if (n.current % 3 === 1) void m.current?.say([{ t: TICKLE, lang: 'en-US' }])
     if (n.current >= 6) { setEnd(true); void m.current?.hello() }
   }
   return (

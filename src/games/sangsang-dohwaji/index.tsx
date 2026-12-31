@@ -16,7 +16,7 @@ import { useAlive } from '../../shared/useAlive'
 import { monsterInfo } from '../monster-maker/logic'
 import { sharedMonsters } from '../monster-maker/progress'
 import { bring, canvasMonsters, labStore, moveOldDex, sentName } from '../monster-lab/store'
-import { countWord, makeQuiz, MON_K, newScene, W, PROJECTS, rules, stickerById, storyOf, type Mode, type Project, type Quiz, type Scene, type World } from './logic'
+import { countWord, isNew, makeQuiz, MON_K, newScene, W, PROJECTS, rules, stickerById, storyOf, type Mode, type Project, type Quiz, type Scene, type World } from './logic'
 import { SceneView } from './Canvas'
 import { Decorate } from './Decorate'
 import { TellStory } from './TellStory'
@@ -221,12 +221,12 @@ function FrameScreen({ scene, ctx, names, mode, quizOn, countOn, countMax, onGal
     const cur = qs.current[i]
     if (!cur) { setQ(null); setPhase('end'); return }
     setQ(cur)
-    if (cur.kind === 'find') void say('dh_find', { text: `${josa(cur.name, '은')} 어디 있지? 찾아서 콕!` })
+    if (cur.kind === 'find') void say('dh_find', { text: isNew(stickerById(cur.id)) ? `${cur.name} 어디 있지? 찾아서 콕!` : `${josa(cur.name, '은')} 어디 있지? 찾아서 콕!` })
     else void countTogether(cur)
   }
   const countTogether = async (c: Extract<Quiz, { kind: 'count' }>) => {
     busy.current = true
-    await say('dh_count', { text: `${josa(c.name, '이')} 몇 ${c.counter}일까? 같이 세어 보자!` })
+    await say('dh_count', { text: isNew(stickerById(c.id)) ? `${c.name}! 몇 마리일까? 같이 세어 보자!` : `${josa(c.name, '이')} 몇 ${c.counter}일까? 같이 세어 보자!` })
     const us = scene.stickers.filter((s) => s.id === c.id && !s.m).map((s) => s.u)
     for (let k = 0; k < us.length; k++) {
       if (!alive()) return
@@ -252,7 +252,7 @@ function FrameScreen({ scene, ctx, names, mode, quizOn, countOn, countMax, onGal
       sfx.pop(); setHl([u])
       const nm = p.m ? names['monster:' + p.m.id] ?? '괴물' : names[p.id] ?? STICKER_NAME(p.id)
       /* 17차: 두 마디로 (고급 목소리 파일) */
-      void say('dh_hint', { text: `이건 ${josa(nm, '이야')}.` }).then(() => { if (alive()) void say('dh_hint2', { text: q.hint ?? `${josa(q.name, '은')} 어디 있을까?` }) })
+      void say('dh_hint', { text: isNew(stickerById(scene.stickers.find((s) => s.u === u)?.id ?? '')) ? nm + '!' : `이건 ${josa(nm, '이야')}.` }).then(() => { if (alive()) void say('dh_hint2', { text: q.hint ?? (isNew(stickerById(q.id)) ? `${q.name} 어디 있지?` : `${josa(q.name, '은')} 어디 있을까?`) }) })
       setTimeout(() => alive() && setHl([]), 1200)
     }
   }

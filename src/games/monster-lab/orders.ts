@@ -66,7 +66,7 @@ export const skillOf = (c: Cond, level: Stage): { skill: string; item: string } 
     case 'sum': return { skill: 'num.add10', item: String(c.n) }
   }
 }
-export const skillEn = (c: Cond, level: Stage): { skill: string; item: string } => ({ skill: level >= 4 ? 'en.sentence' : 'en.word.listen', item: c.k === 'color' || c.k === 'body' ? partOf(c.k, c.v)!.en : c.k === 'horn' ? NUM_EN[c.n] : 'horn' })
+export const skillEn = (c: Cond, level: Stage): { skill: string; item: string } => ({ skill: level >= 4 ? 'en.sentence' : 'en.word.listen', item: c.k === 'color' || c.k === 'body' ? partOf(c.k, c.v)!.en : c.k === 'horn' ? NUM_EN[c.n] : c.k === 'dot' ? NUM_EN[c.n] + ' dots' : c.k === 'button' ? 'button' : c.k === 'wing' || c.k === 'nowing' ? 'wings' : c.k === 'tail' || c.k === 'notail' ? 'tail' : c.k === 'eye' ? 'eye' : 'horn' })
 
 /* ---------- 말 조각 ---------- */
 const N = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟']

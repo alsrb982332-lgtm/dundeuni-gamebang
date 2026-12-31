@@ -130,7 +130,9 @@
 .palette { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; align-items: center }
 .swatch { --zs: clamp(120px, 19vh, 170px); width: var(--zs); height: var(--zs); border-radius: 50%; background: var(--sw); box-shadow: var(--sh-2), inset 0 0 0 5px rgba(255,255,255,.7); display: flex; align-items: center; justify-content: center; font-size: calc(var(--zs) * .36); transition: transform .15s }
 .palette.n3 .swatch { --zs: clamp(120px, 15vh, 150px) }
-.swatch span { pointer-events: none }
+.swatch { flex-direction: column; gap: 2px }
+.swatch span { pointer-events: none; line-height: 1 }
+.swatch b { font-family: 'Jua', system-ui, sans-serif; font-weight: normal; font-size: 26px; line-height: 1; padding: 3px 10px; border-radius: 14px; background: rgba(255,255,255,.88); color: #2E3350; pointer-events: none }
 .swatch.sel { transform: scale(1.08); box-shadow: var(--sh-2), inset 0 0 0 7px #3B3651 }
 .swatch.want { animation: invite 1s ease-in-out infinite; box-shadow: var(--sh-2), 0 0 0 9px rgba(255,203,47,.75) }
 

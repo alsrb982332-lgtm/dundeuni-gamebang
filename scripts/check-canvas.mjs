@@ -6,7 +6,7 @@
 import fs from 'node:fs'
 import { openBrowser, serveDist, SETUP, sleep } from './lib/browse.mjs'
 
-const out = process.argv[2]
+const out = process.argv[2] === '--only' ? undefined : process.argv[2]
 if (out) fs.mkdirSync(out, { recursive: true })
 let bad = 0
 const line = (ok, t) => { if (!ok) bad++; console.log((ok ? '  ✓ ' : '  ✗ ') + t) }
@@ -37,7 +37,7 @@ const hyeong = async () => {
   await press(b, '탈것', 3000); await sleep(500)
   const add = await b.ev(`(async()=>{const l=[...document.querySelectorAll('[class*=cardStrip] button svg')].map(s=>s.closest('button')).filter(x=>/sCard/.test(x.className)).slice(0,5);const w=ms=>new Promise(r=>setTimeout(r,ms)),free=async()=>{for(let i=0;i<120&&document.documentElement.dataset.pace==='on';i++)await w(50)};for(const x of l){await free();x.click();await w(120)}return document.querySelectorAll('svg g[data-u]').length})()`)
   await shot(b, 'six'); await press(b, '움직여라'); await sleep(5000)
-  const MOVE = `(()=>{const us=[...document.querySelectorAll('svg g[data-u]')];const pos=()=>us.map(u=>{const r=u.querySelector('g[class*="mv_"]')?.getBoundingClientRect();return r?r.x+','+r.y:''});const a=pos();return new Promise(res=>setTimeout(()=>{const c=pos();res({n:us.length,move:a.filter((x,i)=>x&&x!==c[i]).length})},700))})()`
+  const MOVE = `(()=>{const us=[...document.querySelectorAll('svg g[data-u]')];const pos=()=>us.map(u=>{const r=u.querySelector('g[class*="mv_"]')?.getBoundingClientRect();return r?r.x+','+r.y:''});const a=pos(),w=ms=>new Promise(r=>setTimeout(r,ms));return (async()=>{const m=new Set();for(const t of [250,270,310]){await w(t);pos().forEach((x,i)=>{if(a[i]&&x!==a[i])m.add(i)})}return {n:us.length,move:m.size}})()})()`
   const v = await b.ev(MOVE)
   line(v?.n >= 6 && v.move === v.n, `「움직여라!」 5초 뒤 스티커 ${v?.n}개 가운데 ${v?.move}개가 움직임 (붙인 것 ${add})`)
   await shot(b, 'moving')
@@ -67,7 +67,7 @@ const take = async (room) => {
   const b = await open()
   await b.go(srv.url + room + '/#/main', 1500); await b.ev(SETUP); await b.ev(album(room))
   if (room === 'dong') {
-    await b.go(srv.url + 'dong/#/play/sangsang-dohwaji', 1500); await press(b, '그림 꾸미기', 5000, true); await sleep(700); await press(b, '들판', 4000, true); await sleep(1200)
+    await b.go(srv.url + 'dong/#/play/sangsang-dohwaji', 1500); await press(b, '그림 꾸미기', 5000, true); await sleep(700); await press(b, 'field', 4000); await sleep(1200)
     let n = 0; for (let i = 0; i < 40 && n !== 1; i++) { n = await b.ev(`document.querySelectorAll('[data-sticker="monster"]').length`); await sleep(250) } await shot(b, 'dong-page1')
     line(n === 1, `동생 방 스티커 첫 쪽에 괴물 ${n}마리`)
     await b.go(srv.url + 'dong/#/main', 800)
@@ -82,7 +82,38 @@ const take = async (room) => {
   line(ok && at?.mid > 40 && at?.mid < 60 && /sangsang/.test(at.url), `${room === 'dong' ? '동생' : '형'} 방 「도화지에 데려가기」 → 바로 도화지 가운데 ${JSON.stringify(at)}`)
   line(!b.errs.length, `${room} 오류 ${b.errs.length} ${b.errs.join(' ')}`); b.close()
 }
-await Promise.all([hyeong(), take('hyeong'), duns(DUNS.slice(0, 3)), duns(DUNS.slice(3, 6)), duns(DUNS.slice(6)), take('dong')])
+/* 25번 1-5·1-6: 정말로 눌러서 60개까지 · 같은 것은 5개까지 · 하나 버리면 다시 · 이름표 20개까지 20px 이상 */
+const sixty = async (room) => {
+  const b = await open(), nm = room === 'dong' ? '동생' : '형', kid = room === 'dong'
+  await b.go(srv.url + room + '/#/main', 1200); await b.ev(SETUP)
+  await b.ev(`(()=>{const k='dundeuni:${room}:roomSettings',v=JSON.parse(localStorage.getItem(k)||'{}');v.paceMs=1000;v.koToo=false;localStorage.setItem(k,JSON.stringify(v))})()`)
+  if (kid) { await b.go(srv.url + 'dong/#/play/sangsang-dohwaji', 1500); await press(b, '그림 꾸미기', 5000, true); await sleep(700); await press(b, 'zoo', 4000); await sleep(2500) }
+  else { await toDeco(b); await press(b, '그냥 그리기', 4000, true); await sleep(400); if (!(await b.ev(`!!document.querySelector('[class*=zones]')`))) await press(b, '동물', 3000); await sleep(400); await press(b, 'Zoo', 3000); await sleep(500) }
+  const N = `document.querySelectorAll('svg g[data-u]').length`, SEL = kid ? '[data-sticker]:not([data-sticker=monster])' : '[class*=cardStrip] button'
+  const one = async (i) => { await b.ev(`(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));for(let k=0;k<220&&document.documentElement.dataset.pace==='on';k++)await w(30);const e=document.querySelectorAll(${JSON.stringify(SEL)})[${i}];const r=e.getBoundingClientRect(),o={bubbles:true,pointerId:7,clientX:r.left+r.width/2,clientY:r.top+r.height/2,pointerType:'touch'};e.scrollIntoView({block:'nearest',inline:'nearest'});e.dispatchEvent(new PointerEvent('pointerdown',o));e.dispatchEvent(new PointerEvent('pointerup',o));await w(90)})()`); return b.ev(N) }
+  let n = 0
+  for (let i = 0; i < 5; i++) n = await one(0)
+  const six = await one(0)
+  line(n === 5 && six === 5, `${nm} 방 같은 것 ${n}개, 여섯 번째는 안 붙음 (${six})`)
+  if (!kid) { await b.ev(`(async()=>{for(let k=0;k<120&&document.documentElement.dataset.pace==='on';k++)await new Promise(r=>setTimeout(r,30))})()`); await press(b, '되돌리기'); await sleep(300); const less = await b.ev(N), more = await one(0); line(less === 4 && more === 5, `형 방 하나 빼면(${less}) 다시 붙음(${more})`) }
+  if (kid) { let k = 1; for (let g = 0; g < 90 && n < 60; g++) { if (k > 5 || k >= await b.ev(`document.querySelectorAll(${JSON.stringify(SEL)}).length`)) { await press(b, '다른 스티커'); await sleep(350); k = 0 } const was = n; n = await one(k); if (n === was || g % 3 === 2) k++ } }
+  else { const m = await b.ev(`document.querySelectorAll(${JSON.stringify(SEL)}).length`); for (let g = 0; g < 90 && n < 60; g++) n = await one(1 + g % (m - 1)) }
+  await sleep(700); await shot(b, room + '-sixty')
+  const v = await b.ev(`(()=>{const own=[...document.querySelectorAll('svg g[data-u]')];const t=[...document.querySelectorAll('[data-l]')];const s=document.querySelector('[data-labels]');const k=s?s.closest('svg').getScreenCTM().a:0;return {n:own.length,l:t.length,px:s?parseFloat(s.getAttribute('font-size'))*k:0}})()`)
+  line(v.n >= 60 && v.l <= 20 && v.l > 0 && v.px >= 19.9, `${nm} 방 ${v.n}개까지 붙음 · 이름표 ${v.l}개 ${v.px.toFixed(1)}px`)
+  if (!kid) { /* 60개 + 이름표 20개일 때 붙이는 빠르기 (CPU 6배 느리게) */
+    await press(b, '되돌리기'); await sleep(1500); await b.send('Emulation.setCPUThrottlingRate', { rate: 6 }); await sleep(500)
+    const ms = await b.ev(`(async()=>{const e=document.querySelectorAll(${JSON.stringify(SEL)})[20];e.scrollIntoView({block:'nearest',inline:'nearest'});await new Promise(r=>setTimeout(r,600));const n=()=>document.querySelectorAll('svg g[data-u]').length,was=n(),r=e.getBoundingClientRect(),o={bubbles:true,pointerId:7,clientX:r.left+r.width/2,clientY:r.top+r.height/2,pointerType:'touch'},t=performance.now();e.dispatchEvent(new PointerEvent('pointerdown',o));e.dispatchEvent(new PointerEvent('pointerup',o));for(let i=0;i<60&&n()===was;i++)await new Promise(r=>requestAnimationFrame(r));await new Promise(r=>requestAnimationFrame(r));return n()>was?Math.round(performance.now()-t):-1})()`)
+    await b.send('Emulation.setCPUThrottlingRate', { rate: 1 }); await sleep(1200)
+    line(ms > 0 && (ms <= 100 || !only), `형 방 60개째 누름 → 그림 ${ms}ms (CPU 6배 느리게, 0.1초 이하 — 혼자 돌릴 때만 따짐)`)
+  }
+  await b.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: true }); await sleep(600); await shot(b, room + '-sixty-l')
+  line(!b.errs.length, `${nm} 방 60개 오류 ${b.errs.length} ${b.errs.join(' ')}`); b.close()
+}
+/* 창은 한꺼번에 5개까지 (더 열면 PC 가 바빠서 엉뚱한 실패가 나옴) · 하나만: npm run check:canvas -- --only 60 */
+const only = process.argv.includes('--only') ? process.argv.at(-1) : ''
+const all = [['60 형', () => sixty('hyeong')], ['60 동생', () => sixty('dong')], ['서랍', hyeong], ['부탁', () => duns(DUNS.slice(0, 3))], ['부탁', () => duns(DUNS.slice(3, 6))], ['데려 형', () => take('hyeong')], ['데려 동생', () => take('dong')], ['부탁', () => duns(DUNS.slice(6))]].filter(([n]) => n.includes(only)).map((x) => x[1])
+await Promise.all(Array.from({ length: 5 }, async () => { while (all.length) { const f = all.shift(); try { await f() } catch (e) { line(false, String(e?.stack ?? e).slice(0, 300)) } } }))
 srv.close()
 console.log(bad ? `\n✗ 고칠 곳 ${bad}곳` : '\n✓ check:canvas 통과')
 process.exit(bad ? 1 : 0)

@@ -6,9 +6,10 @@ import { useComplete } from '../../shared/useComplete'
 import { sfx } from '../../shared/sfx'
 import { stopVoice } from '../../shared/useVoice'
 import { MonsterView, type MonsterHandle } from './MonsterView'
-import { introPieces, type Recipe } from './recipe'
+import type { Recipe } from './recipe'
+import { introEn } from './talk'
+import { BigWord, useBigWord } from '../../shared/BigWord'
 import { isBabyRoom } from '../../shared/room'
-import { babyIntro } from './baby'
 import css from './lab.module.css'
 
 /** 합체 → 완성한 괴물과 노는 화면. 누르면 반응은 두 번까지(15차 규칙), 합체 중에 누르면 건너뜀 */
@@ -16,10 +17,11 @@ export function Show({ recipe, name, born, onIntro, children, back }: { recipe: 
   const alive = useAlive()
   const complete = useComplete()
   const m = useRef<MonsterHandle>(null)
-  const pieces = useRef(isBabyRoom() ? babyIntro(recipe) : introPieces(recipe))
+  const pieces = useRef(introEn(recipe, isBabyRoom()).map((t) => ({ t, lang: 'en-US' })))
+  const big = useBigWord()
   const [ready, setReady] = useState(!born)
   useEffect(() => { const h = document.documentElement; h.dataset.comp = 'high'; return () => { delete h.dataset.comp } }, [])
-  const intro = async () => { void m.current?.hello(); await m.current?.say(pieces.current) }
+  const intro = async () => { void m.current?.hello(); await m.current?.say(pieces.current, big.show) }
   useEffect(() => {
     let on = true
     const run = async () => {
@@ -40,7 +42,7 @@ export function Show({ recipe, name, born, onIntro, children, back }: { recipe: 
       <SceneBg scene="field" />
       {back}
       {ready && <ListenButton onTap={() => { stopVoice(); void intro() }} />}
-      <div className={css.showStage}><MonsterView ref={m} recipe={recipe} react={ready} className={css.mon} label="완성한 괴물" /></div>
+      <div className={css.showStage}><BigWord word={big.word} /><MonsterView ref={m} recipe={recipe} react={ready} onText={big.show} className={css.mon} label="완성한 괴물" /></div>
       <div className={css.showName} data-on={ready ? '' : undefined}>{name}</div>
       <div className={css.showBtns}>{ready && children}</div>
     </div>

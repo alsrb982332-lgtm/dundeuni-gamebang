@@ -1,10 +1,12 @@
-import { forwardRef, memo, useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPE, type ReactNode, type SVGProps } from 'react'
+import { forwardRef, memo, useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPE, type ReactNode, type RefObject, type SVGProps } from 'react'
 import { addPoint, depthSort, eraseAt, H, SIZES, specialOf, stickerById, W, type Ink, type Placed, type Scene } from './logic'
 import { AmbientFx, Background, SpecialFx, WeatherFx, WorldDefs } from './WorldArt'
 import { StickerArt, type ArtCtx } from './StickerArt'
 import { BABY_ART } from './baby'
 import { BabySticker } from './BabySticker'
+import { monsterLabel } from '../monster-lab/talk'
 import { kidConfig } from '../../shared/kidConfig'
+import { enOf } from './words'
 import css from './dohwaji.module.css'
 
 /* 도화지: 1600 × 1000 논리 좌표를 화면 크기에 맞춰 확대·축소 (기기가 달라도 그림이 같게 보임)
@@ -80,7 +82,9 @@ function PlacedSticker({ p, ctx, moving, sel, hl, names, act }: { p: Placed; ctx
   const k = (h / 200) * SIZES[p.s]
   const dir = p.f ? -1 : 1
   const motion = def?.motion ?? 'none'
-  const dist = motion === 'fly' ? 560 : motion === 'drive' ? 380 : motion === 'swim' ? 160 : motion === 'walk' ? 110 : motion === 'wander' ? 90 : 0
+  const far = motion === 'fly' ? 560 : motion === 'drive' ? 380 : motion === 'swim' ? 160 : motion === 'walk' ? 110 : motion === 'wander' ? 90 : 0
+  /* 25번: 끝에 놓인 것이 도화지 밖으로 나가지 않게 (적어도 60은 움직임) */
+  const dist = far && Math.min(far, Math.max(60, dir > 0 ? W - 60 - p.x : p.x - 60))
   const style = { '--d': dir * dist + 'px' } as CSSProperties
   return (
     <g data-u={p.u} transform={`translate(${p.x} ${p.y})`}><g className={hl ? css.hl : undefined}>
@@ -99,11 +103,56 @@ export const StickerLayer = memo(function StickerLayer({ list, ctx, moving, sel,
   return <g>{depthSort(list).map((p) => <PlacedSticker key={p.u} p={p} ctx={ctx} moving={moving} sel={sel === p.u} hl={!!hl?.includes(p.u)} names={names} act={acts?.[p.u]} />)}</g>
 })
 
+/* ---------- 25번 1-4: 스티커 발밑의 영어 이름표 ----------
+   모두 달면 글자끼리 겹치므로 최근에 붙이거나 누른 20개만. 글자는 화면에서 21px 가 되게 (도화지가 작으면 그만큼 크게) */
+export const LABEL_MAX = 20
+export type Labels = { us: number[]; fs: number }
+let pen: CanvasRenderingContext2D | null | undefined
+function textW(t: string, fs: number) {
+  pen ??= typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d')
+  if (!pen) return t.length * fs * 0.55
+  pen.font = '100px Jua, sans-serif'
+  return (pen.measureText(t).width * fs) / 100
+}
+/** 이 상자 안의 도화지에서 21px 로 보이는 글자 크기 */
+export function useLabelFs(box: RefObject<HTMLElement | null>) {
+  const [fs, setFs] = useState(44)
+  useEffect(() => {
+    const e = box.current
+    if (!e || typeof ResizeObserver !== 'function') return
+    const fit = () => { const w = e.querySelector('svg')?.getBoundingClientRect().width; if (w) setFs(Math.max(36, Math.round((21.5 * W) / w))) }
+    const ro = new ResizeObserver(fit); ro.observe(e); fit()
+    return () => ro.disconnect()
+  }, [box])
+  return fs
+}
+/** 최근 순서: 새로 붙인 것과 누른 것이 뒤로 */
+export function useRecent(list: Placed[]) {
+  const [seen, setSeen] = useState<number[]>([])
+  const mark = (u: number) => setSeen((l) => [...l.filter((x) => x !== u), u])
+  const key = (u: number) => { const i = seen.indexOf(u); return i < 0 ? -1 : i }
+  const top = seen.length ? Math.max(...seen) : -1
+  /* 누른 것보다 나중에 붙인 것(u 가 더 큼)은 그 뒤 */
+  const us = list.filter((p) => labelText(p)).sort((a, b) => { const x = a.u > top ? 1e6 + a.u : key(a.u), y = b.u > top ? 1e6 + b.u : key(b.u); return x - y || a.u - b.u }).slice(-LABEL_MAX).map((p) => p.u)
+  return { us, mark }
+}
+export const labelText = (p: Placed) => (p.m ? monsterLabel(p.m.id) : stickerById(p.id)?.hidden || p.id === 'pond' ? '' : enOf(p.id))
+const LabelLayer = memo(function LabelLayer({ list, us, fs }: { list: Placed[]; us: number[]; fs: number }) {
+  const hh = Math.round(fs * 1.25)
+  return <g data-labels="" fontFamily="Jua, sans-serif" fontSize={fs} textAnchor="middle" fill="#2E3350" pointerEvents="none">
+    {list.filter((p) => us.includes(p.u)).map((p) => {
+      const t = labelText(p), w = Math.round(textW(t, fs) + fs * 0.8)
+      const x = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, p.x)), y = Math.min(p.y + 6 + (p.t ? 70 : 0), H - hh - 6)
+      return <g key={p.u} data-l={p.u} transform={`translate(${x} ${y})`}><rect x={-w / 2} width={w} height={hh} rx={hh / 2} fill="#fff" fillOpacity=".93" stroke="#CFC8E6" strokeWidth="3" /><text y={fs * 0.97}>{t}</text></g>
+    })}
+  </g>
+})
+
 /** 장면 그림 (갤러리·액자·점검 페이지에서도 씀) */
 export const SceneView = forwardRef<SVGSVGElement, {
-  scene: Scene; ctx: Omit<ArtCtx, 'season' | 'night' | 'rain'>; moving?: boolean; sel?: number | null; hl?: number[]; live?: ReactNode; /** 21차: 스티커 하나만 움직이기 (이야기) · 맨 위 덧그림 (놓을 곳 반짝) */ acts?: Record<number, string>; over?: ReactNode
+  scene: Scene; ctx: Omit<ArtCtx, 'season' | 'night' | 'rain'>; moving?: boolean; sel?: number | null; hl?: number[]; live?: ReactNode; /** 21차: 스티커 하나만 움직이기 (이야기) · 맨 위 덧그림 (놓을 곳 반짝) */ acts?: Record<number, string>; over?: ReactNode; /** 25번 1-4: 영어 이름표 */ labels?: Labels | null
   className?: string; names?: Record<string, string>
-} & Omit<SVGProps<SVGSVGElement>, 'ref'>>(function SceneView({ scene, ctx, moving = false, sel, hl, live, className, names, acts, over, ...rest }, ref) {
+} & Omit<SVGProps<SVGSVGElement>, 'ref'>>(function SceneView({ scene, ctx, moving = false, sel, hl, live, className, names, acts, over, labels, ...rest }, ref) {
   const w = scene.world
   const full: ArtCtx = { ...ctx, season: w.season, night: w.sky === 'night', rain: scene.weather === 'rain' }
   const sp = specialOf(w)
@@ -117,6 +166,7 @@ export const SceneView = forwardRef<SVGSVGElement, {
       {live}
       <g data-anim-scope={moving || acts ? '' : undefined} className={!moving && !acts && kidConfig().dohwaji.pauseIdle ? css.still : undefined}><StickerLayer list={scene.stickers} ctx={full} moving={moving} sel={sel} hl={hl} names={names} acts={acts} /></g>
       <AmbientFx w={w} special={sp?.fx ?? null} weather={scene.weather} layer="front" />
+      {labels && !moving && <LabelLayer list={scene.stickers} us={labels.us} fs={labels.fs} />}
       <WeatherFx weather={scene.weather} w={w} />
       {over}
     </svg>
@@ -140,9 +190,12 @@ type BoardProps = {
   onDropSticker?: (u: number, x: number, y: number) => void
   className?: string
   over?: ReactNode
+  labels?: Labels | null
+  /** 25번 2장: 앞 도장의 말이 끝날 때까지는 안 찍힘 */
+  canStamp?: () => boolean
 }
 
-export function Board({ over, scene, ctx, names, tool, color, width, stamp, canDrag, moving, sel, hl, onSel, onTapSticker, onCommit, onDropSticker, className }: BoardProps) {
+export function Board({ labels, canStamp, over, scene, ctx, names, tool, color, width, stamp, canDrag, moving, sel, hl, onSel, onTapSticker, onCommit, onDropSticker, className }: BoardProps) {
   const svg = useRef<SVGSVGElement>(null)
   const [line, setLine] = useState<number[] | null>(null)
   const act = useRef<{ kind: 'line' | 'erase' | 'drag'; pid: number; u?: number; dx?: number; dy?: number; x0?: number; y0?: number; nx?: number; ny?: number; moved?: boolean; ink?: Ink[] } | null>(null)
@@ -172,6 +225,7 @@ export function Board({ over, scene, ctx, names, tool, color, width, stamp, canD
       return
     }
     if (tool === 'stamp') {
+      if (canStamp && !canStamp()) return
       onCommit({ ...scene, ink: [...scene.ink, { t: 'stamp', k: stamp, c: color, x: Math.round(p.x), y: Math.round(p.y) }] })
       return
     }
@@ -201,6 +255,7 @@ export function Board({ over, scene, ctx, names, tool, color, width, stamp, canD
       a.ny = ny
       const el = svg.current?.querySelector(`[data-u="${a.u}"]`)
       el?.setAttribute('transform', `translate(${nx} ${ny})`)
+      svg.current?.querySelector(`[data-l="${a.u}"]`)?.setAttribute('transform', `translate(${nx} ${Math.min(ny + 6, H - 60)})`)
     }
   }
   const up = (e: RPE<SVGSVGElement>) => {
@@ -220,7 +275,7 @@ export function Board({ over, scene, ctx, names, tool, color, width, stamp, canD
 
   return (
     <SceneView
-      ref={svg} scene={scene} ctx={ctx} names={names} moving={moving} sel={moving ? null : sel} hl={hl} over={over}
+      ref={svg} scene={scene} ctx={ctx} names={names} moving={moving} sel={moving ? null : sel} hl={hl} over={over} labels={labels}
       className={[css.board, css['tool_' + tool], className].filter(Boolean).join(' ')}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
       live={line && <path d={linePath(line)} fill="none" stroke={color === 'rainbow' ? 'url(#dhRainbow)' : color} strokeWidth={INK_W[width]} strokeLinecap="round" strokeLinejoin="round" opacity=".92" />}

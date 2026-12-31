@@ -4,7 +4,7 @@ import { useComplete } from '../../../../shared/useComplete'
 import { flipFor } from '../../../../shared/art/facing'
 import { koToo, hearWord } from '../../../../shared/heardWords'
 import { recordAnswer } from '../../../../shared/learn/engine'
-import { say, sayPieces, speakParts } from '../../../../shared/useVoice'
+import { sayPieces, sayText, speakParts } from '../../../../shared/useVoice'
 import { Actor, TrainBoard, type Card, type Picks as BPicks, type Slot, type Tone } from '../../../../shared/train/TrainBoard'
 import tcss from '../../../hangul-town/hangul.module.css'
 import { hasWord, word, type Word } from '../../logic'
@@ -85,7 +85,7 @@ export function EnTrain({ kid = 'hyeong', title, onFin }: { kid?: KidId; title: 
       more={want ? undefined : (role) => setPage((v) => ({ ...v, [role]: (v[role as Role] ?? 0) + 1 }))}
       say={speak}
       sayKo={(role, id) => speakParts([[cardKo(role as Role, wordOf(p, role as Role, id)!), 'ko-KR']], 'english-town')}
-      ask={() => (want ? sayPieces(sentence(p, want.x).pieces, { lang: 'en-US' }) : say('ht_t_pick'))}
+      ask={() => (want ? sayPieces(sentence(p, want.x).pieces, { lang: 'en-US' }) : sayText('기차 칸에 낱말을 태워 볼까?')) /* 한글 마을을 안 거치고 열어도 나오게 이름표 대신 문장으로 */}
       askKo={want ? () => sayPieces(koPieces(p, want.x)) : undefined}
       made={(x) => { const s = sentence(p, x as Picks); return { text: s.text, say: (onStart) => sayPieces(s.pieces, { lang: 'en-US', onStart }) } }}
       scene={(x, go) => {

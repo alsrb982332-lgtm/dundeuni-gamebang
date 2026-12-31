@@ -124,7 +124,7 @@ describe('이야기 만들기', () => {
   })
 })
 it('움직이는 스티커 그림은 보는 쪽을 앎 (뒷걸음 금지) — 앞을 보는 그림은 따로 적음', () => {
-  const FRONT = ['lion', 'panda', 'polarbear', 'penguin', 'baby', 'kid-a', 'kid-b', 'mom', 'dad', 'grandma', 'grandpa', 'firefighter', 'doctor', 'police', 'chef', 'zookeeper']
+  const FRONT = ['bear', 'koala', 'sloth', 'crocodile', 'crab', 'peacock', 'fox', 'butterfly', 'ladybug', 'lion', 'panda', 'polarbear', 'penguin', 'baby', 'kid-a', 'kid-b', 'mom', 'dad', 'grandma', 'grandpa', 'firefighter', 'doctor', 'police', 'chef', 'zookeeper']
   const bad = Object.entries(STICKER_PIC).filter(([id, e]) => ['drive', 'fly', 'swim', 'walk', 'wander'].includes(stickerById(id)!.motion) && !facingOf(e) && !FRONT.includes(id)).map(([id]) => id)
   expect(bad).toEqual([])
 })
@@ -135,7 +135,7 @@ it('아기 도화지: 말이 길어짐', () => {
 })
 
 it('6-3 오늘의 낱말 2개가 아기 도화지 첫 쪽에', () => {
-  const [field, sea] = BABY_WORLDS
+  const field = BABY_WORLDS[0], sea = BABY_WORLDS.find((w) => w.id === 'sea')!
   expect(todayFirst(field, ['버스', '사자']).slice(0, 6)).toEqual(expect.arrayContaining(['bus', 'lion']))
   expect(todayFirst(field, ['물고기'])).not.toContain('fish')
   expect(todayFirst(sea, ['물고기'])[0]).toBe('fish')

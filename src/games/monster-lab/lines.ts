@@ -3,6 +3,7 @@ import { josa } from '../../shared/useVoice'
 import { BOAST, boastText, nameSay, PARTS, SLOTS, TONE } from './recipe'
 import { babyLabLines } from './baby'
 import { orderLines } from './orders'
+import { talkLines } from './talk'
 
 /* 형 방 괴물 연구소가 말하는 조각 모두 (scripts/collect-lines.mjs — voice.json 은 registerLines 로 따로) */
 type Tone = 'low' | 'mid' | 'high'
@@ -31,5 +32,6 @@ export function allLines(): { text: string; lang: 'ko-KR' | 'en-US'; tone?: Tone
   for (let n = 1; n <= 3; n++) K(hornsSay(n))
   for (const t of paintingLines()) K(t)
   for (const t of babyLabLines()) K(t) /* 17차 아기 손님 주문 */
+  out.push(...talkLines()) /* 25번 3장 */
   return out
 }

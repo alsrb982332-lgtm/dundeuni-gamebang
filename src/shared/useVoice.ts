@@ -779,17 +779,18 @@ function bounds(b: AudioBuffer): [number, number] {
   while (z > a && Math.abs(d[z]) < 0.012) z--
   return [Math.max(0, a - pad), Math.min(d.length, z + pad * 3)]
 }
-export function joinBuffers(c: BaseAudioContext, bufs: AudioBuffer[]): AudioBuffer {
+export function joinBuffers(c: BaseAudioContext, bufs: AudioBuffer[], marks?: number[]): AudioBuffer {
   const cut = bufs.map(bounds), gap = Math.round(c.sampleRate * JOIN_GAP)
   const out = c.createBuffer(1, Math.max(1, cut.reduce((n, [a, z]) => n + z - a, 0) + gap * (bufs.length - 1)), c.sampleRate)
   const o = out.getChannelData(0)
   let at = 0
-  bufs.forEach((b, i) => { const [a, z] = cut[i]; o.set(b.getChannelData(0).subarray(a, z), at); at += z - a + gap })
+  bufs.forEach((b, i) => { const [a, z] = cut[i]; o.set(b.getChannelData(0).subarray(a, z), at); marks?.push((at / c.sampleRate) * 1000); at += z - a + gap })
   return out
 }
 export type SayPiece = { t: string; lang?: string; tone?: Tone }
-/** onStart: 소리가 시작될 때 길이(ms)를 알려 줌 (25번 문장 기차 — 글자 불·기차 빠르기) */
-export function sayPieces(list: (string | SayPiece)[], base: { lang?: string; tone?: Tone; onStart?: (ms: number) => void } = {}): Promise<void> {
+/** onStart: 소리가 시작될 때 길이(ms)와 마디마다 시작하는 때를 알려 줌 (25번 문장 기차 — 글자 불·기차 빠르기, 괴물 주문 카드 불) */
+const joinedMarks = new WeakMap<AudioBuffer, number[]>()
+export function sayPieces(list: (string | SayPiece)[], base: { lang?: string; tone?: Tone; onStart?: (ms: number, marks: number[]) => void } = {}): Promise<void> {
   const { onStart, ...rest } = base
   const ps = list.map((p) => ({ ...rest, ...(typeof p === 'string' ? { t: p } : p) })).filter((p) => p.t.trim())
   if (volume <= 0 || !ps.length) return Promise.resolve()
@@ -803,13 +804,14 @@ export function sayPieces(list: (string | SayPiece)[], base: { lang?: string; to
     for (const x of got) if (!x.url) noteHeard(textKey(x.p.t, lang(x.p)), clean(x.p.t), lang(x.p), gameNow())
     const urls = got.flatMap((x) => (x.url ? [x.url] : []))
     if (!urls.length) return
+    { const w = window as unknown as { __ddPieces?: string[] }; if (w.__ddPieces) w.__ddPieces.push(...got.filter((x) => x.url).map((x) => clean(x.p.t))) } /* 검사용 (check:english) */
     const c = isStrictAudio() ? waCtx() : null
     if (!c) return playPieces(got.map((x) => ({ t: x.p.t, url: x.url })), lang(ps[0]), 1)
     await playBuf(c, async () => {
       const k = urls.join('|')
       let b = joined.get(k)
-      if (!b) { b = joinBuffers(c, await Promise.all(urls.map((u) => decodeURL(c, u)))); joined.set(k, b); if (joined.size > 20) joined.delete(joined.keys().next().value as string) }
-      onStart?.(b.duration * 1000)
+      if (!b) { const mk: number[] = []; b = joinBuffers(c, await Promise.all(urls.map((u) => decodeURL(c, u))), mk); joinedMarks.set(b, mk); joined.set(k, b); if (joined.size > 20) joined.delete(joined.keys().next().value as string) }
+      onStart?.(b.duration * 1000, joinedMarks.get(b) ?? [0])
       return b
     }, 1)
   }

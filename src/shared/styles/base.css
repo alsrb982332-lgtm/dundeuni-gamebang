@@ -282,3 +282,10 @@ html[data-pace=on] [data-paced]:not([data-pace-me]) { opacity: .6 }
 @keyframes ddPaceHop { 0%, 100% { scale: 1 } 35% { scale: 1.09 } 70% { scale: .97 } }
 .dd-pace-ring { position: fixed; z-index: 60; pointer-events: none; overflow: visible }
 .dd-pace-ring rect { fill: none; stroke: #FFB52E; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1 1 }
+
+/* 25번 1-4: 말하는 동안 큰 영어 글자 (shared/BigWord.tsx) */
+.dd-bigword { position: absolute; z-index: 5; left: 0; right: 0; top: 8px; padding: 0 10px; display: flex; justify-content: center; pointer-events: none; animation: ddBigWord .28s ease both }
+.dd-bigword[data-side=left] { justify-content: flex-start }
+.dd-bigword[data-side=right] { justify-content: flex-end }
+.dd-bigword span { max-width: 100%; box-sizing: border-box; padding: 2px 24px 6px; border-radius: 28px; background: rgba(255, 255, 255, .95); box-shadow: 0 0 0 5px #FFCB2F, 0 8px 18px rgba(60, 50, 90, .18); font-family: 'Jua', system-ui, sans-serif; font-size: clamp(58px, 8vw, 72px); line-height: 1.1; color: #2E3350; text-align: center }
+@keyframes ddBigWord { from { opacity: 0; transform: translateY(-12px) scale(.9) } }

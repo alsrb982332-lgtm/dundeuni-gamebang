@@ -101,3 +101,6 @@ export function afterToday(): 'tell' | 'quiz' {
   dohwajiStore.set((s) => ({ ...s, after: { day, kind } }))
   return kind
 }
+
+/** 25번 1-4: 영어 이름표 켜고 끄기 (「ABC」 단추, 기본 켬) */
+export const abcStore = createStore<{ version: 1; on: boolean }>('dohwaji:abc', { version: 1, on: true })

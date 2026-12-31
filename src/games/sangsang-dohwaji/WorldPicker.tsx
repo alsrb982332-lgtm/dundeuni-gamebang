@@ -2,6 +2,10 @@
 import { useEffect, useState } from 'react'
 import { Tap } from '../../shared/Tap'
 import { say } from '../../shared/useVoice'
+import { BigWord, useBigWord } from '../../shared/BigWord'
+import { usePace } from '../../shared/pace'
+import { LAND_EN, SEASON_EN, SKY_EN } from './words'
+import { sayEn } from './wordTalk'
 import { sfx } from '../../shared/sfx'
 import { pick as pickOne } from '../../shared/storage'
 import { useAlive } from '../../shared/useAlive'
@@ -24,11 +28,15 @@ export function WorldPicker({ value, mode, level, onPick, onClose, onDone, overl
   const [spin, setSpin] = useState(false)
   useEffect(() => { setW(value) }, [value])
 
-  const set = (p: Partial<World>, speak?: string) => {
+  const pace = usePace(), big = useBigWord()
+  /* 25번 2장: 「Spring!」 — 특별한 나라 한마디는 그 뒤에 우리말로 */
+  const set = (p: Partial<World>, en: string[], ko: string) => {
     const n = { ...w, ...p }
     setW(n); onPick(n); sfx.swish()
     const sp = specialOf(n)
-    void say('dh_world', { text: speak ?? '' }).then(() => {
+    const said = sayEn(en, ko)
+    big.show(en.join(', '), said)
+    void said.then(() => {
       if (sp && alive()) { onSpecial?.(sp.id, sp.line); void say('dh_special', { text: sp.line }) }
     })
   }
@@ -45,8 +53,7 @@ export function WorldPicker({ value, mode, level, onPick, onClose, onDone, overl
       setW(nw); sfx.click()
       if (++n >= 9) {
         clearInterval(t); setSpin(false); onPick(nw); sfx.ding()
-        const names = [WORLDS.seasons.find((s) => s.id === nw.season)!.name, WORLDS.lands.find((l) => l.id === nw.land)!.name]
-        set(nw, names.join('! ') + '!')
+        set(nw, [SEASON_EN[nw.season], LAND_EN[nw.land]], WORLDS.lands.find((l) => l.id === nw.land)!.name)
       }
     }, 120)
   }
@@ -54,18 +61,18 @@ export function WorldPicker({ value, mode, level, onPick, onClose, onDone, overl
 
   const body = (
     <div className={css.picker}>
-      <div className={css.preview}><SceneView scene={{ ...scene, world: w }} ctx={ctx} /></div>
+      <div className={css.preview}><SceneView scene={{ ...scene, world: w }} ctx={ctx} /><BigWord word={big.word} /></div>
       {r.pickSeason && (
         <div className={css.pickRow} role="group" aria-label="계절">
-          {WORLDS.seasons.map((s) => <Tap key={s.id} className={css.pickCard + (w.season === s.id ? ' ' + css.pickOn : '')} aria-label={s.name} onTap={() => set({ season: s.id }, s.name + '!')}><span className={css.pickIc}>{s.icon}</span><span>{s.name}</span></Tap>)}
+          {WORLDS.seasons.map((s) => <Tap key={s.id} data-paced="" className={css.pickCard + (w.season === s.id ? ' ' + css.pickOn : '')} aria-label={s.name} onTap={() => { if (pace.open()) set({ season: s.id }, [SEASON_EN[s.id]], s.name) }}><span className={css.pickIc}>{s.icon}</span><b lang="en">{SEASON_EN[s.id]}</b></Tap>)}
         </div>
       )}
       <div className={css.pickRow} role="group" aria-label="땅">
-        {WORLDS.lands.map((l) => <Tap key={l.id} className={css.pickCard + (w.land === l.id ? ' ' + css.pickOn : '')} aria-label={l.name} onTap={() => set({ land: l.id }, l.name + '!')}><span className={css.pickIc}>{l.icon}</span><span>{l.name}</span></Tap>)}
+        {WORLDS.lands.map((l) => <Tap key={l.id} data-paced="" className={css.pickCard + (w.land === l.id ? ' ' + css.pickOn : '')} aria-label={l.name} onTap={() => { if (pace.open()) set({ land: l.id }, [LAND_EN[l.id]], l.name) }}><span className={css.pickIc}>{l.icon}</span><b lang="en">{LAND_EN[l.id]}</b></Tap>)}
       </div>
       {r.pickSky && (
         <div className={css.pickRow} role="group" aria-label="하늘">
-          {WORLDS.skies.map((k) => <Tap key={k.id} className={css.pickCard + (w.sky === k.id ? ' ' + css.pickOn : '')} aria-label={k.name} onTap={() => set({ sky: k.id }, k.name + '!')}><span className={css.pickIc}>{k.icon}</span><span>{k.name}</span></Tap>)}
+          {WORLDS.skies.map((k) => <Tap key={k.id} data-paced="" className={css.pickCard + (w.sky === k.id ? ' ' + css.pickOn : '')} aria-label={k.name} onTap={() => { if (pace.open()) set({ sky: k.id }, [SKY_EN[k.id]], k.name) }}><span className={css.pickIc}>{k.icon}</span><b lang="en">{SKY_EN[k.id]}</b></Tap>)}
         </div>
       )}
       <div className="start-row">

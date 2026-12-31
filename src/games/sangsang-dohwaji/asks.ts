@@ -3,7 +3,7 @@ import { areaOf, skillById } from '../../shared/learn/engine'
 import { countAloud, countWord, NATIVE_COUNT } from '../../shared/numerals'
 import { missionEn, enOf, type Rel as EnRel } from './english'
 import ASKS_JSON from './data/asks.json'
-import { inWater, landOf, SIZES, STICKERS, stickerById, W, H, type Placed, type Scene, type Weather } from './logic'
+import { inWater, isNew, landOf, sameOf, SAME_MAX, SIZES, STICKERS, stickerById, W, H, type Placed, type Scene, type Weather } from './logic'
 
 /* 21차 4-2 · 4-4: 「든든이 부탁」 규칙 (화면 없이 — 시험·scripts/collect-lines.mjs 도 불러 씀)
    - 답은 카드 고르기가 아니라 스티커를 놓고 옮기는 것. 틀린 그림은 없고, 놓은 자리를 말해 준 뒤 다시 권함
@@ -186,6 +186,24 @@ export function needs(r: Rule): string[] {
 /** 도화지에 몇 자리나 필요한가 */
 const cost = (r: Rule) => { switch (r.k) { case 'rel': return r.b ? 3 : 2; case 'num': return r.n + 1; case 'pair': return r.n * 2; case 'adj': return 2; case 'sort': return r.n * (r.then ? 2 : 1); case 'pattern': return r.show + 1; case 'grow': return 6; case 'split': return r.items.length; default: return 2 } }
 
+/** 25번 1-5: 아이가 새로 붙여야 하는 것 [스티커, 몇 개] */
+export function adds(r: Rule): [string, number][] {
+  switch (r.k) {
+    case 'rel': return [[r.m, 1]]
+    case 'num': return [[r.m, r.n + (r.more ? 1 : 0)]]
+    case 'pair': return r.a === 'animals' ? [] : [[r.m, r.n - (r.have ?? 0)]]
+    case 'adj': return r.big === r.small ? [[r.big, 2]] : [[r.big, 1], [r.small, 1]]
+    case 'pattern': return [[r.p[r.show % r.p.length], 1]]
+    case 'grow': return [[r.m, 3]]
+    default: return []
+  }
+}
+/** 부탁을 하는 동안 이 스티커를 몇 개까지 (여섯·일곱 개를 놓아 달라는 부탁과 「동물마다 하나씩」은 그만큼 더) */
+export function sameLimit(d: DunState | null, id: string): number {
+  const r = d?.a.rule
+  if (r?.k === 'num' && r.m === id) return Math.max(SAME_MAX, r.n + (r.more ? 1 : 0))
+  return r?.k === 'pair' && r.m === id ? 99 : SAME_MAX
+}
 /* ---------- 해냈나 보기 ---------- */
 export type Seen = { ok: boolean; /** 빗나감 (두 번이면 놓을 곳이 반짝) */ miss?: boolean; say: Part[]; /** 반응할 스티커 */ hop?: number[] }
 export type DunState = { a: DunAsk; step: number; /** 시작할 때 있던 스티커 번호 */ base: number[]; miss: number }
@@ -211,7 +229,7 @@ function matched(r: Extract<Rule, { k: 'pair' }>, sc: Scene) {
   }
   return { left, all: as }
 }
-const itIs = (id: string) => KO(`이건 ${josa(nameOf(id), '이야')}.`)
+export const itIs = (id: string) => KO(isNew(stickerById(id)) ? nameOf(id) + '!' : `이건 ${josa(nameOf(id), '이야')}.`)
 /** u = 방금 붙이거나 옮긴 스티커 */
 export function judge(d: DunState, sc: Scene, u: number): Seen {
   const r = d.a.rule, m = sc.stickers.find((s) => s.u === u)
@@ -334,6 +352,7 @@ export function canAsk(a: DunAsk, o: PickOpts): boolean {
   if (a.en) { if (!o.log[a.id.slice(3)]) return false } else if (!records(a, o.stage) && !(a.c === 'space' && a.lv === 1)) return false
   if (a.c === 'space' && (a.lv ?? 1) > 1) { const n = ASKS.filter((x) => x.c === 'space' && x.lv === a.lv! - 1 && o.log[x.id]).length; if (n < (a.lv === 2 ? 3 : 2)) return false }
   if (!needs(a.rule).every(o.avail) || cost(a.rule) > o.room) return false
+  if (adds(a.rule).some(([id, n]) => { const have = sameOf(o.sc, { id }).length; return n > SAME_MAX ? have > 0 : have + n > SAME_MAX })) return false /* 이미 다섯 개라 더 못 붙임 */
   if (a.rule.k === 'sort' && a.rule.by === 'water' && !landOf(o.sc.world.land).water && o.room < 6) return false
   return true
 }
@@ -358,7 +377,7 @@ export function askLines(extra: DunAsk[] = []): Part[] {
   }
   for (const t of [...Object.values(TAG_HINT), FAR, '차례를 다시 볼까?', '또 뭐가 있을까?', '어느 쪽일까? 옮겨 볼까?', '맞아!', '하나 더!', '더 크게, 더하기를 눌러 봐!', '더 작게, 빼기를 눌러 봐!']) out.push(KO(t))
   for (const n of NATIVE_COUNT.slice(1)) out.push(KO(n + '!'))
-  for (const s of STICKERS) if (!s.hidden && s.drawer !== 'monster') out.push(KO(`이건 ${josa(s.name.replace(/[{}]/g, ''), '이야')}.`))
+  for (const s of STICKERS) if (!s.hidden && s.drawer !== 'monster') out.push(itIs(s.id))
   for (let n = 2; n <= 10; n++) out.push(KO(tallyLine(n)))
   return out
 }

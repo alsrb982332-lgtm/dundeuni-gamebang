@@ -1473,7 +1473,7 @@
     "id": "fluff",
     "ko": "털뭉치",
     "adj": "복슬복슬한",
-    "en": "fluffy ball",
+    "en": "fluffy",
     "starter": false,
     "sprites": [
      "fluff"
@@ -1553,7 +1553,7 @@
     "id": "sky",
     "ko": "하늘",
     "adj": "하늘색",
-    "en": "sky",
+    "en": "light blue",
     "mix": [
      "blue",
      "white"
@@ -1626,7 +1626,7 @@
     "id": "lash",
     "ko": "속눈썹 눈",
     "adj": "반짝이는 눈",
-    "en": "sparkly eyes",
+    "en": "pretty eyes",
     "count": 2,
     "starter": true,
     "sprites": [
@@ -1640,7 +1640,7 @@
     "id": "smile",
     "ko": "활짝 입",
     "adj": "활짝 웃는 입",
-    "en": "big smile",
+    "en": "smile",
     "starter": true,
     "sprites": [
      "m_smile"
@@ -1661,7 +1661,7 @@
     "id": "fang",
     "ko": "송곳니 입",
     "adj": "뾰족한 송곳니",
-    "en": "fangs",
+    "en": "sharp teeth",
     "count": 2,
     "starter": true,
     "sprites": [
@@ -1821,7 +1821,7 @@
     "id": "sprout",
     "ko": "새싹",
     "adj": "초록 새싹",
-    "en": "sprout",
+    "en": "leaf",
     "starter": false,
     "sprites": [
      "sprout"
@@ -1854,7 +1854,7 @@
     "id": "antler",
     "ko": "사슴뿔",
     "adj": "나뭇가지 같은 뿔",
-    "en": "antlers",
+    "en": "deer horns",
     "count": 2,
     "starter": false,
     "sprites": [
@@ -1926,7 +1926,7 @@
     "id": "tent",
     "ko": "문어 팔",
     "adj": "꼬불꼬불한 팔",
-    "en": "curly arms",
+    "en": "octopus arms",
     "count": 2,
     "starter": false,
     "sprites": [
@@ -2086,7 +2086,7 @@
     "id": "angel",
     "ko": "깃털 날개",
     "adj": "하얀 날개",
-    "en": "white wings",
+    "en": "bird wings",
     "tag": "wing",
     "count": 2,
     "starter": true,
@@ -2202,7 +2202,7 @@
     "id": "star",
     "ko": "별 무늬",
     "adj": "노란 별",
-    "en": "star",
+    "en": "yellow star",
     "starter": false,
     "sprites": [
      "p_star"
@@ -2212,7 +2212,7 @@
     "id": "heart",
     "ko": "하트 무늬",
     "adj": "빨간 하트",
-    "en": "heart",
+    "en": "red heart",
     "starter": false,
     "sprites": [
      "p_heart"
@@ -2222,7 +2222,7 @@
     "id": "button",
     "ko": "단추",
     "adj": "단추 두 개",
-    "en": "buttons",
+    "en": "two buttons",
     "count": 2,
     "starter": false,
     "sprites": [

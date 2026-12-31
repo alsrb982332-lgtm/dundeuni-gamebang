@@ -10,6 +10,7 @@ export const STICKER_PIC: Record<string, string> = {
   baby: '👶', 'kid-a': '👦', 'kid-b': '👧', mom: '👩', dad: '👨', grandma: '👵', grandpa: '👴', firefighter: '🧑‍🚒', doctor: '🧑‍⚕️', police: '👮', chef: '🧑‍🍳', zookeeper: '🧑‍🌾',
   lion: '🦁', elephant: '🐘', giraffe: '🦒', monkey: '🐒', zebra: '🦓', panda: '🐼', penguin: '🐧', polarbear: '🐻‍❄️', whale: '🐳', fish: '🐟', duck: '🦆', bird: '🐦',
   dog: '🐕', cat: '🐈', rabbit: '🐇', cow: '🐄', pig: '🐖', chicken: '🐓', sheep: '🐑',
+  tiger: '🐅', bear: '🐻', hippo: '🦛', rhino: '🦏', kangaroo: '🦘', koala: '🐨', camel: '🐫', leopard: '🐆', gorilla: '🦍', deer: '🦌', llama: '🦙', sloth: '🦥', snake: '🐍', horse: '🐎', goat: '🐐', mouse: '🐁', chick: '🐥', crocodile: '🐊', turtle: '🐢', frog: '🐸', seal: '🦭', dolphin: '🐬', shark: '🦈', octopus: '🐙', crab: '🦀', otter: '🦦', owl: '🦉', eagle: '🦅', parrot: '🦜', flamingo: '🦩', peacock: '🦚', swan: '🦢', fox: '🦊', squirrel: '🐿️', hedgehog: '🦔', bee: '🐝', butterfly: '🦋', ladybug: '🐞', snail: '🐌',
   tree: '🌳', flower: '🌷', mushroom: '🍄', rock: '🪨', cloud: '☁️', sun: '🌞', moon: '🌙', rainbow: '🌈', snowman: '⛄',
   slide: '🛝', carousel: '🎠', ferris: '🎡', fountain: '⛲', balloons: '🎈', parasol: '⛱️',
 }

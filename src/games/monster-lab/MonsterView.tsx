@@ -2,20 +2,30 @@ import { useEffect, useImperativeHandle, useLayoutEffect, useRef, type CSSProper
 import { addTicker, motionLevel, setOuterSpeaker } from '../../shared/actor/engine'
 import { takeTap } from '../../shared/actor/react'
 import { onVoicePlay, voiceActive } from '../../shared/audioBus'
-import { sayPieces } from '../../shared/useVoice'
+import { sayPieces, type SayPiece } from '../../shared/useVoice'
+import { bigText } from '../../shared/BigWord'
 import { stopActorSound, actorSound } from '../../shared/sfx'
 import { drawLook, isReady, loadLook, type Pose } from './draw'
 import { isBabyRoom } from '../../shared/room'
-import { babyIntro } from './baby'
 import { labStore } from './store'
-import { slotAt, TONE, introPieces, parseRecipe, recipeId, type Recipe, type Slot } from './recipe'
+import { introEn, TICKLE } from './talk'
+import { slotAt, TONE, parseRecipe, recipeId, type Recipe, type Slot } from './recipe'
 
-/** 도화지에 붙인 괴물이 자기소개 (21차 1-5): 이름을 지어 준 괴물은 그 이름, 아니면 「나는 파란」 + 「별 모양 괴물이야!」 */
-export function sayMonster(id: string) {
+/** 말하는 문장을 차례로 글자로도 (25번 3-2). show(글자, 말이 끝나는 때) */
+export type ShowText = (t: string, said: Promise<void>) => void
+export function sayLines(list: SayPiece[], tone: 'low' | 'mid' | 'high' | undefined, show?: ShowText): Promise<void> {
+  let over = false
+  const p: Promise<void> = sayPieces(list, { tone, onStart: (_ms, marks) => { if (show) list.forEach((x, i) => { if (x.lang?.startsWith('en')) setTimeout(() => { if (!over) show(bigText(x.t), p) }, marks[i] ?? 0) }) } })
+  void p.then(() => { over = true })
+  return p
+}
+const EN = (t: string): SayPiece => ({ t, lang: 'en-US' })
+/** 도화지에 붙인 괴물이 자기소개: 이름을 지어 준 괴물은 그 이름을 부른 뒤 「I'm red! I'm a star! I have two horns!」 */
+export function sayMonster(id: string, show?: ShowText) {
   const r = parseRecipe(id)
   if (!r) return Promise.resolve()
   const name = labStore.get().album.find((m) => !m.old && recipeId(m.r) === id)?.name ?? ''
-  return sayPieces(name.length === 2 ? [...name, babyIntro(r)[1]] : babyIntro(r), { tone: TONE[r.body] ?? 'mid' })
+  return sayLines([...(name.length === 2 ? [...name].map((t) => ({ t, lang: 'ko-KR' })) : []), ...introEn(r, isBabyRoom()).map(EN)], TONE[r.body] ?? 'mid', show)
 }
 
 /* <MonsterView recipe={…} /> — 형 방 괴물 (캔버스 하나). 움직임은 15차 배우 시계를 같이 씀
@@ -28,7 +38,7 @@ export type MonsterHandle = {
   /** 합체: 말랑한 점토 공으로 줄었다가 「뿅」 (끝나면 돌아옴) */
   merge: (next?: () => void) => Promise<void>
   skip: () => void
-  say: (pieces: string[]) => Promise<void>
+  say: (pieces: (string | SayPiece)[], show?: ShowText) => Promise<void>
 }
 type Props = {
   recipe: Recipe
@@ -37,6 +47,8 @@ type Props = {
   onSlot?: (s: Slot) => void
   /** 노는 화면: 누르면 반응 (한 화면에서 두 번까지) */
   react?: boolean
+  /** 말하는 영어를 글자로 */
+  onText?: ShowText
   /** 나올 때 인사 */
   hello?: boolean
   still?: boolean
@@ -48,7 +60,7 @@ type Props = {
 const HELLO = 1500, POP = 380, BLINK = 130, MERGE = 1500
 const lerp = (a: number, b: number, t: number) => a + (b - a) * Math.max(0, Math.min(1, t))
 
-export function MonsterView({ recipe, ref, onSlot, react, hello, still, dance, className, style, label }: Props) {
+export function MonsterView({ recipe, ref, onSlot, react, onText, hello, still, dance, className, style, label }: Props) {
   const cv = useRef<HTMLCanvasElement>(null)
   const st = useRef({ r: recipe, shown: recipe, px: 0, dirty: true, blinkAt: 0, blinkEnd: 0, popAt: -1e9, popK: 0.1, helloAt: -1e9, helloDone: null as null | (() => void), mergeAt: -1e9, mergeDone: null as null | (() => void), mergeMid: null as null | (() => void), talk: false, mine: false, wait: false, last: '' })
 
@@ -111,10 +123,10 @@ export function MonsterView({ recipe, ref, onSlot, react, hello, still, dance, c
     s.helloDone?.()
     s.helloAt = performance.now(); s.helloDone = res; cv.current?.setAttribute('data-act', 'hello')
   })
-  const doSay = async (pieces: string[]) => {
+  const doSay = async (pieces: (string | SayPiece)[], show?: ShowText) => {
     const s = st.current
     s.mine = true; setOuterSpeaker(true)
-    try { await sayPieces(pieces, { tone: TONE[s.r.body] ?? 'mid' }) } finally { s.mine = false; s.talk = false; s.dirty = true; cv.current?.removeAttribute('data-talking'); setOuterSpeaker(false) }
+    try { await sayLines(pieces.map((p) => (typeof p === 'string' ? { t: p, lang: 'ko-KR' } : p)), TONE[s.r.body] ?? 'mid', show) } finally { s.mine = false; s.talk = false; s.dirty = true; cv.current?.removeAttribute('data-talking'); setOuterSpeaker(false) }
   }
   useImperativeHandle(ref, () => ({
     hello: doHello,
@@ -144,7 +156,7 @@ export function MonsterView({ recipe, ref, onSlot, react, hello, still, dance, c
     void doHello()
     if (voiceActive()) return /* 안내 목소리가 나오는 중이면 움직임만 */
     stopActorSound()
-    if (n === 1) { actorSound('laugh1', 500); void doSay(['아이, 간지러워!']) } else void doSay(isBabyRoom() ? babyIntro(s.r) : introPieces(s.r))
+    if (n === 1) { actorSound('laugh1', 500); void doSay([EN(TICKLE)], onText) } else void doSay(introEn(s.r, isBabyRoom()).map(EN), onText)
   }
   return <canvas ref={cv} role="img" aria-label={label ?? '괴물'} data-monster="" data-actor-tap={onSlot ? undefined : ''} onPointerDown={onSlot || react ? down : undefined}
     className={className} style={{ aspectRatio: '1 / 1', display: 'block', cursor: onSlot || react ? 'pointer' : undefined, touchAction: 'manipulation', pointerEvents: onSlot || react ? 'auto' : 'none', ...style }} />

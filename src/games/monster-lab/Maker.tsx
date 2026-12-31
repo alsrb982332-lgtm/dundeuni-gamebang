@@ -13,6 +13,10 @@ import { loadLook, loadPart } from './draw'
 import { filesOfColor, mixOf, nameSay, PAINTS, partOf, randomRecipe, SLOTS, SLOT_NAME, type Recipe, type Slot } from './recipe'
 import { allFit, answers, fits, orderText, slotsOf, solve, type Order } from './orders'
 import { gain, labStore, owned } from './store'
+import { cap1, enOfPart, enSay, orderCards, TADA, WHITE } from './talk'
+import { BigWord, useBigWord } from '../../shared/BigWord'
+import { usePace } from '../../shared/pace'
+import { hearWord, koToo } from '../../shared/heardWords'
 import { nowLimit } from './offline'
 import { isBabyRoom } from '../../shared/room'
 import { BABY_SLOTS, babySlot } from './baby'
@@ -27,11 +31,16 @@ type Props = {
   start: Recipe
   order?: Order
   /** 듣기 버튼·처음 안내 */
-  ask: () => unknown
+  ask: (/** 듣기 버튼을 누름 */ pressed?: boolean) => unknown
+  /** 25번 3-3: 8초 동안 못 찾음 → 우리말로 한 번. 말했으면 true */
+  onStuck?: () => boolean
+  /** 지금 읽는 주문 카드 · 카드를 눌러 다시 듣기 */
+  hot?: number | null
+  onCard?: (say: string, i: number) => void
   onDone: (r: Recipe, miss: boolean[]) => void
   children?: ReactNode
 }
-export function Maker({ start, order, ask, onDone, children }: Props) {
+export function Maker({ start, order, ask, onDone, onStuck, hot, onCard, children }: Props) {
   const alive = useAlive()
   labStore.use()
   const own = owned()
@@ -50,6 +59,8 @@ export function Maker({ start, order, ask, onDone, children }: Props) {
   const told = useRef(false)
   const now = useRef(r)
   now.current = r
+  const pace = usePace(), big = useBigWord()
+  const wishes = order ? orderCards(order) : []
   const lit = order?.conds.map((c) => fits(r, c)) ?? []
   const ok = !order || allFit(r, order)
 
@@ -68,9 +79,10 @@ export function Maker({ start, order, ask, onDone, children }: Props) {
       if (!order || allFit(now.current, order)) return
       const c = order.conds.find((x) => !fits(now.current, x))!
       const s = slotsOf(c).find((x) => answers(now.current, c, x, owned()).length) ?? slotsOf(c)[0]
-      if (ms > 8000 && idle.current.n === 0) { idle.current.n = 1; setBump(s); view.current?.nudge(); setTimeout(() => alive() && setBump(null), 900) }
-      if (ms > 16000 && idle.current.n === 1) {
-        idle.current.n = 2
+      if (ms > 8000 && idle.current.n === 0) { idle.current.n = 1; if (onStuck?.()) return }
+      if (ms > (onStuck ? 10500 : 8000) && idle.current.n === 1) { idle.current.n = 2; setBump(s); view.current?.nudge(); setTimeout(() => alive() && setBump(null), 900) }
+      if (ms > 16000 && idle.current.n === 2) {
+        idle.current.n = 3
         const good = answers(now.current, c, s, owned()), bad = owned()[s].filter((x) => !good.includes(x) && x !== now.current[s])
         if (good.length && bad.length) {
           const two = [good[Math.floor(Math.random() * good.length)], bad[Math.floor(Math.random() * bad.length)]]
@@ -96,7 +108,13 @@ export function Maker({ start, order, ask, onDone, children }: Props) {
     return () => { on = false; clearTimeout(t) }
   }, [r.color])
 
-  const put = (s: Slot, id: string, quiet = false) => {
+  /** 25번 3-1: 「Two horns!」 (동생 방은 뒤에 「뿔 두 개!」) + 큰 글자 */
+  const speak = (en: string, ko = '', text = en.replace(/!$/, '').toLowerCase()) => {
+    const p = pace.hold(sayPieces([{ t: en, lang: 'en-US' }, ...(ko && koToo() ? [{ t: ko, lang: 'ko-KR' }] : [])]), { guess: 1100 })
+    big.show(text, p)
+    return p
+  }
+  const put = (s: Slot, id: string, text?: string) => {
     const was = now.current, nx = { ...was, [s]: id } as Recipe
     setR(nx); view.current?.pop(); sfx.pop()
     if (order) {
@@ -110,8 +128,8 @@ export function Maker({ start, order, ask, onDone, children }: Props) {
       })
       if (on) { sfx.ding(); setFew(null) }
     }
-    if (quiet) return
-    const said = sayPieces([nameSay(s, id)])
+    hearWord(enOfPart(s, id))
+    const said = speak(enSay(s, id), nameSay(s, id), text ?? enOfPart(s, id))
     if (order && allFit(nx, order) && !told.current) { told.current = true; void said.then(() => { if (alive() && allFit(now.current, order)) void say('ml_ready') }) }
   }
   const choose = (s: Slot) => {
@@ -120,27 +138,33 @@ export function Maker({ start, order, ask, onDone, children }: Props) {
     if (s !== slot) { setFew(null); setPage(Math.floor(Math.max(0, own[s].indexOf(r[s] ?? '')) / PER)) }
     setSlot(s); setMix(null)
   }
+  /* 25번 3-1: 「Red!」 「Yellow!」 → 섞인 뒤 「Orange!」 · 글자는 red + yellow = orange */
+  const paintEn = (p: string) => (p === WHITE ? WHITE : enOfPart('color', p))
   const mixIn = (p: string) => {
+    if (!pace.open()) return
     touch(); sfx.pop()
     const a = [...(mix ?? []), p]
-    if (a.length < 2) { setMix(a); return }
-    setMix(a); setBusy(true)
+    setMix(a)
+    const sum = a.map(paintEn).join(' + ')
+    const said = speak(cap1(paintEn(p)) + '!', p === WHITE ? '하얀색!' : nameSay('color', p), sum)
+    if (a.length < 2) return
+    setBusy(true)
     const c = mixOf(a[0], a[1])
-    setTimeout(() => {
+    void Promise.all([said, new Promise((r) => setTimeout(r, 750))]).then(() => {
       if (!alive()) return
       setBusy(false)
       if (!c) { sfx.boing(); setMix([]); void say('ml_mix_no'); return }
       gain('color', c); sfx.sparkle(); setMix(null)
       setPage(Math.floor(Math.max(0, owned().color.indexOf(c)) / 4))
-      put('color', c)
-    }, 750)
+      put('color', c, `${sum} = ${enOfPart('color', c)}`)
+    })
   }
   const shuffle = () => {
     if (busy) return
-    touch(); setBusy(true); setMix(null); void say('ml_shuffle')
+    touch(); setBusy(true); setMix(null)
     const list = Array.from({ length: 6 }, () => randomRecipe(own))
     list.forEach((x) => void loadLook(x))
-    list.forEach((x, i) => setTimeout(() => { if (!alive()) return; setR(x); view.current?.pop(); sfx.click(); if (i === 5) setBusy(false) }, 60 + i * 160))
+    list.forEach((x, i) => setTimeout(() => { if (!alive()) return; setR(x); view.current?.pop(); sfx.click(); if (i === 5) { setBusy(false); void sayPieces([{ t: TADA, lang: 'en-US' }]) } }, 60 + i * 160))
   }
   const merge = () => {
     if (busy) return
@@ -158,9 +182,12 @@ export function Maker({ start, order, ask, onDone, children }: Props) {
     <div className={css.make}>
       <SceneBg scene="field" />
       {children}
-      {order && <div className={css.wish} aria-label="주문">{lit.map((on, i) => <span key={i} className={css.wishDot + (on ? ' ' + css.wishOn : '')}><Pic e="⭐" /></span>)}</div>}
-      <ListenButton wiggle={wig} onTap={() => { touch(); void ask() }} />
+      {order && <div className={css.wish} aria-label="주문">{wishes.length
+        ? wishes.map((w) => <Tap key={w.i} data-wish={w.i} className={css.wishCard + (lit[w.i] ? ' ' + css.wishOn : '') + (hot === w.i ? ' ' + css.wishHot : '')} aria-label={w.t} onTap={() => { touch(); onCard?.(w.say, w.i) }}><Pic e="⭐" /><b lang="en">{w.t}</b></Tap>)
+        : lit.map((on, i) => <span key={i} className={css.wishDot + (on ? ' ' + css.wishOn : '')}><Pic e="⭐" /></span>)}</div>}
+      <ListenButton wiggle={wig} onTap={() => { touch(); void ask(true) }} />
       <div className={css.stage}>
+        <BigWord word={big.word} />
         <MonsterView ref={view} recipe={r} onSlot={(s) => choose(baby ? babySlot(s) : s)} className={css.mon} label="만드는 괴물" />
       </div>
       <div className={css.panel}>
@@ -174,7 +201,7 @@ export function Maker({ start, order, ask, onDone, children }: Props) {
         {mix ? (
           <div className={css.mixRow}>
             <Tap className={css.arrow} aria-label="색 고르기로" onTap={() => { touch(); setMix(null) }}><Pic e="⬅️" /></Tap>
-            {PAINTS.map((p) => <Tap key={p} className={css.paint} aria-label={p === 'white' ? '하양' : partOf('color', p)!.ko} disabled={busy} onTap={() => mixIn(p)}><Pic e={PAINT_PIC[p]} /></Tap>)}
+            {PAINTS.map((p) => <Tap key={p} data-paced="" className={css.paint} aria-label={p === 'white' ? '하양' : partOf('color', p)!.ko} disabled={busy} onTap={() => mixIn(p)}><Pic e={PAINT_PIC[p]} /><b lang="en">{paintEn(p)}</b></Tap>)}
             <div className={css.bowl + (mix.length === 2 ? ' ' + css.stir : '')}>{[0, 1].map((i) => <span key={i} className={css.drop}>{mix[i] && <Pic e={PAINT_PIC[mix[i]]} />}</span>)}</div>
           </div>
         ) : (
@@ -184,8 +211,8 @@ export function Maker({ start, order, ask, onDone, children }: Props) {
             <div className={css.cards + (few && !mix ? ' ' + css.cardsFew : '')}>
               {cards.slice(pg * PER, pg * PER + PER).map((id) => id === MIX
                 ? <Tap key={id} className={css.card + ' ' + css.mixCard} aria-label="물감 섞기" onTap={() => { if (busy) return; touch(); sfx.pop(); setMix([]); void say('ml_mix') }}><Pic e="🔴" /><Pic e="🟡" /></Tap>
-                : <Tap key={slot + id} className={css.card + (r[slot] === id ? ' ' + css.cardOn : '')} aria-label={partOf(slot, id)!.ko} onTap={() => { if (busy) return; touch(); put(slot, id) }}>
-                    <PartPic slot={slot} id={id} color={slot === 'color' ? id : r.color} className={css.cardPic} />
+                : <Tap key={slot + id} data-paced="" data-part={slot + ':' + id} className={css.card + (r[slot] === id ? ' ' + css.cardOn : '')} aria-label={partOf(slot, id)!.ko} onTap={() => { if (busy || !pace.open()) return; touch(); put(slot, id) }}>
+                    <PartPic slot={slot} id={id} color={slot === 'color' ? id : r.color} className={css.cardPic} /><b lang="en">{enOfPart(slot, id)}</b>
                   </Tap>)}
             </div>
             <Tap className={css.arrow} aria-label="다음 부품" disabled={baby ? pages < 2 : pg >= pages - 1} onTap={() => { touch(); sfx.click(); setPage((pg + 1) % pages) }}><Pic e="➡️" /></Tap>

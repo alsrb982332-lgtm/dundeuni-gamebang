@@ -16,7 +16,7 @@ const enter = async (room) => {
   b.on((m) => { if (m.method === 'Runtime.exceptionThrown') b.errs.push(m.params.exceptionDetails.exception?.description?.slice(0, 200)) })
   await b.go(srv.url + room + '/#/main', 1200); await b.ev(SETUP)
   await b.go(srv.url + room + '/#/play/sangsang-dohwaji', 1500)
-  if (room === 'hyeong') { await press(b, named('마음대로 그리기')); await sleep(600); await press(b, named('다 골랐어')); await sleep(900); await press(b, named('그냥 그리기')) } else { await press(b, named('그림 꾸미기')); await sleep(600); await press(b, named('들판')) }
+  if (room === 'hyeong') { await press(b, named('마음대로 그리기')); await sleep(600); await press(b, named('다 골랐어')); await sleep(900); await press(b, named('그냥 그리기')) } else { await press(b, named('그림 꾸미기')); await sleep(600); await press(b, named('field')) }
   await sleep(3500)
   return b
 }

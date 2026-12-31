@@ -67,6 +67,7 @@ async function make(b, perf, seen) {
     for (let k = 0; k < 6; k++) { if (await b.ev(hit(ko, true))) break; if (await b.ev(hit('앞 부품', true))) { await press(b, '앞 부품', 300) } else break; await sleep(80) }
     for (let k = 0; k < 6; k++) { if (await b.ev(hit(ko, true))) break; await press(b, '다음 부품', 300); await sleep(80) }
     const c = await b.ev(hit(ko, true)); if (!c) return null
+    await until(b, `document.documentElement.dataset.pace!=='on'`, 5000) /* 25번: 앞 낱말이 끝나야 눌림 */
     await b.tap(c[0], c[1]); await sleep(120)
   }
   return o

@@ -1,5 +1,5 @@
 import { hasBatchim, hasVoice, josa } from '../../shared/useVoice'
-import { wordLine } from './words'
+import { enOf, wordLine } from './words'
 import WORLDS_JSON from './data/worlds.json'
 import STICKERS_JSON from './data/stickers.json'
 import PROJECTS_JSON from './data/projects.json'
@@ -34,24 +34,26 @@ export const WORLDS = WORLDS_JSON as unknown as {
 
 export type Place = 'ground' | 'road' | 'water' | 'sky' | 'rail'
 export type StickerDef = {
-  id: string; drawer: string; name: string; place: Place; h: number; counter: string; motion: string
+  id: string; drawer: string; /** 25번 1-6: 동물 서랍 네 칸 (zoo·farm·sea·sky) */ zone?: string; name: string; place: Place; h: number; counter: string; motion: string
   likes?: string[]; tap?: string; hint?: string; sfx?: string; lit?: boolean; siren?: boolean
   dong?: boolean; person?: boolean; family?: string; flat?: boolean; road?: boolean; hidden?: boolean; virtual?: boolean
 }
-export const STICKER_DATA = STICKERS_JSON as unknown as { drawers: { id: string; name: string; icon: string; dong?: boolean }[]; stickers: StickerDef[] }
+export const STICKER_DATA = STICKERS_JSON as unknown as { zones: { id: string; en: string; icon: string }[]; drawers: { id: string; name: string; icon: string; dong?: boolean }[]; stickers: StickerDef[] }
 /* 앱개선 D: 풍덩 낚시 「내 수족관」 친구 → 「내 물고기」 서랍 스티커 (id = sea-<물고기 id>, 만난 친구만 서랍에 보임) */
 for (const f of FISH) {
   if (!STICKER_DATA.stickers.some((s) => s.id === 'sea-' + f.id)) STICKER_DATA.stickers.push({ id: 'sea-' + f.id, drawer: 'myfish', name: f.name, place: 'water', h: f.size === 'l' ? 170 : f.size === 'm' ? 120 : 90, counter: f.toy ? '개' : '마리', motion: 'none', likes: ['water'], tap: f.fact, dong: true })
 }
 export const STICKERS = STICKER_DATA.stickers
+/** 25번 1-6 에서 더한 동물 — 우리말 문장은 짧게 나눠 만듦 (목소리 글자 수를 아끼려고) */
+export const isNew = (d: { zone?: string; tap?: string } | undefined) => !!d?.zone && !d.tap
 export const stickerById = (id: string) => STICKERS.find((s) => s.id === id)
 
 /** 21차 4-4: rule 이 있으면 「든든이 부탁」과 같은 규칙으로 (asks.ts) */
-export type Ask = { drawer: string; want: string[]; line: string; rule?: Omit<DunAsk, 'c'> }
+export type Ask = { drawer: string; want: string[]; line: string; rule?: Omit<DunAsk, 'c'>; /** 25번 1-6: 할 때마다 동물원 칸에서 아무 동물이나 이만큼 */ zoo?: number }
 export type Project = {
   id: string; name: string; icon: string; badge: string; world: World
   preset: { id: string; x: number; y: number }[]; asks: Ask[]; dong?: number[]
-  finale: 'ribbon' | 'party' | 'night'; done: string; after?: string
+  finale: 'ribbon' | 'party' | 'night'; done: string; after?: string; /** 문이 열릴 때 영어 한마디 */ en?: string
 }
 export const PROJECTS = PROJECTS_JSON as unknown as Project[]
 
@@ -77,32 +79,54 @@ export type Placed = { u: number; id: string; x: number; y: number; s: 0 | 1 | 2
 export type Ink =
   | { t: 'line'; c: string; w: 1 | 2; p: number[] } // p = [x0,y0,x1,y1,…] (정수)
   | { t: 'stamp'; k: string; c: string; x: number; y: number }
-export type Scene = { v: 1; world: World; weather: Weather; stickers: Placed[]; ink: Ink[]; project?: string; done?: number; /** 21차 4-3: 내 그림으로 만든 문장 (마디마디) */ tell?: string[] }
-/** 화면 전체 (22차: 아이가 붙인 것은 kidConfig.dohwaji.maxItems = 50개까지, 나머지는 든든이 부탁·길·문 자리) */
-export const MAX_STICKERS = 80
+export type Scene = { v: 1; world: World; weather: Weather; stickers: Placed[]; ink: Ink[]; project?: string; done?: number; /** 21차 4-3: 내 그림으로 만든 문장 (마디마디) */ tell?: string[]; /** 25번: 아기 도화지에서 고른 나라 (들판 배경을 같이 쓰는 동물원을 구별) */ bw?: string }
+/** 화면 전체 (25번: 아이가 붙인 것은 kidConfig.dohwaji.maxItems = 60개까지, 나머지는 든든이 부탁·길·문 자리) */
+export const MAX_STICKERS = 100
 export const SIZES = [0.72, 1, 1.4] as const
 /** 22차: 아이가 직접 붙인 것만 센 수 */
 export const ownCount = (sc: { stickers: Placed[] }) => sc.stickers.filter((x) => !x.a && !stickerById(x.id)?.hidden).length
 
-/** 22차: 많이 붙이면 새로 붙는 것이 조금씩 작아짐 (이미 붙인 것은 그대로) */
-export const crowdScale = (n: number) => (n < 18 ? 1 : n < 28 ? 0.82 : n < 38 ? 0.7 : 0.6)
+/** 많이 붙이면 새로 붙는 것이 조금씩 작아짐 (이미 붙인 것은 그대로). 25번: 높이 90 아래로는 줄이지 않음 (원래 작은 것은 제 크기) */
+export const crowdScale = (n: number) => (n < 12 ? 1 : n < 20 ? 0.85 : n < 30 ? 0.7 : n < 40 ? 0.6 : 0.52)
+export const crowdK = (n: number, h: number) => Math.max(crowdScale(n), Math.min(1, 90 / h))
 
-/* ---------- 22차 3-2: 겹치지 않는 자리 ----------
-   자리를 24번 뽑아 겹침이 가장 적은 곳 (겹침 0 이면 바로). 도화지 밖으로 나가는 자리는 뒤로 미룸. 상자는 아래 가운데(x, y) 기준 */
+/* ---------- 25번 1-5: 같은 것은 5개까지 ----------
+   영어 낱말이 같으면 같은 것 (엄마 = 우리 엄마). 괴물은 모습이 똑같은 것. 부탁이 놓은 것(a)은 세지 않음 */
+export const SAME_MAX = 5
+export const sameKey = (p: { id: string; m?: { id: string } }) => (p.m ? 'm:' + p.m.id : enOf(p.id) || p.id)
+export const sameOf = (sc: { stickers: Placed[] }, p: { id: string; m?: { id: string } }) => { const k = sameKey(p); return sc.stickers.filter((x) => !x.a && sameKey(x) === k) }
+
+/* ---------- 25번 1-5: 넓게 퍼지는 자리 ----------
+   자리를 60번 뽑아 덜 겹치면서 다른 스티커와 멀리 떨어진 곳. 그래도 1/4 넘게 겹치면 자리를 넓혀(wide) 다시 60번. 상자는 아래 가운데(x, y) 기준 */
 export type Box = { x: number; y: number; w: number; h: number }
 const over = (a: Box, b: Box) => Math.max(0, Math.min(a.x + a.w / 2, b.x + b.w / 2) - Math.max(a.x - a.w / 2, b.x - b.w / 2)) * Math.max(0, Math.min(a.y, b.y) - Math.max(a.y - a.h, b.y - b.h)) / Math.min(a.w * a.h, b.w * b.h)
-export function leastOverlap<T extends { x: number; y: number }>(gen: () => T, w: number, h: number, boxes: Box[], tries = 24): T {
-  let best: T | null = null, low = Infinity
-  for (let i = 0; i < tries; i++) {
-    const p = gen(), me = { x: p.x, y: p.y, w, h }
-    const out = Math.max(0, w / 2 - p.x, p.x + w / 2 - W, h - p.y, p.y - H - 10)
-    let sum = out > 0 ? 3 + out / 100 : 0, top = 0
-    for (const b of boxes) { const o = over(me, b); sum += o * 0.3; if (o > top) top = o }
-    sum += top * 2 /* 하나를 푹 가리는 것이 여럿과 살짝 닿는 것보다 나쁨 */
-    if (!best || sum < low) { low = sum; best = p }
-    if (sum === 0) break
+export function spread<T extends { x: number; y: number }>(gen: (wide: boolean) => T, w: number, h: number, boxes: Box[], tries = 60): T & { top: number } {
+  let best: (T & { top: number }) | null = null, low = Infinity
+  for (const wide of [false, true]) {
+    for (let i = 0; i < tries; i++) {
+      const p = gen(wide)
+      p.x = Math.max(w / 2 + 10, Math.min(W - w / 2 - 10, p.x))
+      const me = { x: p.x, y: p.y, w, h }
+      let sum = 0, top = 0, near = 400
+      for (const b of boxes) {
+        const o = over(me, b)
+        sum += o * 0.3; if (o > top) top = o
+        near = Math.min(near, Math.hypot(p.x - b.x, p.y - h / 2 - (b.y - b.h / 2)))
+      }
+      const s = sum + top * 2 - near / 4000 /* 하나를 푹 가리는 것이 여럿과 살짝 닿는 것보다 나쁨 */
+      if (s < low) { low = s; best = { ...p, top } }
+    }
+    if (best!.top < 0.25) break
   }
   return best!
+}
+/** 스티커가 놓일 위아래 범위 [위, 아래] (발 밑 기준). wide = 바닷가가 꽉 차면 얕은 물까지 */
+export function zone(place: 'sky' | 'water' | 'ground', w: World, h: number, wide: boolean): [number, number] {
+  const land = landOf(w.land), hz = land.horizon, band = land.water?.kind === 'band' ? land.water.top : null
+  if (place === 'sky') return [h + 20, Math.max(h + 60, hz - 20)]
+  if (place === 'water' && band !== null) return [band + h * 0.6, 980]
+  if (band !== null) return [hz + 40, wide ? band + 190 : band - 10]
+  return [hz + (wide ? 10 : 50), 980]
 }
 /** 자리를 차지하는 스티커들 (길·연못·기찻길처럼 바닥에 깔리는 것은 빼고) */
 export const boxesOf = (sc: Scene, hOf: (p: Placed) => number = (p) => (stickerById(p.id)?.h ?? 150) * (p.k ?? 1)): Box[] =>
@@ -119,60 +143,57 @@ export const depthSort = (list: Placed[]) => [...list].sort((a, b) => a.y - b.y 
 export type Rnd = () => number
 const within = (a: number, b: number, r: number) => a + (b - a) * r
 
-/** 물이 있는 곳 (없으면 null) */
-export function waterSpot(w: World, rnd: Rnd): { x: number; y: number } | null {
-  const water = landOf(w.land).water
-  if (!water) return null
-  if (water.kind === 'band') return { x: within(160, W - 160, rnd()), y: within(water.top + 90, H - 40, rnd()) }
-  const a = rnd() * Math.PI * 2
-  const r = Math.sqrt(rnd()) * 0.7
-  return { x: water.cx + Math.cos(a) * water.rx * r, y: water.cy + Math.sin(a) * water.ry * r + water.ry * 0.3 }
+/** 호수 안 (얼음나라) */
+type Lake = Extract<Water, { kind: 'lake' }>
+const inLake = (l: Lake, x: number, y: number) => ((x - l.cx) / l.rx) ** 2 + ((y - l.cy) / l.ry) ** 2
+function lakeSpot(l: Lake, rnd: Rnd, wide: boolean) {
+  const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * (wide ? 0.95 : 0.8)
+  return { x: l.cx + Math.cos(a) * l.rx * r, y: l.cy + Math.sin(a) * l.ry * r + l.ry * 0.04 }
 }
-
-/** 땅 위 (물 위는 피함) */
-export function groundSpot(w: World, rnd: Rnd) {
-  const land = landOf(w.land)
-  const top = land.horizon + 70
-  const bottom = land.water?.kind === 'band' ? land.water.top - 10 : H - 30
+/** 하늘·물·땅 아무 데나 (도화지 왼쪽 끝부터 오른쪽 끝까지). 땅은 호수를 피하고, 넓힐 때만 호숫가까지 */
+export function anySpot(place: 'sky' | 'water' | 'ground', w: World, h: number, rnd: Rnd, wide = false): { x: number; y: number } {
+  const lake = landOf(w.land).water?.kind === 'lake' ? (landOf(w.land).water as Lake) : null
+  if (place === 'water' && lake) return lakeSpot(lake, rnd, wide)
+  const [y0, y1] = zone(place, w, h, wide), half = h * 0.45 + 10
+  let p = { x: 0, y: 0 }
   for (let i = 0; i < 8; i++) {
-    const p = { x: within(130, W - 130, rnd()), y: within(top, bottom, rnd()) }
-    const wt = land.water
-    if (wt?.kind === 'lake' && ((p.x - wt.cx) / wt.rx) ** 2 + ((p.y - wt.cy) / wt.ry) ** 2 < 1.3) continue
-    return p
+    p = { x: within(half, W - half, rnd()), y: within(y0, Math.max(y0, y1), rnd()) }
+    if (place !== 'ground' || !lake || inLake(lake, p.x, p.y) >= (wide ? 1 : 1.3)) return p
   }
-  return { x: within(130, W / 2, rnd()), y: within(top, bottom, rnd()) }
+  return { x: within(half, W / 2, rnd()), y: p.y }
 }
-
-export const skySpot = (w: World, rnd: Rnd) => ({ x: within(160, W - 160, rnd()), y: within(150, landOf(w.land).horizon - 90, rnd()) })
 
 /** 탭으로 붙일 때 어디에 붙을지. extra = 같이 생기는 것 (물이 없으면 연못, 기차면 기찻길) */
-type Spot = { x: number; y: number; extra?: { id: string; x: number; y: number } }
-export function autoPlace(def: StickerDef, sc: Scene, rnd: Rnd = Math.random, k = 1): Spot {
+export type Spot = { x: number; y: number; extra?: { id: string; x: number; y: number } }
+const PONDS = 4
+export function autoPlace(def: StickerDef, sc: Scene, rnd: Rnd = Math.random, k = 1, h = def.h * k): Spot {
   const flat = def.flat || def.road || def.id === 'pond' || def.id === 'rail'
-  return leastOverlap(() => spotOnce(def, sc, rnd), def.h * k * 0.9, def.h * k, flat ? [] : boxesOf(sc))
+  const { x, y, extra } = spread((wide) => spotOnce(def, sc, rnd, wide, h), h * 0.9, h, flat ? [] : boxesOf(sc))
+  return { x, y, ...(extra ? { extra } : {}) }
 }
-function spotOnce(def: StickerDef, sc: Scene, rnd: Rnd): Spot {
+function spotOnce(def: StickerDef, sc: Scene, rnd: Rnd, wide: boolean, h: number): Spot {
   const w = sc.world
-  if (def.place === 'sky') return skySpot(w, rnd)
+  if (def.place === 'sky') return anySpot('sky', w, h, rnd)
   if (def.place === 'water') {
-    const sp = waterSpot(w, rnd)
-    if (sp) return sp
-    const pond = sc.stickers.find((s) => s.id === 'pond')
-    if (pond) return { x: pond.x + within(-50, 50, rnd()), y: pond.y - 6 }
-    const g = groundSpot(w, rnd)
-    return { ...g, extra: { id: 'pond', x: g.x, y: g.y + 20 } }
+    if (landOf(w.land).water) return anySpot('water', w, h, rnd, wide)
+    /* 물이 없는 나라: 연못에. 연못이 붐비면 새 연못을 하나 더 (네 개까지) */
+    const ponds = sc.stickers.filter((s) => s.id === 'pond')
+    if (ponds.length && (!wide || ponds.length >= PONDS)) { const p = ponds[Math.floor(rnd() * ponds.length)]; return { x: p.x + within(-70, 70, rnd()), y: p.y - within(2, 30, rnd()) } }
+    const g = anySpot('ground', w, h, rnd)
+    const x = Math.max(170, Math.min(W - 170, g.x)), y = Math.min(960, g.y)
+    return { x, y, extra: { id: 'pond', x, y: y + 20 } }
   }
   if (def.place === 'rail') {
     const rail = sc.stickers.find((s) => s.id === 'rail')
-    if (rail) return { x: within(260, W - 260, rnd()), y: rail.y - 4 }
+    if (rail) return { x: within(120, W - 120, rnd()), y: rail.y - 4 }
     const y = landOf(w.land).water?.kind === 'band' ? 560 : H - 60
     return { x: within(300, W - 300, rnd()), y: y - 4, extra: { id: 'rail', x: W / 2, y } }
   }
-  if (def.place === 'road') {
+  if (def.place === 'road' && !wide) {
     const roads = sc.stickers.filter((s) => stickerById(s.id)?.road)
-    if (roads.length) { const r = roads[Math.floor(rnd() * roads.length)]; return { x: Math.max(120, Math.min(W - 120, r.x + within(-260, 260, rnd()))), y: r.y - 12 } }
+    if (roads.length) { const r = roads[Math.floor(rnd() * roads.length)]; return { x: r.x + within(-260, 260, rnd()), y: r.y - 12 } }
   }
-  return groundSpot(w, rnd)
+  return anySpot('ground', w, h, rnd, wide)
 }
 
 /** 끌어서 놓은 곳이 그 스티커에 어울리지 않을 때 웃긴 반응 (예: 하늘에 자동차) */
@@ -195,6 +216,7 @@ export function habitat(def: StickerDef, w: World): 'happy' | 'hot' | 'cold' | n
 export function habitatLine(def: StickerDef, w: World, kind: 'happy' | 'hot' | 'cold') {
   const place = landOf(w.land).name
   if (kind === 'happy') return `${josa(def.name, '이')} ${place}에서 신났대!`
+  if (isNew(def)) return `${def.name}! ${kind === 'hot' ? '추운' : '따뜻한'} 곳을 좋아한대. 그래도 놀러 왔구나!`
   if (kind === 'hot') return `앗 뜨거! ${josa(def.name, '은')} 추운 곳을 좋아한대. 그래도 놀러 왔구나!`
   return `으슬으슬~ ${josa(def.name, '은')} 따뜻한 곳을 좋아한대. 그래도 놀러 왔구나!`
 }
@@ -204,13 +226,23 @@ export function inWater(w: World, x: number, y: number) {
   const water = landOf(w.land).water
   if (!water) return false
   if (water.kind === 'band') return y > water.top + 10
-  return ((x - water.cx) / water.rx) ** 2 + ((y - water.cy) / water.ry) ** 2 < 1
+  return inLake(water, x, y) < 1
 }
 
 /** 25번 1-2: 영어 낱말과 그 목소리 파일이 있는 스티커만 */
 export const speaks = (id: string) => { const t = wordLine(id); return !!t && hasVoice(t) }
 
 /** 서랍에 나오는 스티커 (부모가 끈 것·숨은 것 빼고, 동생 모드는 서랍마다 6개) */
+export function projectAsks(p: Project, mode: Mode, rnd: Rnd = Math.random): Ask[] {
+  const l = mode === 'dong' && p.dong ? p.dong.map((i) => p.asks[i]) : p.asks
+  return l.flatMap((a) => {
+    if (!a.zoo) return [a]
+    /* 25번 1-6: 할 때마다 다른 동물원 — 동물원 칸에서 아무 동물이나 */
+    const zoo = STICKERS.filter((s) => s.zone === 'zoo' && speaks(s.id)).map((s) => ({ s, k: rnd() })).sort((x, y) => x.k - y.k).slice(0, mode === 'dong' ? 1 : a.zoo)
+    return zoo.map(({ s }) => ({ drawer: 'animal', want: [s.id], line: zooLine(s.name) }))
+  })
+}
+export const zooLine = (name: string) => `${name}! 동물원에 데려와 볼까?`
 export function drawerList(drawer: string, mode: Mode, off: string[] = []) {
   const all = STICKERS.filter((s) => s.drawer === drawer && !s.hidden && !s.virtual && !off.includes(s.id) && speaks(s.id))
   if (mode !== 'dong') return all
@@ -249,6 +281,8 @@ export function groupsOf(sc: Scene, names: Record<string, string> = {}): Group[]
   return [...m.values()].sort((a, b) => b.n - a.n || a.first - b.first)
 }
 
+/** 「호랑이가 살아요.」 「호랑이들이 살아요.」 */
+export const newLine = (d: StickerDef, name: string, n: number) => `${josa(name + (n > 1 ? '들' : ''), '이')} ${d.place === 'sky' ? '날아요' : d.place === 'water' ? '헤엄쳐요' : '살아요'}.`
 export function storyOf(sc: Scene, names: Record<string, string> = {}): string[] {
   const w = sc.world
   const where = worldPhrase(w) + (w.sky === 'night' ? '의 밤' : w.sky === 'sunset' ? '의 노을' : '')
@@ -261,6 +295,7 @@ export function storyOf(sc: Scene, names: Record<string, string> = {}): string[]
   out.push(`여기는 ${josa(where, '이에요')}.`)
   rest.forEach((g) => {
     const d = g.def
+    if (isNew(d)) { out.push(newLine(d, g.name, g.n)); return }
     const subj = nounCount(g.name, g.n, d.counter, '이')
     const lead = ''
     if (d.drawer === 'animal' || d.person) {

@@ -5,7 +5,10 @@ import DATA from '../../data/pictures.json'
 import { SplitScreen, type PlayCtx } from '../../components/SplitScreen'
 import { useKeyboardPress, type Press } from '../../useMultiTouch'
 import type { Role } from '../../progress'
-import { say } from '../../../../shared/useVoice'
+import { say, speakParts } from '../../../../shared/useVoice'
+import { voiceActive } from '../../../../shared/audioBus'
+import { hearWord } from '../../../../shared/heardWords'
+import { COLOR_WORDS } from './colors'
 import { useAlive } from '../../../../shared/useAlive'
 import { sfx } from '../../../../shared/sfx'
 import { pick, sleep } from '../../../../shared/storage'
@@ -18,6 +21,13 @@ type Picture = { id: string; name: string; icon: string; hyeong: string[]; dong:
 const COLORS = DATA.colors as Record<string, { name: string; hex: string }>
 const PICS = DATA.pictures as Picture[]
 
+/** 25번 4장: 「Red!」 — 둘이 함께 누르는 놀이라 막지 않음. 말하는 중이면 말만 건너뜀 */
+function sayColor(id: string) {
+  const w = COLOR_WORDS[id]
+  if (!w || voiceActive()) return
+  hearWord(w)
+  void speakParts([[w[0].toUpperCase() + w.slice(1) + '!', 'en-US']], 'hyeonga-rang')
+}
 /** 문지른 길이가 칸 크기의 이만큼(배)이 되면 다 칠해짐 ≈ 3~4번 쓱쓱 */
 export const RUB_FACTOR = 2.4
 export const rubNeed = (w: number, h: number) => Math.max(160, Math.max(w, h) * RUB_FACTOR)
@@ -35,7 +45,7 @@ export function Coloring({ ctx, onWin, header }: { ctx: PlayCtx; onWin: () => vo
   const [glowColor, setGlowColor] = useState<string | null>(null)
   const [pop, setPop] = useState(-1)
   const [done, setDone] = useState(false)
-  const nagAt = useRef(0)
+  const nagAt = useRef(0), told = useRef(false)
 
   /* 문지르기 */
   const svgRef = useRef<SVGSVGElement>(null)
@@ -66,7 +76,7 @@ export function Coloring({ ctx, onWin, header }: { ctx: PlayCtx; onWin: () => vo
       sfx.sparkle()
       await say('color_done')
       if (alive()) onWin()
-    } else if (Math.random() < 0.4) say('color_ok')
+    } else sayColor(pic.regions[i].color)
   }
 
   /* 이 색이 필요한 다음 칸 */
@@ -81,7 +91,8 @@ export function Coloring({ ctx, onWin, header }: { ctx: PlayCtx; onWin: () => vo
       setSel((s) => ({ ...s, [p.role]: color }))
       active.current = { role: p.role, color }
       setGlowColor(null)
-      nag('color_rub')
+      if (voiceActive() || told.current) sayColor(color)
+      else { told.current = true; sayColor(color); setTimeout(() => { if (alive() && !voiceActive()) nag('color_rub') }, 1300) }
       return
     }
     /* 동생: 구역 아무 데나 → 자기 색 칸 칠하기 (넉넉한 판정) */
@@ -243,7 +254,7 @@ export function Coloring({ ctx, onWin, header }: { ctx: PlayCtx; onWin: () => vo
                   style={{ '--sw': COLORS[c].hex } as CSSProperties}
                   aria-label={COLORS[c].name}
                 >
-                  <span>🖌️</span>
+                  <span>🖌️</span><b lang="en">{COLOR_WORDS[c]}</b>
                 </div>
               ))}
             </div>
