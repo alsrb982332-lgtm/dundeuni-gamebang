@@ -13,7 +13,7 @@ const IDS = ['mango', 'kiwi', 'berry', 'waffle', 'cherry', 'cookie', 'melon', 'g
 const jobs = []
 for (const st of [1, 2, 3, 4]) { for (const [p, id] of [['catch', 'kiwi'], ['goal', 'melon'], ['basket', 'waffle'], ['bowling', 'mango']]) jobs.push(['hyeong', p, id, st]); for (const id of IDS) jobs.push(['hyeong', 'rescue', id, st]) }
 for (const [p, id] of [['catch', 'grape'], ['basket', 'pudding'], ...IDS.map((i) => ['rescue', i])]) jobs.push(['dong', p, id, 0])
-jobs.unshift(['hyeong', 'session', '0', 1], ['hyeong', 'session', '1', 1], ['hyeong', 'session', 'ride', 1], ['dong', 'session', '0', 0], ['dong', 'session', '1', 0], ['dong', 'session', '2', 0]) /* 고르기부터 안녕까지 */
+jobs.unshift(/* 31번: 형 방은 로봇 슛 대결로 바뀌어 처음부터 끝까지는 동생 방만 */ ['dong', 'session', '0', 0], ['dong', 'session', '1', 0], ['dong', 'session', '2', 0]) /* 고르기부터 안녕까지 */
 const list = args.length ? jobs.filter((j) => args.some((a) => j.join('-').includes(a))) : jobs
 const srv = await serveDist(dist, '/dundeuni-gamebang/', 'public'), rows = []
 /* 지금 눌러야 할 것 + 화면 살펴보기 */

@@ -147,7 +147,7 @@
     return part('ride', 140, 262, (r.fx || '') + (r.prop ? part('prop', r.prop[0], r.prop[1], r.prop[2]) : '') + (under ? gear : '') + part('shell', 140, 180, r.shell + r.front) + (under ? '' : gear) + w + part('rface', r.face[0], r.face[1], rr(r.face[0] - 46 * r.face[2], r.face[1] - 24 * r.face[2], 92 * r.face[2], 58 * r.face[2], 26 * r.face[2], '#fff8ec', { stroke: b.dark, 'stroke-width': 3.5 }) + face(f, r.face[0], r.face[1], r.face[2])));
   }
   function svg(id, o) {
-    o = o || {}; var b = byId[id]; if (!b) throw new Error('없는 로봇: ' + id);
+    o = o || {}; var b = o.gold ? goldOf(byId[id]) : byId[id]; if (!b) throw new Error('없는 로봇: ' + id);
     var g = 'sb' + (++seq), M = 'url(#' + g + ')', f = o.face || 'happy';
     return '<svg data-raw="" data-bot="' + id + '" data-form="' + (o.both ? 'both' : o.form || 'bot') + '" data-face="' + f + '" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 280" style="overflow:visible" role="img" aria-label="' + b.name + '"><defs><radialGradient id="' + g + '" cx=".32" cy=".2" r=".98"><stop offset="0" stop-color="' + b.light + '"/><stop offset=".4" stop-color="' + b.main + '"/><stop offset="1" stop-color="' + b.dark + '"/></radialGradient></defs>' +
       (part('shadow', 140, 264, ov(140, 264, o.form === 'ride' ? 118 : 72, 9, INK, { opacity: .16 })) + part('all', 140, 262, (o.both ? botArt(b, M, f) + rideArt(b, M, f) : o.form === 'ride' ? rideArt(b, M, f) : botArt(b, M, f)))).split('fill="' + M + '"').join('fill="' + M + '" stroke="' + b.dark + '" stroke-width="1.8"') + '</svg>';
@@ -206,7 +206,7 @@
     return m;
   }
   function mount(host, id, o) {
-    var b = byId[id], st = { form: (o && o.form) || 'bot', face: (o && o.face) || 'happy' }, run = [], alive = true, timer, busy = false, tk = 0, waits = [];
+    var b = byId[id], st = { form: (o && o.form) || 'bot', face: (o && o.face) || 'happy', gold: !!(o && o.gold) }, run = [], alive = true, timer, busy = false, tk = 0, waits = [];
     function draw() { stop(); host.innerHTML = svg(id, st); }
     function stop() { run.forEach(function (a) { a.cancel(); }); run = []; }
     function move(n, steps, ms, lin) {
@@ -225,13 +225,32 @@
     function transform(to) {
       to = to || (st.form === 'bot' ? 'ride' : 'bot'); if (!alive || busy || to === st.form) return Promise.resolve();
       stop(); busy = true; var back = to === 'bot', ms = MORPH_MS; if (still() || !host.firstChild || !host.firstChild.animate) { st.form = to; draw(); busy = false; return Promise.resolve(); }
-      host.innerHTML = svg(id, { form: st.form, face: st.face, both: true });
+      host.innerHTML = svg(id, { form: st.form, face: st.face, both: true, gold: st.gold });
       morph(b).forEach(function (m) { var k = m[1]; if (back) k = k.slice().reverse().map(function (s) { return { transform: s.transform, opacity: s.opacity, offset: 1 - s.offset }; }); move(m[0], k, ms, true); });
       return wait(ms).then(function () { if (!alive) return; st.form = to; busy = false; draw(); });
     }
     function blink() { timer = setTimeout(function () { if (!alive) return; if (st.face === 'happy' && !busy) { var e = host.querySelector('[data-p="eyes"]'); if (e && e.animate) e.animate([{ transform: S(1) }, { transform: S(1, .1) }, { transform: S(1) }], 160); } blink(); }, 2600 + Math.random() * 2600); }
     draw(); if (!(o && o.still)) blink();
-    return { info: b, act: act, transform: transform, get now() { return st.form; }, face: function (f) { st.face = f; if (!busy) draw(); }, form: function (f) { if (busy) return; st.form = f; draw(); }, destroy: function () { alive = false; clearTimeout(timer); waits.forEach(function (w) { clearTimeout(w.t); w.ok(); }); waits = []; stop(); host.innerHTML = ''; }, get timers() { return waits.length + (alive ? 1 : 0); }, get busy() { return busy; } };
+    return { info: b, act: act, transform: transform, get now() { return st.form; }, face: function (f) { st.face = f; if (!busy) draw(); }, form: function (f) { if (busy) return; st.form = f; draw(); }, gold: function (v) { st.gold = !!v; if (!busy) draw(); }, destroy: function () { alive = false; clearTimeout(timer); waits.forEach(function (w) { clearTimeout(w.t); w.ok(); }); waits = []; stop(); host.innerHTML = ''; }, get timers() { return waits.length + (alive ? 1 : 0); }, get busy() { return busy; } };
   }
-  var api = { list: list, get: function (id) { return byId[id]; }, svg: svg, ball: ball, mount: mount, colors: COLORS, acts: Object.keys(ACTS).concat('special') };
+  // 31번 의뢰서(2027-01-02): 달리는 동작 + 황금색 (31_로봇달리기.js 를 그대로 더함)
+  function goldOf(b) { var c = {}; for (var k in b) c[k] = b[k]; c.main = '#ffc933'; c.dark = '#d08a00'; c.light = '#fff3b0'; return c; }
+
+  // 달리는 동작을 n장으로 구움 (AnimalPals.sheet 와 같은 모양 — scene.js 가 그대로 그림)
+  function pose(id, t, go) {
+    var w = Math.sin(t * Math.PI * 2), a = Math.abs(w), q = go
+      ? { legL: 'translate(0 ' + -16 * Math.max(0, w) + ')', legR: 'translate(0 ' + -16 * Math.max(0, -w) + ')', armL: 'rotate(' + 28 * w + ')', armR: 'rotate(' + 28 * w + ')', all: 'translate(0 ' + -7 * a + ') rotate(' + 3 * w + ')', shadow: 'scale(0)' }
+      : { all: 'translate(0 ' + -3 * a + ')', shadow: 'scale(0)' }, s = svg(id, { face: go ? 'joy' : 'happy' });
+    for (var k in q) s = s.replace('data-p="' + k + '"', 'data-p="' + k + '" transform="' + q[k] + '"');
+    return s;
+  }
+  function sheet(id, m, o) {
+    o = o || {}; var n = o.n || 12, z = o.size || 200, cv = document.createElement('canvas'), x = cv.getContext('2d'), jobs = []; cv.width = z * n; cv.height = z;
+    for (var i = 0; i < n; i++) (function (i) { jobs.push(new Promise(function (ok, no) {
+      var im = new Image(); im.onload = function () { x.drawImage(im, i * z, 0, z, z); ok(); }; im.onerror = no;
+      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(pose(id, i / n, m === 'go').replace('viewBox="0 0 280 280"', 'viewBox="-60 -60 400 400" width="' + z + '" height="' + z + '"'));
+    })); })(i);
+    return Promise.all(jobs).then(function () { return { canvas: cv, n: n, size: z, ms: m === 'go' ? 520 : 1600, pad: 60 }; });
+  }
+  var api = { sheet: sheet, list: list, get: function (id) { return byId[id]; }, svg: svg, ball: ball, mount: mount, colors: COLORS, acts: Object.keys(ACTS).concat('special') };
   export default api;

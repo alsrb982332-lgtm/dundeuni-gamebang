@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Pic } from '../../shared/art/Pic'
 import { Tap } from '../../shared/Tap'
 import { Ball, type BallColor } from '../../shared/art/characters/snackbots/SnackBot'
+import { PalPic } from '../../shared/art/characters/animalpals/AnimalPal'
 import type { Look, Panel } from './rounds'
 import css from './bots.module.css'
 
@@ -13,13 +14,14 @@ export function LookView({ l }: { l: Look }): ReactNode {
   if (l.t === 'btn') return <span className={css.act}><Pic e={l.e} /><b lang={l.lang}>{l.w}</b></span>
   if (l.t === 'frame') return <Frame size={5} a={l.n} c={l.c} small />
   if (l.t === 'pic') return <span className={css.pic}><Pic e={l.e} />{l.word && <b lang="en">{l.word}</b>}</span>
+  if (l.t === 'pal') return <PalPic id={l.id} className={css.palPic} />
   return <span className={css.scn} data-n={l.n} data-size={l.s} data-mood={l.mood}>
     {l.c ? <Ball color={l.c} /> : Array.from({ length: l.n ?? 1 }, (_, k) => <Pic key={k} e={l.e!} />)}
     {l.mood && <i className={css.mood}><Pic e={l.mood === 'happy' ? '😊' : '😢'} /></i>}
   </span>
 }
-export function Frame({ size, a, b = 0, c = 'red', c2 = c, list, small }: { size: number; a: number; b?: number; c?: BallColor; c2?: BallColor; list?: BallColor[]; small?: boolean }) {
-  return <div className={css.frame} data-size={size} data-small={small ? '' : undefined} data-have={a + b}>{Array.from({ length: size }, (_, k) => <span key={k} className={css.cell}>{k < a ? <Ball color={c} /> : k < a + b ? <Ball color={list?.[k - a] ?? c2} /> : null}</span>)}</div>
+export function Frame({ size, a, b = 0, c = 'red', c2 = c, list, small, hit = 0 }: { /** 같이 풀기: 지금까지 센 빈칸 */ hit?: number; size: number; a: number; b?: number; c?: BallColor; c2?: BallColor; list?: BallColor[]; small?: boolean }) {
+  return <div className={css.frame} data-size={size} data-small={small ? '' : undefined} data-have={a + b}>{Array.from({ length: size }, (_, k) => <span key={k} className={css.cell} data-hit={k >= a + b && k < a + b + hit ? '' : undefined}>{k < a ? <Ball color={c} /> : k < a + b ? <Ball color={list?.[k - a] ?? c2} /> : null}</span>)}</div>
 }
 /** 간식 병: 글자 없는 단순한 모양 */
 export const Bottle = ({ k }: { k: number }) => {

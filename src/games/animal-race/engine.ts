@@ -37,6 +37,9 @@ export class Race {
   fair?: Fair
   /** 수 징검다리: at = 밟고 있는 돌 */
   stones?: { x: number; gap: number; n: number; at: number; text: (string | undefined)[] }
+  /** 31번 로봇: 몰고 가는 공 (to = 가진 선수) · 배터리가 찰수록 반짝임 0~1 */
+  ball?: { x: number; l: number; to: number; f: number }
+  shine = 0
   private knock: { t: number; x: number } | null = null
   /** 마지막 도전에서 친구들이 먼저 나간 걸음 · 지금까지 딴 점수 */
   private shove = 0
@@ -72,6 +75,7 @@ export class Race {
     if (!g || this.mode !== 'ask') return
     if (this.knock) { this.knock = null; this.me.x = g.x - 0.78 }
     for (const r of this.run) r.over = false
+    if (this.ball) this.ball.to = 0
     g.open = g.open || 0.01; this.i++; this.lv++; this.mode = 'run'; if (!this.fair || boost) this.kick(boostSec(this.lv, first))
   }
   /* ---------- 31번: 밀려나기 · 징검다리 ---------- */
@@ -79,7 +83,7 @@ export class Race {
   bump(who: number) {
     if (this.mode !== 'ask') return
     this.knock = { t: 0, x: this.me.x }; this.me.vy = 1.5; this.me.y = 0.001
-    const r = this.run[who]; if (r && !r.over) { r.over = true; r.vy = 3.6; r.y = 0.001 }
+    const r = this.run[who]; if (r && !r.over) { r.over = true; if (this.ball) this.ball.to = who; r.vy = 3.6; r.y = 0.001 }
   }
   /** 다음 돌로 크게 한 걸음. live = 지금까지로 치는 점수 */
   hop(text: string, live: number) { const s = this.stones; if (!s || s.at >= s.n) return; s.at++; s.text[s.at] = text; this.live = live; this.me.vy = 3.3; this.me.y = 0.001; this.on.whoosh() }
@@ -140,6 +144,8 @@ export class Race {
       r.f = (r.f + (dt * 1000) / ms * (go ? Math.min(2.1, 0.65 + r.v * 0.22) : 1)) % 1
       if (!this.plain && go && r.y <= 0 && this.rnd() < dt * (i ? 3 : 8)) this.spark({ x: r.x - 0.42 + 0.34 * i, y: 0.02 + this.rnd() * (this.track === 'land' ? 0.06 : 0.5) + i, vx: 0, vy: this.track === 'sea' ? 0.35 : 0.1, r: 0.025 + this.rnd() * 0.05, a: 0.85, c: '', k: 'dust' })
     })
+    if (this.ball) { const b = this.ball, o = this.run[b.to], x = b.x, k = Math.min(1, dt * 9); b.x += o.v * dt; b.x += (o.x + 0.46 - b.x) * k; b.l += (b.to - b.l) * Math.min(1, dt * 5); b.f += b.x - x }
+    if (!this.plain && this.shine > 0 && this.rnd() < dt * this.shine * 7) this.spark({ x: me.x - 0.4 + this.rnd() * 0.8, y: 0.1 + this.rnd() * 0.9, vx: me.v, vy: 0.4, r: 0.05 + this.rnd() * 0.05, a: 1, c: COLORS[1], k: 'star' })
     /* 부스터 꼬리: 세 번째 문부터 별이 흩날림 */
     if (!this.plain && this.boost > 0 && this.lv >= 3 && this.rnd() < dt * (8 + this.lv * 2)) this.spark({ x: me.x - 0.4, y: 0.15 + this.rnd() * 0.6, vx: -0.8, vy: this.rnd() - 0.4, r: 0.05 + this.rnd() * 0.05, a: 1, c: COLORS[Math.floor(this.rnd() * 5)], k: 'star' })
     for (const s of this.stars) if (!s.got && s.x < me.x + 0.25) {

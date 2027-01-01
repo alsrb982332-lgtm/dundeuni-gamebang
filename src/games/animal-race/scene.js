@@ -58,6 +58,9 @@ function drawStones(z,u){const y=H*ty(0)+u*.04;cx.textAlign='center';cx.textBase
     ell(cx,x,y+u*.05,u*.6,u*.15,'rgba(58,53,80,.28)');ell(cx,x,y,u*.6,u*.15,on?'#e9a900':'#cfc8e0');ell(cx,x,y-u*.03,u*.57,u*.135,on?'#ffd95a':'#ffffff');
     cx.fillStyle=on?'#7a5200':'#8d86a3';cx.font=Math.round(u*.24)+'px Jua, sans-serif';cx.fillText(on?z.text[k]||'':'?',x,y-u*.02);}
   cx.textBaseline='alphabetic';}
+/* 31번 로봇: 발 앞에서 굴러가는 공 */
+function drawBall(b,u){const k=sc(b.l),r=u*.15*k,x=W*.3+(b.x-R.cam)*u+u*.34*b.l,y=H*ty(b.l)+u*.03;
+  ell(cx,x,y+2,r*1.05,r*.22,'rgba(58,53,80,.25)');cx.save();cx.translate(x,y-r);cx.rotate(b.f/.15);ell(cx,0,0,r,r,'#ef4f4f');cx.fillStyle='rgba(255,255,255,.92)';cx.beginPath();cx.moveTo(0,0);cx.arc(0,0,r,-.5,.5);cx.fill();cx.beginPath();cx.moveTo(0,0);cx.arc(0,0,r,Math.PI-.5,Math.PI+.5);cx.fill();cx.restore();ell(cx,x-r*.35,y-r*1.4,r*.26,r*.16,'rgba(255,255,255,.7)');}
 function draw(){
   const u=unit();cx.setTransform(D,0,0,D,0,0);const off=R.still?0:R.cam*u,hz=H*ROAD.top,air=R.track==='sky',low=air?H*.7:hz;scroll(BG.sky,0,0,air?H:hz);scroll(BG.far,off*.12,0,low);scroll(BG.mid,off*.4,0,air?low:hz+2);scroll(BG.road,off,hz-(air?16:8),H);
   const gs=R.gates.map(g=>[g,0]).concat([[{x:R.end},1]]),m=R.run[0],fx=!R.plain&&R.boost>0;gs.forEach(([g,e])=>drawGate(g,u,false,e));
@@ -68,6 +71,7 @@ function draw(){
     if(!l&&fx)trail(m,u);
     ell(cx,x,y+2,s*.33*(1-Math.min(.5,r.y*.6)),s*.035,sea?'rgba(30,50,110,.14)':'rgba(90,50,30,.22)');
     cx.drawImage(sh.canvas,i*sh.size,0,sh.size,sh.size,x-z/2,y-z*(318/400)-r.y*s+fl,z,z);}
+  if(R.ball)drawBall(R.ball,u);
   const X=x=>W*.3+(x-R.cam)*u,Y=h=>H*ty(0)-h*u;
   for(const s of R.stars){if(s.got)continue;const x=X(s.x);if(x<-40)continue;if(x>W+40)break;const y=Y(.4+s.h)+Math.sin(R.t*4+s.x)*u*.02;star(x,y,u*.1,'#ffffff');star(x,y,u*.08,'#ffc21f');}
   for(const d of R.sparks){cx.globalAlpha=Math.max(0,d.a);const lane=Math.floor(d.y),x=X(d.x),y=d.k==='star'?Y(d.y):H*ty(Math.min(lanes-1,lane))-(d.y-lane)*u;

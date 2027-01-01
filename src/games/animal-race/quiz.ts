@@ -70,6 +70,14 @@ export function trait(mine: string[]): Q {
   return fresh(own.length && Math.random() < 0.6 ? own : all, (x) => x.k).q()
 }
 
+/** 31번 로봇 슛 대결 「동물에게 패스」: 특징·크기·첫소리 (먹이 문제는 뺌) */
+export function passQ(): Q {
+  const r = Math.random()
+  if (r < 0.62) return who(fresh(WHOS, (w) => 'who-' + w.id), [])
+  if (r < 0.74) return size(Math.random() < 0.5 ? 'big' : 'small')
+  return starts(fresh(ANIMALS.filter((a) => a.easy).map((a) => a.id), (x) => 'start-' + animal(x).en[0]))
+}
+
 /* ---------- 수 ---------- */
 /** 정답과 가까운 수 셋 (1~2 차이 먼저, 모자라면 3·4) */
 export function near(n: number, lo: number, hi: number): number[] { return shuffle([n, ...[1, 2, 3, 4, 5].flatMap((d) => shuffle([n - d, n + d])).filter((x) => x >= lo && x <= hi).slice(0, 3)]) }

@@ -143,6 +143,62 @@
 .held { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 620px; --s: 110px }
 .held > span { position: relative; width: 110px; height: 110px; display: block }
 
+/* 31번 로봇 슛 대결: 듣고 나서 누르기 · 같이 풀기 · 배터리 */
+.palPic { width: 92%; height: 92% }
+.palPic svg, .room .palPic svg { width: 100%; height: 100%; display: block; overflow: visible }
+.it { transition: opacity .2s }
+.it[data-wait] { opacity: .42 }
+.run[data-together] .it[data-wait] { opacity: 1 }
+.run[data-together] .low { --s: min(46vw, 28vh) }
+.run[data-together] .low[data-c='2'] { --s: min(40vw, 24vh) }
+.run[data-together] .low[data-c='3'], .run[data-together] .low[data-c='4'], .run[data-together] .low[data-c='5'] { --s: min(28vw, 17vh) }
+.cell[data-hit], .held > [data-hit] { box-shadow: 0 0 0 7px #FFCB2F; background: #FFF3B0; border-radius: 22px }
+.run[data-fair] .bot { background: radial-gradient(circle, rgba(255, 214, 79, calc(var(--p) * .85)) 18%, transparent 62%) }
+.run[data-fair] .ask { margin-top: 100px }
+.battery { position: absolute; z-index: 12; left: 264px; right: 190px; top: calc(36px + env(safe-area-inset-top, 0px)); height: 60px; pointer-events: none; display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; padding: 8px; box-sizing: border-box; border-radius: 20px; background: #fff; box-shadow: 0 0 0 5px #6B6480 }
+.battery::after { content: ''; position: absolute; right: -17px; top: 17px; width: 12px; height: 26px; border-radius: 0 8px 8px 0; background: #6B6480 }
+.battery > i { border-radius: 9px; background: #EDE9F4; overflow: hidden; display: block }
+.battery > i > i { display: block; height: 100%; width: calc(var(--f) * 100%); background: linear-gradient(#FFE27A, #FFB52E); transition: width .5s }
+.battery > b { position: absolute; top: 34px; width: 46px; height: 46px; margin-left: -23px }
+.battery img { width: 100%; height: 100%; display: block }
+.battery[data-off] > i > i { animation: blinkOff .35s linear 5 alternate both }
+@keyframes blinkOff { to { opacity: .15 } }
+.cover { position: absolute; inset: 0; z-index: 5 }
+.cover .battery { z-index: 1 }
+.under { visibility: hidden }
+.cover[data-peek] ~ .under { visibility: visible }
+.cover[data-peek] { visibility: hidden }
+.vs { position: absolute; inset: 170px 2% 14%; display: flex; align-items: center; justify-content: center; gap: 2% }
+.vs > * { flex: 1 1 0; min-width: 0; height: min(50vw, 56vh) }
+.vs > span { flex: 0 0 90px; height: 90px }
+.vs > span img { width: 100%; height: 100%; display: block }
+/* 큰 글자가 배터리·집 버튼과 겹치지 않게 */
+.room[data-snack=hi] :global(.dd-bigword), .room[data-snack=finale] :global(.dd-bigword) { top: 22% }
+.run[data-fair] :global(.dd-bigword) { left: 250px; right: 180px; z-index: 13 }
+/* 마지막 슛 */
+.shot { position: absolute; left: 0; right: 0; top: 190px; bottom: 130px }
+.goalBox { position: absolute; left: 2%; bottom: 16%; width: 46%; aspect-ratio: 1 / .95 }
+.goalBox svg { width: 100%; height: 100%; display: block }
+.keeper { position: absolute; left: 29%; bottom: 13%; width: 29%; aspect-ratio: 1 }
+.shooter { position: absolute; right: 1%; bottom: 8%; width: 46%; aspect-ratio: 1 }
+.shooter > *, .keeper > * { width: 100%; height: 100% }
+.shotBall { position: absolute; left: 0; top: 0; width: min(13vw, 13vh); height: min(13vw, 13vh); opacity: 0 }
+.shotBall > span { display: block; width: 100%; height: 100% }
+.endTalk { position: absolute; left: 244px; right: 164px; top: calc(20px + env(safe-area-inset-top, 0px)); min-height: 120px; margin: 0; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 400; font-size: clamp(36px, 5.6vw, 56px); line-height: 1.15; color: #3B3651; word-break: keep-all }
+.againBtn { position: absolute; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); height: 112px; margin-left: -150px; width: 300px; border: 0; border-radius: 60px; background: #FFC93C; box-shadow: 0 9px 0 #D99B13, var(--sh-2); display: flex; align-items: center; justify-content: center; gap: 14px; font-family: inherit; font-size: 40px; color: #3A3550; white-space: nowrap }
+.againBtn img { width: 62px; height: 62px }
+.againBtn[data-hop] { animation: againHop .8s ease-in-out infinite alternate }
+@keyframes againHop { from { transform: scale(1.1, 1.04) } to { transform: translateY(-16px) scale(1.06, 1.12) } }
+.clap { position: absolute; left: 50%; top: -60px; width: 84px; height: 84px; margin-left: -42px; animation: clapHop .35s ease-in-out 12 alternate }
+.shooter > .clap { width: 84px; height: 84px }
+.clap img { width: 100%; height: 100%; display: block }
+@keyframes clapHop { to { transform: scale(1.18) } }
+.gpair { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center }
+.gpair > span { flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: center; justify-content: center }
+.gart { display: block; width: 100%; height: 100% }
+.gcar { font-size: 90px; line-height: 1; color: #8D86A3 }
+.gstar { position: absolute; right: 10px; top: 10px; width: 66px; height: 66px }
+.gstar img { width: 100%; height: 100% }
 /* 주고받기 */
 .pips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 290px; margin-left: 50px }
 .pips span { width: 52px; height: 52px; border-radius: 50%; background: rgba(255, 255, 255, .8); box-shadow: inset 0 0 0 4px #E4D9C4 }
@@ -203,4 +259,22 @@
   .throwLow { min-height: 46vh }
   .pips { max-width: 620px; margin: 0 }
 }
-@media (prefers-reduced-motion: reduce) { .hop, .drive { animation: none } }
+@media (orientation: landscape) {
+  .run[data-fair] .ask { margin-top: 0 }
+  .run[data-fair] .dots { height: 74px }
+  .battery { top: calc(14px + env(safe-area-inset-top, 0px)); height: 50px; left: 25%; right: 25% }
+  .battery::after { top: 12px }
+  .battery > b { top: 26px }
+  .run[data-together] .low { --s: min(30vw, 32vh) }
+  .run[data-together] .low[data-c='2'] { --s: min(28vw, 30vh) }
+  .run[data-together] .low[data-c='3'], .run[data-together] .low[data-c='4'], .run[data-together] .low[data-c='5'] { --s: min(17vw, 26vh) }
+  .vs { inset: 120px 10% 8% }
+  .vs > * { height: 60vh }
+  .shot { top: 130px; bottom: 90px }
+  .goalBox { width: 29%; bottom: 8%; aspect-ratio: auto; height: 62% }
+  .keeper { left: 25%; bottom: 5%; width: 20%; aspect-ratio: auto; height: 54% }
+  .shooter { right: 3%; bottom: 2%; width: 34%; aspect-ratio: auto; height: 88% }
+  .room[data-snack=hi] :global(.dd-bigword), .room[data-snack=finale] :global(.dd-bigword) { top: 12% }
+  .againBtn { height: 100px; bottom: 14px }
+}
+@media (prefers-reduced-motion: reduce) { .againBtn[data-hop], .clap, .battery[data-off] > i > i, .hop, .drive { animation: none } }

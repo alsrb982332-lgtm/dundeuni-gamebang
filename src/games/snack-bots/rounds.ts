@@ -14,7 +14,7 @@ export type Play = 'catch' | 'goal' | 'basket' | 'bowling' | 'rescue'
 export type Stage = 0 | 1 | 2 | 3 | 4
 export type Look =
   | { t: 'ball'; c: BallColor; text?: string; s?: 'big' | 'little' } | { t: 'num'; n: number } | { t: 'pic'; e: string; word?: string } | { t: 'word'; w: string } | { t: 'btn'; e: string; w: string; lang: 'en' | 'ko' }
-  | { t: 'frame'; n: number; c: BallColor }
+  | { t: 'frame'; n: number; c: BallColor } | /** 31번: 동물 */ { t: 'pal'; id: string }
   | { t: 'scene'; e?: string; c?: BallColor; s?: 'big' | 'little'; n?: number; mood?: 'happy' | 'sad' }
 export type Say = [text: string, lang: 'en' | 'ko']
 export type Item = { k: number; v: string; say: string; ko?: string; look: Look; /** 들은 낱말 기록 */ word?: string }
@@ -79,7 +79,7 @@ export function numChoices(ans: number, n: number, lo = 1, hi = 10): Item[] {
 }
 
 /* ---------- 기억 (방마다 dundeuni:<방>:snackbots) ---------- */
-export const botStore = createStore<{ version: 1; day: string; today: BotId[]; ever: BotId[]; last: Play[]; add: number }>('snackbots', { version: 1, day: '', today: [], ever: [], last: [], add: 1 })
+export const botStore = createStore<{ version: 1; day: string; today: BotId[]; ever: BotId[]; last: Play[]; add: number; /** 31번: 변신에 성공한 로봇 · 황금 변신을 한 로봇 · 지난 판의 문제 종류 */ won?: BotId[]; gold?: BotId[]; kinds?: string[] }>('snackbots', { version: 1, day: '', today: [], ever: [], last: [], add: 1 })
 const state = () => { const s = botStore.get(); return s.day === todayKey() ? s : { ...s, day: todayKey(), today: [] as BotId[], last: [] as Play[] } }
 export const metToday = () => state().today
 /** 만남을 적음 → 오늘 처음이면 true */
@@ -224,7 +224,7 @@ function distinctN<T>(l: T[], f: (x: T) => number): T[] {
 }
 
 /* ---------- 3-4 데굴 볼링 ---------- */
-const ROLL: Phase = { title: 'Roll!', sub: '공을 데굴데굴 굴려 봐!', ask: [['Ready? Go!', 'en']], help: '공을 데굴데굴 굴려 봐!', items: mk([ball('red', { v: 'roll', say: 'Roll!' })]), steps: ['*'], roll: true }
+export const ROLL: Phase = { title: 'Roll!', sub: '공을 데굴데굴 굴려 봐!', ask: [['Ready? Go!', 'en']], help: '공을 데굴데굴 굴려 봐!', items: mk([ball('red', { v: 'roll', say: 'Roll!' })]), steps: ['*'], roll: true }
 export function bowlingRound(stage: Stage): Mission[] {
   const nn = (_: number) => 4
   const both = (d: number, u: number): Say[] => [[N[d] + ' down!', 'en'], [N[u] + ' up!', 'en']]
@@ -259,7 +259,7 @@ const KOM = Object.fromEntries(D.bots.map((b, i) => [b.id, D.voice.ko[14 + i]]))
 export const missionKo = (id: BotId) => KOM[id]
 export const isEnBot = (id: BotId) => ['kiwi', 'berry', 'cookie', 'melon'].includes(id)
 export const stageFor = (id: BotId, play: Play, baby: boolean): Stage => (baby ? 0 : areaStage(play === 'catch' || play === 'goal' || (play === 'rescue' && isEnBot(id)) ? 'en' : 'num') || 1) as Stage
-const sized = (stage: Stage, sub: string): Mission => {
+export const sized = (stage: Stage, sub: string): Mission => {
   const [a, b] = shuffle(SIZED), s = (['big', 'little'] as const)[rnd(0, 1)], t = `Find the ${s} ${a} ball!`
   const l = shuffle((['big', 'little'] as const).flatMap((z) => [a, b].map((c) => ball(c, { v: z + c, say: up(z) + '!', s: z }))))
   return { phases: [{ title: t, sub, ask: [[t, 'en']], help: s === 'big' ? '큰 공!' : '작은 공!', items: mk(l), steps: [s + a], rec: { skill: stage >= 4 ? 'en.sentence' : 'en.word.listen', item: `bot-${s}-${a}` } }] }

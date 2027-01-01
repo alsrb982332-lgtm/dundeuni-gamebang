@@ -16,6 +16,7 @@ import { sleep } from '../../shared/storage'
 import { Finish } from '../../shared/learn/Quiz'
 import { Catch, Power } from './Catch'
 import { Run } from './Run'
+import { ShootGame } from './Shoot'
 import { Bottle } from './parts'
 import { DRAG, PRAISE } from './lines'
 import { botStore, isEnBot, makeRound, meet, missionKo, pickThree, rescueOnly, stageFor, type Mission, type Play, type Say, type Stage } from './rounds'
@@ -30,7 +31,10 @@ const TOOL: Record<Play, string> = { catch: '🧤', goal: '🥅', basket: '🧺'
 const PLACE: Record<BotId, Scene> = { mango: 'field', kiwi: 'field', berry: 'sea', waffle: 'sea', cherry: 'field', cookie: 'market', melon: 'field', grape: 'night', mint: 'river', pudding: 'river' }
 const PLAYSAY: Partial<Record<Play, string>> = { goal: '잘 듣고 골대를 골라 봐!', bowling: '공을 데굴데굴 굴려 봐!' }
 
-export function SnackBotsGame({ onExit, onDone }: { onExit: () => void; onDone?: (r: never[]) => void }) {
+type Props = { onExit: () => void; onDone?: (r: never[]) => void }
+/** 형 방 = 로봇 슛 대결 (31번) · 동생 방 = 공놀이 (26번 그대로) */
+export function SnackBotsGame(p: Props) { return isBabyRoom() ? <Classic {...p} /> : <ShootGame /> }
+function Classic({ onExit, onDone }: Props) {
   const baby = isBabyRoom()
   const alive = useAlive(), complete = useComplete()
   const [round, setRound] = useState(0)

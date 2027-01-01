@@ -7,9 +7,11 @@ import { BigWord, useBigWord } from '../../shared/BigWord'
 import { usePace } from '../../shared/pace'
 import { hearWord } from '../../shared/heardWords'
 import { recordAnswer } from '../../shared/learn/engine'
+import { points, reorder, useListen } from '../../shared/fair'
 import { celebrate } from '../../shared/fx'
 import { sfx } from '../../shared/sfx'
 import { sleep } from '../../shared/storage'
+import { FAIR } from '../animal-race/lines'
 import { DRAG, N } from './lines'
 import { dragOf, isOk, noteAdd, COLORS, type Item, type Mission, type Play, type Say, type Stage } from './rounds'
 import { Frame, Ladder, LookView, Mixer, Pins } from './parts'
@@ -23,7 +25,9 @@ import css from './bots.module.css'
 type St = { taps: number; free: boolean;  at: number; used: string[]; gone: Set<number>; miss: number; total: number; glow: boolean; ko: boolean; quick: boolean; t0: number; got: BallColor[]; rolled: boolean; side: number; seen: Set<number>; merged: boolean; eq?: string; filled: boolean; busy: boolean; out?: BallColor }
 const fresh = (): St => ({ taps: 0, free: false, at: 0, used: [], gone: new Set(), miss: 0, total: 0, glow: false, ko: false, quick: false, t0: performance.now(), got: [], rolled: false, side: 0, seen: new Set(), merged: false, filled: false, busy: false })
 
-export function Run({ id, play, stage, missions, form, lead, bot, onDone }: { id: BotId; play: Play; stage: Stage; missions: Mission[]; form: BotForm; /** 첫 문제 앞에 한 번 하는 말 */ lead?: Say[]; bot: RefObject<BotHandle | null>; onDone: () => void }) {
+/** 31번 (형 방 로봇 슛 대결): 말이 끝나야 눌림 · 틀리면 자리 섞기 · 두 번 틀리면 같이 풀기. 점수는 문제(임무) 하나에 하나 */
+export type FairRun = { /** 배터리 0~1 */ p: number; /** 틀렸을 때 보여 줄 장면 */ onMiss: (n: number) => Promise<void>; onPts: (pts: number) => void }
+export function Run({ id, play, stage, missions, form, lead, bot, onDone, fair }: { fair?: FairRun; id: BotId; play: Play; stage: Stage; missions: Mission[]; form: BotForm; /** 첫 문제 앞에 한 번 하는 말 */ lead?: Say[]; bot: RefObject<BotHandle | null>; onDone: () => void }) {
   const baby = stage === 0
   const [mi, setMi] = useState(0), [pi, setPi] = useState(0)
   const [, draw] = useReducer((x: number) => x + 1, 0)
@@ -38,26 +42,32 @@ export function Run({ id, play, stage, missions, form, lead, bot, onDone }: { id
   const botEl = useRef<HTMLDivElement>(null), fly = useRef<HTMLSpanElement>(null), low = useRef<HTMLDivElement>(null)
   const flyC = useRef<BallColor>('red')
   const s = st.current
+  /* 31번 */
+  const listen = useListen(), tally = useRef({ miss: 0, both: false, n: 0 }), turn = useRef(0)
+  const [order, setOrder] = useState<number[]>([]), [only, setOnly] = useState<number[] | null>(null)
+  const quiz = p.steps[0] !== '*'
 
   const here = () => { const k = seq.current; return () => on.current && k === seq.current }
-  const ask = async (press = false) => { if (!press) warm(p.ask); asking.current = true; await saySeq(p.ask, here()); asking.current = false }
+  const ask = async (press = false) => { if (!press) warm(p.ask); asking.current = true; const h = here(), t = ++turn.current; await saySeq(p.ask, () => h() && (!fair || t === turn.current)); asking.current = false }
   useEffect(() => { on.current = true; return () => { on.current = false; seq.current++ } }, [])
   useEffect(() => {
-    seq.current++; st.current = fresh(); draw()
+    seq.current++; st.current = fresh(); draw(); if (fair) { setOrder(p.items.map((_, k) => k)); setOnly(null) }
     const ok = here(); let t = 0
-    void (async () => {
+    const started = (async () => {
       if (mi === 0 && pi === 0 && lead?.length) { await saySeq(lead, ok); if (!ok()) return }
       st.current.t0 = performance.now(); await ask()
       if (ok() && drag && (baby || !shown.current.has(drag)) && !st.current.total && !wait.current) { shown.current.add(drag); demo() }
     })()
+    if (fair) void listen.lock(started)
     const n = m.phases[pi + 1] ?? missions[mi + 1]?.phases[0]
     t = window.setTimeout(() => { if (ok()) warm([...(p.after ?? []), ...(n?.ask ?? []), ...p.items.slice(0, 4).map((i) => [i.say, 'en'] as Say)]) }, 900)
     return () => clearTimeout(t)
   }, [mi, pi]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  useHelp(baby ? 6 : 8, `${mi}-${pi}-${s.at}`, !s.busy, (n) => {
+  useHelp(baby ? 6 : 8, `${mi}-${pi}-${s.at}` + (fair ? `-${tally.current.miss}-${only ? 1 : 0}` : ''), !s.busy && (!fair || listen.ready), (n) => {
     const x = st.current
     if (x.busy) return
+    if (fair && quiz && n === 3 && !tally.current.both) return together()
     if (drag && n !== 2) demo()
     if (n === 1) void ask()
     else if (n === 2) { if (p.help) { x.ko = true; void sp(p.help, 'ko') } else void ask() }
@@ -75,7 +85,7 @@ export function Run({ id, play, stage, missions, form, lead, bot, onDone }: { id
   }
 
   const next = async (ok: () => boolean) => {
-    if (p.rec && !baby) { /* 동생 방은 만난 낱말(hearWord)만 적음 */ const first = st.current.total === 0 && !st.current.ko; recordAnswer({ ...p.rec, firstTry: first, game: 'snack-bots', quick: st.current.quick || undefined }); if (play === 'basket') oks.current.push(first) }
+    if (p.rec && !baby) { /* 동생 방은 만난 낱말(hearWord)만 적음 */ const first = st.current.total === 0 && !st.current.ko && !tally.current.both; recordAnswer({ ...p.rec, firstTry: first, game: 'snack-bots', quick: st.current.quick || undefined }); if (play === 'basket') oks.current.push(first) }
     if (p.eq) { st.current.eq = p.eq; draw() }
     if (p.blank) { st.current.filled = true; draw() }
     if (p.after) { const big = p.after[p.after.length - 1], said = saySeq(p.after, ok); if (!p.blank) show(big[0], said); await Promise.race([said, sleep(7000)]) } else if (p.eq) await sleep(1400)
@@ -85,6 +95,7 @@ export function Run({ id, play, stage, missions, form, lead, bot, onDone }: { id
     prev.current = { items: p.items, gone: st.current.gone, give: p.give }
     if (pi + 1 < m.phases.length) return setPi(pi + 1)
     if (!p.roll) void bot.current?.act('cheer')
+    if (fair) { await sleep(400); if (ok()) fair.onPts(points(tally.current.miss, tally.current.both)); return }
     if (mi + 1 < missions.length) { await sleep(450); if (!ok()) return; mem.current = { pile: [], fill: [], rolled: false, side: 0, merged: false, gifts: {} }; prev.current = null; setMi(mi + 1); setPi(0) }
     else { if (play === 'basket' && stage === 4) noteAdd(oks.current); await sleep(500); if (ok()) onDone() }
   }
@@ -101,7 +112,8 @@ export function Run({ id, play, stage, missions, form, lead, bot, onDone }: { id
     const x = st.current
     if (x.busy || wait.current) return
     x.taps++
-    if (it && (x.free || (baby && x.taps >= 5))) return hit(it, pic(it.k))
+    if (fair && !listen.open()) return
+    if (it && (x.free || ((baby || fair) && x.taps >= 5))) return hit(it, pic(it.k))
     ;(drag === 'aim' ? src.current : it && pic(it.k))?.animate?.([{ transform: 'none' }, { transform: 'translateY(-16px)' }, { transform: 'none' }], 300)
     sfx.boing(); demo(it)
     if (x.taps === 1 && !asking.current && pace.open()) void pace.hold(sp(DRAG[drag!], 'ko'), { board: true })
@@ -116,7 +128,7 @@ export function Run({ id, play, stage, missions, form, lead, bot, onDone }: { id
   }
   const take = (e: RPE, it?: Item) => {
     const el = drag === 'aim' ? src.current : pic(it!.k), ok = here(), x = st.current
-    if (x.busy || wait.current || (it && x.gone.has(it.k))) return
+    if (x.busy || wait.current || (it && x.gone.has(it.k)) || (fair && !listen.open())) return
     grab(e, el, {
       move: over, end: () => over(null), tap: () => { if (ok()) nudge(it) },
       drop: async (d: Drop) => {
@@ -135,14 +147,39 @@ export function Run({ id, play, stage, missions, form, lead, bot, onDone }: { id
     })
   }
 
+  /* ---------- 31번: 틀렸을 때 · 같이 풀기 ---------- */
+  const miss = async (it: Item) => {
+    const x = st.current, h = here(), g = tally.current; x.total++
+    sfx.tong(); void bot.current?.act('think')
+    if (g.both) { const said = say1(it, it.say); show(it.say, said); return void listen.lock(said) }
+    g.miss++; listen.close(); turn.current++; draw()
+    const said = say1(it, it.say); show(it.say, said); await said
+    if (!h()) return
+    await fair!.onMiss(g.miss); if (!h()) return
+    if (g.miss >= 2) return together()
+    /* 남은 것만 자리를 섞음 */
+    setOrder((o) => { const at = o.map((k, i) => (x.gone.has(p.items[k].k) ? -1 : i)).filter((i) => i >= 0), n = reorder(at.map((i) => o[i])), out = [...o]; at.forEach((i, j) => { out[i] = n[j] }); return out })
+    void listen.lock(ask())
+  }
+  const together = () => {
+    const x = st.current, h = here(), left = p.steps.slice(x.at), right = p.items.filter((i) => !x.gone.has(i.k) && left.includes(i.v)), n = left.length === 1 && right[0]?.look.t === 'num' ? +right[0].v : 0
+    tally.current.both = true; x.glow = true; x.free = true; turn.current++; setOnly(right.map((i) => i.k)); draw()
+    void listen.lock((async () => {
+      await sp(FAIR.together, 'ko')
+      for (let i = 1; i <= n && h(); i++) { tally.current.n = i; if (m.panel?.pins) x.seen = new Set(Array.from({ length: i }, (_, j) => m.panel!.pins!.down + j)); draw(); await sp(N[i] + '!') }
+      if (!n && h()) { if (left.length === 1 && p.after) await saySeq(p.after.filter(([t]) => t !== 'Goal!'), h); else await saySeq(p.ask, h) }
+    })(), n ? 5000 + 1500 * n : undefined)
+  }
+
   const hit = (it: Item, el: HTMLElement | null, from: XY = { x: 0, y: 0 }) => {
     const x = st.current, ok = here()
-    if (x.busy || !ok() || !pace.open()) return
+    if (x.busy || !ok() || !pace.open() || (fair && !listen.open())) return
     if (x.gone.has(it.k)) return
     if (x.at === 0 && !x.total && performance.now() - x.t0 < 1000 && !p.keep && !p.fill) x.quick = true
     if (!isOk(p, x.used, it.v)) { /* 다른 것: 이름을 말해 주고 문제를 다시 */
-      x.miss++; x.total++; if (x.miss >= 2) x.glow = true
+      if (!fair) { x.miss++; x.total++; if (x.miss >= 2) x.glow = true }
       if (play === 'goal') void send(el, 'white', { back: true, from: src.current }); else if (from.x || from.y) goHome(el, from); else el?.animate?.([{ transform: 'none' }, { transform: 'translateX(-10px)' }, { transform: 'translateX(10px)' }, { transform: 'none' }], 320)
+      if (fair) return void miss(it)
       sfx.tong(); void bot.current?.act('think')
       const said = say1(it, it.say, it.ko); show(it.say, said)
       void pace.hold(said, { board: !!drag }).then(() => { if (ok() && !st.current.busy && st.current.at === x.at) void ask() })
@@ -150,7 +187,7 @@ export function Run({ id, play, stage, missions, form, lead, bot, onDone }: { id
     }
     /* 맞음 */
     const c: BallColor = it.look.t === 'ball' ? it.look.c : p.give ? COLORS[x.at % COLORS.length] : COLORS[(mem.current.pile.length + mi) % COLORS.length]
-    x.at++; x.used.push(it.v); x.miss = 0; x.glow = false
+    x.at++; x.used.push(it.v); x.miss = 0; x.glow = tally.current.both
     const end = x.at >= p.steps.length
     if (end) x.busy = true
     const n = p.count !== undefined ? p.count + x.at : 0
@@ -201,18 +238,18 @@ export function Run({ id, play, stage, missions, form, lead, bot, onDone }: { id
       await next(ok)
     })()
   }
-  const pin = (k: number) => { const x = st.current; if (!pace.open() || x.busy) return; const downN = m.panel!.pins!.down, grp = (q: number) => q < downN; if (x.seen.has(k)) x.seen.clear(); else if ([...x.seen].some((q) => grp(q) !== grp(k))) x.seen.clear(); x.seen.add(k); sfx.pop(); const t = N[x.seen.size] + '!'; const said = sp(t); show(t, said); void pace.hold(said); draw() }
+  const pin = (k: number) => { const x = st.current; if (!pace.open() || x.busy || (fair && !listen.open())) return; const downN = m.panel!.pins!.down, grp = (q: number) => q < downN; if (x.seen.has(k)) x.seen.clear(); else if ([...x.seen].some((q) => grp(q) !== grp(k))) x.seen.clear(); x.seen.add(k); sfx.pop(); const t = N[x.seen.size] + '!'; const said = sp(t); show(t, said); void pace.hold(said); draw() }
 
   const pic = (k: number) => low.current?.querySelector<HTMLElement>(`[data-i="${k}"]`) ?? null
   const pn = m.panel, mm = mem.current
   const held = p.hold && prev.current ? prev.current.items.filter((i) => prev.current!.give || !prev.current!.gone.has(i.k)) : null
-  const items = p.items, glow = (i: Item) => s.glow && !s.busy && isOk(p, s.used, i.v) && !s.gone.has(i.k)
+  const items = !fair ? p.items : (only ?? (order.length === p.items.length ? order : p.items.map((_, k) => k))).map((k) => p.items[k]), glow = (i: Item) => s.glow && !s.busy && isOk(p, s.used, i.v) && !s.gone.has(i.k)
   const firstGlow = items.find(glow)?.k
   const wide = useMemo(() => p.title.length > 16, [p])
   return (
-    <div ref={runEl} className={css.run} data-play={play} data-dragging={drag} data-form={form} data-baby={baby ? '' : undefined} data-q={`${mi}-${pi}`} data-at={s.at} data-busy={s.busy ? '' : undefined}>
+    <div ref={runEl} className={css.run} data-fair={fair ? '' : undefined} data-together={only ? '' : undefined} style={fair ? { ['--p' as string]: fair.p } : undefined} data-play={play} data-dragging={drag} data-form={form} data-baby={baby ? '' : undefined} data-q={`${mi}-${pi}`} data-at={s.at} data-busy={s.busy ? '' : undefined}>
       <div className={css.head}>
-        <div className={css.dots} aria-hidden="true">{missions.map((_, k) => <i key={k} className={k < mi ? css.did : k === mi ? css.now : ''} />)}</div>
+        <div className={css.dots} aria-hidden="true">{!fair && missions.map((_, k) => <i key={k} className={k < mi ? css.did : k === mi ? css.now : ''} />)}</div>
         <div className={css.ask} data-wide={wide ? '' : undefined}>
           {s.eq ? <b className={css.title}>{s.eq}</b>
             : p.blank ? <span className={css.blank}><LookView l={p.blank.look} /><b className={css.title} lang="en">{s.filled ? p.blank.full : [...p.blank.text].map((ch, k) => (ch === '_' ? <i key={k} className={css.hole} /> : ch))}</b></span>
@@ -221,20 +258,20 @@ export function Run({ id, play, stage, missions, form, lead, bot, onDone }: { id
         </div>
       </div>
       <div className={css.mid}>
-        <div ref={botEl} className={css.bot}><SnackBot ref={bot} id={id} form={form} talks onTap={(n) => { if (st.current.busy || !pace.open()) return; const t = nameSay(id), q = sp(t); show(t, q); void pace.hold(q); if (n) void bot.current?.act(n === 1 ? 'hello' : 'cheer') }} /></div>
+        <div ref={botEl} className={css.bot}><SnackBot ref={bot} id={id} form={form} talks onTap={(n) => { if (st.current.busy || !pace.open() || (fair && !listen.open())) return; const t = nameSay(id), q = sp(t); show(t, q); void pace.hold(q); if (n) void bot.current?.act(n === 1 ? 'hello' : 'cheer') }} /></div>
         {pn?.frame && (pn.add && !mm.merged
           ? <Frame size={pn.have! > 5 ? 10 : 5} a={pn.have!} c={pn.c} small />
-          : <Frame size={pn.frame} a={pn.have ?? 0} b={pn.add ?? mm.fill.length} c={pn.c} c2={pn.c2} list={pn.add ? undefined : mm.fill} />)}
-        {pn?.pins && <Pins p={{ ...pn.pins, curtain: pn.pins.curtain && !s.busy }} rolled={mm.rolled} side={mm.side} seen={s.seen} onPin={pin} />}
+          : <Frame size={pn.frame} a={pn.have ?? 0} b={pn.add ?? mm.fill.length} c={pn.c} c2={pn.c2} list={pn.add ? undefined : mm.fill} hit={only && quiz ? tally.current.n : 0} />)}
+        {pn?.pins && <Pins p={{ ...pn.pins, curtain: pn.pins.curtain && !s.busy && !(fair && tally.current.miss + +tally.current.both > 0) }} rolled={mm.rolled} side={mm.side} seen={s.seen} onPin={pin} />}
         {pn?.steps && <Ladder n={pn.steps} at={s.at} />}
         {pn?.mix && <Mixer got={s.got} out={s.out} swatch={pn.swatch} />}
-        {held && <div className={css.held} data-held={held.length}>{held.map((i) => <span key={i.k}><LookView l={i.look} />{prev.current!.give && <i className={css.gift}><Ball color={mm.gifts[i.k] ?? 'red'} /></i>}</span>)}</div>}
+        {held && <div className={css.held} data-held={held.length}>{held.map((i, j) => <span key={i.k} data-hit={only && j < tally.current.n ? '' : undefined}><LookView l={i.look} />{prev.current!.give && <i className={css.gift}><Ball color={mm.gifts[i.k] ?? 'red'} /></i>}</span>)}</div>}
         {drag === 'aim' && <button type="button" key={`${mi}-${pi}`} className={css.src} data-src="" data-off={s.busy ? '' : undefined} aria-label="공" onPointerDown={(e) => take(e)}><span ref={src}><Ball color={p.give ? COLORS[s.at % COLORS.length] : 'white'} /></span></button>}
         {!pn && drag !== 'aim' && mm.pile.length > 0 && !held && <div className={css.pile} data-pile={mm.pile.length}>{mm.pile.map((c, k) => <Ball key={k} color={c} />)}</div>}
       </div>
       <div ref={low} className={css.low} data-n={items.length <= 2 ? 2 : items.length <= 4 ? 4 : items.length <= 6 ? 6 : 10} data-c={items.length} data-kind={play === 'goal' ? 'goal' : items[0].look.t}>
         {items.map((i) => (
-          <Tap key={`${mi}-${pi}-${i.k}`} className={css.it + (glow(i) ? ' ' + css.glow : '')} data-paced="" data-v={i.v} data-ok={isOk(p, s.used, i.v) && !s.gone.has(i.k) ? '' : undefined} data-gone={s.gone.has(i.k) && !p.give ? '' : undefined} aria-label={i.say.replace('!', '')}
+          <Tap key={`${mi}-${pi}-${i.k}`} className={css.it + (glow(i) ? ' ' + css.glow : '')} data-paced="" data-wait={fair && !listen.ready && !s.busy ? '' : undefined} data-v={i.v} data-ok={isOk(p, s.used, i.v) && !s.gone.has(i.k) ? '' : undefined} data-gone={s.gone.has(i.k) && !p.give ? '' : undefined} aria-label={i.say.replace('!', '')}
             data-drag={drag}
             onPointerDownCapture={drag && drag !== 'aim' ? (e) => take(e, i) : undefined}
             onTap={() => { if (!drag) hit(i, pic(i.k)); else if (drag === 'aim') nudge(i) }}>
@@ -246,7 +283,7 @@ export function Run({ id, play, stage, missions, form, lead, bot, onDone }: { id
       <span ref={fly} className={css.fly} aria-hidden="true"><Ball color={flyC.current} /></span>
       <span ref={hand} className={css.hand} aria-hidden="true"><Pic e="👆" /></span>
       <BigWord word={word} />
-      <ListenButton wiggle={s.glow} onTap={() => { if (!st.current.busy) void ask(true) }} />
+      <ListenButton wiggle={s.glow} onTap={() => { if (st.current.busy) return; if (!fair || listen.open()) void ask(true); else if (!only && asking.current) void listen.lock(ask(true)) }} />
     </div>
   )
 }
