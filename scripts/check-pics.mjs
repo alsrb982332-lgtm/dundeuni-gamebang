@@ -12,6 +12,7 @@ const lanes = +(opt('--lanes') || 8)
 const only = argv.find((x) => x === 'hyeong' || x === 'dong'), words = argv.filter((x) => x !== only)
 /* 일부러 그런 것 [어디, 무엇, 까닭] */
 const OKS = [
+  [/playground/, /2728/, '새 놀이 표시 반짝이는 같고 카드 그림이 다름 (28번)'],
   [/끼리끼리 상자/, /1f4e6/, '상자 그림은 같고 색을 칠해 구분함'],
   [/로봇 공놀이/, /1f6a8/, '출동 표시(사이렌)는 같고 탈것 그림이 다름 (26번)'],
   [/박물관|\/mydino/, /닮은 공룡/, '모두 모아 보는 곳'],

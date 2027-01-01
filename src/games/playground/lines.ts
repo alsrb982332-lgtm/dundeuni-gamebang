@@ -54,7 +54,7 @@ export function pgLines(): [string, 'en-US' | 'ko-KR', undefined, 'baby'?][] {
   for (const a of LAND) { en.add(`Find the ${a.en}!`); en.add(`The ${a.en} is`) }
   for (const t of ['run', 'swim', 'fly']) en.add(`I can ${t}!`)
   for (const w of [...WHERE3, ...WHERE4]) en.add(whereEn(w))
-  const ko = new Set<string>([...Object.values(SAY), ...SPOTS.map((s) => s.ko), ...[...WHERE3, ...WHERE4].map(whereKo), ...SYL_WORDS.map(([w]) => ofWord(w)), ...['하나', '둘', '셋', '넷', '다섯'].map((t) => t + '!')])
+  const ko = new Set<string>([...Object.values(SAY), '동물 달리기!', '로봇 공놀이!', ...SPOTS.map((s) => s.ko), ...[...WHERE3, ...WHERE4].map(whereKo), ...SYL_WORDS.map(([w]) => ofWord(w)), ...['하나', '둘', '셋', '넷', '다섯'].map((t) => t + '!')])
   for (const a of LAND) ko.add(a.ko + '!')
   return [...[...en].map((t) => [t, 'en-US', undefined] as [string, 'en-US', undefined]), ...[...ko].map((t) => [t, 'ko-KR', undefined] as [string, 'ko-KR', undefined])]
 }

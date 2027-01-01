@@ -19,8 +19,10 @@ if (shots) fs.mkdirSync(shots, { recursive: true })
 export const SIZES = PICK ? PICK.split(',').map((x) => x.split('x').map(Number)) : [[800, 1280], [800, 1180], [1280, 700], [1280, 800]]
 /* 일부러 그런 것 [어디, 무엇, 까닭] */
 const OKS = [
+  [/글자 로봇/, /카드 안 겹침/, '로봇이 든 낱말판 (다리 앞에 겹쳐 들고 있음)'],
+  [/꼭꼭 숨어라/, /카드 밖 (\d|1\d|2\d)px ↔ 상자 안/, '틀렸을 때 상자에서 고개를 내밈 (칸은 안 보이고 다른 칸에 닿지 않음)'],
   [/문장 기차/, /화면 밖/, '기차가 화면 밖으로 달려 나감'],
-  [/playground/, /카드 안 겹침.*꼭꼭 숨어라/, '상자 속에 숨은 토끼의 안 보이는 몸 (잘려서 안 보임)'],
+  [/playground/, /카드 안 겹침.*(꼭꼭 숨어라|글자 로봇)/, '글자 로봇이 든 「가」 판 · 상자 속에 숨은 토끼의 안 보이는 몸 (잘려서 안 보임)'],
 ]
 const OLD = fs.readFileSync('scripts/lib/cover-probe.js', 'utf8'), NEW = fs.readFileSync('scripts/lib/layout-probe.js', 'utf8')
 const rows = [], smallRows = []

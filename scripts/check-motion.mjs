@@ -77,7 +77,7 @@ async function acts() {
 /* ---------- 3. 화면마다 ---------- */
 const inFrame = (js) => `document.querySelector('iframe').contentWindow.document.${js}`
 const SCREENS = ROOM_ARG === 'dong' ? DONG_SCREENS.map((u) => [u, u]) : [
-  ['메인', '/main'], ['오늘의 학습', '/play/today-learn'], ['한글 마을', '/play/hangul-town'], ['수·생각', '/play/num-think'], ['놀이터', '/play/playground'], ['영어 마을', '/play/english-town'],
+  ['메인', '/main'], ['오늘의 학습', '/play/today-learn'], ['한글 마을', '/play/hangul-town'], ['수·생각', '/play/num-think'], ['영어 마을', '/play/english-town'],
   ['마음·습관', '/play/heart-hub'], ['동화책', '/play/storybook'], ['마음일기', '/play/maeum-ilgi'], ['상상 놀이', '/play/hyeonga-rang'], ['내 공룡', '/mydino'], ['다 자란 내 공룡', '/mydino'],
   ['공룡나라 지도', '/play/dino'],
   ['공룡나라 먹이', '/play/dino', inFrame(`querySelectorAll('.tile')[0].click()`)], ['공룡나라 도와주기', '/play/dino', inFrame(`querySelectorAll('.tile')[4].click()`)],
@@ -116,6 +116,8 @@ async function taps(list, ilgi = false) {
   const b = await open()
   /* 23번 의뢰서: 마음일기는 숨어 있음 → 부모가 켠 것처럼 하고 봄 */
   if (ilgi) { await b.ev(`(()=>{localStorage.setItem('dundeuni:test:ilgi','1');const k='dundeuni:${ROOM_ARG}:roomSettings',v=JSON.parse(localStorage.getItem(k)||'{}');v.ilgiShow=true;localStorage.setItem(k,JSON.stringify(v));location.reload()})()`); await sleep(3000) }
+  /* 28번 의뢰서: 형 방 공룡나라도 숨어 있음 → 부모가 켠 것처럼 (상상 놀이 안) */
+  if (ROOM_ARG === 'hyeong' && list.some((x) => x[1].includes('공룡나라'))) { await b.ev(`(()=>{localStorage.setItem('dundeuni:test:dino','1');const k='dundeuni:hyeong:roomSettings',v=JSON.parse(localStorage.getItem(k)||'{}');v.dinoShow=true;localStorage.setItem(k,JSON.stringify(v));location.reload()})()`); await sleep(3000) }
   /* 실제 아이처럼 눌러서 들어가고 집 버튼으로 나옴 (새로 고침 없이) */
   const press = async (q) => {
     for (let i = 0; i < 25; i++) {
@@ -155,7 +157,7 @@ await Promise.all([
   screens(SCREENS.slice(0, half)), screens(SCREENS.slice(half)),
   taps([['괴물 연구소 괴물', ['상상 놀이', '괴물 연구소'], A('monster')], ['습관 놀이 든든이', ['습관 놀이', '반짝반짝'], A('dundun')]]),
   taps([['마음일기 마음이', ['마음일기'], A('maeumi')]], true),
-  taps([...(ROOM_ARG === 'dong' ? [] : [['공룡나라 든든이', ['공룡나라'], '#buddy', true], ['도와주기 뒤 도감 공룡', ['공룡나라'], '.dx-in', true, `const d=document.querySelector('iframe').contentDocument;d.querySelectorAll('.tile')[0].click();setTimeout(()=>{d.querySelector('#dexBtn').click();d.querySelector('.dex.got').click()},300)`]])]),
+  taps([...(ROOM_ARG === 'dong' ? [] : [['공룡나라 든든이', ['상상 놀이', '공룡나라'], '#buddy', true], ['도와주기 뒤 도감 공룡', ['상상 놀이', '공룡나라'], '.dx-in', true, `const d=document.querySelector('iframe').contentDocument;d.querySelectorAll('.tile')[0].click();setTimeout(()=>{d.querySelector('#dexBtn').click();d.querySelector('.dex.got').click()},300)`]])]),
 ])
 console.log(`3. 움직이는 캐릭터가 있는 화면 ${okScr}/${SCREENS.length}`)
 console.log(`4. 10번 눌러 반응 2번 (다시 들어와도 2번): ${tapped}번 확인`)

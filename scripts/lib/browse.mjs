@@ -61,6 +61,9 @@ export async function openBrowser({ w = 800, h = 1280, args = [] } = {}) {
   await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable')
   await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true })
   await send('Emulation.setTouchEmulationEnabled', { enabled: true })
+  /* 28번 의뢰서: 밤에 검사하면 조용한 시간·잘 시간에 걸려 「말이 없음」으로 나옴 → 저녁 7시~아침 8시에는 앱의 시계를 같은 날 오후 3시로 */
+  const hour = new Date().getHours()
+  if (hour >= 19 || hour < 8) { const off = new Date().setHours(15, 0, 0, 0) - Date.now(); await send('Page.addScriptToEvaluateOnNewDocument', { source: `(()=>{const R=Date;class D extends R{constructor(...a){if(a.length)super(...a);else super(R.now()+(${off}))}static now(){return R.now()+(${off})}}window.Date=D})()` }) }
   /* 23번 의뢰서: 마음일기는 숨어 있음 → 주소에 maeum-ilgi 가 있을 때만 켜고 엶 (다른 화면은 숨긴 그대로).
      ILGI=on 이면 늘 켠 채 · 저장소에 dundeuni:test:ilgi 가 있으면 건드리지 않음 (check-bed 가 직접 바꿈) */
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `(()=>{try{if(localStorage.getItem('dundeuni:test:ilgi'))return;const m=/\\/(hyeong|dong)\\//.exec(location.pathname);if(!m||window!==top)return;const k='dundeuni:'+m[1]+':roomSettings',v=JSON.parse(localStorage.getItem(k)||'{}');const on=${process.env.ILGI === 'on'}||location.hash.includes('maeum-ilgi');if(on===!!v.ilgiShow)return;if(on)v.ilgiShow=true;else delete v.ilgiShow;localStorage.setItem(k,JSON.stringify(v))}catch{}})()` })

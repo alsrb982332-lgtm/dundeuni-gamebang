@@ -24,7 +24,7 @@ import css from './playground.module.css'
 type Id = 'race' | 'bots' | 'letter' | 'hide' | 'stop' | 'march'
 type Info = { id: Id; name: string; line: string; tint: string; fresh?: boolean; art: ReactNode; comp: ComponentType<{ onExit: () => void }> }
 const L = (f: () => Promise<{ default: ComponentType<{ onExit: () => void }> }>) => lazy(f)
-const ALL: Info[] = [
+export const CARDS: Info[] = [
   { id: 'race', name: '동물 달리기', line: '동물 달리기!', tint: 'sky', comp: L(() => import('../animal-race')), art: <span className={css.a1}><PalPic id="lion" motion="go" t={0.15} face="joy" /></span> },
   { id: 'bots', name: '로봇 공놀이', line: '로봇 공놀이!', tint: 'grass', comp: L(() => import('../snack-bots')), art: <><span className={css.a1}><BotPic id="mango" face="joy" /></span><span className={css.aBall}><Ball color="red" /></span></> },
   { id: 'letter', name: '변신! 글자 로봇', line: SAY.letter, tint: 'sun', fresh: true, comp: L(() => import('./Letter')), art: <><span className={css.a1}><BotPic id="berry" face="joy" /></span><span className={css.aTile}>가</span></> },
@@ -32,9 +32,6 @@ const ALL: Info[] = [
   { id: 'stop', name: '달려라 멈춰라', line: SAY.stop, tint: 'pink', fresh: true, comp: L(() => import('./StopGo')), art: <><span className={css.aL}><BotPic id="cherry" face="joy" /></span><span className={css.aR}><PalPic id="fox" motion="go" t={0.15} /></span></> },
   { id: 'march', name: '동물 행진대', line: SAY.march, tint: 'lilac', fresh: true, comp: L(() => import('./March')), art: <span className={css.aRow}>{['panda', 'lion', 'panda'].map((id, k) => <PalPic key={k} id={id} motion="go" t={0.15 + k * 0.3} />)}</span> },
 ]
-/** 지금 열린 놀이 (아직 안 만든 놀이는 아예 없음) */
-const OPEN: Id[] = ['race', 'bots', 'hide', 'march']
-export const CARDS = ALL.filter((g) => OPEN.includes(g.id))
 export const pgStore = createStore<{ version: 1; tried: string[] }>('playground', { version: 1, tried: [] })
 
 export default function Playground(_: GameProps) {

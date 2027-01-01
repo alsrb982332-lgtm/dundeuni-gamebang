@@ -17,10 +17,9 @@
 .star { position: absolute; right: 8px; top: 4px; font-size: 26px }
 
 .map { position: absolute; left: 0; right: 0; top: calc(var(--top, 210px) + env(safe-area-inset-top, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding: 6px clamp(14px, 3vw, 36px);
-  display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(4, 1fr); gap: clamp(10px, 1.6vh, 18px) }
+  display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); gap: clamp(12px, 1.8vh, 22px) }
 .house { position: relative; border: 0; border-radius: 30px; background: #fff; box-shadow: var(--sh-2), inset 0 0 0 4px color-mix(in srgb, var(--hc) 55%, #fff); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 120px; padding: 8px }
-.first { grid-column: span 2; flex-direction: row; gap: 18px }
-.houseArt { width: auto; height: min(72%, 150px); aspect-ratio: 1 }
+.houseArt { width: auto; height: min(74%, 200px); aspect-ratio: 1 }
 .houseName { font-size: clamp(24px, 3.2vh, 34px); color: #3B3651; word-break: keep-all; text-align: center }
 
 /* 고르기 판 안 */
@@ -137,8 +136,7 @@
 @media (prefers-reduced-motion: reduce) { .mv_hop, .mv_walk, .mv_sleep, .mv_wiggle, .mv_spin, .mv_munch, .mv_toss, .mv_hug, .exprPic { animation: none } }
 
 @media (orientation: landscape) {
-  .map { --top: 190px; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr) }
-  .first { grid-column: span 1; flex-direction: column; gap: 2px }
+  .map { --top: 190px; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr) }
   .path { width: min(80vw, 820px) }
   .step { min-height: 84px }
   .build { flex-direction: row; flex-wrap: wrap; align-content: center; justify-content: center; padding-top: calc(10px + env(safe-area-inset-top, 0px)) }

@@ -32,8 +32,7 @@ const KO: ComponentType<{ onExit: () => void }>[] = [
   lazy(() => import('../hangul-town/QuizHouses').then((m) => ({ default: m.Market }))),
   lazy(() => import('../hangul-town/QuizHouses').then((m) => ({ default: m.Expr }))),
   lazy(() => import('../hangul-town/QuizHouses').then((m) => ({ default: m.Pond }))),
-  lazy(() => import('../hangul-town/BuildHouses').then((m) => ({ default: m.Factory }))),
-  lazy(() => import('../hangul-town/BuildHouses').then((m) => ({ default: m.Bridge }))),
+  lazy(() => import('../playground/Letter')) /* 28번: 글자 공장·받침 다리 대신 「변신! 글자 로봇」 */,
   lazy(() => import('../hangul-town/Train').then((m) => ({ default: m.Train }))),
 ]
 const NUM: ComponentType[] = ['MoreLess', 'Bus', 'Ordinal', 'Story', 'Measure'].map((n) => lazy(() => import('../num-think/Num').then((m) => ({ default: (m as unknown as Record<string, ComponentType>)[n] }))))
@@ -44,8 +43,8 @@ const Balloon = L(() => import('../english-town/games/Balloon'))
 void L
 
 const dayNo = () => Math.floor(Date.now() / 86400000)
-/** 한글 놀이: 단계 1~2 = 낱말 시장·표현말, 3 = 글자 공장·받침 다리·말놀이 연못, 4 = 받침 다리·문장 기차·말놀이 연못 (19차 1-2 ④ — 날마다 번갈아) */
-const koPick = (st: number) => { const l = st <= 2 ? [0, 1] : st === 3 ? [3, 4, 2] : [4, 5, 2]; return l[dayNo() % l.length] }
+/** 한글 놀이: 단계 1~2 = 낱말 시장·표현말, 3 = 글자 로봇·말놀이 연못, 4 = 글자 로봇·문장 기차·말놀이 연못 (19차 1-2 ④ — 날마다 번갈아) */
+const koPick = (st: number) => { const l = st <= 2 ? [0, 1] : st === 3 ? [3, 2] : [3, 4, 2]; return l[dayNo() % l.length] }
 /** 19차 1-2 ④: 수·생각 칸은 날짜 순서가 아니라 지금 배우는 기술에 맞는 놀이 (없으면 날마다 번갈아) */
 const NUM_SKILL = ['num.more1', 'num.count10', 'num.ordinal', 'num.add10', 'num.measure']
 const THINK_SKILL = ['think.sort2', 'think.pattern', 'think.cause', 'think.clue2']

@@ -17,7 +17,7 @@ import { notePlay, suggestOther } from '../../shared/learn/repeat'
 import { useLearnClock } from '../../shared/learn/learnClock'
 
 /* 13번 의뢰서 B (2026-12-25): 「한글 마을」 — 형 방 메인 카드 (따라 쓰기는 마을 안 맨 앞 「✏️ 쓰기 집」)
-   집 7채: 쓰기 집 · 낱말 시장 · 표현말 놀이터 · 글자 공장 · 받침 다리 · 문장 기차 · 말놀이 연못
+   집 6채: 쓰기 집 · 낱말 시장 · 표현말 놀이터 · 문장 기차 · 말놀이 연못 · 심부름 가게 (28번)
    오늘 갈 길: 한글 단계에 맞는 집 3채 (다녀오면 별) · 이번 주 주제 (12주 돌기 — 오늘의 학습도 같은 주제)
    모든 문제는 학습 엔진(src/shared/learn)으로 고르고 기록 */
 registerLines(VOICE, '한글 마을')
@@ -30,7 +30,9 @@ const Bridge = lazy(() => import('./BuildHouses').then((m) => ({ default: m.Brid
 const TrainH = lazy(() => import('./Train').then((m) => ({ default: m.Train })))
 const Errand = lazy(() => import('../num-think/Plus').then((m) => ({ default: ({ onExit }: { onExit: () => void }) => <m.PlusPlay game="errand" onExit={onExit} /> })))
 
-export const HOUSES: { id: HouseId; name: string; color: string }[] = [
+/* 28번 (2027-01-01): 글자 공장·받침 다리는 로봇·동물 놀이터의 「변신! 글자 로봇」으로 옮겨 감 — 지도에서만 숨기고 코드·기록은 남겨 둠 */
+const MOVED: HouseId[] = ['factory', 'bridge']
+export const HOUSES = ([
   { id: 'write', name: '쓰기 집', color: '#7FB5E8' },
   { id: 'market', name: '낱말 시장', color: '#F7A8B8' },
   { id: 'expr', name: '표현말 놀이터', color: '#FFD66B' },
@@ -39,14 +41,14 @@ export const HOUSES: { id: HouseId; name: string; color: string }[] = [
   { id: 'train', name: '문장 기차', color: '#F47C7C' },
   { id: 'pond', name: '말놀이 연못', color: '#9CCB7E' },
   { id: 'errand', name: '심부름 가게', color: '#C9A7E8' }, /* 18차 4번: 동생 방 심부름의 형 버전 (그림 → 한글 → 영어) */
-]
+] as { id: HouseId; name: string; color: string }[]).filter((h) => !MOVED.includes(h.id))
 const COMP: Partial<Record<HouseId, ComponentType<{ onExit: () => void }>>> = { market: Market, expr: Expr, pond: Pond, factory: Factory, bridge: Bridge, train: TrainH, errand: Errand }
 /** 오늘 갈 길 (한글 단계별) */
-export const todayPath = (st = areaStage('ko')): HouseId[] => (st <= 1 ? ['market', 'expr', 'pond'] : st === 2 ? ['market', 'expr', 'factory'] : st === 3 ? ['factory', 'train', 'pond'] : ['bridge', 'train', 'pond'])
+export const todayPath = (st = areaStage('ko')): HouseId[] => (st <= 1 ? ['market', 'expr', 'pond'] : st === 2 ? ['market', 'expr', 'train'] : st === 3 ? ['market', 'train', 'pond'] : ['expr', 'train', 'pond'])
 
 export default function HangulTown({ openGuest }: GameProps) {
   useLearnClock() /* 19차 4-5: 하루 학습 시간 */
-  const tip = suggestOther(['ht-market', 'ht-expr', 'ht-factory', 'ht-bridge', 'ht-train', 'ht-pond'])
+  const tip = suggestOther(['ht-market', 'ht-expr', 'ht-train', 'ht-pond'])
   const alive = useAlive()
   const [house, setHouse] = useState<HouseId | null>(null)
   htStore.use()
@@ -87,7 +89,7 @@ export default function HangulTown({ openGuest }: GameProps) {
       <main className={css.map}>
         {/* 19차 4-5: 같은 집 3판째면 글자 놀이 다른 집을 반짝 */}
         {HOUSES.map((h) => (
-          <Tap key={h.id} className={css.house + (h.id === 'write' || h.id === 'errand' ? ' ' + css.first : '') + (tip === 'ht-' + h.id ? ' ' + css.tip : '')} style={{ ['--hc' as string]: h.color }} onTap={() => void open(h.id)}>
+          <Tap key={h.id} className={css.house + (tip === 'ht-' + h.id ? ' ' + css.tip : '')} style={{ ['--hc' as string]: h.color }} onTap={() => void open(h.id)}>
             <HouseArt id={h.id} className={css.houseArt} />
             <span className={css.houseName}>{h.name}</span>
             {done.includes(h.id) && <span className={css.star}>⭐</span>}
