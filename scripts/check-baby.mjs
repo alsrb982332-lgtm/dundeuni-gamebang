@@ -9,7 +9,7 @@ import { voiceLengths } from './voice-lengths.mjs'
 /* [주소, 놀이 고르기에서 누를 순서(자리), 끝이 있는 놀이인가, 고르기 놀이 문제 수] */
 const PLAYS = [
   ...[0, 1, 2, 3, 4].map((i) => ['/play/baby-words', [i], 1]), ...[0, 1, 2, 3, 4, 5].map((i) => ['/play/baby-nums', [i], 1]),
-  ...[0, 1, 2, 3].map((i) => ['/play/dino', [i], i < 3]), ['/play/sound-quiz', [0], 1], ['/play/sound-quiz', [1], 0],
+  ...[0, 1, 2, 3].map((i) => ['/play/dino', [i], i < 3]), ['/play/sound-quiz', [0], 1], ['/play/sound-quiz', [1], 0], ['/play/sound-quiz', [2], 0] /* 동물 달리기: 끝까지는 check:race */,
   ['/play/maeum-nalssi', [0], 1], ['/play/maeum-nalssi', [1], 1], ...[0, 1, 2, 3].map((i) => ['/play/banjjak-habits', [i], 1]),
   ['/play/monster-maker', [0], 0] /* 마음대로 만들기: 끝이 따로 없음 */, ['/play/monster-maker', [1], 1], ['/play/puzzle', [0], 1], ['/play/puzzle', [2], 1],
   ['/play/trace', [0], 1], ['/play/trace', [1], 0] /* 이름 쓰기: 손가락으로 써야 해서 끝까지는 안 봄 */, ['/play/sangsang-dohwaji', [0, 0], 1], ['/play/sangsang-dohwaji', [1], 1],

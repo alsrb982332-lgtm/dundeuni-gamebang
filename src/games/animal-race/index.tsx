@@ -1,0 +1,144 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { AnimalPal, PalPic } from '../../shared/art/characters/animalpals/AnimalPal'
+import { BigWord, useBigWord } from '../../shared/BigWord'
+import { ListenButton } from '../../shared/ListenButton'
+import { Pic } from '../../shared/art/Pic'
+import { Tap } from '../../shared/Tap'
+import { withAuto } from '../../shared/audioBus'
+import { hearWord } from '../../shared/heardWords'
+import { usePace } from '../../shared/pace'
+import { isBabyRoom } from '../../shared/room'
+import { sfx } from '../../shared/sfx'
+import { useAlive } from '../../shared/useAlive'
+import { saySeq, sp, warm } from '../snack-bots/talk'
+import { RaceView } from './RaceView'
+import { ANIMALS, animal, COURSE, iCan, imA, isNth, PLACE, theyDo, up, WHO, type Course, type Say } from './lines'
+import { raceStore, stageOf, winnerOf } from './quiz'
+import type { Track } from '../../shared/art/characters/animalpals/animalpals.js'
+import css from './race.module.css'
+
+/* effects-ok-file: 축하는 결승선(RaceView 의 useComplete) 한 번 */
+/* 27번 의뢰서 (2027-01-01): 동물 달리기 — 형 방 수·생각 놀이터, 동생 방 동물 소리 놀이 안
+   고르기(땅·바다·하늘·이어달리기) → 동물 → 경주(문 앞 문제) → 시상대. 다음 판은 저절로 시작하지 않음 */
+type Step = { s: 'home' } | { s: 'pick'; course: Course; team: string[] } | { s: 'race'; course: Course; team: string[]; n: number } | { s: 'end'; course: Course; ids: string[] }
+const LEGS: Track[] = ['land', 'sea', 'sky']
+const CARDS: Course[] = ['land', 'sea', 'sky', 'relay']
+
+export function AnimalRace({ start }: { onExit?: () => void; start?: string[] }) {
+  const baby = isBabyRoom()
+  const begin = (course: Course, team: string[]): Step => { const n = raceStore.get().n + 1; raceStore.set((s) => ({ ...s, n, last: course })); return { s: 'race', course, team, n } }
+  const [step, setStep] = useState<Step>(() => (start ? begin(start.length > 1 ? 'relay' : animal(start[0]).track, start) : { s: 'home' }))
+  /** 방금 누른 카드의 말이 끝난 뒤에 다음 화면의 말이 나오게 */
+  const said = useRef<Promise<unknown>>(Promise.resolve())
+  if (step.s === 'home') return <Home onPick={(course) => { said.current = sp(COURSE[course].ko + '!', 'ko'); setStep({ s: 'pick', course, team: [] }) }} />
+  if (step.s === 'pick') {
+    const track = step.course === 'relay' ? LEGS[step.team.length] : step.course
+    return <Choose key={track} track={track} team={step.team} relay={step.course === 'relay'} baby={baby} after={said} onBack={() => setStep({ s: 'home' })}
+      onGo={(id) => { const team = [...step.team, id]; setStep(step.course === 'relay' && team.length < 3 ? { ...step, team } : begin(step.course, team)) }} />
+  }
+  if (step.s === 'race') return <RaceView key={step.n} team={step.team} baby={baby} round={step.n} sprintN={baby ? 3 : stageOf('num') <= 1 ? 5 : 10} winner={baby ? (ids) => ids[0] : winnerOf} onDone={(r) => setStep({ s: 'end', course: step.course, ids: r.ids })} />
+  return <Podium ids={step.ids} relay={step.course === 'relay'} baby={baby} onAgain={() => setStep({ s: 'pick', course: step.course, team: [] })} onHome={() => setStep({ s: 'home' })} />
+}
+export default AnimalRace
+
+/* ---------- 첫 화면: 네 곳 ---------- */
+function Home({ onPick }: { onPick: (c: Course) => void }) {
+  const ask = () => sp(WHO.where, 'ko')
+  useEffect(() => { const t = setTimeout(() => void withAuto('first', ask), 400); return () => clearTimeout(t) }, [])
+  return (
+    <div className={css.room} data-step="home">
+      <h1 className={css.h1}>동물 달리기</h1>
+      <div className={css.four}>
+        {CARDS.map((c) => (
+          <Tap key={c} className={css.course} data-course={c} aria-label={COURSE[c].ko} onTap={() => { sfx.pop(); onPick(c) }}>
+            <span className={css.sc}>{c === 'relay' ? LEGS.map((t) => <span key={t} className={css.third} data-t={t}><PalPic id={COURSE[t].hero} motion="go" t={0.15} /></span>) : <PalPic id={COURSE[c].hero} motion="go" t={0.15} className={css.hero} />}</span>
+            <b>{c === 'relay' ? '땅·바다·하늘 이어달리기' : COURSE[c].ko}</b>
+          </Tap>
+        ))}
+      </div>
+      <ListenButton onTap={() => void ask()} />
+    </div>
+  )
+}
+
+/* ---------- 동물 고르기 (형 방 10마리 한 화면 · 동생 방 4마리씩) ---------- */
+function Choose({ track, team, relay, baby, after, onGo, onBack }: { track: Track; team: string[]; relay: boolean; baby: boolean; after: { current: Promise<unknown> }; onGo: (id: string) => void; onBack: () => void }) {
+  const alive = useAlive(), pace = usePace(), { word, show } = useBigWord()
+  const [sel, setSel] = useState<string | null>(null), [page, setPage] = useState(0), gone = useRef(false)
+  const all = useMemo(() => { const l = ANIMALS.filter((a) => a.track === track); return baby ? [...l].sort((a, b) => Number(b.easy) - Number(a.easy)) : l }, [track, baby])
+  const pages = baby ? Math.ceil(all.length / 4) : 1, list = baby ? all.slice(page * 4, page * 4 + 4) : all
+  const q = relay ? WHO[track] : WHO.pick, ask = () => sp(q, 'ko')
+  const sayOf = (id: string): Say[] => { const a = animal(id); return baby ? [[up(a.en) + '!', 'en'], [a.ko + '!', 'ko']] : [[imA(a), 'en'], [iCan(a), 'en']] }
+  useEffect(() => { let t = 0; void after.current.then(() => { t = window.setTimeout(() => { if (alive() && !gone.current) void withAuto('first', ask) }, 200) }); return () => clearTimeout(t) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const t = setTimeout(() => warm(list.flatMap((a) => sayOf(a.id).slice(0, 1))), 900); return () => clearTimeout(t) }, [page]) // eslint-disable-line react-hooks/exhaustive-deps
+  const go = (id: string) => { if (gone.current) return; gone.current = true; sfx.ding(); onGo(id) }
+  const tap = (id: string) => {
+    if (sel === id) return go(id)
+    if (!pace.open()) return
+    gone.current = false; setSel(id); sfx.pop(); hearWord(animal(id).en)
+    const l = sayOf(id), all = saySeq(l, () => alive() && !gone.current); show(l[0][0], all); void pace.hold(all)
+  }
+  return (
+    <div className={css.room} data-step="pick" data-t={track} data-baby={baby ? '' : undefined}>
+      <h1 className={css.h1}>{q}</h1>
+      {relay && <div className={css.team} aria-hidden="true">{LEGS.map((t, k) => <span key={t} data-on={k === team.length ? '' : undefined}>{team[k] ? <PalPic id={team[k]} /> : <Pic e={t === 'land' ? '🌳' : t === 'sea' ? '🌊' : '☁️'} />}</span>)}</div>}
+      <div className={css.grid} data-n={list.length} data-relay={relay ? '' : undefined}>
+        {list.map((a) => (
+          <Tap key={a.id} className={css.pal} data-paced="" data-pal={a.id} data-sel={sel === a.id ? '' : undefined} aria-label={a.ko} onTap={() => tap(a.id)}>
+            {sel === a.id ? <AnimalPal id={a.id} motion="go" face="joy" className={css.palArt} /> : <PalPic id={a.id} className={css.palArt} />}
+            <b lang="en">{a.en}</b><small>{a.ko}</small>
+          </Tap>
+        ))}
+      </div>
+      <nav className={css.nav}>
+        {pages > 1 && <Tap className={css.navBtn} aria-label="앞 쪽" onTap={() => { sfx.pop(); setSel(null); setPage((page - 1 + pages) % pages) }}><Pic e="⬅️" /></Tap>}
+        {!baby && <Tap className={css.navBtn} aria-label="달릴 곳 고르기" data-back="" onTap={() => { sfx.pop(); onBack() }}><Pic e="🗺️" /></Tap>}
+        <Tap className={css.goBtn} data-go="" aria-label="출발" disabled={!sel} onTap={() => sel && go(sel)}><Pic e="▶️" /><span>{relay && team.length < 2 ? '다음 친구' : '출발!'}</span></Tap>
+        {pages > 1 && <Tap className={css.navBtn} aria-label="다음 쪽" onTap={() => { sfx.pop(); setSel(null); setPage((page + 1) % pages) }}><Pic e="➡️" /></Tap>}
+      </nav>
+      <BigWord word={word} />
+      <ListenButton onTap={() => void (sel ? saySeq(sayOf(sel), alive) : ask())} />
+    </div>
+  )
+}
+
+/* ---------- 시상대: 일등·이등·삼등을 차례로 (이어달리기·동생 방은 아무나 눌러도 만세) ---------- */
+function Podium({ ids, relay, baby, onAgain, onHome }: { ids: string[]; relay: boolean; baby: boolean; onAgain: () => void; onHome: () => void }) {
+  const alive = useAlive(), pace = usePace(), { word, show } = useBigWord()
+  const free = baby || relay, [got, setGot] = useState<string[]>([]), k = got.length, done = k >= ids.length
+  const text = free || done ? WHO.end : PLACE[k].ko
+  const ask = (t = text) => sp(t, 'ko')
+  useEffect(() => { const t = setTimeout(() => void withAuto('first', () => ask()), 500); return () => clearTimeout(t) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const tap = (id: string) => {
+    if (!pace.open()) return
+    const a = animal(id), at = ids.indexOf(id)
+    let l: Say[], next = ''
+    if (free) { l = baby ? [[up(a.en) + '!', 'en'], [a.ko + '!', 'ko']] : [[theyDo(a), 'en']]; if (!got.includes(id)) setGot([...got, id]) }
+    else if (at < k) l = [[isNth(id, at), 'en']]
+    else if (at !== k) { l = [[up(a.en) + '!', 'en']]; next = text }
+    else { l = [[isNth(id, k), 'en']]; setGot([...got, id]); next = k + 1 < ids.length ? PLACE[k + 1].ko : WHO.end }
+    if (at === k || free) sfx.ding(); else sfx.tong()
+    hearWord(a.en); const said = saySeq(l, alive); show(l[0][0], said)
+    void pace.hold(said).then(() => { if (alive() && next) void ask(next) })
+  }
+  /* 일등이 가운데 (이어달리기는 달린 차례대로) */
+  const order = ids.length < 3 || relay ? ids : [ids[1], ids[0], ids[2]]
+  return (
+    <div className={css.room} data-step="podium" data-order={ids.join()}>
+      <h1 className={css.h1}>{text}</h1>
+      <div className={css.stand}>
+        {order.map((id) => { const at = ids.indexOf(id), ok = got.includes(id); return (
+          <Tap key={id} className={css.st} data-paced="" data-pal={id} data-ok={!free && at === k ? '' : undefined} data-got={ok ? '' : undefined} aria-label={animal(id).ko} onTap={() => tap(id)}>
+            <AnimalPal id={id} motion={ok ? 'cheer' : 'idle'} face={ok ? 'joy' : 'happy'} className={css.stArt} />
+            <b style={{ height: relay ? '18vh' : [24, 17, 12][at] + 'vh' }}>{relay ? <Pic e="⭐" /> : at + 1}<span lang="en">{ok && !free ? PLACE[at].id : ''}</span></b>
+          </Tap>) })}
+      </div>
+      <nav className={css.nav} data-wait={done || free ? undefined : ''}>
+        <Tap className={css.goBtn} data-again="" aria-label="한 번 더" onTap={() => { sfx.pop(); onAgain() }}><Pic e="🔁" /><span>한 번 더</span></Tap>
+        <Tap className={css.navBtn} aria-label="달릴 곳 고르기" data-home="" onTap={() => { sfx.pop(); onHome() }}><Pic e="🗺️" /></Tap>
+      </nav>
+      <BigWord word={word} />
+      <ListenButton onTap={() => void ask()} />
+    </div>
+  )
+}

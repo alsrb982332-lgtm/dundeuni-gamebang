@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { WaitDun } from '../../shared/actor/Live'
 import { guestsOf, type GameProps } from '../registry'
 import { BabyMenu, BackButton, CardPics } from '../../shared/baby/BabyMenu'
 import babyCss from '../../shared/baby/baby.module.css'
@@ -20,6 +21,7 @@ import { babyQuiz, CHOIR_PER, poolOf } from './logic'
 import css from './sound.module.css'
 
 /* 17차 D-4 동물 소리 놀이 (동생 방): 소리 맞히기(보기 2개·3문제·구별하기 쉬운 짝만) · 합창단(한 화면 6마리) · 아기 댄스파티 */
+const AnimalRace = lazy(() => import('../animal-race')) /* 27번 */
 const art = (c: Critter) => <Pic e={c.pic} />
 export function BabySounds({ openGuest }: GameProps) {
   const [cur, setCur] = useState<string | null>(null)
@@ -28,10 +30,11 @@ export function BabySounds({ openGuest }: GameProps) {
   const back = () => { stopVoice(); setCur(null) }
   if (cur === 'animal') return <><Quiz onExit={back} /><BackButton onTap={back} /></>
   if (cur === 'choir') return <><Choir /><BackButton onTap={back} /></>
-  const items = [{ id: 'animal', name: '누구 소리?', art: <CardPics e={['🐮', '🐥']} /> }, { id: 'choir', name: '동물 합창단', art: <CardPics e={['🐶', '🐱']} /> }, ...doors.map((g) => ({ id: g.id, name: g.name, art: <CardPics e={['🎵']} /> }))]
+  if (cur === 'race') return <><Suspense fallback={<WaitDun />}><AnimalRace onExit={back} /></Suspense><BackButton onTap={back} /></>
+  const items = [{ id: 'animal', name: '누구 소리?', art: <CardPics e={['🐮', '🐥']} /> }, { id: 'choir', name: '동물 합창단', art: <CardPics e={['🐶', '🐱']} /> }, { id: 'race', name: '동물 달리기', art: <CardPics e={['🦁', '🐰']} /> }, ...doors.map((g) => ({ id: g.id, name: g.name, art: <CardPics e={['🎵']} /> }))]
   return <BabyMenu title="동물 소리 놀이" items={items} onOpen={(id) => {
     if (doors.some((g) => g.id === id)) { openGuest?.(id); return }
-    noteUse('sound-quiz', id, id === 'animal' ? '동물 소리 맞히기' : '동물 합창단'); setCur(id)
+    noteUse('sound-quiz', id, id === 'animal' ? '동물 소리 맞히기' : id === 'race' ? '동물 달리기' : '동물 합창단'); setCur(id)
   }} />
 }
 function Quiz({ onExit }: { onExit: () => void }) {

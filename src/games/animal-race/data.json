@@ -1,0 +1,1164 @@
+{
+ "version": 1,
+ "animals": [
+  {
+   "id": "lion",
+   "en": "lion",
+   "ko": "사자",
+   "track": "land",
+   "verb": "run",
+   "easy": true
+  },
+  {
+   "id": "tiger",
+   "en": "tiger",
+   "ko": "호랑이",
+   "track": "land",
+   "verb": "run",
+   "easy": true
+  },
+  {
+   "id": "giraffe",
+   "en": "giraffe",
+   "ko": "기린",
+   "track": "land",
+   "verb": "run",
+   "easy": true
+  },
+  {
+   "id": "koala",
+   "en": "koala",
+   "ko": "코알라",
+   "track": "land",
+   "verb": "run",
+   "easy": true
+  },
+  {
+   "id": "elephant",
+   "en": "elephant",
+   "ko": "코끼리",
+   "track": "land",
+   "verb": "run",
+   "easy": true
+  },
+  {
+   "id": "zebra",
+   "en": "zebra",
+   "ko": "얼룩말",
+   "track": "land",
+   "verb": "run",
+   "easy": true
+  },
+  {
+   "id": "panda",
+   "en": "panda",
+   "ko": "판다",
+   "track": "land",
+   "verb": "run",
+   "easy": true
+  },
+  {
+   "id": "rabbit",
+   "en": "rabbit",
+   "ko": "토끼",
+   "track": "land",
+   "verb": "run",
+   "easy": true
+  },
+  {
+   "id": "kangaroo",
+   "en": "kangaroo",
+   "ko": "캥거루",
+   "track": "land",
+   "verb": "jump",
+   "easy": true
+  },
+  {
+   "id": "fox",
+   "en": "fox",
+   "ko": "여우",
+   "track": "land",
+   "verb": "run",
+   "easy": true
+  },
+  {
+   "id": "turtle",
+   "en": "turtle",
+   "ko": "바다거북",
+   "track": "sea",
+   "verb": "swim",
+   "easy": true
+  },
+  {
+   "id": "shark",
+   "en": "shark",
+   "ko": "상어",
+   "track": "sea",
+   "verb": "swim",
+   "easy": true
+  },
+  {
+   "id": "whale",
+   "en": "whale",
+   "ko": "고래",
+   "track": "sea",
+   "verb": "swim",
+   "easy": true
+  },
+  {
+   "id": "dolphin",
+   "en": "dolphin",
+   "ko": "돌고래",
+   "track": "sea",
+   "verb": "swim",
+   "easy": true
+  },
+  {
+   "id": "octopus",
+   "en": "octopus",
+   "ko": "문어",
+   "track": "sea",
+   "verb": "swim",
+   "easy": true
+  },
+  {
+   "id": "seahorse",
+   "en": "seahorse",
+   "ko": "해마",
+   "track": "sea",
+   "verb": "swim",
+   "easy": true
+  },
+  {
+   "id": "lionfish",
+   "en": "lionfish",
+   "ko": "쏠배감펭",
+   "track": "sea",
+   "verb": "swim",
+   "easy": false
+  },
+  {
+   "id": "coral",
+   "en": "coral",
+   "ko": "산호",
+   "track": "sea",
+   "verb": "ride",
+   "easy": false
+  },
+  {
+   "id": "hairtail",
+   "en": "hairtail",
+   "ko": "갈치",
+   "track": "sea",
+   "verb": "swim",
+   "easy": false
+  },
+  {
+   "id": "mackerel",
+   "en": "mackerel",
+   "ko": "고등어",
+   "track": "sea",
+   "verb": "swim",
+   "easy": false
+  },
+  {
+   "id": "eagle",
+   "en": "eagle",
+   "ko": "독수리",
+   "track": "sky",
+   "verb": "fly",
+   "easy": true
+  },
+  {
+   "id": "owl",
+   "en": "owl",
+   "ko": "부엉이",
+   "track": "sky",
+   "verb": "fly",
+   "easy": true
+  },
+  {
+   "id": "parrot",
+   "en": "parrot",
+   "ko": "앵무새",
+   "track": "sky",
+   "verb": "fly",
+   "easy": true
+  },
+  {
+   "id": "flamingo",
+   "en": "flamingo",
+   "ko": "홍학",
+   "track": "sky",
+   "verb": "fly",
+   "easy": true
+  },
+  {
+   "id": "bat",
+   "en": "bat",
+   "ko": "박쥐",
+   "track": "sky",
+   "verb": "fly",
+   "easy": true
+  },
+  {
+   "id": "butterfly",
+   "en": "butterfly",
+   "ko": "나비",
+   "track": "sky",
+   "verb": "fly",
+   "easy": true
+  },
+  {
+   "id": "bee",
+   "en": "bee",
+   "ko": "벌",
+   "track": "sky",
+   "verb": "fly",
+   "easy": true
+  },
+  {
+   "id": "crow",
+   "en": "crow",
+   "ko": "까마귀",
+   "track": "sky",
+   "verb": "fly",
+   "easy": false
+  },
+  {
+   "id": "magpie",
+   "en": "magpie",
+   "ko": "까치",
+   "track": "sky",
+   "verb": "fly",
+   "easy": false
+  },
+  {
+   "id": "sparrow",
+   "en": "sparrow",
+   "ko": "참새",
+   "track": "sky",
+   "verb": "fly",
+   "easy": false
+  }
+ ],
+ "tracks": {
+  "land": {
+   "ko": "땅에서 달리기",
+   "move": "Jump!"
+  },
+  "sea": {
+   "ko": "바다에서 헤엄치기",
+   "move": "Swim!"
+  },
+  "sky": {
+   "ko": "하늘에서 날기",
+   "move": "Fly!"
+  }
+ },
+ "race": {
+  "hyeong": {
+   "racers": 3,
+   "gates": 5,
+   "sprint": {
+    "stage1": 5,
+    "other": 10
+   },
+   "friendWinsEvery": 3
+  },
+  "dong": {
+   "racers": 2,
+   "gates": 3,
+   "sprint": 3
+  },
+  "order": "영어와 수를 번갈아. 시작은 판마다 바꿈"
+ },
+ "notTogether": [
+  [
+   "crow",
+   "magpie"
+  ]
+ ],
+ "english": {
+  "stage1": {
+   "skill": "en.word.listen",
+   "words": [
+    "lion",
+    "tiger",
+    "giraffe",
+    "koala",
+    "elephant",
+    "zebra",
+    "panda",
+    "rabbit",
+    "kangaroo",
+    "fox",
+    "turtle",
+    "shark",
+    "whale",
+    "dolphin",
+    "octopus",
+    "seahorse",
+    "eagle",
+    "owl",
+    "parrot",
+    "flamingo",
+    "bat",
+    "butterfly",
+    "bee",
+    "apple",
+    "banana",
+    "car",
+    "bus",
+    "ball",
+    "star",
+    "egg",
+    "cake",
+    "milk",
+    "hat",
+    "book",
+    "flower"
+   ],
+   "avoidPairs": [
+    [
+     "shark",
+     "whale"
+    ],
+    [
+     "shark",
+     "dolphin"
+    ],
+    [
+     "whale",
+     "dolphin"
+    ],
+    [
+     "bee",
+     "butterfly"
+    ],
+    [
+     "car",
+     "bus"
+    ],
+    [
+     "lion",
+     "tiger"
+    ]
+   ]
+  },
+  "stage2": {
+   "skill": "en.letter.sound",
+   "items": [
+    {
+     "word": "lion",
+     "letter": "l"
+    },
+    {
+     "word": "tiger",
+     "letter": "t"
+    },
+    {
+     "word": "panda",
+     "letter": "p"
+    },
+    {
+     "word": "rabbit",
+     "letter": "r"
+    },
+    {
+     "word": "fox",
+     "letter": "f"
+    },
+    {
+     "word": "zebra",
+     "letter": "z"
+    },
+    {
+     "word": "dolphin",
+     "letter": "d"
+    },
+    {
+     "word": "bat",
+     "letter": "b"
+    },
+    {
+     "word": "seahorse",
+     "letter": "s"
+    },
+    {
+     "word": "giraffe",
+     "letter": "g"
+    },
+    {
+     "word": "koala",
+     "letter": "k"
+    }
+   ],
+   "avoidLetters": {
+    "k": [
+     "c"
+    ],
+    "g": [
+     "c",
+     "k"
+    ],
+    "s": [
+     "c",
+     "z"
+    ],
+    "z": [
+     "s"
+    ],
+    "b": [
+     "d",
+     "p"
+    ],
+    "d": [
+     "b",
+     "p"
+    ],
+    "p": [
+     "b",
+     "d"
+    ]
+   }
+  },
+  "stage3": {
+   "skill": "en.spell.blank",
+   "items": [
+    {
+     "word": "fox",
+     "show": "f_x",
+     "answer": "o"
+    },
+    {
+     "word": "bat",
+     "show": "b_t",
+     "answer": "a"
+    },
+    {
+     "word": "cat",
+     "show": "c_t",
+     "answer": "a"
+    },
+    {
+     "word": "dog",
+     "show": "d_g",
+     "answer": "o"
+    },
+    {
+     "word": "pig",
+     "show": "p_g",
+     "answer": "i"
+    },
+    {
+     "word": "sun",
+     "show": "s_n",
+     "answer": "u"
+    },
+    {
+     "word": "bus",
+     "show": "b_s",
+     "answer": "u"
+    },
+    {
+     "word": "cup",
+     "show": "c_p",
+     "answer": "u"
+    },
+    {
+     "word": "hat",
+     "show": "h_t",
+     "answer": "a"
+    },
+    {
+     "word": "bed",
+     "show": "b_d",
+     "answer": "e"
+    }
+   ]
+  },
+  "stage4": {
+   "skill": "en.sentence",
+   "frames": [
+    "I see {two|three} {animals}.",
+    "The {animal} is first."
+   ],
+   "animals": [
+    "lion",
+    "tiger",
+    "fox",
+    "panda",
+    "rabbit",
+    "turtle",
+    "parrot",
+    "koala"
+   ]
+  }
+ },
+ "number": {
+  "stage1": {
+   "skill": "num.read10",
+   "count": [
+    1,
+    5
+   ]
+  },
+  "stage2": {
+   "skill": "num.read10",
+   "sequence": [
+    1,
+    10
+   ]
+  },
+  "stage3": {
+   "skills": [
+    "num.to30",
+    "가르기·모으기"
+   ],
+   "sequence": [
+    11,
+    30
+   ],
+   "make": [
+    {
+     "total": 5,
+     "have": 1,
+     "need": 4
+    },
+    {
+     "total": 5,
+     "have": 2,
+     "need": 3
+    },
+    {
+     "total": 5,
+     "have": 3,
+     "need": 2
+    },
+    {
+     "total": 5,
+     "have": 4,
+     "need": 1
+    },
+    {
+     "total": 10,
+     "have": 1,
+     "need": 9
+    },
+    {
+     "total": 10,
+     "have": 2,
+     "need": 8
+    },
+    {
+     "total": 10,
+     "have": 3,
+     "need": 7
+    },
+    {
+     "total": 10,
+     "have": 4,
+     "need": 6
+    },
+    {
+     "total": 10,
+     "have": 5,
+     "need": 5
+    },
+    {
+     "total": 10,
+     "have": 6,
+     "need": 4
+    },
+    {
+     "total": 10,
+     "have": 7,
+     "need": 3
+    },
+    {
+     "total": 10,
+     "have": 8,
+     "need": 2
+    },
+    {
+     "total": 10,
+     "have": 9,
+     "need": 1
+    }
+   ]
+  },
+  "stage4": {
+   "skill": "num.add10",
+   "sums": [
+    {
+     "a": 1,
+     "b": 1,
+     "sum": 2
+    },
+    {
+     "a": 2,
+     "b": 1,
+     "sum": 3
+    },
+    {
+     "a": 3,
+     "b": 1,
+     "sum": 4
+    },
+    {
+     "a": 4,
+     "b": 1,
+     "sum": 5
+    },
+    {
+     "a": 5,
+     "b": 1,
+     "sum": 6
+    },
+    {
+     "a": 6,
+     "b": 1,
+     "sum": 7
+    },
+    {
+     "a": 7,
+     "b": 1,
+     "sum": 8
+    },
+    {
+     "a": 8,
+     "b": 1,
+     "sum": 9
+    },
+    {
+     "a": 9,
+     "b": 1,
+     "sum": 10
+    },
+    {
+     "a": 1,
+     "b": 2,
+     "sum": 3
+    },
+    {
+     "a": 2,
+     "b": 2,
+     "sum": 4
+    },
+    {
+     "a": 3,
+     "b": 2,
+     "sum": 5
+    },
+    {
+     "a": 4,
+     "b": 2,
+     "sum": 6
+    },
+    {
+     "a": 5,
+     "b": 2,
+     "sum": 7
+    },
+    {
+     "a": 6,
+     "b": 2,
+     "sum": 8
+    },
+    {
+     "a": 7,
+     "b": 2,
+     "sum": 9
+    },
+    {
+     "a": 8,
+     "b": 2,
+     "sum": 10
+    },
+    {
+     "a": 1,
+     "b": 3,
+     "sum": 4
+    },
+    {
+     "a": 2,
+     "b": 3,
+     "sum": 5
+    },
+    {
+     "a": 3,
+     "b": 3,
+     "sum": 6
+    },
+    {
+     "a": 4,
+     "b": 3,
+     "sum": 7
+    },
+    {
+     "a": 5,
+     "b": 3,
+     "sum": 8
+    },
+    {
+     "a": 6,
+     "b": 3,
+     "sum": 9
+    },
+    {
+     "a": 7,
+     "b": 3,
+     "sum": 10
+    }
+   ]
+  }
+ },
+ "voice": {
+  "en": [
+   "Lion!",
+   "I'm a lion!",
+   "The lion is first.",
+   "The lion is second.",
+   "The lion is third.",
+   "Tiger!",
+   "I'm a tiger!",
+   "The tiger is first.",
+   "The tiger is second.",
+   "The tiger is third.",
+   "Giraffe!",
+   "I'm a giraffe!",
+   "The giraffe is first.",
+   "The giraffe is second.",
+   "The giraffe is third.",
+   "Koala!",
+   "I'm a koala!",
+   "The koala is first.",
+   "The koala is second.",
+   "The koala is third.",
+   "Elephant!",
+   "I'm an elephant!",
+   "The elephant is first.",
+   "The elephant is second.",
+   "The elephant is third.",
+   "Zebra!",
+   "I'm a zebra!",
+   "The zebra is first.",
+   "The zebra is second.",
+   "The zebra is third.",
+   "Panda!",
+   "I'm a panda!",
+   "The panda is first.",
+   "The panda is second.",
+   "The panda is third.",
+   "Rabbit!",
+   "I'm a rabbit!",
+   "The rabbit is first.",
+   "The rabbit is second.",
+   "The rabbit is third.",
+   "Kangaroo!",
+   "I'm a kangaroo!",
+   "The kangaroo is first.",
+   "The kangaroo is second.",
+   "The kangaroo is third.",
+   "Fox!",
+   "I'm a fox!",
+   "The fox is first.",
+   "The fox is second.",
+   "The fox is third.",
+   "Turtle!",
+   "I'm a turtle!",
+   "The turtle is first.",
+   "The turtle is second.",
+   "The turtle is third.",
+   "Shark!",
+   "I'm a shark!",
+   "The shark is first.",
+   "The shark is second.",
+   "The shark is third.",
+   "Whale!",
+   "I'm a whale!",
+   "The whale is first.",
+   "The whale is second.",
+   "The whale is third.",
+   "Dolphin!",
+   "I'm a dolphin!",
+   "The dolphin is first.",
+   "The dolphin is second.",
+   "The dolphin is third.",
+   "Octopus!",
+   "I'm an octopus!",
+   "The octopus is first.",
+   "The octopus is second.",
+   "The octopus is third.",
+   "Seahorse!",
+   "I'm a seahorse!",
+   "The seahorse is first.",
+   "The seahorse is second.",
+   "The seahorse is third.",
+   "Lionfish!",
+   "I'm a lionfish!",
+   "The lionfish is first.",
+   "The lionfish is second.",
+   "The lionfish is third.",
+   "Coral!",
+   "I'm coral!",
+   "The coral is first.",
+   "The coral is second.",
+   "The coral is third.",
+   "Hairtail!",
+   "I'm a hairtail!",
+   "The hairtail is first.",
+   "The hairtail is second.",
+   "The hairtail is third.",
+   "Mackerel!",
+   "I'm a mackerel!",
+   "The mackerel is first.",
+   "The mackerel is second.",
+   "The mackerel is third.",
+   "Eagle!",
+   "I'm an eagle!",
+   "The eagle is first.",
+   "The eagle is second.",
+   "The eagle is third.",
+   "Owl!",
+   "I'm an owl!",
+   "The owl is first.",
+   "The owl is second.",
+   "The owl is third.",
+   "Parrot!",
+   "I'm a parrot!",
+   "The parrot is first.",
+   "The parrot is second.",
+   "The parrot is third.",
+   "Flamingo!",
+   "I'm a flamingo!",
+   "The flamingo is first.",
+   "The flamingo is second.",
+   "The flamingo is third.",
+   "Bat!",
+   "I'm a bat!",
+   "The bat is first.",
+   "The bat is second.",
+   "The bat is third.",
+   "Butterfly!",
+   "I'm a butterfly!",
+   "The butterfly is first.",
+   "The butterfly is second.",
+   "The butterfly is third.",
+   "Bee!",
+   "I'm a bee!",
+   "The bee is first.",
+   "The bee is second.",
+   "The bee is third.",
+   "Crow!",
+   "I'm a crow!",
+   "The crow is first.",
+   "The crow is second.",
+   "The crow is third.",
+   "Magpie!",
+   "I'm a magpie!",
+   "The magpie is first.",
+   "The magpie is second.",
+   "The magpie is third.",
+   "Sparrow!",
+   "I'm a sparrow!",
+   "The sparrow is first.",
+   "The sparrow is second.",
+   "The sparrow is third.",
+   "I can run!",
+   "I can jump!",
+   "I can swim!",
+   "I can fly!",
+   "I can ride!",
+   "Ready?",
+   "Set?",
+   "Go!",
+   "Go, go, go!",
+   "Jump!",
+   "Swim!",
+   "Fly!",
+   "Finish!",
+   "Count to five!",
+   "Count to ten!",
+   "What number?",
+   "Make five!",
+   "Make ten!",
+   "Find the lion!",
+   "Find the tiger!",
+   "Find the giraffe!",
+   "Find the koala!",
+   "Find the elephant!",
+   "Find the zebra!",
+   "Find the panda!",
+   "Find the rabbit!",
+   "Find the kangaroo!",
+   "Find the fox!",
+   "Find the turtle!",
+   "Find the shark!",
+   "Find the whale!",
+   "Find the dolphin!",
+   "Find the octopus!",
+   "Find the seahorse!",
+   "Find the eagle!",
+   "Find the owl!",
+   "Find the parrot!",
+   "Find the flamingo!",
+   "Find the bat!",
+   "Find the butterfly!",
+   "Find the bee!",
+   "Find the apple!",
+   "Apple!",
+   "Find the banana!",
+   "Banana!",
+   "Find the car!",
+   "Car!",
+   "Find the bus!",
+   "Bus!",
+   "Find the ball!",
+   "Ball!",
+   "Find the star!",
+   "Star!",
+   "Find the egg!",
+   "Egg!",
+   "Find the cake!",
+   "Cake!",
+   "Find the milk!",
+   "Milk!",
+   "Find the hat!",
+   "Hat!",
+   "Find the book!",
+   "Book!",
+   "Find the flower!",
+   "Flower!",
+   "Cat!",
+   "Dog!",
+   "Pig!",
+   "Sun!",
+   "Cup!",
+   "Bed!",
+   "One!",
+   "Two!",
+   "Three!",
+   "Four!",
+   "Five!",
+   "Six!",
+   "Seven!",
+   "Eight!",
+   "Nine!",
+   "Ten!",
+   "Eleven!",
+   "Twelve!",
+   "Thirteen!",
+   "Fourteen!",
+   "Fifteen!",
+   "Sixteen!",
+   "Seventeen!",
+   "Eighteen!",
+   "Nineteen!",
+   "Twenty!",
+   "Twenty-one!",
+   "Twenty-two!",
+   "Twenty-three!",
+   "Twenty-four!",
+   "Twenty-five!",
+   "Twenty-six!",
+   "Twenty-seven!",
+   "Twenty-eight!",
+   "Twenty-nine!",
+   "Thirty!",
+   "A!",
+   "B!",
+   "C!",
+   "D!",
+   "E!",
+   "F!",
+   "G!",
+   "H!",
+   "I!",
+   "K!",
+   "L!",
+   "M!",
+   "N!",
+   "O!",
+   "P!",
+   "R!",
+   "S!",
+   "T!",
+   "U!",
+   "Z!",
+   "How many apples?",
+   "How many bananas?",
+   "How many carrots?",
+   "How many strawberries?",
+   "I see two lions.",
+   "Two lions!",
+   "I see three lions.",
+   "Three lions!",
+   "I see two tigers.",
+   "Two tigers!",
+   "I see three tigers.",
+   "Three tigers!",
+   "I see two foxes.",
+   "Two foxes!",
+   "I see three foxes.",
+   "Three foxes!",
+   "I see two pandas.",
+   "Two pandas!",
+   "I see three pandas.",
+   "Three pandas!",
+   "I see two rabbits.",
+   "Two rabbits!",
+   "I see three rabbits.",
+   "Three rabbits!",
+   "I see two turtles.",
+   "Two turtles!",
+   "I see three turtles.",
+   "Three turtles!",
+   "I see two parrots.",
+   "Two parrots!",
+   "I see three parrots.",
+   "Three parrots!",
+   "I see two koalas.",
+   "Two koalas!",
+   "I see three koalas.",
+   "Three koalas!",
+   "One, Two, Three!",
+   "Two, Three, Four!",
+   "Three, Four, Five!",
+   "Four, Five, Six!",
+   "Five, Six, Seven!",
+   "Six, Seven, Eight!",
+   "Seven, Eight, Nine!",
+   "Eight, Nine, Ten!",
+   "Eleven, Twelve, Thirteen!",
+   "Twelve, Thirteen, Fourteen!",
+   "Thirteen, Fourteen, Fifteen!",
+   "Fourteen, Fifteen, Sixteen!",
+   "Fifteen, Sixteen, Seventeen!",
+   "Sixteen, Seventeen, Eighteen!",
+   "Seventeen, Eighteen, Nineteen!",
+   "Eighteen, Nineteen, Twenty!",
+   "Nineteen, Twenty, Twenty-one!",
+   "Twenty, Twenty-one, Twenty-two!",
+   "Twenty-one, Twenty-two, Twenty-three!",
+   "Twenty-two, Twenty-three, Twenty-four!",
+   "Twenty-three, Twenty-four, Twenty-five!",
+   "Twenty-four, Twenty-five, Twenty-six!",
+   "Twenty-five, Twenty-six, Twenty-seven!",
+   "Twenty-six, Twenty-seven, Twenty-eight!",
+   "Twenty-seven, Twenty-eight, Twenty-nine!",
+   "Twenty-eight, Twenty-nine, Thirty!",
+   "One and four make five!",
+   "Two and three make five!",
+   "Three and two make five!",
+   "Four and one make five!",
+   "One and nine make ten!",
+   "Two and eight make ten!",
+   "Three and seven make ten!",
+   "Four and six make ten!",
+   "Five and five make ten!",
+   "Six and four make ten!",
+   "Seven and three make ten!",
+   "Eight and two make ten!",
+   "Nine and one make ten!",
+   "One and one! How many?",
+   "One and one make two!",
+   "Two and one! How many?",
+   "Two and one make three!",
+   "Three and one! How many?",
+   "Three and one make four!",
+   "Four and one! How many?",
+   "Five and one! How many?",
+   "Five and one make six!",
+   "Six and one! How many?",
+   "Six and one make seven!",
+   "Seven and one! How many?",
+   "Seven and one make eight!",
+   "Eight and one! How many?",
+   "Eight and one make nine!",
+   "Nine and one! How many?",
+   "One and two! How many?",
+   "One and two make three!",
+   "Two and two! How many?",
+   "Two and two make four!",
+   "Three and two! How many?",
+   "Four and two! How many?",
+   "Four and two make six!",
+   "Five and two! How many?",
+   "Five and two make seven!",
+   "Six and two! How many?",
+   "Six and two make eight!",
+   "Seven and two! How many?",
+   "Seven and two make nine!",
+   "Eight and two! How many?",
+   "One and three! How many?",
+   "One and three make four!",
+   "Two and three! How many?",
+   "Three and three! How many?",
+   "Three and three make six!",
+   "Four and three! How many?",
+   "Four and three make seven!",
+   "Five and three! How many?",
+   "Five and three make eight!",
+   "Six and three! How many?",
+   "Six and three make nine!",
+   "Seven and three! How many?"
+  ],
+  "ko": [
+   "누구랑 달릴까?",
+   "문을 열어 줘!",
+   "어떤 그림일까?",
+   "첫 글자가 무엇일까?",
+   "가운데 글자가 무엇일까?",
+   "잘 듣고 그림을 찾아보자!",
+   "누가 맨 앞에 있는 그림일까?",
+   "사과가 몇 개지?",
+   "바나나가 몇 개지?",
+   "당근이 몇 개지?",
+   "딸기가 몇 개지?",
+   "빈칸에 어떤 수가 올까?",
+   "몇 개 더 있으면 다섯일까?",
+   "몇 개 더 있으면 열일까?",
+   "모두 몇 개지?",
+   "점프!",
+   "헤엄쳐!",
+   "날아라!",
+   "톡톡 눌러서 힘껏 달리자!",
+   "누가 일등이지?",
+   "누가 이등이지?",
+   "누가 삼등이지?",
+   "모두 잘 달렸어!",
+   "사자!",
+   "호랑이!",
+   "기린!",
+   "코알라!",
+   "코끼리!",
+   "얼룩말!",
+   "판다!",
+   "토끼!",
+   "캥거루!",
+   "여우!",
+   "바다거북!",
+   "상어!",
+   "고래!",
+   "돌고래!",
+   "문어!",
+   "해마!",
+   "쏠배감펭!",
+   "산호!",
+   "갈치!",
+   "고등어!",
+   "독수리!",
+   "부엉이!",
+   "앵무새!",
+   "홍학!",
+   "박쥐!",
+   "나비!",
+   "벌!",
+   "까마귀!",
+   "까치!",
+   "참새!"
+  ]
+ }
+}

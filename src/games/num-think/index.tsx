@@ -20,12 +20,13 @@ import { useLearnClock } from '../../shared/learn/learnClock'
    문제는 학습 엔진의 수·생각 단계로 어려워지고, 맞힌 것은 recordAnswer 로 기록 (Quiz.tsx) */
 registerLines(VOICE, '수·생각 놀이터')
 
-const L = (name: string) => lazy(() => (name === 'SnackBotsGame' ? import('../snack-bots') : name in NEW19 ? import('./More19') : name in NUM ? import('./Num') : import('./Think')).then((m) => ({ default: (m as unknown as Record<string, ComponentType>)[name] })))
+const L = (name: string) => lazy(() => (name === 'SnackBotsGame' ? import('../snack-bots') : name === 'AnimalRace' ? import('../animal-race') : name in NEW19 ? import('./More19') : name in NUM ? import('./Num') : import('./Think')).then((m) => ({ default: (m as unknown as Record<string, ComponentType>)[name] })))
 const NUM = { MoreLess: 1, Bus: 1, Ordinal: 1, Story: 1, Measure: 1 }
 const NEW19 = { Stones: 1, Share: 1 } /* 19차 4-3 새 놀이 */
-type Id = 'bots' | 'stones' | 'share' | 'more' | 'bus' | 'ord' | 'story' | 'measure' | 'sort' | 'pattern' | 'cause' | 'clue' | 'plan' | 'open'
+type Id = 'bots' | 'race' | 'stones' | 'share' | 'more' | 'bus' | 'ord' | 'story' | 'measure' | 'sort' | 'pattern' | 'cause' | 'clue' | 'plan' | 'open'
 const GAMES: Record<Id, { comp: string; pic: string; name: string }> = {
   bots: { comp: 'SnackBotsGame', pic: '⚽', name: '로봇 공놀이' }, /* 26번 */
+  race: { comp: 'AnimalRace', pic: '🦁', name: '동물 달리기' }, /* 27번 */
   stones: { comp: 'Stones', pic: '🪨', name: '숫자 징검다리' },
   share: { comp: 'Share', pic: '🍓', name: '하나씩 나눠 주기' },
   more: { comp: 'MoreLess', pic: '🍪', name: '하나 더 하나 덜' },
@@ -41,7 +42,7 @@ const GAMES: Record<Id, { comp: string; pic: string; name: string }> = {
   open: { comp: 'OpenQ', pic: '💭', name: '오늘의 생각 질문' },
 }
 const COMP = Object.fromEntries(Object.entries(GAMES).map(([id, g]) => [id, L(g.comp)])) as unknown as Record<Id, ComponentType<{ onExit: () => void }>>
-const NUM_IDS: Id[] = ['bots', 'share', 'stones', 'more', 'bus', 'ord', 'story', 'measure']
+const NUM_IDS: Id[] = ['bots', 'race', 'share', 'stones', 'more', 'bus', 'ord', 'story', 'measure']
 const THINK_IDS: Id[] = ['sort', 'pattern', 'cause', 'clue', 'plan']
 /** 요일마다 수(월·수·금)·생각(화·목·토) 번갈아 먼저 보여 줌 — 오늘의 학습과 같은 규칙 */
 const PlusPlay = lazy(() => import('./Plus').then((m) => ({ default: m.PlusPlay })))
