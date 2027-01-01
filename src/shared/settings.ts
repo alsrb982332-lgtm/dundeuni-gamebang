@@ -19,7 +19,7 @@ export type Settings = {
   dailyLimitMin: number // 하루 놀이 시간(분), 0 = 제한 없음
   /** 놀이에 들어가고 몇 초 뒤에 집 버튼이 나오나 (0 = 바로) */
   homeSec: number
-  restReminder: boolean // 연속 10분 놀면 쉬는 시간
+  restReminder: boolean // 연속 15분 놀면 쉬는 시간
   gamesOff: string[] // 메인에서 숨길 게임 id
   pinPromptDone: boolean // 「화면 고정을 설정할까요?」 다시 보지 않기
   voiceName: string // 읽어주기 목소리 이름 (빈 칸 = 자동으로 가장 자연스러운 것)
@@ -33,7 +33,7 @@ export type Settings = {
   writeFirst: boolean // 쓰기 먼저 (src/shared/writing.ts)
   writeGoal: number // 다른 놀이가 열리기까지 쓸 글자 수
   writeEveryMin: number // 다른 놀이를 이만큼(분) 하면 다시 쓰기
-  /** 13차: 쓰기 미션 (형 방) — 그날 처음 이름 쓰기 횟수 (writeGoal = 10분마다 미션 개수) */
+  /** 13차: 쓰기 미션 (형 방) — 그날 처음 이름 쓰기 횟수 (writeGoal = writeEveryMin 분마다 미션 개수) */
   missionName?: number
   /** 18차-B: 놀이 중 내 얼굴 친구가 칭찬해 주기 (src/shared/Companion.tsx) */
   buddyOn?: boolean
@@ -122,7 +122,7 @@ export const DEFAULT_SETTINGS: Settings = {
   cheerVoice: true,
   writeFirst: false, /* 2026-12-08: 우선 꺼 둠 (부모 설정 맨 위에서 켜기) */
   writeGoal: 5,
-  writeEveryMin: 10,
+  writeEveryMin: 15,
   missionName: 3,
   buddyOn: true,
   fullNames: { hyeong: '', dong: '' },

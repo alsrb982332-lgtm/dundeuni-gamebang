@@ -23,7 +23,7 @@ export function MissionSettings() {
         <p className="note">지금: {nameStages(name, surnameLen(name, s)).join(' → ')} (이름은 이 태블릿에만 있어요)</p>
       </>)}
       <h3>미션 간격 (다른 놀이를 한 시간)</h3>
-      <Seg value={s.writeEveryMin} options={[[10, '10분'], [15, '15분'], [20, '20분'], [30, '30분']]} onChange={(v) => set({ writeEveryMin: v })} />
+      <Seg value={s.writeEveryMin} options={[[10, '10분'], [15, '15분'], [20, '20분'], [25, '25분'], [30, '30분'], [35, '35분']]} onChange={(v) => set({ writeEveryMin: v })} />
       <h3>한 번에 쓸 낱말 수</h3>
       <Seg value={s.missionWords ?? 1} options={[[1, '1개'], [2, '2개'], [3, '3개']]} onChange={(v) => set({ missionWords: v })} />
       {!name && <p className="note" style={{ color: '#C0392B' }}>⚠️ 이름을 넣어 주세요 — 「아이·가족 › 이름 쓰기 낱말」이나 「성까지 쓴 이름」에 이 방 아이 이름이 없어서 지금은 ㄱ·ㄴ·ㄷ 로 대신 써요.</p>}

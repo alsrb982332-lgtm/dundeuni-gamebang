@@ -42,7 +42,7 @@ describe('놀이 시간 제한', () => {
 })
 
 describe('쉬는 시간', () => {
-  it('연속 10분 놀면 쉬는 시간, 쉬고 나면 다시 처음부터', () => {
+  it('연속 15분 놀면 쉬는 시간, 쉬고 나면 다시 처음부터', () => {
     let p = play(freshPlayTime('2026-11-22'), REST_AFTER_SEC - 1, at(10))
     expect(isRestDue(p, true)).toBe(false)
     p = tick(p, at(10, 30), true)

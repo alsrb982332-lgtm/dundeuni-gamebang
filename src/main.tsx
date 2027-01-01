@@ -73,6 +73,9 @@ if (ROOM === 'dong' && !localStorage.getItem(k('playLimit17'))) { if (!settingsS
 /* 13차 A-2: 형 방 쓰기 미션 — 예전 「5개」 설정은 한 번만 새 기본값(이름 3번 · 10분 · 미션 3개)으로 */
 if (ROOM === 'hyeong' && !localStorage.getItem(k('mission13'))) { const s = settingsStore.get(); settingsStore.patch({ writeFirst: true, writeGoal: s.writeGoal === 5 ? 3 : s.writeGoal, writeEveryMin: s.writeEveryMin || 10, missionName: 3 }); localStorage.setItem(k('mission13'), '1') }
 
+/* 2027-01-02 부모 요청: 미션이 너무 자주 나와 힘들어함 → 지금 값에서 한 번만 5분 늘림 (그 뒤엔 부모 설정을 따름). 쉬는 시간은 playtime.ts 에서 15분 */
+if (ROOM === 'hyeong' && !localStorage.getItem(k('writeEvery5more'))) { settingsStore.patch({ writeEveryMin: settingsStore.get().writeEveryMin + 5 }); localStorage.setItem(k('writeEvery5more'), '1') }
+
 /* 게임 화면(공룡나라 등) 안에서 바뀐 기록을 게임방에도 바로 반영 (같은 주소의 다른 창에서만 storage 이벤트가 옴) */
 window.addEventListener('storage', (e) => {
   if (e.key === stickerStore.key) stickerStore.reload()

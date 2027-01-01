@@ -3,7 +3,7 @@ import { createStore, todayKey } from '../shared/storage'
 /* 놀이 시간 (dundeuni:playtime)
    - 게임 화면에 있는 동안만 셈 (메인·스티커판·부모 설정은 안 셈)
    - 하루 놀이 시간을 넘으면 잠김 → 부모 확인으로만 풀림 (10분 더 / 오늘은 제한 없이)
-   - 연속 10분 놀면 30초 쉬는 시간. 게임 밖에서 3분 넘게 있으면 연속 시간은 처음부터 */
+   - 연속 15분 놀면 30초 쉬는 시간. 게임 밖에서 3분 넘게 있으면 연속 시간은 처음부터 */
 
 export type PlayTime = {
   version: 1
@@ -15,7 +15,7 @@ export type PlayTime = {
   lastPlayAt: number // 마지막으로 게임 화면에 있던 때 (ms)
 }
 
-export const REST_AFTER_SEC = 10 * 60
+export const REST_AFTER_SEC = 15 * 60 /* 2027-01-02 부모 요청: 10분 → 15분 */
 export const REST_LEN_SEC = 30
 export const STREAK_RESET_MS = 3 * 60 * 1000
 

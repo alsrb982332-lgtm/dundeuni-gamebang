@@ -11,7 +11,7 @@ import { countAloud, sino } from './numerals'
 /* 13번 의뢰서 A-2 (2026-12-25): 쓰기 미션 — 형 방의 「쓰기 먼저」를 바꿈 (dundeuni:hyeong:mission)
    - 그날 처음: 「놀러 가기」 → 메인을 거치지 않고 따라 쓰기 「내 이름 쓰기」 (missionName 번, 기본 3)
      1번째 점선+화살표 · 2번째 점선만 · 3번째 흐린 글자만. 다 마치면 「미션 성공!」 → 메인이 열림
-   - 다른 놀이를 writeEveryMin 분(기본 10) 하면 → 하던 판이 끝난 뒤(큰 축하 dd:praise) 또는 5분 더 지나면 봉투 「똑똑! 쓰기 미션이 왔어!」
+   - 다른 놀이를 writeEveryMin 분(기본 15) 하면 → 하던 판이 끝난 뒤(큰 축하 dd:praise) 또는 5분 더 지나면 봉투 「똑똑! 쓰기 미션이 왔어!」
      → 따라 쓰기를 그대로 불러와 정해진 writeGoal 개(기본 3) → 「미션 성공!」 → 하던 놀이로
      미션마다 한글 → 숫자 → 영어 차례로 (예: ㄷ·다리·도넛 / 7·8·9 / c·a·t), 학습 엔진이 지금 배우는 것·틀렸던 것 위주로 고름
    - 쓴 만큼 바로 저장 (앱을 꺼도 남음) · 마음일기는 잠그지 않고 시간도 안 셈 · 잘 시간 알림 뒤엔 새 미션 없음
@@ -44,7 +44,7 @@ export const missionOn = (s: Pick<Settings, 'writeFirst' | 'gamesOff'> = setting
 export const nameNeed = (_s: Settings = settingsStore.get()) => 3
 /** 한 번에 쓸 낱말 수 (1·2·3, 기본 1) — 낱말마다 3단계 */
 export const wordCount = (s: Settings = settingsStore.get()) => Math.max(1, Math.min(3, s.missionWords ?? 1))
-export const everyMin = (s: Settings = settingsStore.get()) => s.writeEveryMin || 10
+export const everyMin = (s: Settings = settingsStore.get()) => s.writeEveryMin || 15
 /** 미션 차례가 됐는데 판이 안 끝나면 이만큼 뒤 그냥 엶 */
 export const WAIT_MAX_MS = 5 * 60 * 1000
 
