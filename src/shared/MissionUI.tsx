@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Tap } from './Tap'
 import { Dundeuni } from './Dundeuni'
 import { say, stopVoice } from './useVoice'
-import { withAuto } from './audioBus'
+import { overHold, voiceActive, withAuto } from './audioBus'
 import { sfx } from './sfx'
 import { celebrate } from './fx'
 import { flushStores } from './storage'
@@ -28,12 +28,12 @@ export function MissionCall({ kind, onGo }: { kind: 'name' | 'mix' | 'resume'; o
   const go = () => {
     if (done.current) return
     done.current = true
-    sfx.pop(); setOpen(true); stopVoice()
+    sfx.pop(); setOpen(true); overHold(stopVoice)
     setTimeout(onGo, 650)
   }
   useEffect(() => {
     sfx.ding()
-    const t = setTimeout(() => void withAuto('mission', () => say(kind === 'name' ? 'ms_name' : kind === 'resume' ? 'ms_resume' : 'ms_knock')), 250)
+    const t = setTimeout(() => void overHold(() => withAuto('mission', () => say(kind === 'name' ? 'ms_name' : kind === 'resume' ? 'ms_resume' : 'ms_knock'))), 250)
     return () => clearTimeout(t)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return (
@@ -53,13 +53,15 @@ export function MissionCall({ kind, onGo }: { kind: 'name' | 'mix' | 'resume'; o
   )
 }
 
-/** 미션을 다 마침 → 「미션 성공!」 2.4초 뒤 onDone */
+/** 미션을 다 마침 → 「미션 성공!」 → 말이 끝나면 onDone (길어도 7초) */
 export function MissionSuccess({ kind, onDone }: { kind: 'name' | 'mix'; onDone: () => void }) {
   useEffect(() => {
     celebrate('confetti', { big: true, sound: 'clap' })
-    const a = setTimeout(() => void say(kind === 'name' ? 'ms_ok_main' : 'ms_ok_back'), 300)
-    const b = setTimeout(onDone, 3200)
-    return () => { clearTimeout(a); clearTimeout(b) }
+    let on = true
+    const end = () => { if (on) { on = false; onDone() } }
+    const a = setTimeout(() => void Promise.all([overHold(() => say(kind === 'name' ? 'ms_ok_main' : 'ms_ok_back')), new Promise((r) => setTimeout(r, 2600))]).then(() => setTimeout(end, 300)), 300)
+    const b = setTimeout(end, 7000)
+    return () => { on = false; clearTimeout(a); clearTimeout(b) }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className={css.success} role="dialog" aria-label="미션 성공">
@@ -97,11 +99,16 @@ export function useMissionGate(gameId: string, exempt: boolean) {
   const opened = useRef(Date.now())
   useEffect(() => {
     if (exempt) return
-    const onPraise = (e: Event) => { if ((e as CustomEvent).detail?.big && missionDue()) setReady(true) }
+    /* 한 판을 마친 말(「Finish!」·칭찬)이 끝난 뒤에 봉투가 옴 (길어도 9초) */
+    let w = 0
+    const soon = () => { if (w) return; const t0 = Date.now(); let quiet = 0; w = window.setInterval(() => { quiet = voiceActive() ? 0 : quiet + 1; const t = Date.now() - t0; if ((t > 2500 && quiet >= 4) || t > 9000) { clearInterval(w); w = 0; if (missionDue()) setReady(true) } }, 200) }
+    const onPraise = (e: Event) => { if ((e as CustomEvent).detail?.big && missionDue()) soon() }
     window.addEventListener('dd:praise', onPraise)
     const t = setInterval(() => { if (missionDue() === 'late') { flushStores(); setReady(true) } }, 2000)
-    return () => { window.removeEventListener('dd:praise', onPraise); clearInterval(t) }
+    return () => { window.removeEventListener('dd:praise', onPraise); clearInterval(t); clearInterval(w) }
   }, [exempt, gameId])
+  /* 놀이를 닫지 않고 미션을 하므로, 끝난 뒤엔 다음 차례를 새로 기다림 */
+  useEffect(() => { if (!m.dueAt) setReady(false) }, [m.dueAt])
   if (exempt) return null
   if (nameLeft() > 0) return 'name' as const
   if (m.cur) return 'resume' as const

@@ -3,7 +3,7 @@ import { Tap } from '../../../shared/Tap'
 import { Dundeuni } from '../../../shared/Dundeuni'
 import { enVoices, josa, registerLines, say, stopVoice } from '../../../shared/useVoice'
 import { sfx } from '../../../shared/sfx'
-import { isStrictAudio } from '../../../shared/audioBus'
+import { isHeld, isStrictAudio } from '../../../shared/audioBus'
 import { celebrate } from '../../../shared/fx'
 import { useAlive } from '../../../shared/useAlive'
 import { countAloud, english } from '../../../shared/numerals'
@@ -162,6 +162,7 @@ export function Pond({ world, mode, level, settings, ctx, isNew, onDone, en = fa
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame) /* 22차: 먼저 예약 — 한 장이 틀려도 멈추지 않게 */
       const dt = Math.min(0.05, (now - last) / 1000); last = now
+      if (isHeld()) return /* 쉬는 시간 창이 떠 있으면 멈춤 */
       const h = hook.current
       if (h && !h.settled) { h.cy = Math.min(h.y, h.cy + 520 * dt); if (h.cy >= h.y) h.settled = true }
       for (const [uid, L] of live.current) {

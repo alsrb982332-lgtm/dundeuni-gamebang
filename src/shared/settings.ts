@@ -16,6 +16,8 @@ export type Settings = {
   avatars: Record<Role, AvatarPick>
   volume: number // 0 ~ 1
   dailyLimitMin: number // 하루 놀이 시간(분), 0 = 제한 없음
+  /** 놀이에 들어가고 몇 초 뒤에 집 버튼이 나오나 (0 = 바로) */
+  homeSec: number
   restReminder: boolean // 연속 10분 놀면 쉬는 시간
   gamesOff: string[] // 메인에서 숨길 게임 id
   pinPromptDone: boolean // 「화면 고정을 설정할까요?」 다시 보지 않기
@@ -105,6 +107,7 @@ export const DEFAULT_SETTINGS: Settings = {
   volume: 0.9,
   dailyLimitMin: 0,
   restReminder: true,
+  homeSec: 20, /* 2027-01-01 부모 요청: 들어가자마자 나가 버리지 않게 */
   gamesOff: [],
   pinPromptDone: false,
   voiceName: '',
@@ -138,7 +141,7 @@ export const DEFAULT_SETTINGS: Settings = {
 /* 18차: 형제별 방 — 설정을 둘로 나눠 저장 (화면 코드는 지금처럼 settingsStore 하나만 봄)
    - 기기 공통 dundeuni:settings : 아이 이름·아바타·목소리·소리 크기·축하 효과·화면 고정 안내 …
    - 방별 dundeuni:<방>:roomSettings : 하루 놀이 시간·쉬는 시간·켜고 끈 게임·쓰기 먼저 (처음엔 예전 설정값으로 시작) */
-export const ROOM_FIELDS = ['dailyLimitMin', 'restReminder', 'gamesOff', 'writeFirst', 'writeGoal', 'writeEveryMin', 'missionName', 'missionWords', 'ilgiShow', 'koToo', 'paceMs'] as const
+export const ROOM_FIELDS = ['dailyLimitMin', 'homeSec', 'restReminder', 'gamesOff', 'writeFirst', 'writeGoal', 'writeEveryMin', 'missionName', 'missionWords', 'ilgiShow', 'koToo', 'paceMs'] as const
 type RoomField = (typeof ROOM_FIELDS)[number]
 type RoomPart = { version: 1 } & Pick<Settings, RoomField>
 const pickRoom = (v: Settings): Pick<Settings, RoomField> => Object.fromEntries(ROOM_FIELDS.map((f) => [f, v[f]])) as Pick<Settings, RoomField>

@@ -59,7 +59,7 @@
 .low[data-n='10'] { --s: min(17vw, 15vh); gap: 12px }
 .it { position: relative; width: var(--s); height: var(--s); min-width: 96px; min-height: 96px; border: 0; padding: 0; border-radius: 32px; background: rgba(255, 255, 255, .9); box-shadow: var(--sh-2), inset 0 0 0 4px #EFE7D8; font-family: inherit }
 .run[data-baby] .it { min-width: 140px; min-height: 140px }
-.low[data-kind=ball] .it, .low[data-kind=bounce] .it { background: none; box-shadow: none; border-radius: 50% }
+.low[data-kind=ball] .it { background: none; box-shadow: none; border-radius: 50% }
 .it[data-gone] { visibility: hidden }
 .in { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; pointer-events: none }
 .glow { box-shadow: 0 0 0 9px #FFCB2F, 0 0 26px 10px rgba(255, 203, 47, .6) !important }
@@ -147,6 +147,13 @@
 .pips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 290px; margin-left: 50px }
 .pips span { width: 52px; height: 52px; border-radius: 50%; background: rgba(255, 255, 255, .8); box-shadow: inset 0 0 0 4px #E4D9C4 }
 .pips span > span { background: none; box-shadow: none; display: block }
+.bigBall .cnt b { font-size: clamp(90px, 15vmin, 150px) }
+.bigBall .cnt b + b { font-size: clamp(44px, 7vmin, 64px) }
+/* 마지막 변신: 누른 만큼 칸에 불, 로봇이 점점 빛남 */
+.cells { display: grid; grid-template-columns: repeat(5, 58px); gap: 8px; margin-left: 50px; padding: 10px; border-radius: 26px; background: rgba(255, 255, 255, .9); box-shadow: var(--sh-1) }
+.cells span { height: 58px; border-radius: 16px; background: #F3EEE2; display: flex; align-items: center; justify-content: center; font-size: 36px; line-height: 1; color: #6B6480 }
+.cells [data-on] { background: #FFCB2F; color: #3B3651 }
+.charge { transform: scale(calc(.9 + var(--p) * .1)); transition: transform .3s; background: radial-gradient(circle, rgba(255, 214, 79, calc(var(--p) * .85)) 20%, transparent 68%) }
 .throwLow { align-items: center; min-height: 40vh }
 .big { width: min(46vw, 34vh); height: min(46vw, 34vh) }
 .hop { animation: hop .7s ease-in-out infinite alternate }
@@ -192,6 +199,7 @@
   .held { max-width: 480px; --s: 96px }
   .held > span { width: 96px; height: 96px }
   .big { width: min(36vw, 44vh); height: min(36vw, 44vh) }
+  .cells { grid-template-columns: repeat(10, 58px); margin: 0 }
   .throwLow { min-height: 46vh }
   .pips { max-width: 620px; margin: 0 }
 }

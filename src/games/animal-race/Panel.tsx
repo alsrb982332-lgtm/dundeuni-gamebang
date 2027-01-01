@@ -9,25 +9,23 @@ import css from './race.module.css'
 export function LookView({ l }: { l: Look }): ReactNode {
   if (l.t === 'pal') return <PalPic id={l.id} className={css.art} />
   if (l.t === 'pic') return <span className={css.emo}><Pic e={l.e} /></span>
-  if (l.t === 'txt') return <b className={css.big}>{l.s}</b>
-  if (l.t === 'many') return <span className={css.mini} data-n={l.n}>{Array.from({ length: l.n }, (_, k) => <PalPic key={k} id={l.id} />)}</span>
-  return <span className={css.mini} data-n="f"><PalPic id={l.b} /><PalPic id={l.a} /><i><Pic e="🏁" /></i></span>
+  if (l.t === 'abc') return <b className={css.big} data-abc=""><span>{l.s.toUpperCase()}</span><span>{l.s}</span></b>
+  return <b className={css.big}>{l.s}</b>
 }
-/** 물건은 다섯 개씩 한 줄 */
-const Food = ({ e, n }: { e: string; n: number }) => <span className={css.food} data-two={n > 5 ? '' : undefined}>{Array.from({ length: n }, (_, k) => <Pic key={k} e={e} />)}</span>
+/** 물건은 다섯 개씩 한 줄. gone = 빼서 흐려진 것 */
+const Food = ({ e, n, gone = 0 }: { e: string; n: number; gone?: number }) => <span className={css.food}>{Array.from({ length: n }, (_, k) => <span key={k} data-gone={k >= n - gone ? '' : undefined}><Pic e={e} /></span>)}</span>
+/** 아직 소문자가 낯설어서: 큰 글자 먼저, 작은 글자도 같이 */
+export const Both = ({ s }: { s: string }) => <span className={css.both} lang="en"><span>{s.toUpperCase()}</span><span>{s}</span></span>
 const Hole = ({ v }: { v?: string }) => <i className={css.hole} data-full={v ? '' : undefined}>{v ?? '?'}</i>
-function AskView({ a, fill }: { a: Ask; fill?: string }) {
-  if (a.t === 'ear') return <><Pic e="👂" className={css.ear} /><Hole v={fill} /></>
-  if (a.t === 'text') return <span className={css.sen} lang="en">{a.s}</span>
-  if (a.t === 'word') return <><span className={css.askPic}><LookView l={a.look} /></span><span lang="en">{a.before}<Hole v={fill} />{a.after}</span></>
-  if (a.t === 'seq') return <span className={css.seq}>{a.l.map((n, k) => (n === null ? <Hole key={k} v={fill} /> : <span key={k}>{n}</span>))}</span>
-  if (a.make) return <><Food e={a.e} n={a.a} /><span>+</span><Hole v={fill} /><span>= {a.make}</span></>
-  return <><Food e={a.e} n={a.a} />{a.b !== undefined && <><span>+</span><Food e={a.e} n={a.b} /></>}</>
+function AskView({ a, fill, help }: { a: Ask; fill?: string; help: boolean }) {
+  if (a.t === 'text') return <>{a.look && <span className={a.look.t === 'abc' ? css.askAbc : css.askPic}><LookView l={a.look} /></span>}<span className={css.sen} lang="en">{a.s}<small>{a.s.toUpperCase()}</small></span></>
+  if (a.t === 'word') return <><span className={css.askPic}><LookView l={a.look} /></span><span className={css.both} lang="en"><span>{a.before.toUpperCase()}<Hole v={fill?.toUpperCase()} />{a.after.toUpperCase()}</span><span>{a.before}<Hole v={fill} />{a.after}</span></span></>
+  return <span className={css.sumBox} data-help={help || a.story ? '' : undefined}><span className={css.sum}>{a.a} {a.op === '+' ? '+' : '−'} {a.b} = <Hole v={fill} /></span>{(help || a.story) && <span className={css.count} data-count="">{a.op === '+' ? <><Food e={a.e} n={a.a} /><Food e={a.e} n={a.b} /></> : <Food e={a.e} n={a.a} gone={a.b} />}</span>}</span>
 }
-export function Panel({ q, off, hint, right, onPick }: { q: Q; off: Set<number>; hint: boolean; right: boolean; onPick: (k: number) => void }) {
+export function Panel({ q, off, hint, help, right, onPick }: { q: Q; off: Set<number>; hint: boolean; /** 셀 수 있는 그림 */ help: boolean; right: boolean; onPick: (k: number) => void }) {
   return (
     <div className={css.panel} data-right={right ? '' : undefined}>
-      <div className={css.ask} data-kind={q.ask.t}><AskView a={q.ask} fill={right ? (q.ask.t === 'ear' ? q.done : q.opts[q.ok].v) : undefined} /></div>
+      <div className={css.ask} data-kind={q.ask.t}><AskView a={q.ask} help={help} fill={right ? (q.opts[q.ok].v) : undefined} /></div>
       <div className={css.opts}>
         {q.opts.map((o, k) => (
           <Tap key={k} className={css.opt} data-paced="" data-v={o.v} data-ok={!right && k === q.ok ? '' : undefined} data-off={off.has(k) ? '' : undefined} data-hint={hint && k === q.ok && !right ? '' : undefined} data-yes={right && k === q.ok ? '' : undefined}
@@ -38,4 +36,4 @@ export function Panel({ q, off, hint, right, onPick }: { q: Q; off: Set<number>;
   )
 }
 /** 달리는 동안 아래에 남는 방금 맞힌 것 */
-export const Done = ({ q }: { q: Q | null }) => <div className={css.panel} data-done="">{q && <div className={css.ask} data-kind={q.done.length > 12 ? 'text' : 'done'}>{q.pic && <span className={css.askPic}><LookView l={q.pic} /></span>}<span className={q.done.length > 12 ? css.sen : ''} lang="en">{q.done}</span></div>}</div>
+export const Done = ({ q }: { q: Q | null }) => <div className={css.panel} data-done="">{q && <div className={css.ask} data-kind={q.done.length > 12 ? 'text' : 'done'}>{q.pic && <span className={css.askPic}><LookView l={q.pic} /></span>}{q.word ? <Both s={q.done} /> : <span className={q.done.length > 12 ? css.sen : ''} lang="en">{q.done}</span>}</div>}</div>

@@ -189,6 +189,10 @@ function Settings() {
               )}
             </Row>
             {isBabyRoom() && <p className="note">시간이 되면 하던 판을 마친 뒤 든든이가 「내일 또 만나!」 하고 잠들어요.{ilgiOn(s) ? ' 마음일기는 시간이 지나도 할 수 있어요.' : ''}</p>}
+            <Row title="🏠 집 버튼 나오는 때">
+              <Seg value={s.homeSec} options={[[0, '바로'], [10, '10초 뒤'], [20, '20초 뒤'], [30, '30초 뒤']]} onChange={(v) => set({ homeSec: v })} />
+              <p className="note">놀이에 들어가자마자 나가지 않도록, 집 버튼이 조금 뒤에 나타나요.</p>
+            </Row>
             <Row title="쉬는 시간 알림">
               <Seg value={s.restReminder ? 1 : 0} options={[[1, '켜기'], [0, '끄기']]} onChange={(v) => set({ restReminder: v === 1 })} />
               <p className="note">쉬지 않고 10분 놀면 「눈을 감고 쉬어 볼까?」 30초 쉬기 화면이 나와요.</p>

@@ -153,3 +153,8 @@
 .pathNow { box-shadow: 0 0 0 7px #ff9f43 }
 .pathGo { margin-left: 14px; display: flex }
 @media (orientation: landscape) { .pathBand { height: 130px; margin-bottom: 6px } .pathItem b { font-size: 26px } .pathDot { width: 84px; height: 84px } .pathDot img, .pathGo img { width: 58px; height: 58px } }
+
+/* 쓰기 미션 동안 하던 놀이는 그대로 밑에 (크기는 그대로, 보이지도 눌리지도 않게) */
+.under { position: absolute; inset: 0; display: flex; flex-direction: column }
+.under[data-covered] { visibility: hidden; pointer-events: none }
+.over { position: absolute; inset: 0; z-index: 24; display: flex; flex-direction: column; background: var(--paper) }

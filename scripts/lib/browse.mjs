@@ -90,5 +90,5 @@ export const ROOM_ARG = process.argv.includes('dong') ? 'dong' : 'hyeong'
 export const ROOM_NAME = ROOM_ARG === 'dong' ? '동생 방' : '형 방'
 export const SCREENS = ROOM_ARG === 'dong' ? DONG_SCREENS : HYEONG_SCREENS
 
-/** 처음 열 때: 쓰기 미션·첫 안내·10분 쉬는 화면(22차)이 놀이를 막지 않게 */
-export const SETUP = `(()=>{for(const r of ['hyeong','dong']){const k='dundeuni:'+r+':roomSettings';const v=JSON.parse(localStorage.getItem(k)||'{}');v.writeFirst=false;v.restReminder=false;localStorage.setItem(k,JSON.stringify(v));localStorage.setItem('dundeuni:'+r+':writeFirstOn2','1');localStorage.setItem('dundeuni:'+r+':mission13','1')};return 1})()`
+/** 처음 열 때: 쓰기 미션·첫 안내·10분 쉬는 화면(22차)·늦게 나오는 집 버튼(homeSec)이 놀이를 막지 않게 */
+export const SETUP = `(()=>{for(const r of ['hyeong','dong']){const k='dundeuni:'+r+':roomSettings';const v=JSON.parse(localStorage.getItem(k)||'{}');v.writeFirst=false;v.restReminder=false;v.homeSec=0;localStorage.setItem(k,JSON.stringify(v));localStorage.setItem('dundeuni:'+r+':writeFirstOn2','1');localStorage.setItem('dundeuni:'+r+':mission13','1')};return 1})()`

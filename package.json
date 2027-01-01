@@ -40,6 +40,8 @@
     "check:ball": "node scripts/check-ball.mjs",
     "check:pals": "node scripts/check-pals.mjs",
     "check:race": "node scripts/check-race.mjs",
+    "check:return": "node scripts/check-return.mjs",
+    "check:rest": "node scripts/check-rest.mjs",
     "check:cover": "node scripts/check-cover.mjs",
     "check:pics": "node scripts/check-pics.mjs",
     "check:glyphs": "node scripts/check-glyphs.mjs"

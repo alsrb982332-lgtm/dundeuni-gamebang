@@ -3,7 +3,7 @@ import { babyLine } from './baby/lines'
 import { noteHeard } from './heard'
 import { sha1hex } from './sha1'
 import { AUDIO } from './audioConfig'
-import { audioLog, bounceLast, keepVoice, dropAfterVoice, fromPress, listenPress, pressedSince, sameAgain, isQuiet, soundOk, isStrictAudio, onPointer, onQuiet, setInterruptHook, setVoiceActive, sfxWait, voicePlay } from './audioBus'
+import { autoNow, holdOk, isHeld, onHeld, overHold, audioLog, bounceLast, keepVoice, dropAfterVoice, fromPress, listenPress, pressedSince, sameAgain, isQuiet, soundOk, isStrictAudio, onPointer, onQuiet, setInterruptHook, setVoiceActive, sfxWait, voicePlay } from './audioBus'
 import { audioOut } from './sfx'
 
 /* 게임방 공통 목소리 안내
@@ -212,7 +212,7 @@ export const sentences = (t: string) => (t.match(/[^.!?]+[.!?]*/g) || [t]).map((
 declare global { interface Window { ddVoice?: { name: () => string | null; en: () => string | null; rate: number; enRate: number; pitch: number; clean: (t: string) => string } } }
 declare global { interface Window { ddSpeak?: (parts: [string, string][], game?: string) => Promise<void> | null; ddHush?: () => void } }
 if (typeof window !== 'undefined') {
-  window.ddSpeak = (parts, game) => { try { return speakParts(parts, game) } catch { return null } }
+  window.ddSpeak = (parts, game) => { try { return game === 'trace' ? overHold(() => speakParts(parts, game)) : speakParts(parts, game) } catch { return null } }
   window.ddHush = () => stopVoice()
   window.ddVoice = { name: () => koVoice()?.name ?? null, en: () => langVoice('en-US')?.name ?? null, get rate() { return prefs.rate }, get enRate() { return prefs.enRate }, get pitch() { return prefs.pitch }, clean: (t: string) => clean(t) }
 }
@@ -239,6 +239,7 @@ export const isSpeaking = () => !!cur || !!curNode || !!(clip && !clip.paused) |
 export function stopVoice() {
   if (prefetching) return /* 19차: 다음 문제를 미리 받는 중에 부른 stopVoice 가 지금 문제 말을 끊지 않게 */
   if (isStrictAudio()) {
+    if (isHeld() && !holdOk() && !overHold(holdOk)) return /* 쉬는 시간·배움 질문 창이 떠 있는 동안 뒤 놀이가 창의 말을 끊지 않게 */
     /* 22차 4-1: 새 화면이 저절로 부른 stopVoice 는 놀이 이름을 끊지 않음 (기다리던 말만 버림) */
     if (cur?.name && nameOn()) { pendG?.done(); pendG = null; return }
     return hardStop(true)
@@ -575,12 +576,21 @@ export function speakParts(parts: [string, string][], game = ''): Promise<void> 
    - stopVoice() = 화면을 나갈 때: 짧게 줄이며 끄고, 기다리던 말·목소리 뒤 효과음도 버림
    - 첫 터치 전이라 자동재생이 막힌 안내는 첫 터치 때 다시
    ====================================================================== */
-type Job = { sig: string; run: () => Promise<void>; done: () => void; promise: Promise<void>; at: number; name?: boolean }
+type Job = { sig: string; run: () => Promise<void>; done: () => void; promise: Promise<void>; at: number; name?: boolean; /** 창이 떠서 맡아 둔 말 */ kept?: boolean }
 let cur: Job | null = null
 let pendG: Job | null = null /* 기다리는 안내 음성 */
 let pendP: Job | null = null /* 기다리는 누른 음성 */
 /** 다음 안내 음성이 기다리는 중인가 */
 export const voicePending = () => !!pendG || !!pendP
+/* 2027-01-01: 창(쉬는 시간·쓰기 미션·배움 질문)이 떠 있는 동안 맡아 둔 뒤 놀이의 말 — 끊긴 말이 맨 앞, 셋까지. 닫히면 차례대로 */
+let shelf: Job[] = []
+let back: Job[] = [] /* 창이 닫혀 이제 차례대로 할 말 */
+function shelve(job: Job) {
+  job.kept = true
+  shelf.push(job)
+  if (shelf.length > 3) { const old = shelf.splice(1, 1)[0]; setTimeout(old.done, 300) }
+}
+function dropAll(l: Job[]) { for (const j of l.splice(0)) j.done() }
 let blocked = false
 let waitingTouch: Job | null = null
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
@@ -653,6 +663,7 @@ function hardStop(fade: boolean, keep = false) {
   const c = cur
   const g = pendG
   const p = pendP
+  dropAll(back)
   cur = null
   pendG = null
   pendP = null
@@ -668,24 +679,32 @@ async function start(job: Job, gap = 0) {
   if (gap) await wait(gap)
   const w = sfxWait()
   if (w > 0) await wait(w)
-  if (cur !== job) return job.done()
+  if (cur !== job) return job.kept ? undefined : job.done()
   blocked = false
   /* 17차와 같이: 말이 시작되면 「와아~!」 같은 환호 목소리는 멈춤 */
   if (fxClip) { try { fxClip.pause() } catch { /* 무시 */ } fxClip = null }
   try { await job.run() } catch { /* 무시 */ }
-  if (cur !== job) return job.done() /* 다른 안내가 이어받았거나 화면을 나감 */
+  if (cur !== job) return job.kept ? undefined : job.done() /* 다른 안내가 이어받았거나 화면을 나감 */
   if (blocked) waitingTouch = mkJob(job.sig, job.run)
   job.done()
-  const next = pendG ?? pendP
-  if (next === pendG) pendG = null; else pendP = null
+  const next = back.shift() ?? pendG ?? pendP
+  if (next?.kept) next.kept = false; else if (next === pendG) pendG = null; else pendP = null
   if (next) { void start(next, AUDIO.GAP_MS); return }
   cur = null
   setVoiceActive(false)
 }
 function submit(sig: string, run: () => Promise<void>): Promise<void> {
+  if (!isQuiet() && !holdOk() && !isNameSay) { /* 방금 누른 놀이 이름은 창이 떠도 끝까지 */
+    if (autoNow() === 'idle') return Promise.resolve() /* 가만히 있을 때 도움말은 창이 떠 있으면 버림 */
+    const had = shelf.find((j) => j.sig === sig)
+    if (had) return had.promise
+    const job = mkJob(sig, run)
+    shelve(job)
+    return job.promise
+  }
   /* 18차 12번: 문지기 — 아무도 없거나(5분 안 누름·화면 꺼졌다 켜짐) 조용한 시간의 저절로 나온 말은 버림 */
   if (!soundOk(sig.slice(sig.lastIndexOf('|') + 1))) return Promise.resolve()
-  if (isQuiet()) return Promise.resolve() /* 녹화 중엔 말하지 않음 */
+  if (isQuiet()) return Promise.resolve() /* 녹화 중 */
   /* 같은 말이 나오는 중이거나 기다리는 중이면 또 틀지 않음 (누른 것이면 버튼만 통통) */
   for (const j of [cur, pendG, pendP]) if (j && j.sig === sig) { if (fromPress()) bounceLast(); return j.promise }
   if (named?.hold) { const job = mkJob(sig, run); queueG(job); return job.promise } /* 곧 이름이 나옴 */
@@ -714,7 +733,20 @@ if (typeof window !== 'undefined') {
   setInterruptHook(() => hardStop(true))
   if (isStrictAudio()) {
     /* 화면(주소)이 바뀌면 앞 화면 소리 정리 · 앱이 뒤로 가면 끄기 */
-    window.addEventListener('hashchange', () => hardStop(true))
+    window.addEventListener('hashchange', () => { dropAll(shelf); hardStop(true) })
+    onHeld((on, drop) => {
+      if (on) {
+        const nm = cur?.name ? cur : null
+        const l = [nm ? null : cur, ...back.splice(0), pendG, pendP].filter((j): j is Job => !!j)
+        pendG = pendP = null
+        for (const j of l) shelve(j)
+        if (!nm) { cur = null; hardStop(true) }
+      } else if (drop) dropAll(shelf)
+      else {
+        back = shelf; shelf = []
+        if (!cur && back.length) { const j = back.shift()!; j.kept = false; void start(j, AUDIO.GAP_MS) }
+      }
+    })
     onQuiet((on) => { if (on) hardStop(false) })
     document.addEventListener('visibilitychange', () => { if (document.hidden) hardStop(false) })
   }

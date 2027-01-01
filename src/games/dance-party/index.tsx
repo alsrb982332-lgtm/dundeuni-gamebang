@@ -249,7 +249,7 @@ function Stage({ song, mode, baby, together, onEnd, onQuit }: { song: Song; mode
   const mv = MOVES[move]
   const lyric = line >= 0 ? player.current?.tl.lines[line]?.text : ''
   return (
-    <div ref={stageRef} className={css.stage} style={{ ['--beat' as string]: (60 / song.bpm).toFixed(3) + 's' } as CSSProperties}
+    <div data-norest="" ref={stageRef} className={css.stage} style={{ ['--beat' as string]: (60 / song.bpm).toFixed(3) + 's' } as CSSProperties}
       onPointerDown={baby ? babyTap : undefined}>
       {!baby && <div className={css.bar}><div ref={barRef} /></div>}
       <div className={css.card + (frozen ? ' ' + css.cardFrozen : '')} key={frozen ? 'ice' : move} aria-live="polite">

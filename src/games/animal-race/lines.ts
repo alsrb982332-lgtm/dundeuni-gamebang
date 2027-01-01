@@ -10,11 +10,6 @@ export const up = (s: string) => s[0].toUpperCase() + s.slice(1)
 export const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one', 'twenty-two', 'twenty-three', 'twenty-four', 'twenty-five', 'twenty-six', 'twenty-seven', 'twenty-eight', 'twenty-nine', 'thirty']
 export const N = (n: number) => up(NUM[n])
 export const imA = (a: Animal) => (a.id === 'coral' ? "I'm coral!" : `I'm ${/^[aeiou]/.test(a.en) ? 'an' : 'a'} ${a.en}!`)
-export const iCan = (a: Animal) => `I can ${a.verb}!`
-const PL: Record<string, string> = { fox: 'foxes', octopus: 'octopuses', butterfly: 'butterflies', lionfish: 'lionfish', mackerel: 'mackerel' }
-export const many = (w: string) => PL[w] ?? w + 's'
-/** 이어달리기: Lions run. Dolphins swim. Parrots fly. */
-export const theyDo = (a: Animal) => `${up(many(a.en))} ${a.verb}.`
 export const PLACE = [{ id: 'first', ko: '누가 일등이지?' }, { id: 'second', ko: '누가 이등이지?' }, { id: 'third', ko: '누가 삼등이지?' }]
 export const isNth = (id: string, k: number) => `The ${animal(id).en} is ${PLACE[k].id}.`
 export type Course = Track | 'relay'
@@ -23,18 +18,18 @@ export const COURSE: Record<Course, { ko: string; move: string; moveKo: string; 
   sky: { ko: '하늘에서 날기', move: 'Fly!', moveKo: '날아라!', hero: 'parrot' }, relay: { ko: '이어달리기', move: '', moveKo: '', hero: '' },
 }
 export const WHO = { where: '어디서 달릴까?', pick: '누구랑 달릴까?', land: '땅에서 달릴 친구는?', sea: '바다에서 헤엄칠 친구는?', sky: '하늘을 날 친구는?', end: '모두 잘 달렸어!', go: '톡톡 눌러 달리자!' }
-export const CAN = { run: '누가 달릴 수 있을까?', swim: '누가 헤엄칠 수 있을까?', fly: '누가 날 수 있을까?' }
-const FOOD_KO = ['사과가', '바나나가', '당근이', '딸기가']
-export const howMany = (k: number) => FOOD_KO[k] + ' 몇 개지?'
+/** 1 + 7 → 「일에 칠을 더하면 얼마일까?」 One plus seven? / 7 - 2 → 「칠에서 이를 빼면 얼마일까?」 Seven minus two? */
+const KO = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'], EUL = (n: number) => KO[n] + ([2, 4, 5, 9].includes(n) ? '를' : '을')
+export const sumSay = (op: '+' | '-', a: number, b: number) => (op === '+'
+  ? { ko: `${KO[a]}에 ${EUL(b)} 더하면 얼마일까?`, en: `${N(a)} plus ${NUM[b]}?`, yes: `${N(a)} plus ${NUM[b]} equals ${NUM[a + b]}!` }
+  : { ko: `${KO[a]}에서 ${EUL(b)} 빼면 얼마일까?`, en: `${N(a)} minus ${NUM[b]}?`, yes: `${N(a)} minus ${NUM[b]} equals ${NUM[a - b]}!` })
 
 export function raceLines(): [string, 'en-US' | 'ko-KR', undefined, 'baby'?][] {
   const out: [string, 'en-US' | 'ko-KR', undefined, 'baby'?][] = []
   for (const t of D.voice.en) out.push([t, 'en-US', undefined])
   for (const t of D.voice.ko) out.push([t, 'ko-KR', undefined])
-  for (const a of ANIMALS) { out.push([theyDo(a), 'en-US', undefined]); out.push([a.ko + '!', 'ko-KR', undefined, 'baby']) }
-  for (const v of ['run', 'swim', 'fly']) out.push([`Who can ${v}?`, 'en-US', undefined])
-  for (const t of Object.values(CAN)) out.push([t, 'ko-KR', undefined])
+  for (const a of ANIMALS) { out.push([a.ko + '!', 'ko-KR', undefined, 'baby']) }
   for (const t of [...Object.values(WHO), ...Object.values(COURSE).map((c) => c.ko + '!')]) out.push([t, 'ko-KR', undefined, 'baby'])
-  for (const v of 'aeiou') out.push([v.toUpperCase() + '!', 'en-US', undefined])
+  for (let a = 1; a <= 9; a++) for (let b = 1; b <= 9; b++) for (const op of ['+', '-'] as const) { if (op === '+' ? a + b < 5 || a + b > 12 : a < 3 || b >= a) continue; const s = sumSay(op, a, b); out.push([s.ko, 'ko-KR', undefined], [s.en, 'en-US', undefined], [s.yes, 'en-US', undefined]) }
   return out
 }

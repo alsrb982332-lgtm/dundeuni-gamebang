@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { HomeButton } from './HomeButton'
 import { Dundeuni } from './Dundeuni'
 import { say, stopVoice } from './useVoice'
@@ -6,7 +6,8 @@ import { useSettings } from './settings'
 import { sfx } from './sfx'
 import { isBabyRoom } from './room'
 import { flushStores } from './storage'
-import { withAuto } from './audioBus'
+import { isHeld, overHold, setHeld, withAuto } from './audioBus'
+import { dialogOpen } from './oneDialog'
 import { afterRest, FINISH_MAX_MS, isOver, isRestDue, playTimeStore, REST_LEN_SEC } from '../parent/playtime'
 import css from './shell.module.css'
 
@@ -25,11 +26,22 @@ type Props = {
   noRest?: boolean
 }
 
+/* 집 버튼은 놀이에 들어가고 조금 뒤에 (부모 요청 2027-01-01: 들어오자마자 집을 눌러 나가 버림). 안쪽 놀이를 하다가 집 버튼으로 나온 화면이면 바로 */
+let leftAt = 0
+function useHomeOn(sec: number) {
+  const [on, setOn] = useState(() => sec <= 0 || Date.now() - leftAt < 2000)
+  useEffect(() => { if (on) return; const t = setTimeout(() => setOn(true), sec * 1000); return () => clearTimeout(t) }, [on, sec])
+  return on
+}
 export function GameShell({ children, onHome, onTimeUp, color, free, noRest }: Props) {
   const s = useSettings()
+  const homeOn = useHomeOn(s.homeSec ?? 20)
   const pt = playTimeStore.use()
   const over = isOver(pt, s.dailyLimitMin)
-  const rest = !noRest && isRestDue(pt, s.restReminder)
+  /* 다른 창(배움 질문·쓰기 미션)이 떠 있거나 노래가 나오는 중이면 그것이 끝난 뒤에 (1초마다 다시 봄) */
+  const due = !noRest && isRestDue(pt, s.restReminder), resting = useRef(false)
+  resting.current = due && (resting.current || (!isHeld() && !dialogOpen() && !document.querySelector('[data-norest]')))
+  const rest = resting.current
 
   /* 17차 E-3: 동생 방 — 하던 판을 마치고(큰 축하 뒤) 잠듦. 놀이 고르기 화면이면 바로, 판이 길어도 3분까지만 */
   useEffect(() => {
@@ -47,29 +59,34 @@ export function GameShell({ children, onHome, onTimeUp, color, free, noRest }: P
   return (
     <div className={css.shell} style={color ? { ['--kc' as string]: color } : undefined}>
       <div className={css.stage}>{children}</div>
-      <HomeButton onHome={() => { stopVoice(); onHome() }} />
+      {homeOn && <HomeButton onHome={() => { leftAt = Date.now(); stopVoice(); onHome() }} />}
       {rest && <RestBreak />}
     </div>
   )
 }
 
+/* 검사(check:rest)에서만: 바로 쉬는 시간으로 */
+if (import.meta.env.MODE === 'check') (window as unknown as { __ddRest?: () => void }).__ddRest = () => playTimeStore.set((p) => ({ ...p, streakSec: 3600 }))
 /* 쉬는 시간: 30초 동안 든든이랑 눈 감기, 끝나면 저절로 다시 놀기 */
 function RestBreak() {
   const [left, setLeft] = useState(REST_LEN_SEC)
   useEffect(() => {
-    void withAuto('rest', () => say('rest'))
+    setHeld('rest', true) /* 뒤 놀이는 멈추고 말도 쉼 */
+    const talk = (k: string) => overHold(() => withAuto('rest', () => say(k)), 'rest')
+    void talk('rest')
+    let live = true
     const end = Date.now() + REST_LEN_SEC * 1000
     const t = setInterval(() => {
       const l = Math.max(0, Math.ceil((end - Date.now()) / 1000))
       setLeft(l)
       if (l <= 0) {
         clearInterval(t)
-        sfx.ding()
-        void withAuto('rest', () => say('rest_done'))
-        playTimeStore.set(afterRest)
+        overHold(() => sfx.ding(), 'rest')
+        /* 「다 쉬었다」를 끝까지 들은 뒤에 창이 걷히고, 하던 질문부터 다시 */
+        void Promise.race([talk('rest_done'), new Promise((r) => setTimeout(r, 5000))]).then(() => setTimeout(() => { if (!live) return; setHeld('rest', false); playTimeStore.set(afterRest) }, 300))
       }
     }, 250)
-    return () => clearInterval(t)
+    return () => { live = false; clearInterval(t); setHeld('rest', false, true) }
   }, [])
   return (
     <div className={css.cover} role="dialog" aria-label="쉬는 시간">

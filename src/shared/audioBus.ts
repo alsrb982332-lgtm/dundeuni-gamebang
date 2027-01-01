@@ -147,6 +147,29 @@ function setBoth(q: boolean, a: boolean) {
   if (on) afterVoice = null
   if (on !== was) quietHooks.forEach((f) => f(on))
 }
+/* 2027-01-01: 하던 놀이 위에 쓰기 미션을 띄운 동안 — 밑에 둔 놀이의 말은 내지 않음 (미션의 말만 overHold 로). 밑의 놀이는 isHeld() 로 스스로 멈출 수도 있음 */
+/* 쉬는 시간·배움 질문·잘 시간 창도 같음 (부모: 「원래 하던 게임의 질문이 겹쳐서 혼란스러워」). 뒤 놀이의 말은 useVoice 가 맡아 두었다가
+   창이 닫히면 끊긴 말부터 다시 함 → 뒤 놀이는 그 말이 끝나기를 기다리느라 저절로 멈춤. drop = 놀이를 아예 나감 (맡아 둔 말도 버림) */
+type Why = 'mission' | 'rest' | 'pop' | 'bed'
+const holds: Why[] = []
+let over: Why | null = null
+const heldHooks = new Set<(on: boolean, drop: boolean) => void>()
+export const onHeld = (f: (on: boolean, drop: boolean) => void) => { heldHooks.add(f) }
+export function setHeld(why: Why, on: boolean, drop = false) {
+  const was = holds.length > 0, k = holds.indexOf(why)
+  if (on === k >= 0) return
+  if (on) holds.push(why); else holds.splice(k, 1)
+  const is = holds.length > 0
+  if (is !== was) for (const f of heldHooks) f(is, drop)
+}
+export const isHeld = () => holds.length > 0
+/** 맨 위에 뜬 창의 말인가 (창이 없으면 늘 됨) */
+export const holdOk = () => !holds.length || over === holds[holds.length - 1]
+export function overHold<T>(f: () => T, why: Why = 'mission'): T { const p = over; over = why; try { return f() } finally { over = p } }
+/** 쉬는 시간·잘 시간: 뒤 놀이의 효과음·가락도 끔 */
+export const sfxHeld = () => (holds.includes('rest') || holds.includes('bed')) && !holdOk()
+/** ms 만큼 기다림 — 창이 떠 있는 동안은 세지 않음 */
+export async function sleepUnheld(ms: number) { for (let t = 0; t < ms; t += 250) { await new Promise((r) => setTimeout(r, Math.min(250, ms - t))); while (holds.length) await new Promise((r) => setTimeout(r, 250)) } }
 export function setQuiet(on: boolean) { if (quiet !== on) setBoth(on, away) }
 export function setAway(on: boolean) { if (away !== on) setBoth(quiet, on) }
 

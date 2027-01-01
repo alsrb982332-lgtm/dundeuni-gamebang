@@ -3,7 +3,7 @@
    동시에 울리는 소리 마디는 최대 MAX_VOICES 개 (넘으면 그 소리는 건너뜀), 잡음 소리 재료는 소리를 깨울 때 미리 만들어 둠 */
 import { AUDIO } from './audioConfig'
 import { isBabyRoom } from './room'
-import { fromPress, interruptVoice, keepVoice, isQuiet, isStrictAudio, markSfx, onQuiet, onVoice, voiceActive, whenVoiceEnds } from './audioBus'
+import { onHeld, sfxHeld, fromPress, interruptVoice, keepVoice, isQuiet, isStrictAudio, markSfx, onQuiet, onVoice, voiceActive, whenVoiceEnds } from './audioBus'
 const MAX_VOICES = 10
 let ends: number[] = []
 /** 이 시각(when)에 소리 마디 하나를 더 낼 수 있나 */
@@ -180,7 +180,7 @@ const SFX_MS: Record<SfxName, number> = {
   bubble: 550, nyam: 520, sseuk: 440, click: 100, quack: 320, tong: 140, crayon: 90, stamp: 120, swish: 600, beep: 340, toot: 740, tootSoft: 0,
 }
 function gated(name: string, ms: number, seqAfterVoice: boolean, play: () => void, cap?: number) {
-  if (isQuiet()) return /* 녹화 중엔 아무 소리도 안 냄 */
+  if (isQuiet() || sfxHeld()) return /* 녹화 중엔 아무 소리도 안 냄 */
   if (!isStrictAudio()) return play()
   if (voiceActive()) {
     /* 14차 B: 안내 중에 답을 고름 → 안내를 끊고 바로 정답 소리 (그다음 칭찬) */
@@ -271,7 +271,7 @@ async function prerenderAll() {
 let lastCheer = -1
 /** 14차 A-3: 축하 소리 한 덩어리 (형 방). 아직 못 만들었으면 false */
 export function cheerOnce(big: boolean): boolean {
-  if (isQuiet()) return true
+  if (isQuiet() || sfxHeld()) return true
   /* 17차 B-2: 아기 방은 큰 축하도 짧은 한 덩어리(0.6초)로, 소리 크기 70% */
   const baby = isBabyRoom()
   if (baby) big = false
@@ -288,8 +288,9 @@ export function cheerOnce(big: boolean): boolean {
 if (typeof window !== 'undefined') {
   onVoice((on) => {
     if (!isStrictAudio() || !ac || !master) return
-    try { master.gain.setTargetAtTime(volume * (on ? AUDIO.DUCK : 1), ac.currentTime, 0.05) } catch { /* 무시 */ }
+    try { master.gain.setTargetAtTime(sfxHeld() ? 0 : volume * (on ? AUDIO.DUCK : 1), ac.currentTime, 0.05) } catch { /* 무시 */ }
   })
+  onHeld(() => { if (!ac || !master) return; try { master.gain.setTargetAtTime(sfxHeld() ? 0 : volume, ac.currentTime, 0.05) } catch { /* 무시 */ } })
   /* 녹화 중엔 연주 중인 소리까지 0 */
   onQuiet((on) => { if (!ac || !master) return; try { master.gain.setTargetAtTime(on ? 0 : volume, ac.currentTime, 0.03) } catch { /* 무시 */ } })
   /* 앱이 뒤로 갔다 돌아오면 소리 장치를 다시 깨움 */
@@ -307,6 +308,7 @@ export function playMelody(notes: (number | 0)[], beat = 0.32, v = 0.07) {
 declare global { interface Window { ddTone?: (f: number, d?: number, type?: OscillatorType, v?: number, when?: number) => boolean } }
 if (typeof window !== 'undefined') window.ddTone = (f, d, type, v, when) => {
   if (isQuiet()) return false
+  if (sfxHeld()) return true
   /* 형 방: 목소리가 나오는 중이면 복사본의 삑·띵은 건너뜀 */
   if (isStrictAudio() && voiceActive()) return true
   tone(f, d, type, v, when)
@@ -399,7 +401,7 @@ export function stopActorSound() {
 /** ms 만큼만 내고 부드럽게 줄임. 소리를 낼 수 없으면 0 */
 export function actorSound(k: ActorFx, ms: number): number {
   const c = ctx()
-  if (!c || !master || isQuiet() || volume <= 0) return 0
+  if (!c || !master || isQuiet() || sfxHeld() || volume <= 0) return 0
   stopActorSound()
   const g = c.createGain()
   g.gain.value = 0.8

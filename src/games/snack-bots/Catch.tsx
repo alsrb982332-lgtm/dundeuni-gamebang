@@ -7,7 +7,8 @@ import { hearWord } from '../../shared/heardWords'
 import { sfx } from '../../shared/sfx'
 import { sleep } from '../../shared/storage'
 import { Pic } from '../../shared/art/Pic'
-import { DRAG, KO_N, N } from './lines'
+import { DRAG, KO_N, N, POWER_SAY } from './lines'
+import { drop, hush, talk } from '../animal-race/say'
 import { catchBalls, COLORS, type Say, type Stage } from './rounds'
 import { arc, mid, nameSay, saySeq, sp, useHelp, warm } from './talk'
 import { goHome, showHand, useGrab, type XY } from './drag'
@@ -96,30 +97,52 @@ export function Catch({ id, stage, lead, bot, onDone }: { id: BotId; stage: Stag
     </div>
   )
 }
-/** 마무리: 공 세 개를 마음껏 튕기기 (시계는 보이지 않음) */
-export function Bounce({ id, baby, bot, onDone }: { id: BotId; baby: boolean; bot: RefObject<BotHandle | null>; onDone: () => void }) {
+/** 마무리 (부모 요청 2027-01-01): 공을 열 번 눌러 로봇을 변신시켜 줌 — One … Ten, 수를 끝까지 들은 뒤에 다음 수 (먼저 누른 것은 하나만 기억) */
+export const POWER = 10
+export function Power({ id, baby, bot, onDone }: { id: BotId; baby: boolean; bot: RefObject<BotHandle | null>; onDone: () => void }) {
   const { word, show } = useBigWord()
+  const [n, setN] = useState(0), [full, setFull] = useState(false)
   const end = useRef(onDone); end.current = onDone
-  const n = useRef(0), grab = useGrab()
-  /* 누르면 통통, 끌어서 던지면 날아갔다가 튕기며 돌아옴 */
-  const fly = (el: HTMLElement | null, a: XY, b: XY) => {
-    if (!el) return
-    sfx.boing(); el.style.transform = ''
-    const T = (q: XY, r: string) => `translate(${q.x}px,${q.y}px) ${r}`
-    el.animate?.([{ transform: T(a, '') }, { transform: T(b, 'rotate(160deg)'), easing: 'ease-in' }, { transform: 'translate(0,0) rotate(360deg) scale(1.1,.85)' }, { transform: 'translateY(-40px) rotate(360deg)' }, { transform: 'rotate(360deg)' }], 1100)
-    if (++n.current % 4 === 0) void bot.current?.act('catch')
+  const on = useRef(true), cnt = useRef(0), pend = useRef(false), run = useRef(false), ball = useRef<HTMLSpanElement>(null), hand = useRef<HTMLSpanElement>(null)
+  const ask = (press = false) => talk([[baby ? POWER_SAY.baby : POWER_SAY.ask, 'ko']], () => on.current && cnt.current < POWER, press)
+  const demo = () => { if (ball.current) { const a = mid(ball.current); showHand(hand.current, a, a) } }
+  useEffect(() => {
+    on.current = true
+    warm([...Array.from({ length: POWER }, (_, k) => [N[k + 1] + '!', 'en'] as Say), [POWER_SAY.go, 'en']])
+    void ask(); const t = setTimeout(demo, 900)
+    return () => { on.current = false; drop(); clearTimeout(t) }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const count = async () => {
+    run.current = true
+    while (on.current && pend.current && cnt.current < POWER) {
+      pend.current = false
+      const k = ++cnt.current, t = N[k] + '!'
+      setN(k); sfx.boing()
+      ball.current?.animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.16,.8)' }, { transform: 'scale(.94,1.1)' }, { transform: 'scale(1)' }], 380)
+      if (k === 5) void bot.current?.act('nod')
+      /* 첫 누름은 부탁하던 말을 끊고 바로, 그다음부터는 앞 수가 끝난 뒤에 */
+      await talk([[t, 'en']], () => on.current, k === 1)
+    }
+    run.current = false
+    if (!on.current || cnt.current < POWER) return
+    setFull(true); await hush(250); if (!on.current) return
+    sfx.click(); const q = talk([[POWER_SAY.go, 'en']], () => on.current); show(POWER_SAY.go, q)
+    await Promise.all([bot.current?.to('ride'), q]); if (!on.current) return
+    sfx.sparkle(); await bot.current?.act('special'); await hush(300)
+    if (on.current) end.current()
   }
-  useEffect(() => { const q = sp('Bounce!'); show('Bounce!', q); void bot.current?.act('cheer'); const t = setTimeout(() => end.current(), baby ? 10000 : 15000); return () => clearTimeout(t) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const press = () => { if (cnt.current >= POWER) return; pend.current = true; if (!run.current) void count() }
+  useHelp(baby ? 6 : 8, n, n < POWER, (k) => { if (run.current) return; if (k === 3) press(); else { void ask(); demo() } })
   return (
-    <div className={css.run} data-play="bounce" data-baby={baby ? '' : undefined}>
-      <div className={css.head} />
-      <div className={css.mid}><div className={css.bot}><SnackBot ref={bot} id={id} talks /></div></div>
-      <div className={css.low} data-n="4" data-kind="bounce">{(['red', 'yellow', 'blue'] as const).map((c, k) => (
-        <button key={c} type="button" className={css.it} aria-label="공" onPointerDown={(e) => {
-          const el = e.currentTarget.firstElementChild as HTMLElement | null
-          grab(e, el, { tap: () => fly(el, { x: 0, y: 0 }, { x: (Math.random() - 0.5) * 80, y: -160 - Math.random() * 160 }), drop: (d) => fly(el, { x: d.dx, y: d.dy }, { x: d.dx + d.vx * 180, y: d.dy + d.vy * 180 - 60 }) })
-        }}><span className={css.in}><span className={css.ball} style={{ animationDelay: k * 0.2 + 's' }}><Ball color={c} /></span></span></button>))}</div>
+    <div className={css.run} data-play="power" data-baby={baby ? '' : undefined} data-q={n} data-wait={full ? undefined : ''} data-busy={full || n >= POWER ? '' : undefined}>
+      <div className={css.head}><div className={css.cells} data-have={n}>{Array.from({ length: POWER }, (_, k) => <span key={k} data-on={k < n ? '' : undefined}>{k + 1}</span>)}</div></div>
+      <div className={css.mid}><div className={css.bot + ' ' + css.charge} style={{ ['--p' as string]: n / POWER }}><SnackBot ref={bot} id={id} talks /></div></div>
+      <div className={css.low + ' ' + css.throwLow}>
+        <div className={css.big}><button type="button" className={css.bigBall} data-catch="" aria-label="공" onPointerDown={press}><span ref={ball}><Ball color={COLORS[n % COLORS.length]} /></span>{n > 0 && <span className={css.onBall + ' ' + css.cnt} key={n}><b>{n}</b><b lang="en">{N[n]}</b></span>}</button></div>
+      </div>
+      <span ref={hand} className={css.hand} aria-hidden="true"><Pic e="👆" /></span>
       <BigWord word={word} />
+      <ListenButton onTap={() => void ask(true)} />
     </div>
   )
 }

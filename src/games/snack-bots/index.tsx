@@ -14,7 +14,7 @@ import { useComplete } from '../../shared/useComplete'
 import { sfx } from '../../shared/sfx'
 import { sleep } from '../../shared/storage'
 import { Finish } from '../../shared/learn/Quiz'
-import { Bounce, Catch } from './Catch'
+import { Catch, Power } from './Catch'
 import { Run } from './Run'
 import { Bottle } from './parts'
 import { DRAG, PRAISE } from './lines'
@@ -23,7 +23,7 @@ import { nameSay, sp, warm } from './talk'
 import css from './bots.module.css'
 
 /* 26번 의뢰서 (2027-01-01): 간식 로봇단 공놀이 — 형 방 수·생각 놀이터, 동생 방 아기 수·모양 놀이 안
-   고르기(로봇 3대) → 인사 → 로봇 놀이 → (그날 처음 만난 로봇이면) 출동! 공 구조대 → 공 튕기기 → 안녕 */
+   고르기(로봇 3대) → 인사 → 로봇 놀이 → (그날 처음 만난 로봇이면) 출동! 공 구조대 → 공 열 번 눌러 변신시키기 → 안녕 */
 type Step = 'choose' | 'garage' | 'hi' | 'play' | 'gone' | 'rescue' | 'thanks' | 'bounce' | 'bye' | 'fin'
 type Pickd = { id: BotId; play: Play }
 const TOOL: Record<Play, string> = { catch: '🧤', goal: '🥅', basket: '🧺', bowling: '', rescue: '🚨' }
@@ -73,7 +73,6 @@ export function SnackBotsGame({ onExit, onDone }: { onExit: () => void; onDone?:
       }
       if (step === 'bye') {
         await sleep(200); if (!on()) return
-        sfx.click(); await bot.current?.to('ride'); if (!on()) return
         void bot.current?.act('drive'); await Promise.all([big('Bye-bye!'), sleep(1300)]); if (!on()) return
         complete({ type: 'confetti', big: true, sound: 'clap', say: () => sp(baby ? PRAISE.babyBye : PRAISE.bye, 'ko') }); go('fin'); onDone?.([])
       }
@@ -97,8 +96,8 @@ export function SnackBotsGame({ onExit, onDone }: { onExit: () => void; onDone?:
       <SceneBg scene={scene} />
       {step === 'play' ? who.play === 'catch' ? <Catch key={round} id={who.id} stage={stage} lead={lead} bot={bot} onDone={played} /> : <Run key={round + 'p'} id={who.id} play={who.play} stage={stage} missions={ms} form="bot" lead={lead} bot={bot} onDone={played} />
         : step === 'rescue' ? <Run key={round + 'r'} id={who.id} play="rescue" stage={stage} missions={ms} form="ride" lead={baby ? [] : [[missionKo(who.id), 'ko']]} bot={bot} onDone={() => go('thanks')} />
-        : step === 'bounce' ? <Bounce id={who.id} baby={baby} bot={bot} onDone={() => go('bye')} />
-        : <div className={css.stage + (step === 'bye' ? ' ' + css.leave : '')}><SnackBot key={step === 'thanks' ? 't' : step} ref={bot} id={who.id} form={step === 'thanks' ? 'ride' : 'bot'} talks /><BigWord word={word} /></div>}
+        : step === 'bounce' ? <Power id={who.id} baby={baby} bot={bot} onDone={() => go('bye')} />
+        : <div className={css.stage + (step === 'bye' ? ' ' + css.leave : '')}><SnackBot key={step === 'thanks' ? 't' : step} ref={bot} id={who.id} form={step === 'thanks' || step === 'bye' ? 'ride' : 'bot'} talks /><BigWord word={word} /></div>}
     </div>
   )
 }

@@ -19,6 +19,8 @@ export const SIZED: BallColor[] = ['red', 'blue', 'yellow', 'green']
 export const PRAISE = { gone: '공이 사라졌네!', found: '공을 모두 찾았어!', who: '누구랑 놀까?', bye: '오늘 공놀이 끝! 재밌었다!', babyBye: '공놀이 끝!', garage: '만난 로봇들이야!' }
 /** 우리말을 붙일 수 있게 짧게 (아기 방) */
 export const BABY = { dig: '파자!', up: '위로 위로!', order: '차례로 태우자!', down: '거꾸로 세자!', give: '공 주자!', sweep1: '하나 쓸자!', sweep2: '두 개 쓸자!', big: '큰 공!', little: '작은 공!', find: '찾았다!', tap: '공을 톡!', put: '공을 담자!' }
+/** 마지막 변신: 공을 열 번 */
+export const POWER_SAY = { ask: '공을 눌러서 날 변신시켜 줘!', baby: '공을 눌러 줘!', go: 'Transform!' }
 /** 끌기 놀이에서 누르기만 했을 때 한 번 */
 export const DRAG = { to: '쭉 끌어다 줘!', aim: '공을 쭉 끌어다 줘!', up: '위로 쭉 밀어 봐!', away: '쓱쓱 밀어 봐!' }
 const PALS = ['새', '별', '사과', '사자', '고양이', '강아지', '바나나', '물고기', '곰', '자동차', '토끼', '판다']
@@ -28,6 +30,7 @@ export function botLines(): [string, 'en-US' | 'ko-KR', undefined, 'baby'?][] {
   const EN = (t: string) => out.push([t, 'en-US', undefined])
   const KO = (t: string) => out.push([t, 'ko-KR', undefined])
   const BB = (t: string) => out.push([t, 'ko-KR', undefined, 'baby'])
+  KO(POWER_SAY.ask); BB(POWER_SAY.baby); EN(POWER_SAY.go)
   D.voice.en.forEach(EN); D.voice.ko.forEach(KO)
   for (let n = 11; n <= 30; n++) EN(N[n] + '!')
   for (const x of ['Dig!', 'Up!', 'White!', 'All aboard!', 'Count down! Four!', 'Count down! Eight!', 'Count down! Nine!', 'Count down! Ten!', 'Eight steps!', 'Nine steps!', 'Ten steps!', 'Sweep four!', 'Sweep five!', 'One more!', 'Mix!']) EN(x)

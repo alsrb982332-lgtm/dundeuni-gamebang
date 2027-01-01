@@ -21,7 +21,7 @@ const TONE_VOICES = {
 /* 14차 C-5: 무료 한도 지키기 — Chirp3-HD 는 한 달 100만 글자까지 무료. 한 번에 30만 글자를 넘기면 만들지 않고 멈춤 */
 const MAX_CHARS = 300000
 /* 16차 E-3: 이번 작업(16번 의뢰서)에서 만들 수 있는 글자 — 여러 번 나눠 돌려도 모두 더해 1만 글자를 넘기면 멈춤 */
-const JOB = { id: 'job-27doc', max: 7500 } /* 27번 의뢰서: 동물 달리기 (+ 로봇 공놀이 끌기 안내 4개) */
+const JOB = { id: 'job-27more', max: 6500 } /* 동물 달리기: 문제 더 (글자→동물·특징 15·크기·이야기 셈, 부모 요청 2027-01-01) */
 const COMPARE = { low: ['Charon', 'Algenib', 'Orus'], mid: ['Puck', 'Achird'], high: ['Leda', 'Zephyr'] }
 const FORMAT = 2
 const force = process.argv.includes('--force')

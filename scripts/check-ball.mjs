@@ -25,7 +25,7 @@ const ask=box('[class*=_ask]');if(ask&&(ask.left<0||ask.right>innerWidth))bad.pu
 for(const c of R.querySelectorAll('.dd-listen')){const l=c.getBoundingClientRect();if(ask&&ask.right>l.left+4&&ask.top<l.bottom-4)bad.push('듣기 버튼이 문제를 가림')}
 const ok=el.filter(e=>e.hasAttribute('data-ok')||(e.hasAttribute('data-catch')&&R.hasAttribute('data-wait')));const P=e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};const it=el.filter(e=>e.hasAttribute('data-v')||e.hasAttribute('data-catch'));
 const mb=box('[class*=_bot]'),kind=R.querySelector('[data-drag]')?.dataset.drag,src=R.querySelector('[data-src]');const T=e=>{const p=P(e),k=e.dataset.drag;return !k?null:k==='aim'?[P(src),p]:k==='to'?[p,[m.left+m.width/2,m.top+m.height/2]]:k==='up'?[p,[p[0],Math.max(20,p[1]-230)]]:[p,[p[0]+150,p[1]-110]]};
-return {q:R.dataset.q,at:R.dataset.at,kind,okD:ok.map(T),noD:it.filter(e=>!e.hasAttribute('data-ok')&&!e.hasAttribute('data-catch')).map(T),fly:R.dataset.play==='catch',moving,ok:ok.map(P),all:it.map(P),no:it.filter(e=>!e.hasAttribute('data-ok')&&!e.hasAttribute('data-catch')).map(P),opts:it.length,bad,pace:document.documentElement.dataset.pace==='on',title:R.querySelector('[class*=_title]')?.textContent}})()`
+return {play:R.dataset.play,q:R.dataset.q,at:R.dataset.at,kind,okD:ok.map(T),noD:it.filter(e=>!e.hasAttribute('data-ok')&&!e.hasAttribute('data-catch')).map(T),fly:R.dataset.play==='catch',moving,ok:ok.map(P),all:it.map(P),no:it.filter(e=>!e.hasAttribute('data-ok')&&!e.hasAttribute('data-catch')).map(P),opts:it.length,bad,pace:document.documentElement.dataset.pace==='on',title:R.querySelector('[class*=_title]')?.textContent}})()`
 /* 겹침: 게임방 소리 기록(window.__ddAudio — check:audio 와 같은 것)의 시작·끝을 시간순으로 */
 const overlap = (log) => { let n = 0, max = 0; for (const [, d] of log.filter(([k]) => k !== 'vx').map(([k, t]) => [t, k === 'vs' ? 1 : -1]).sort((a, b) => a[0] - b[0] || a[1] - b[1])) { n = Math.max(0, n + d); max = Math.max(max, n) } return max }
 async function run(b, [room, play, id, st], n) {
@@ -41,7 +41,7 @@ async function run(b, [room, play, id, st], n) {
     if (shots) { const p = await b.send('Page.captureScreenshot', { format: 'jpeg', quality: 80 }); fs.writeFileSync(`${shots}/${name.replace(/ /g, '-')}-고르기.jpg`, Buffer.from(p.result.data, 'base64')) }
     await pt(id === 'ride' ? `document.querySelector('[data-ride]')` : `document.querySelectorAll('button[data-bot]')[${id}]`)
   }
-  const t0 = Date.now(); const tried = new Set(); let drags = 0, last = Date.now(), prev = '', taps = 0, wrongs = 0, shotN = 0, end = false
+  const t0 = Date.now(); const tried = new Set(); let drags = 0, last = Date.now(), prev = '', taps = 0, wrongs = 0, shotN = 0, seenP = false, end = false
   const mash = play !== 'session' && n % 4 === 0 ? 10000 : 0, W = b.land ? 1280 : 800, H = b.land ? 800 : 1280
   for (;;) {
     const v = await b.ev(LOOK)
@@ -51,6 +51,7 @@ async function run(b, [room, play, id, st], n) {
     const sig = v?.q + '|' + v?.at + '|' + v?.ok?.length + '|' + v?.title; if (sig !== prev) { prev = sig; last = Date.now() }
     for (const x of v?.bad ?? []) why.add((b.land ? '가로 ' : '세로 ') + x)
     if (shots && v?.q && shotN < 2 && !v.moving && v.all.length && Date.now() - t0 > (shotN ? 9000 : 1500)) { const p = await b.send('Page.captureScreenshot', { format: 'jpeg', quality: 75 }); fs.writeFileSync(`${shots}/${name.replace(/ /g, '-')}-${++shotN}.jpg`, Buffer.from(p.result.data, 'base64')) }
+    if (shots && v?.play === 'power' && +v.q >= 6 && !seenP) { seenP = true; const p = await b.send('Page.captureScreenshot', { format: 'jpeg', quality: 75 }); fs.writeFileSync(`${shots}/${name.replace(/ /g, '-')}-변신.jpg`, Buffer.from(p.result.data, 'base64')) }
     if (Date.now() - t0 < mash) { const p = Math.random() < 0.4 || !v?.all?.length ? [Math.random() * W, H * 0.25 + Math.random() * H * 0.7] : v.all[Math.floor(Math.random() * v.all.length)]; await b.tap(...p); taps++; await sleep(60); continue }
     if (!v?.q || v.pace || v.moving) { await sleep(60); continue }
     if (!v.ok.length) { if (!v.fly) { await sleep(300); const w = await b.ev(LOOK); if (w && !w.end && !w.moving && !w.pace && w.q === v.q && w.opts && !w.ok.length) why.add('정답 없음 ' + w.title) } else await sleep(60); continue }

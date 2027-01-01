@@ -1,4 +1,5 @@
 import { ListenButton } from '../ListenButton'
+import { overHold, setHeld } from '../audioBus'
 import { useEffect, useRef, useState } from 'react'
 import { Choices, retryKey } from './Quiz'
 import { recordAnswer } from './engine'
@@ -47,10 +48,12 @@ export function LearnPop({ game }: { game: string }) {
     return () => { window.removeEventListener('dd:praise', onPraise); clearTimeout(t) }
   }, [game])
   if (!q) return null
-  return <PopCard key={q.n} q={q.q} game={game} onClose={(later) => { stopVoice(); setQ(null); if (later) skipPopToday(game) }} />
+  return <PopCard key={q.n} q={q.q} game={game} onClose={(later) => { over(stopVoice); setHeld('pop', false); setQ(null); if (later) skipPopToday(game) }} />
 }
 
-const sayAll = async (ts: string[], alive: () => boolean) => { for (const t of ts) { if (!alive()) return; await sayText(t) } }
+/** 이 창이 하는 말 (뒤 놀이의 말은 창이 닫힐 때까지 기다림) */
+const over = <T,>(f: () => T) => overHold(f, 'pop')
+const sayAll = async (ts: string[], alive: () => boolean) => { for (const t of ts) { if (!alive()) return; await over(() => sayText(t)) } }
 
 function PopCard({ q, game, onClose }: { q: PopQ; game: string; onClose: (later?: boolean) => void }) {
   const alive = useAlive()
@@ -59,6 +62,7 @@ function PopCard({ q, game, onClose }: { q: PopQ; game: string; onClose: (later?
   const [right, setRight] = useState<string>()
   const miss = useRef(0)
   const busy = useRef(false)
+  useEffect(() => { setHeld('pop', true); return () => setHeld('pop', false, true) }, [])
   const ok = (id: string) => (Array.isArray(q.ans) ? q.ans.includes(id) : q.ans === id)
   useEffect(() => { const w = window as unknown as { __ddPopMount?: number }; if (w.__ddPopMount !== undefined) w.__ddPopMount++ /* check:quiet — 창이 몇 번 새로 떴나 */
     noteUse(game, 'learn-pop', '배움 질문'); const t = setTimeout(() => void sayAll(q.ask, alive), 300); return () => clearTimeout(t) }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -67,14 +71,14 @@ function PopCard({ q, game, onClose }: { q: PopQ; game: string; onClose: (later?
     if (!ok(id)) {
       miss.current++; sfx.boing(); setDim((d) => new Set(d).add(id))
       if (miss.current >= kidConfig().coach.glowAt) setGlow(Array.isArray(q.ans) ? q.ans[0] : q.ans)
-      void say(retryKey()); return
+      void over(() => say(retryKey())); return
     }
-    busy.current = true; setRight(id); sfx.ding(); stopVoice()
+    busy.current = true; setRight(id); sfx.ding(); over(stopVoice)
     if (!q.noRecord) recordAnswer({ skill: q.skill, item: q.item, firstTry: miss.current === 0, game })
     celebrate('sparkle', { origin: el, big: false, sound: false })
-    if (q.kind === 'ladder') await speakParts([[q.after![0], 'ko-KR'], [id, 'ko-KR']], game)
+    if (q.kind === 'ladder') await over(() => speakParts([[q.after![0], 'ko-KR'], [id, 'ko-KR']], game))
     else if (q.after) await sayAll(q.after, alive)
-    else await say('lq_ok1')
+    else await over(() => say('lq_ok1'))
     if (!alive()) return
     setTimeout(() => alive() && onClose(), 900)
   }

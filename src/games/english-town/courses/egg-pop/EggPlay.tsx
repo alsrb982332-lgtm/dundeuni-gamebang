@@ -6,7 +6,7 @@ import { loadPics } from '../../../../shared/art/pics'
 import { eggURL, EGGS } from '../../../../shared/art/clay'
 import { dinoName } from '../../../../shared/myDino'
 import { present } from '../../../../shared/presence'
-import { withAuto } from '../../../../shared/audioBus'
+import { isHeld, withAuto } from '../../../../shared/audioBus'
 import { useAlive } from '../../../../shared/useAlive'
 import { useComplete } from '../../../../shared/useComplete'
 import { sleep } from '../../../../shared/storage'
@@ -113,7 +113,7 @@ export function EggPlay({ round, baby = false, onFinish }: { round: Round; baby?
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop)
       const dt = Math.min(0.1, (now - last) / 1000 || 0); last = now
-      if (document.hidden || !present()) return
+      if (document.hidden || !present() || isHeld()) return
       if (!v.nest) for (let k = dt; k > 0; k -= 0.05) g.step(Math.min(0.05, k))
       if (!v.nest && ['show', 'fall', 'boss'].includes(g.phase) && !g.armed) {
         /* 가만히 있으면: 한 번 더 말하고, 그다음 손가락 시범 */

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { onPointer, withAuto } from '../../shared/audioBus'
+import { onPointer, isHeld, sleepUnheld, withAuto } from '../../shared/audioBus'
 import { freeRepeat, prefetchSay, say, sayText } from '../../shared/useVoice'
 import { motionLevel } from '../../shared/actor/engine'
 import { present } from '../../shared/presence'
@@ -10,7 +10,7 @@ import type { Say } from './rounds'
 /* 26번: 말·날아가기 도우미 */
 const raw = (t: string, l: 'en' | 'ko') => (l === 'en' ? say('__en__', { text: t, lang: 'en-US' }) : sayText(t))
 /** 한 마디. 소리가 없거나 늦어도 4초면 이어짐 (멈추지 않게) */
-export const sp = (t: string, l: 'en' | 'ko' = 'en'): Promise<void> => Promise.race([freeRepeat(() => raw(t, l)), sleep(4000).then(() => undefined)])
+export const sp = (t: string, l: 'en' | 'ko' = 'en', max = 4000): Promise<void> => Promise.race([freeRepeat(() => raw(t, l)), sleepUnheld(max)])
 /** 로봇을 누를 때마다 크게 나오는 이름 */
 export const nameSay = (id: BotId) => `I'm ${SnackBots.get(id).name}!`
 /** 여러 마디를 차례로 — on() 이 false 면 멈춤 */
@@ -25,7 +25,7 @@ export function useHelp(step: number, key: unknown, active: boolean, on: (n: 1 |
     let t = 0, n = 0
     const off = onPointer(() => { t = 0 })
     const iv = setInterval(() => {
-      if (document.hidden || !present()) return
+      if (document.hidden || !present() || isHeld()) return
       t += 0.5
       if (n < 3 && t >= step) { t = 0; n++; const k = n as 1 | 2 | 3; withAuto('idle', () => f.current(k)) }
     }, 500)

@@ -89,8 +89,9 @@ try {
     const shown = await b.ev(`!!document.querySelector('[aria-label="쉬는 시간"]')`)
     if (!night) ok(label, rest.filter((e) => e.played).length === 1 && shown, `쉬는 시간 화면 ${shown ? '나옴' : '안 나옴'} · 쉬는 시간 말 ${rest.filter((e) => e.played).length}번`)
     else {
-      /* 누른 소리는 남: 쉬는 시간이 끝나기를 기다리지 않고 집으로 가서 카드를 눌러 봄 */
-      await b.ev(`location.hash='#/main'`); await sleep(2500)
+      /* 누른 소리는 남: 쉬는 시간을 끄고 메인에서 카드를 눌러 봄 (쉬는 창이 떠 있으면 놀이 말은 창이 걷힐 때까지 기다리는 것이 맞음) */
+      await b.ev(`(()=>{const k='dundeuni:${ROOM}:roomSettings',v=JSON.parse(localStorage.getItem(k));v.restReminder=false;localStorage.setItem(k,JSON.stringify(v));location.hash='#/main'})()`); await sleep(1500)
+      await b.ev(`(()=>{const k='dundeuni:${ROOM}:roomSettings',v=JSON.parse(localStorage.getItem(k));v.restReminder=false;localStorage.setItem(k,JSON.stringify(v));location.reload()})()`); await sleep(3000); await blank(); await sleep(400)
       const card = await b.ev(`(()=>{const e=[...document.querySelectorAll('button,[role=button]')].map(x=>x.getBoundingClientRect()).find(r=>r.width>200&&r.height>150&&r.y>300);return e?[e.x+e.width/2,e.y+e.height/2]:null})()`)
       const t1 = await now()
       if (card) await b.tap(card[0], card[1])

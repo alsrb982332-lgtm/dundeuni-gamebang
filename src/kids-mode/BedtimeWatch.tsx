@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { useGo } from './BackGuard'
 import { sayText } from '../shared/useVoice'
-import { withAuto } from '../shared/audioBus'
+import { overHold, setHeld, withAuto } from '../shared/audioBus'
 import { present } from '../shared/presence'
 import { firstToday } from '../shared/onceToday'
 import { ilgiOn } from '../shared/settings'
@@ -29,15 +29,18 @@ export function BedtimeWatch() {
       const ilgi = ilgiOn()
       const text = bedText('bt0', ilgi)
       setDark(text)
+      setHeld('bed', true) /* 하던 놀이의 말·소리는 멈춤 */
       if (ilgi) {
-        void withAuto('bedtime', () => sayText(text))
+        void overHold(() => withAuto('bedtime', () => sayText(text)), 'bed')
         await sleep(5000)
+        setHeld('bed', false, true)
         if (live) { setDark(''); go('/play/maeum-ilgi') }
         return
       }
       setBedDark(true)
       const t0 = Date.now()
-      await Promise.all([withAuto('bedtime', () => sayText(text)), sleep(5000)])
+      await Promise.all([overHold(() => withAuto('bedtime', () => sayText(text)), 'bed'), sleep(5000)])
+      setHeld('bed', false, true)
       /* 다 어두워진 뒤 뒤에서 메인으로 — 하던 놀이가 어두운 화면 뒤에서 계속 말하지 않게 */
       if (live && !path.current.startsWith('/parent')) go('/main')
       await sleep(Math.max(0, BED_DARK_MS - (Date.now() - t0)))
@@ -59,7 +62,7 @@ export function BedtimeWatch() {
     }
     const t = setInterval(check, 20000)
     const first = setTimeout(check, 3000)
-    return () => { live = false; setBedDark(false); clearInterval(t); clearTimeout(first) }
+    return () => { live = false; setHeld('bed', false, true); setBedDark(false); clearInterval(t); clearTimeout(first) }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   if (dark) return (
     <div role="dialog" aria-label="잘 시간" style={{ position: 'fixed', inset: 0, zIndex: 950, background: 'rgba(30,36,80,.0)', animation: 'ddDim 4s ease forwards', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 20, padding: 24 }}>
