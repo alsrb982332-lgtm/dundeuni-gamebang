@@ -5,9 +5,9 @@
   "pairs": {
     "village": ["Dino Village!", "공룡 마을!"],
     "t.hospital": ["Dino Hospital!", "공룡 병원!"],
-    "t.steps": ["Whose footprints?", "누구 발자국?"],
+    "t.steps": ["Dino Detective!", "알을 찾아라, 공룡 탐정!"],
     "t.bones": ["Dino bones!", "공룡 뼈 탐험대!"],
-    "t.home": ["Let's go home!", "아기 공룡아, 집에 가자!"],
+    "t.home": ["Go to Mom!", "엄마한테 가는 지도!"],
     "t.heart": ["Dino feelings!", "공룡 마음 날씨!"],
     "t.clean": ["Clean baby dino!", "반짝반짝 아기 공룡!"],
     "t.museum": ["Dino Museum!", "공룡 박물관!"],
@@ -27,6 +27,11 @@
     "n3": ["Three!", "셋!"],
     "n4": ["Four!", "넷!"],
     "n5": ["Five!", "다섯!"],
+    "lose": ["So close! One more time?", "아깝다! 한 번 더 해 볼까?"],
+    "f.egg": ["Oh no! My egg!", "알이 없어졌어!"],
+    "f.same": ["Find the same footprints!", "같은 발자국을 찾아 줘!"],
+    "f.found": ["Found it!", "찾았다!"],
+    "f.ran": ["It ran away!", "도망갔다!"],
 
     "h.start": ["Help me, please!", "도와줘!"],
     "water": ["Water!", "물!"],

@@ -15,7 +15,8 @@ import { Tap } from '../../shared/Tap'
 import { useComplete } from '../../shared/useComplete'
 import D from './data.json'
 import { isLong, P, type PairId } from './lines'
-import { canPress, hushAll, sayPair, talking, usePairNow, warmPairs } from './pair'
+import { canPress, hushAll, sayPair, saySplit, talking, usePairNow, warmPairs } from './pair'
+import { easyNow, noteMatch, useListen, type FairGame } from '../../shared/fair'
 import { markShown, villageStore } from './store'
 import css from './dino-village.module.css'
 
@@ -121,10 +122,72 @@ export function useAsk(o: Ask) {
 }
 export const press = (id: PairId) => sayPair(id, { press: true })
 
-/** 한 판의 끝: 축하 한 번 + 「All done! 다 했다!」 */
-export function useFinish() {
-  const complete = useComplete(), [fin, setFin] = useState(false)
-  return { fin, finish: () => { setFin(true); complete({ type: 'confetti', big: true, sound: 'clap' }); setTimeout(() => void sayPair('done', { first: 'ko' }), 900) } }
+/* ---------- 32번 1장: 듣고 나서 누르기 (마음 날씨·습관 놀이는 예전 useAsk 그대로) ---------- */
+/** early: 영어만 들으면 열림(우리말은 뒤에) · 아니면 짝을 모두 듣고 열림. ready 가 아니면 카드를 뒤집어 둠(data-shut) */
+export function useHear(early: boolean) {
+  const L = useListen(), st = useRef({ at: 0, ko: false })
+  useEffect(() => () => hushAll(), [])
+  const say = async (ids: PairId[], open?: () => void, press = false) => {
+    if (early) await saySplit(ids, { press, onOpen: open, onSecond: () => { st.current.ko = true } })
+    else { st.current.ko = true; for (const [k, id] of ids.entries()) { await sayPair(id, { press: press && k === 0 }); if (!live.current) return } }
+    open?.()
+  }
+  const live = useRef(true)
+  useEffect(() => { live.current = true; return () => { live.current = false } }, [])
+  return {
+    ready: L.ready, close: L.close,
+    /** 들려주고 펼침. lead 는 앞말 */
+    hear: async (ids: PairId[], o: { lead?: PairId[]; twice?: boolean } = {}) => {
+      warmPairs(ids); st.current.ko = false
+      await L.lock((async () => { for (const id of o.lead ?? []) { await sayPair(id, { first: 'ko' }); if (!live.current) return } if (o.twice) await say(ids); if (live.current) await new Promise<void>((r) => void say(ids, r).then(r)) })(), 24000)
+      st.current.at = performance.now()
+    },
+    /** 듣기 버튼·8초 조용할 때: 잠그지 않고 다시 */
+    again: (ids: PairId[], press = false) => say(ids, undefined, press),
+    can: () => L.open() && canPress(),
+    /** 펼쳐진 지 1초 안에 누름 = 찍은 것 (배움 기록에 안 넣음) */
+    quick: () => performance.now() - st.current.at < 1000,
+    heardKo: () => st.current.ko,
+  }
+}
+/** 배움 기록: 우리말까지 듣고 맞힌 것은 「들은 낱말」로만 */
+export function noteAsk(o: { skill: string; item: string; game: string; ok: boolean; quick: boolean; ko?: boolean }) {
+  if (o.quick) return
+  if (o.ok && o.ko) hearWord(o.item); else recordAnswer({ skill: o.skill, item: o.item, firstTry: o.ok, game: 'dv-' + o.game })
+}
+/** 8초씩 두 번 조용할 때: 1 다시 들려줌 · 2 반짝 (말하는 동안은 세지 않음) */
+export function useQuiet(key: unknown, active: boolean, on: (n: 1 | 2) => void) {
+  const f = useRef(on); f.current = on
+  useEffect(() => {
+    if (!active) return
+    let t = 0, n = 0
+    const un = onPointer(() => { t = 0 }), iv = setInterval(() => {
+      if (document.hidden || !present() || isHeld() || talking()) { t = 0; return }
+      t += 0.5
+      if (t < D.timing.helpAfterMs / 1000 || n > 1) return
+      t = 0; n++; const k = n as 1 | 2; withAuto('idle', () => f.current(k))
+    }, 500)
+    return () => { un(); clearInterval(iv) }
+  }, [key, active])
+}
+
+/** 한 판의 끝: 축하 한 번 + 「All done! 다 했다!」. game 을 주면 이기고 지는 판 (32번) */
+export function useFinish(game?: FairGame) {
+  const complete = useComplete(), [fin, setFin] = useState(false), [lost, setLost] = useState(false), [easy] = useState(() => !!game && easyNow(game))
+  return { lost, easy, lose: () => { setLost(true); if (game) noteMatch(game, false); setTimeout(() => void sayPair('lose', { first: 'ko' }), 250) }, fin, finish: () => { setFin(true); if (game) noteMatch(game, true); complete({ type: 'confetti', big: true, sound: 'clap' }); setTimeout(() => void sayPair('done', { first: 'ko' }), 900) } }
+}
+/** 32번: 지는 끝 — 폭죽도 별도 없이 웃긴 장면 + 큰 「다시」 */
+export function Lost({ onAgain, onExit, children }: { onAgain: () => void; onExit: () => void; children: ReactNode }) {
+  return (
+    <div className={css.fin + ' ' + css.lost} data-dv-lost="">
+      <PairText />
+      <div className={css.lostArt}>{children}</div>
+      <div className={css.finRow}>
+        <Tap className={css.finBtn + ' ' + css.againBtn} aria-label="다시" onTap={onAgain}><Pic e="🔁" /></Tap>
+        <Tap className={css.finBtn + ' ' + css.smallBtn} aria-label="마을로" onTap={onExit}><Pic e="🏠" /></Tap>
+      </div>
+    </div>
+  )
 }
 export function Done({ who, onAgain, onExit }: { who: number; onAgain: () => void; onExit: () => void }) {
   return (
@@ -162,7 +225,7 @@ export function useDemo(game: string, used: boolean) {
   useEffect(() => { if (used) markShown(game) }, [used]) // eslint-disable-line react-hooks/exhaustive-deps
   return on && !used
 }
-export const Listen = ({ q }: { q: ReturnType<typeof useAsk> }) => <ListenButton wiggle={q.hint} onTap={() => { if (!q.done && q.asked && canPress()) void q.again(true) }} />
+export const Listen = ({ q, hint, onTap }: { q?: ReturnType<typeof useAsk>; hint?: boolean; onTap?: () => void }) => <ListenButton wiggle={q ? q.hint : hint} onTap={onTap ?? (() => { if (q && !q.done && q.asked && canPress()) void q.again(true) })} />
 
 /* ---------- 공룡 ---------- */
 export type Walker = { to: (x: number, ms: number, from?: number) => Promise<void>; face: (left: boolean) => void; act: ActorHandle['play']; rest: ActorHandle['setRest']; el: () => HTMLElement | null }

@@ -29,9 +29,10 @@
 .art > .aBot { right: 1%; width: 62%; top: 6%; height: 88% }
 .art > .aBone { left: 6%; width: 34%; bottom: 5%; height: 40% }
 .art .aBot span, .aBot svg { width: 100%; height: 100%; display: block }
-.art > .aPath { left: 22%; right: 20%; bottom: 14%; height: 34%; border-bottom: 26px solid #f2dca8; border-radius: 0 0 50% 50%; transform: rotate(-9deg) }
-.art > .aHome { right: 5%; width: 38%; top: 8%; height: 54% }
-.art > .aBaby { left: 6%; width: 36%; bottom: 8%; height: 46% }
+.art > .aEgg { left: 30%; width: 24%; bottom: 4%; height: 32% }
+.art > .aMap { left: 24%; width: 52%; top: 4%; height: 70% }
+.art > .aMom { right: 3%; width: 48%; bottom: 8%; height: 64%; transform: scaleX(-1) }
+.art > .aBaby { left: 5%; width: 32%; bottom: 8%; height: 38% }
 .art > .aRain { left: 50%; right: 0; top: 0; bottom: 0; background: linear-gradient(#a9bfd6 70%, #9cc07c 70%) }
 .art > .aSun { left: 7%; width: 26%; top: 6%; height: 36% }
 .art > .aCloud { right: 7%; width: 28%; top: 6%; height: 38% }
@@ -51,7 +52,7 @@
 .room { position: absolute; inset: 0; overflow: hidden; color: #3a3550; touch-action: none; background: #f6ead0 }
 .room svg, .room img { pointer-events: none }
 /* 그림 한 칸만 보이게 (공통 규칙이 svg 를 넘치게 둠) */
-.room svg[overflow=hidden] { overflow: hidden }
+.room svg[overflow=hidden], .lost svg[overflow=hidden] { overflow: hidden }
 .stars { position: absolute; z-index: 3; left: 244px; right: 164px; top: calc(34px + env(safe-area-inset-top, 0px)); display: flex; justify-content: center; gap: 8px; pointer-events: none }
 .stars span { width: 46px; height: 46px; opacity: .28; filter: grayscale(1) }
 .stars span[data-on] { opacity: 1; filter: none }
@@ -106,37 +107,46 @@
 .aid { position: absolute; left: 24%; top: 44%; width: 24%; aspect-ratio: 1 }
 .aid img { width: 100%; height: 100% }
 
-/* ---------- 아기 공룡아, 집에 가자 ---------- */
-.cross { position: absolute; left: 0; right: 0; top: 300px; bottom: 0; background: radial-gradient(circle at 50% 50%, #d6efa6, #a9d97e) }
-.room[data-dv=home] { background: #d6efa6 }
-.path { position: absolute; left: 50%; top: 50%; background: #f2dca8; border-radius: 40px; box-shadow: inset 0 0 0 6px rgba(190, 150, 80, .25) }
-.path[data-dir=up], .path[data-dir=down] { width: 110px; height: 36%; margin-left: -55px }
-.path[data-dir=left], .path[data-dir=right] { height: 110px; width: 38%; margin-top: -55px }
-.path[data-dir=up] { margin-top: -36% ; top: 50%; transform: none }
-.path[data-dir=left] { margin-left: -38% }
-.path[data-dir=up] { top: 14%; margin-top: 0 }
-.road { position: absolute; width: 232px; height: 232px; margin: -116px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 253, 248, .86); box-shadow: 0 0 0 8px rgba(255, 255, 255, .5), 0 9px 0 rgba(58, 53, 80, .14); display: grid; place-items: center }
-.road[data-dir=up] { left: 50%; top: 130px }
-.road[data-dir=down] { left: 50%; bottom: 130px; margin-bottom: -116px; margin-top: 0 }
-.road[data-dir=left] { left: 136px; top: 50% }
-.road[data-dir=right] { right: 136px; top: 50%; margin-left: 0 }
-.cross[data-locked] .road { opacity: .66 }
-.road[data-off], .cross[data-locked] .road[data-off] { opacity: .35 }
-.road[data-right] { box-shadow: 0 0 0 9px #ffc93c }
-.place { display: block; width: 66%; height: 66% }
-.place img { width: 100%; height: 100%; display: block }
-.place[data-plain] { opacity: .35 }
-.place[data-size=big] { width: 88%; height: 88% }
-.place[data-size=little] { width: 40%; height: 40% }
-.place[data-color=yellow] img { filter: hue-rotate(68deg) saturate(1.3) brightness(1.18) }
-.arrow { position: absolute; width: 74px; height: 74px }
-.arrow[data-dir=up] { bottom: -22px }
-.arrow[data-dir=down] { top: -22px; transform: rotate(180deg) }
-.arrow[data-dir=left] { right: -22px; transform: rotate(-90deg) }
-.arrow[data-dir=right] { left: -22px; transform: rotate(90deg) }
-.mom { width: 130%; height: 120%; max-width: none }
-.babyBox { position: absolute; left: 50%; top: 50%; width: 190px; height: 170px; margin: -95px 0 0 -95px; z-index: 5; pointer-events: none }
-.babyBox .baby { left: 0; bottom: 0; margin: 0; width: 100%; height: 100% }
+/* ---------- 32번: 지는 끝 · 뒤집힌 카드 ---------- */
+.lost { background: radial-gradient(circle at 50% 42%, #eef3ff, #c0cfea) }
+.lostArt { position: absolute; left: 6%; right: 6%; top: 330px; bottom: 360px; display: flex; align-items: flex-end; justify-content: center; gap: 14px }
+.lostArt > * { flex: 0 1 62%; height: 84%; min-width: 0 }
+.lostArt > img { flex: 0 0 16%; height: 24%; align-self: flex-start }
+.againBtn { width: 230px; height: 230px; border-radius: 66px; animation: again .8s ease-in-out infinite alternate }
+.smallBtn { width: 130px; height: 130px; align-self: center }
+@keyframes again { to { transform: translateY(-12px) scale(1.04) } }
+.kid { flex-basis: 30% !important; height: 42% !important }
+.kid > svg { width: 100%; height: 100% }
+.room [data-shut] > button { background: repeating-linear-gradient(45deg, #ffd98a 0 18px, #ffe4a8 18px 36px); animation: none }
+.room [data-shut] > button > * { visibility: hidden }
+.room [data-shut] > button::after { content: '?'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 84px; line-height: 1; color: #fff; text-shadow: 0 4px 0 rgba(160, 110, 20, .35) }
+@keyframes flip { from { transform: rotateY(90deg) } to { transform: none } }
+
+/* ---------- 엄마한테 가는 지도 (32번) ---------- */
+.room[data-dv=home] { background: linear-gradient(#cfeeff, #d6efa6 30%) }
+.map { --m: min(92vw, calc(100vh - 690px)); position: absolute; left: 50%; top: 300px; width: var(--m); height: var(--m); margin-left: calc(var(--m) / -2); display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); border-radius: 30px; box-shadow: 0 0 0 9px #e8c98e, 0 12px 20px rgba(60, 50, 20, .25) }
+.tileBox { background: #c3e78f; border-radius: 0 }
+.tileBox[data-odd] { background: #b3dc7b }
+.on { position: absolute; left: 0; bottom: 0; width: 25%; height: 25%; transition: transform .46s linear; pointer-events: none }
+.deco { position: absolute; right: 4%; top: 2%; width: 40%; aspect-ratio: 1 }
+.deco img, .drops img { width: 100%; height: 100%; display: block }
+.puddle { position: absolute; left: 6%; right: 6%; bottom: 6%; height: 46%; border-radius: 50%; background: radial-gradient(#a9dcff, #5fb3ee); animation: pop .3s ease }
+.drops { position: absolute; z-index: 6; left: 20%; top: -12%; width: 62%; aspect-ratio: 1; animation: pop .35s ease .45s both }
+.momAt { z-index: 2 }
+.babyAt { z-index: 3 }
+.mom { position: absolute; left: -22%; bottom: 4%; width: 140%; height: 150% }
+.babyAt .baby { left: 4%; bottom: 6%; margin: 0; width: 92%; height: 78% }
+.nightSky { position: absolute; inset: 0; background: #1d2450; opacity: 0; transition: opacity 1s; pointer-events: none }
+.room[data-end=night] .nightSky { opacity: .5 }
+.blanks { position: absolute; left: 0; right: 0; bottom: 214px; display: flex; justify-content: center; gap: 20px }
+.blanks > span { width: 118px; height: 118px; border-radius: 30px; background: rgba(255, 255, 255, .72); box-shadow: inset 0 0 0 6px #ffc93c; display: grid; place-items: center; font-size: 60px; line-height: 1; color: #d3b45a }
+.blanks > span[data-full] { background: #fff8de; animation: pop .25s ease }
+.pads { position: absolute; left: 0; right: 0; bottom: calc(34px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; gap: 20px }
+.pad { position: relative; width: 158px; height: 158px; padding: 0; border: 0; border-radius: 44px; background: #fffdf8; box-shadow: var(--sh-2), 0 8px 0 rgba(58, 53, 80, .14); display: grid; place-items: center; font-family: inherit }
+.arrow { width: 72%; height: 72%; display: block }
+.arrow[data-dir=down] { transform: rotate(180deg) }
+.arrow[data-dir=left] { transform: rotate(-90deg) }
+.arrow[data-dir=right] { transform: rotate(90deg) }
 
 /* ---------- 공룡 마음 날씨 ---------- */
 .gray { background: #7f8fa8; opacity: .34 }
@@ -205,12 +215,31 @@
 .clock > div img { width: 100%; height: 100% }
 .clock .finBtn { width: 120px; height: 120px }
 
-/* ---------- 누구 발자국? ---------- */
-.prints { position: absolute; left: 0; right: 0; bottom: 5%; display: flex; justify-content: center; gap: 7%; padding: 0 8% }
-.prints > span { width: 20%; aspect-ratio: 100 / 120; opacity: 0 }
-.prints > span[data-in] { opacity: 1 }
-.prints svg { width: 100%; height: 100%; display: block }
-.dino.owner { bottom: 10% }
+/* ---------- 알을 찾아라, 공룡 탐정 (32번) ---------- */
+.scene { bottom: 48% }
+.nest { position: absolute; left: 5%; bottom: 5%; width: 27%; aspect-ratio: 1 }
+.nest img { width: 100%; height: 100%; display: block }
+.trail { position: absolute; left: 36%; right: 4%; bottom: 8%; display: flex; justify-content: space-around }
+.trail > span { width: 27%; aspect-ratio: 100 / 120; transform: rotate(78deg) }
+.trail > span:nth-child(2) { transform: translateY(-16%) rotate(96deg) }
+.trail svg { width: 100%; height: 100%; display: block }
+.suspects { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: 48%; box-sizing: border-box; padding: 16px 20px calc(22px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 18px }
+.suspects[data-n='3'] { align-content: center; grid-auto-rows: 62% }
+.suspect { position: relative; min-width: 0; min-height: 0; padding: 8px 8px 12px; border: 0; border-radius: 34px; background: #fffdf8; box-shadow: var(--sh-2), 0 8px 0 rgba(58, 53, 80, .14); font-family: inherit; animation: flip .25s ease }
+.suspect .still { height: 74% }
+.ownPrint { position: absolute; right: 10px; bottom: 8px; width: 30%; height: 36%; transform: rotate(14deg) }
+.suspect[data-picked] { box-shadow: 0 0 0 9px #7ccf6a, var(--sh-2) }
+.dino.thiefDino { left: 46%; bottom: 6%; width: 44%; height: 50%; margin-left: -22% }
+.hug { position: absolute; left: 34%; bottom: -2%; width: 28%; aspect-ratio: 1 }
+.hug img { width: 100%; height: 100% }
+.thief { position: relative; display: block }
+.thief > svg { width: 100%; height: 100%; display: block }
+.thief > img { position: absolute; left: 38%; bottom: -4%; width: 26% }
+.hatch { position: absolute; left: 50%; top: 34%; width: min(60vw, 46vh); aspect-ratio: 1; transform: translateX(-50%); animation: wig .18s linear infinite alternate }
+.hatch[data-out] { animation: none }
+.hatch > * { width: 100%; height: 100%; display: block }
+.hatch[data-out] > * { animation: pop .5s ease }
+@keyframes wig { from { transform: translateX(-50%) rotate(-5deg) } to { transform: translateX(-50%) rotate(5deg) } }
 .still { display: block; width: 100%; height: 100%; transform-origin: 50% 90% }
 .still > svg { width: 100%; height: 100%; display: block }
 .countBox { position: absolute; inset: 0 }
@@ -263,20 +292,19 @@
   .opt, .opts[data-wide] .opt { flex: 0 0 calc(50% - 10px); height: calc(50% - 12px); max-height: 270px }
   .opt b[data-big] { font-size: clamp(30px, 3.6vw, 46px) }
   .dino { height: 52%; width: 70%; margin-left: -35%; bottom: 7% }
-  .cross { top: 0; left: 0; right: 0 }
-  .room[data-dv=home] .pair { left: 50%; top: 14px; max-width: calc(100% - 420px); min-height: 104px; transform: translateX(calc(-50% + 40px)) }
-  .room[data-dv=home] .stars { display: none }
-  .cross { top: 130px }
-  .road { width: 176px; height: 176px; margin: -88px }
-  .road[data-dir=up] { top: 96px }
-  .road[data-dir=down] { bottom: 96px; margin-bottom: -88px }
-  .road[data-dir=left] { left: 20% }
-  .road[data-dir=right] { right: 20%; margin-right: -88px }
-  .path[data-dir=left], .path[data-dir=right] { width: 30%; height: 90px; margin-top: -45px }
-  .path[data-dir=left] { margin-left: -30% }
-  .path[data-dir=up], .path[data-dir=down] { width: 90px; margin-left: -45px }
-  .arrow { width: 60px; height: 60px }
-  .babyBox { width: 160px; height: 140px; margin: -70px 0 0 -80px }
+  .lostArt { top: 260px; bottom: 30px; left: 5%; right: 46% }
+  .againBtn { width: 200px; height: 200px }
+  .room[data-dv=home] .pair { left: 76%; top: 176px; max-width: 44% }
+  .room[data-dv=home] .pair b { font-size: 48px }
+  .map { --m: min(50vw, calc(100vh - 170px)); left: 29%; top: 146px }
+  .blanks { left: 53%; bottom: 296px }
+  .blanks > span { width: 104px; height: 104px }
+  .pads { left: 53%; gap: 14px; bottom: 90px }
+  .pad { width: 132px; height: 132px }
+  .scene { right: 50%; bottom: 0 }
+  .room[data-dv=foot] .pair { left: 25%; max-width: calc(50% - 20px) }
+  .suspects { left: 50%; top: 164px; height: auto }
+  .dino.thiefDino { width: 60%; margin-left: -30% }
   .weather { top: 262px; width: 130px; height: 130px; margin-left: -65px }
   .dino.hero { height: 42%; width: 56%; margin-left: -28%; bottom: 5% }
   .room[data-dv=clean] .hero { height: 36%; bottom: 26% }

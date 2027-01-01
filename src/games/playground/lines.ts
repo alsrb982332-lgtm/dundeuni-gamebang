@@ -3,10 +3,10 @@ import { ANIMALS, up, type Say } from '../animal-race/lines'
 /* 28번 의뢰서 (2027-01-01): 로봇·동물 놀이터의 말 — 화면도 이 표로 말하고 scripts/collect-lines.mjs 가 pgLines() 로 고급 목소리를 만듦 (React 없이)
    '|' 는 두 조각을 이어 붙이는 말 (sayPieces) */
 export const SAY = {
-  hub: '로봇·동물 놀이터!', letter: '변신! 글자 로봇!', hide: '꼭꼭 숨어라!', stop: '달려라 멈춰라!', march: '동물 행진대!',
+  hub: '로봇·동물 놀이터!', letter: '로봇 충전소!', hide: '꼭꼭 숨어라!', stop: '로봇이 돌아본다!', march: '동물 행진대!',
   missing: '빠진 글자를 찾아 줘!', morph: '변신!', swap: '받침을 바꿔 볼까?',
   listen: '잘 듣고 찾아봐!', left: '다섯 마리 중에 셋 찾았어. 몇 마리 남았지?', found: '몇 마리 찾았지?', all: '다 찾았다!',
-  how: '고 하면 누르고, 스톱 하면 손 떼기!', good: '잘 멈췄어!',
+  how: '로봇이 돌아보면 멈춰!', close: '아깝다! 한 번 더 해 볼까?', charge: '글자를 모아서 충전하자!', load: '짐을 실어 줘!',
   next: '다음은 누구일까?', here: '여기는 누구일까?', go: '행진!', leader: '네가 대장이야! 줄을 세워 봐!',
   egg: '알이야! 놀이터에서 놀면 알이 깨어나!',
 } as const
@@ -34,6 +34,8 @@ export const isIn = (id: string, w: Where) => `The ${id} is|${whereEn(w)}`
 /* ---------- 달려라 멈춰라 ---------- */
 export const VERB = { land: 'Run!', sea: 'Swim!', sky: 'Fly!' } as const
 export const JUMPS = [2, 3, 4, 5]
+/** 32번 2-1: 가짜 말 — 이 말에 움직이면 한 칸 뒤로 */
+export const FAKES = ['Banana!', 'Lion!', 'Apple!', 'Ball!', 'Car!']
 export const jump = (n: number) => `Jump ${['', '', 'two', 'three', 'four', 'five'][n]} times!`
 
 /* ---------- 변신! 글자 로봇 ---------- */
@@ -46,15 +48,18 @@ export const SYL_WORDS: [word: string, pic: string][] = [
   ['그릇', '🥣'], ['드럼', '🥁'], ['브로콜리', '🥦'], ['스키', '⛷️'], ['크레파스', '🖍️'], ['트럭', '🚚'],
   ['기차', '🚂'], ['미끄럼틀', '🛝'], ['비행기', '✈️'], ['시계', '⏰'], ['이', '🦷'], ['지하철', '🚇'], ['피자', '🍕'],
 ]
+/** 32번: 짐 싣기에서 부르는 말 — 낱말만 부르는 소리가 없는 것은 글자 로봇이 하던 말 그대로 */
+const NO_SOLO = ['라면', '마이크', '카메라', '너구리', '저울', '커피', '그릇', '드럼', '브로콜리', '스키', '크레파스']
+export const soloWord = (w: string) => (NO_SOLO.includes(w) ? ofWord(w) : w + '!')
 export const ofWord = (w: string) => (w.length === 1 ? `${w}!` : `${w}의 ${w[0]}!`)
 
 export function pgLines(): [string, 'en-US' | 'ko-KR', undefined, 'baby'?][] {
-  const en = new Set<string>([...SPOTS.map((s) => s.en), ...Object.values(VERB), 'Go!', 'Stop!', 'Oops!', 'Hooray!', ...JUMPS.map(jump)])
+  const en = new Set<string>([...SPOTS.map((s) => s.en), ...Object.values(VERB), 'Go!', 'Stop!', 'Oops!', 'Hooray!', ...FAKES, ...JUMPS.map(jump)])
   for (const a of ANIMALS) en.add(up(a.en) + '!')
   for (const a of LAND) { en.add(`Find the ${a.en}!`); en.add(`The ${a.en} is`) }
   for (const t of ['run', 'swim', 'fly']) en.add(`I can ${t}!`)
   for (const w of [...WHERE3, ...WHERE4]) en.add(whereEn(w))
-  const ko = new Set<string>([...Object.values(SAY), '동물 달리기!', '동물 이어달리기!', '로봇 공놀이!', '로봇 슛 대결!', ...SPOTS.map((s) => s.ko), ...[...WHERE3, ...WHERE4].map(whereKo), ...SYL_WORDS.map(([w]) => ofWord(w)), ...['하나', '둘', '셋', '넷', '다섯'].map((t) => t + '!')])
+  const ko = new Set<string>([...Object.values(SAY), '동물 달리기!', '동물 이어달리기!', '로봇 공놀이!', '로봇 슛 대결!', ...SPOTS.map((s) => s.ko), ...[...WHERE3, ...WHERE4].map(whereKo), ...SYL_WORDS.map(([w]) => ofWord(w)), ...SYL_WORDS.map(([w]) => soloWord(w)), ...['하나', '둘', '셋', '넷', '다섯'].map((t) => t + '!')])
   for (const a of LAND) ko.add(a.ko + '!')
   return [...[...en].map((t) => [t, 'en-US', undefined] as [string, 'en-US', undefined]), ...[...ko].map((t) => [t, 'ko-KR', undefined] as [string, 'ko-KR', undefined])]
 }

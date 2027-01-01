@@ -19,14 +19,15 @@ export async function saySeq(list: Say[], on: () => boolean) { for (const [t, l]
 export const warm = (list: Say[]) => { for (const [t, l] of list) prefetchSay(() => raw(t, l)) }
 
 /** 도움 차례: step 초마다 1 다시 들려줌 → 2 우리말 → 3 빛남. 누르면 처음부터 (이미 한 도움은 그 문제에서 다시 안 함) */
-export function useHelp(step: number, key: unknown, active: boolean, on: (n: 1 | 2 | 3) => void) {
-  const f = useRef(on); f.current = on
+export function useHelp(step: number, key: unknown, active: boolean, on: (n: 1 | 2 | 3) => void, /** 말하는 동안은 세지 않음 (32번) */ busy?: () => boolean) {
+  const f = useRef(on), b = useRef(busy); f.current = on; b.current = busy
   useEffect(() => {
     if (!active) return
     let t = 0, n = 0
     const off = onPointer(() => { t = 0 })
     const iv = setInterval(() => {
       if (document.hidden || !present() || isHeld()) return
+      if (b.current?.()) { t = 0; return }
       t += 0.5
       if (n < 3 && t >= step) { t = 0; n++; const k = n as 1 | 2 | 3; withAuto('idle', () => f.current(k)) }
     }, 500)

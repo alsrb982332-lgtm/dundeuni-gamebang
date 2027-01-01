@@ -5,8 +5,8 @@ import type { Part } from './rules'
 
 /* 29번: 발자국(옛 공룡나라 「발자국 주인」의 그림 그대로) · 공룡 그림에서 한 곳만 밝게 */
 export type Print = 'sharp3' | 'blunt3' | 'round' | 'hoof'
-/** 공룡마다의 발자국 모양 */
-export const PRINT: Record<number, Print> = { 50: 'sharp3', 71: 'hoof', 26: 'round', 98: 'sharp3', 80: 'blunt3', 77: 'hoof' }
+/** 공룡마다의 발자국 모양 — 32번: 두 가지로 묶음 (세 발가락 · 둥근 발) */
+export const PRINT: Record<number, Print> = { 50: 'sharp3', 98: 'sharp3', 80: 'sharp3', 71: 'round', 77: 'round', 26: 'round' }
 const F = { fill: '#8A5E3B', stroke: '#6B4529', strokeWidth: 2.5, strokeLinejoin: 'round' } as const
 export function FootPrint({ kind, className }: { kind: Print; className?: string }) {
   const g = kind === 'sharp3' ? <><ellipse cx="50" cy="84" rx="20" ry="22" {...F} /><path d="M42 72 Q46 22 50 6 Q54 22 58 72 Z" {...F} /><path d="M38 78 Q20 46 12 26 Q30 40 48 70 Z" {...F} /><path d="M62 78 Q80 46 88 26 Q70 40 52 70 Z" {...F} /></>

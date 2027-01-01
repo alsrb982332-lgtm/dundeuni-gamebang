@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { alike } from '../../shared/art/dinoGroups'
 import { issued } from '../../shared/learn/issued'
 import { skillById } from '../../shared/learn/engine'
 import D from './data.json'
 import { dvLines, has, P, toneOfPair, type PairId } from './lines'
 import * as R from './rules'
+import { PRINT } from './art'
 import { lastHeroes, markHelped, metDinos, setLast, villageStore } from './store'
 
 /* 29번 의뢰서 8장 「문제」: 단계마다 1,000개 */
@@ -14,11 +14,11 @@ beforeEach(() => localStorage.clear())
 const many = <T,>(f: () => T[]): T[] => { const out: T[] = []; while (out.length < N) out.push(...f()); return out }
 
 describe('29번 공룡 마을', () => {
-  it('짝 186개가 모두 영어·우리말, 만들 목소리에 빠짐없이', () => {
+  it('짝 191개가 모두 영어·우리말, 만들 목소리에 빠짐없이', () => {
     const ids = Object.keys(P) as PairId[]
-    expect(ids).toHaveLength(186)
+    expect(ids).toHaveLength(191)
     for (const id of ids) { expect(P[id][0]).toMatch(/^[A-Za-z]/); expect(P[id][0]).not.toMatch(/[가-힣]/); expect(P[id][1]).toMatch(/[가-힣]/) }
-    const L = dvLines(); expect(L).toHaveLength(186 * 2 + 6)
+    const L = dvLines(); expect(L).toHaveLength(191 * 2 + 6)
     for (const id of ['h.cold', 'f.me', 'm.sad', 'thanks'] as PairId[]) expect(toneOfPair(id)).toBe('high')
     for (const id of ['water', 'c.first', 'm.a.hug', 'm.how'] as PairId[]) expect(toneOfPair(id)).toBeUndefined()
   })
@@ -33,13 +33,12 @@ describe('29번 공룡 마을', () => {
         for (const o of q.opts) expect(R.fits(o, q.dino)).toBe(true) /* 나뭇잎 먹는 공룡에게 고기를 내지 않음 */
       }
     })
-    it(`누구 발자국 ${stage}단계`, () => {
-      for (const q of many(() => R.makeFoot(stage))) {
-        expect(uniq(q.opts)).toBe(true); expect(q.opts).toContain(q.ans); expect(has(q.say)).toBe(true); expect(skillById(q.skill)).toBeTruthy()
-        for (const a of q.opts) for (const b of q.opts) if (a !== b) expect(alike(a, b)).toBe(false)
-        if (stage === 1) { const s = q.opts.map((o) => q.size[o]); expect(Math.max(...s) / Math.min(...s)).toBeGreaterThanOrEqual(2); expect(q.size[q.ans] === 1).toBe(q.say === 'big') } else expect(q.say.endsWith(R.footOf(q.ans).key)).toBe(true)
+    it(`공룡 탐정 ${stage}단계`, () => {
+      for (let n = 0; n < 300; n++) {
+        const l = R.makeFoot(stage, { carry: n % 2 ? [26] : [] }); expect(l).toHaveLength(3); expect(uniq(l.map((c) => c.no))).toBe(true); if (n % 2) expect(l[0].no).toBe(26)
+        expect(new Set(l.map((c) => R.mates(c.no))).size).toBe(2)
+        for (const c of l) { expect(c.line.slice().sort()).toEqual(R.FOOT.map((d) => d.no).sort()); expect(has(c.say)).toBe(true); expect(c.say.endsWith(R.footOf(c.no).key)).toBe(true); expect(skillById(c.skill)).toBeTruthy(); for (const x of R.FOOT) expect(PRINT[x.no] === PRINT[c.no]).toBe(R.mates(c.no).includes(x.no)) }
       }
-      const r = R.makeFoot(stage); expect(r.map((q) => !!q.count)).toEqual([false, false, true, false, false]); expect(r[2].count).toBeGreaterThanOrEqual(2); expect(r[2].count).toBeLessThanOrEqual(5)
     })
     it(`공룡 뼈 탐험대 ${stage}단계`, () => {
       for (const q of many(() => { const l = R.makeBones(stage); expect(l).toHaveLength(5); expect(new Set(l.map((x) => x.part)).size).toBe(5); return l })) {
@@ -49,12 +48,11 @@ describe('29번 공룡 마을', () => {
         if (!q.word) for (const o of q.opts) expect(has(R.bonePair(o, stage))).toBe(true)
       }
     })
-    it(`아기 공룡아, 집에 가자 ${stage}단계`, () => {
-      for (const q of many(() => { const l = R.makeHome(stage); expect(l).toHaveLength(5); return l })) {
-        expect(q.roads.filter((r) => r.id === q.ans)).toHaveLength(1); expect(uniq(q.roads.map((r) => r.id))).toBe(true); expect(uniq(q.roads.map((r) => r.dir))).toBe(true); expect(has(q.say)).toBe(true)
-        for (const r of q.roads) { expect(has(r.name)).toBe(true); if (['up', 'down', 'left', 'right'].includes(r.id)) expect(r.dir).toBe(r.id) }
-        if (stage === 3) expect(q.roads).toHaveLength(4)
-        if (stage === 4) { expect(q.roads).toHaveLength(3); const same = q.roads.filter((r) => r.place === q.roads.find((x) => x.id === q.ans)!.place); expect(same).toHaveLength(2) }
+    it(`엄마한테 가는 지도 ${stage}단계`, () => {
+      for (let n = 0; n < 300; n++) {
+        const m = R.makeHome(stage); expect(m.legs).toHaveLength([6, 3, 3, 2][stage - 1])
+        let c: R.Cell = [0, 0]; for (const d of m.legs.flat()) { c = R.go(c, d); expect(R.inMap(c)).toBe(true); expect(has(d)).toBe(true) }
+        expect(c).toEqual([3, 3])
       }
     })
     it(`공룡 마음 날씨 ${stage}단계`, () => {
@@ -72,7 +70,7 @@ describe('29번 공룡 마을', () => {
     for (const h of R.HABITS) { expect(R.OLD_ID[h.id]).toBeTruthy(); for (const s of [1, 2, 3, 4]) { const l = R.makeClean(h, s); expect(l.map((q) => q.ans)).toEqual(h.steps); l.forEach((q, k) => { expect(q.opts).toHaveLength(4 - k); expect(q.opts).toContain(q.ans); expect(uniq(q.opts)).toBe(true); expect(R.STEP_PIC[q.ans]).toBeTruthy(); expect(has(q.say)).toBe(true) }); expect(l[0].say).toBe(s < 3 ? h.steps[0] : 'c.first') } }
   })
   it('같은 공룡이 두 판 이어서 주인공이 되지 않음', () => {
-    for (let i = 0; i < 300; i++) { const a = R.heroes(3); expect(R.heroes(3, a).some((d) => a.includes(d))).toBe(false); const f = R.makeFoot(2, [50]); expect(f[0].ans).not.toBe(50) }
+    for (let i = 0; i < 300; i++) { const a = R.heroes(3); expect(R.heroes(3, a).some((d) => a.includes(d))).toBe(false); expect(R.makeFoot(2, { last: [50] }).some((c) => c.no === 50)).toBe(false) }
     setLast('home', [71]); expect(lastHeroes('home')).toEqual([71])
   })
   it('박물관: 옛 기록은 읽기만 하고 도와준 공룡을 더함', () => {

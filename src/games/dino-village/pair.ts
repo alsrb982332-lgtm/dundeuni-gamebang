@@ -82,6 +82,19 @@ export function sayPair(id: PairId, { first = 'en', gap = SHORT, press = false, 
     if (on()) { set({ part: null }); await nap(120) }
   })
 }
+/** 32번: 여러 말을 이어서 — 영어를 모두 듣고 생각할 틈(이때부터 누를 수 있음)을 둔 뒤 우리말 */
+export function saySplit(ids: PairId[], { press = false, onOpen, onSecond }: Pick<PairOpt, 'press' | 'onOpen' | 'onSecond'> = {}): Promise<void> {
+  const tag = press ? null : autoNow() ?? 'first'
+  const one = (id: PairId, l: Lang) => speak(id, l, () => say('__pair__', { text: P[id][l === 'en' ? 0 : 1], lang: l === 'en' ? 'en-US' : 'ko-KR', pitch: toneOfPair(id) ? TONE_PITCH.high : undefined }), P[id][l === 'en' ? 0 : 1], tag)
+  return line(press, async (on) => {
+    for (const id of ids) { set({ id, name: '', part: 'en', hideKo: true, lock: true }); await one(id, 'en'); if (!on()) return; await nap(120); if (!on()) return }
+    set({ part: null, lock: false }); onOpen?.()
+    await nap(THINK); if (!on()) return
+    onSecond?.()
+    for (const id of ids) { set({ id, part: 'ko', hideKo: false }); await one(id, 'ko'); if (!on()) return; await nap(120); if (!on()) return }
+    set({ part: null })
+  })
+}
 /** 공룡 이름 (우리말만) */
 export const sayName = (name: string, press = false) => line(press, async (on) => { set({ id: null, name, part: 'ko', hideKo: false, lock: false }); await speak('name', 'ko', () => say('__pair__', { text: nameLine(name), lang: 'ko-KR' }), nameLine(name), null); if (on()) set({ part: null }) })
 /** 글자를 눌렀을 때의 글자 소리 */

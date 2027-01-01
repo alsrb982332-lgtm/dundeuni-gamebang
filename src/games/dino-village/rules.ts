@@ -70,24 +70,18 @@ export const FOOT = D.footprints.dinos.map((d) => ({ no: Number(d.no), name: d.n
 export const footOf = (no: number) => FOOT.find((d) => d.no === no)!
 /** 그 공룡의 짧은 소개 (박물관) */
 export const introPair = (no: number): PairId | null => { const d = FOOT.find((x) => x.no === no); return d ? (`f.i.${d.key}` as PairId) : null }
-export type FootQ = Cand & { say: PairId; ans: number; opts: number[]; /** 1단계: 그리는 크기 */ size: Record<number, number>; count: number }
-/** 1단계 큰 공룡 ↔ 작은 공룡 크기 차 */
-export const LITTLE = 0.42
-export function makeFoot(stage: number, last: number[] = [], take: Picker = byLuck): FootQ[] {
-  const skill = stage < 3 ? 'en.word.listen' : 'en.sentence', count = 2 + Math.floor(Math.random() * 4)
-  if (stage === 1) {
-    let prev: number[] = last
-    return Array.from({ length: ROUND }, (_, k) => {
-      const two = heroes(2, prev, FOOT.map((d) => d.no)), big = Math.random() < 0.5; prev = two
-      const say: PairId = big ? 'big' : 'little'
-      return { skill, item: say, say, ans: two[0], opts: shuffle(two), size: { [two[0]]: big ? 1 : LITTLE, [two[1]]: big ? LITTLE : 1 }, count: k === 2 ? count : 0 }
-    })
-  }
-  const pre = stage === 2 ? 'f.' : stage === 3 ? 'f.s.' : 'f.d.'
-  const list = fillUp(FOOT.map((d) => ({ ...d, skill, item: 'dino-' + d.key })), ROUND, take)
-  /* 지난 판의 마지막 주인공이 첫 문제에 또 나오지 않게 */
-  if (last.includes(list[0].no)) { const j = list.findIndex((d) => !last.includes(d.no)); if (j > 0) [list[0], list[j]] = [list[j], list[0]] }
-  return list.map((d, k) => ({ skill, item: d.item, say: (pre + d.key) as PairId, ans: d.no, opts: shuffle([d.no, ...shuffle(FOOT.filter((x) => x.no !== d.no).map((x) => x.no)).slice(0, optCount(k) - 1)]), size: {}, count: k === 2 ? count : 0 }))
+/** 32번 2-2 알을 찾아라, 공룡 탐정: 발자국이 같은 셋(눈) → 그 가운데 한 마리(귀) */
+export const CLAWS = [50, 98, 80], ROUNDS = [71, 77, 26]
+export const mates = (no: number) => (CLAWS.includes(no) ? CLAWS : ROUNDS)
+export const CASES3 = 3
+export type FootCase = Cand & { no: number; say: PairId; /** 여섯 마리의 차례 */ line: number[] }
+export function makeFoot(stage: number, { last = [] as number[], carry = [] as number[], take = byLuck as Picker } = {}): FootCase[] {
+  const skill = stage < 3 ? 'en.word.listen' : 'en.sentence', pre = stage < 3 ? 'f.' : stage === 3 ? 'f.s.' : 'f.d.'
+  const all = take(FOOT.map((d) => ({ ...d, skill, item: 'dino-' + d.key })), FOOT.length), rest = [...all, ...shuffle(FOOT.filter((d) => !all.some((x) => x.no === d.no)))]
+  const out = carry.slice(0, CASES3).map(footOf)
+  /* 지난 판 마지막 범인은 뒤로, 두 발자국이 모두 나오게 */
+  for (const d of [...rest].sort((x, y) => Number(last.includes(x.no)) - Number(last.includes(y.no)))) if (out.length < CASES3 && !out.some((x) => x.no === d.no) && out.filter((x) => mates(x.no) === mates(d.no)).length < 2) out.push(d)
+  return out.map((d) => ({ skill, item: 'dino-' + d.key, no: d.no, say: (pre + d.key) as PairId, line: shuffle(FOOT.map((x) => x.no)) }))
 }
 
 /* ---------- 공룡 뼈 탐험대 ---------- */
@@ -113,38 +107,25 @@ export function makeBones(stage: number, take: Picker = byLuck): BoneQ[] {
 /** 누른 뼈의 이름 */
 export const bonePair = (o: BoneOpt, stage: number): PairId => (stage === 4 ? (D.bones.sentences as [PairId, PairId][]).find((s) => s[0].endsWith('.' + o.part))![o.big ? 0 : 1] : (o.part as PairId))
 
-/* ---------- 아기 공룡아, 집에 가자 ---------- */
+/* ---------- 엄마한테 가는 지도 (32번 2-3) ---------- */
 export type Dir = 'up' | 'down' | 'left' | 'right'
-export type Place = keyof typeof D.home.places
-export const PLACE_PIC = D.home.places as Record<Place, string>
-export type Road = { id: string; dir: Dir; place?: Place; size?: 'big' | 'little'; color?: 'red' | 'yellow'; name: PairId }
-export type HomeQ = Cand & { say: PairId; ans: string; roads: Road[] }
-const DIRS: Dir[] = ['up', 'down', 'left', 'right']
-const PLACES = D.home.stage1 as Place[]
-/** 장소 3곳이 놓이는 길 (아기가 늘 가운데에 서게) */
-const spots = (n: number) => shuffle(n === 2 ? (['up', 'down'] as Dir[]) : shuffle(DIRS).slice(0, n))
-const placeRoads = (places: Place[]): Road[] => { const at = spots(places.length); return places.map((p, k) => ({ id: p, dir: at[k], place: p, name: p as PairId })) }
-const dirRoads = (dirs: Dir[]): Road[] => dirs.map((d) => ({ id: d, dir: d, name: d as PairId }))
-export function makeHome(stage: number, take: Picker = byLuck): HomeQ[] {
-  const three = (p: Place) => placeRoads(shuffle([p, ...shuffle(PLACES.filter((x) => x !== p)).slice(0, 2)]))
-  if (stage === 1) return fillUp(PLACES.map((p) => ({ skill: 'en.word.listen', item: p as string, p })), ROUND, take).map(({ p, ...c }) => ({ ...c, say: p as PairId, ans: p, roads: three(p) }))
-  if (stage === 2) {
-    const pool = (D.home.stage2 as PairId[]).map((say) => ({ say, skill: say.startsWith('w.') ? 'en.word.listen' : 'think.space', item: say.replace('w.', '') }))
-    const dir = shuffle(pool.filter((c) => !c.say.startsWith('w.'))), place = fillUp(pool.filter((c) => c.say.startsWith('w.')), 3, take)
-    return shuffle([...dir, ...place]).map((c) => ({ ...c, ans: c.item, roads: c.say.startsWith('w.') ? three(c.item as Place) : dirRoads(['up', 'down']) }))
-  }
-  if (stage === 3) {
-    const order: PairId[] = shuffle(D.home.stage3 as PairId[]); order.push(pick(order.slice(0, 3)))
-    return order.map((say) => ({ skill: 'think.space', item: say, say, ans: say, roads: dirRoads(shuffle(DIRS)) }))
-  }
-  const twos = D.home.stage4 as [PairId, PairId][], seq = [...shuffle(twos), ...shuffle(twos)].slice(0, ROUND), seen = new Set<PairId>()
-  return seq.map((two) => {
-    const say = (two.find((s) => seen.has(two[0]) || seen.has(two[1]) ? !seen.has(s) : Math.random() < 0.5) ?? two[1]) as PairId
-    seen.add(say)
-    const at = spots(3), place = say.split('.')[2] as Place, other = pick(PLACES.filter((p) => p !== place))
-    const mk = (s: PairId, dir: Dir): Road => { const how = s.split('.')[1]; return { id: s, dir, place, name: s, ...(how === 'big' || how === 'little' ? { size: how } : { color: how as 'red' | 'yellow' }) } }
-    return { skill: 'en.sentence', item: say.slice(2).replace('.', ' '), say, ans: say, roads: shuffle([mk(two[0], at[0]), mk(two[1], at[1]), { id: other, dir: at[2], place: other, name: other as PairId }]) }
-  })
+export const DIRS: Dir[] = ['left', 'up', 'down', 'right']
+export const MAP = 4, LAMPS = 3
+export const MOVE: Record<Dir, [number, number]> = { up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0] }
+export type Cell = [x: number, y: number]
+export const go = ([x, y]: Cell, d: Dir): Cell => [x + MOVE[d][0], y + MOVE[d][1]]
+export const inMap = ([x, y]: Cell) => x >= 0 && y >= 0 && x < MAP && y < MAP
+/** 땅에서 걷는 공룡만 (나는 공룡은 작게 보임) */
+export const LANDERS = WALKERS.filter((n) => n !== 98 && n !== 42)
+/** 왼쪽 아래(0,0) 아기 → 오른쪽 위(3,3) 엄마. 여섯 걸음을 단계마다 1·2·2·3 걸음씩 나눠 들려줌 */
+export function makeHome(stage: number): { legs: Dir[][]; deco: { at: Cell; e: string }[] } {
+  const way = shuffle<Dir>(['up', 'up', 'up', 'right', 'right', 'right']), size = [1, 2, 2, 3][stage - 1], legs: Dir[][] = []
+  for (let k = 0; k < way.length; k += size) legs.push(way.slice(k, k + size))
+  const path = new Set<string>(); let p: Cell = [0, 0]; for (const d of way) { p = go(p, d); path.add(p.join()) }
+  const cells: Cell[] = []; for (let x = 0; x < MAP; x++) for (let y = 0; y < MAP; y++) if ((x || y) && !(x === MAP - 1 && y === MAP - 1)) cells.push([x, y])
+  /* 나무·돌·집은 지나가는 길 밖에, 꽃은 아무 데나 */
+  const far = shuffle(cells.filter((c) => !path.has(c.join()))), big = far.slice(0, 5), rest = shuffle(cells.filter((c) => !big.includes(c)))
+  return { legs, deco: [...big, ...rest.slice(0, 2)].map((at, k) => ({ at, e: ['🌳', '🪨', '🏠', '🌳', '🪨', '🌷', '🌼'][k] })) }
 }
 
 /* ---------- 공룡 마음 날씨 ---------- */

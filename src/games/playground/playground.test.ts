@@ -46,7 +46,7 @@ describe('꼭꼭 숨어라', () => {
     for (let s = 1; s <= 4; s++) { const c = countQ(s); expect(c.ans).toBe(c.ask === 'found' ? 3 : 2); expect(c.opts).toContain(c.ans); expect(skillById(c.skill)).toBeTruthy() }
   })
 })
-describe('변신! 글자 로봇', () => {
+describe('로봇 충전소', () => {
   it('글자마다 그림 있는 낱말, 조각을 붙이면 그 글자', () => {
     for (const [w, e] of SYL_WORDS) { expect(hasPic(e), w + e).toBe(true); const s = split(w[0])!; expect(s.jong).toBe(''); expect(glue([s.cho, s.jung])).toBe(w[0]) }
     for (const x of SWAPS) for (const [j, w, e] of x.js) { const s = split(x.base)!; expect(glue([s.cho, s.jung, j])).toBe(w); expect(hasPic(e)).toBe(true) }
@@ -57,11 +57,10 @@ describe('변신! 글자 로봇', () => {
       for (let n = 0; n < 200; n++) {
         const st = 1 + (n % 4), l = makeLetters(st), o = opened(), js = openedJong()
         expect(l).toHaveLength(5)
-        l.forEach((q, k) => {
-          if (q.k === 'swap') { expect(st).toBe(4); expect(k).toBe(4); return }
+        l.forEach((q) => {
           if (q.k === 'word') { expect(st <= 2).toBe(true); expect(q.opts).toHaveLength(4); expect(q.opts.filter((x) => x.w === q.w)).toHaveLength(1); expect(new Set(q.opts.map((x) => x.e)).size).toBe(4); for (const x of q.opts) expect(hasPic(x.e), x.w + x.e).toBe(true); return }
           expect(hasPic(q.e), q.w).toBe(true); expect(glue(q.parts)).toBe(q.syl)
-          expect(new Set(q.opts).size).toBe(3); expect(q.opts.filter((x) => x === q.parts[q.miss])).toHaveLength(1)
+          expect(new Set(q.opts).size).toBe(Math.min(4, (q.miss === 2 ? js : q.miss === 1 ? o.rows : o.cons).length)); expect(q.opts.filter((x) => x === q.parts[q.miss])).toHaveLength(1)
           const ok = q.miss === 2 ? js : q.miss === 1 ? o.rows.map((r) => r.v) : o.cons
           expect(q.opts.every((x) => (ok as string[]).includes(x))).toBe(true); expect(skillById(q.skill)).toBeTruthy()
         })
@@ -69,26 +68,26 @@ describe('변신! 글자 로봇', () => {
     }
   })
 })
-describe('달려라 멈춰라', () => {
-  const play = (stage: number, hand: (g: StopGame, t: number) => void) => {
-    const p = makeStop(stage), log: string[] = [], on = new Proxy({}, { get: (_, k) => (...a: unknown[]) => { log.push(String(k) + (typeof a[0] === 'number' ? a[0] : '')) } }) as Hooks, g = new StopGame(p.cmds, p.ids.length, on)
+describe('로봇이 돌아본다!', () => {
+  type Hand = (g: StopGame, t: number) => void
+  const play = (stage: number, hand: Hand) => {
+    const p = makeStop(stage), g = new StopGame(p.cmds, new Proxy({}, { get: () => () => undefined }) as Hooks)
     let t = 0, wait = 0; g.begin()
-    while (g.mode !== 'end' && t < 400) { t += 0.05; if (g.mode === 'stop' && (wait += 0.05) > 0.7) { wait = 0; g.said() } if (g.mode === 'rest' && (wait += 0.05) > 1) { wait = 0; g.next() } hand(g, t); g.step(0.05) }
-    return { g, t, log }
+    while (g.mode !== 'end' && t < 400) { t += 0.05; if (g.mode === 'stop' || g.mode === 'listen' || g.mode === 'rest') { if ((wait += 0.05) > 0.7) { wait = 0; if (g.mode === 'rest') g.next(); else g.said() } } hand(g, t); if (g.mode !== 'rest') g.step(0.05) }
+    return g
   }
-  it('계속 눌러도, 한 번도 안 눌러도, 마구 눌러도 별 5개로 끝남', () => {
-    for (let s = 1; s <= 4; s++) for (let n = 0; n < 25; n++) {
-      for (const hand of [(g: StopGame) => g.press(0), () => undefined, (g: StopGame) => { if (Math.random() < 0.5) g.press(Math.floor(Math.random() * g.run.length)); else g.release() }]) {
-        const r = play(s, hand); expect(r.g.mode).toBe('end'); expect(r.g.stars).toBe(5); expect(r.g.log).toEqual(['star0', 'star1', 'star2', 'star3', 'star4'])
-      }
+  const rate = (stage: number, hand: Hand, n = 200) => { let w = 0; for (let k = 0; k < n; k++) { const g = play(stage, hand); expect(g.mode).toBe('end'); if (g.won) w++ } return w / n }
+  it('누르고만 있거나, 마구 누르거나, 안 누르면 못 이김 (멈추지 않고 끝까지 감)', () => {
+    for (let s = 1; s <= 4; s++) {
+      expect(rate(s, (g) => { if (g.held < 0) g.press(0) })).toBe(0)
+      expect(rate(s, () => undefined, 20)).toBe(0)
+      expect(rate(s, (g) => { if (Math.random() < 0.3) g.press(Math.floor(Math.random() * (s > 1 ? 3 : 1))); else g.release() })).toBeLessThan(0.05)
     }
   })
-  it('「Stop!」 뒤 0.6초 안에 누른 것은 실수가 아님, 그 뒤는 실수', () => {
-    const mk = () => { const log: string[] = [], g = new StopGame(makeStop(1).cmds, 1, new Proxy({}, { get: (_, k) => () => { log.push(String(k)) } }) as Hooks); g.begin(); g.press(0); g.release(); while (g.mode === 'go') g.step(0.05); g.said(); return { g, log } }
-    const a = mk(); a.g.step(RULE.grace - 0.05); a.g.press(0); a.g.release(); expect(a.log).not.toContain('oops')
-    const b = mk(); b.g.step(RULE.grace + 0.05); b.g.press(0); expect(b.log).toContain('oops')
+  it('잘 듣고 하면 늘 이김, 기회는 7번까지', () => {
+    for (let s = 1; s <= 4; s++) expect(rate(s, (g) => { const c = g.cmd; if (g.mode === 'go') { if (g.held !== c.lane) g.press(c.lane); if (g.part >= 1) g.release() } else if (g.mode === 'jump') { if (g.count < c.n && g.rest >= 0.3) g.press(0); g.held = -1 } else g.release() }, 40)).toBe(1)
   })
-  it('Go 길이가 2~4초로 섞임, 땅 친구는 달리는 친구만', () => { const len = Array.from({ length: 200 }, () => { const g = new StopGame(makeStop(1).cmds, 1, new Proxy({}, { get: () => () => undefined }) as Hooks); g.begin(); return g.len }); expect(Math.min(...len)).toBeLessThan(2.3); expect(Math.max(...len)).toBeGreaterThan(3.7); expect(Math.max(...len)).toBeLessThanOrEqual(4) })
+  it('가짜 말은 1단계 세 번째부터, 진짜는 늘 7번', () => { for (let n = 0; n < 200; n++) { const l = makeStop(1).cmds; expect(l.filter((c) => c.kind !== 'fake')).toHaveLength(RULE.turns); expect(l.findIndex((c) => c.kind === 'fake')).toBeGreaterThanOrEqual(2); for (const st of [2, 3, 4]) expect(makeStop(st).cmds.some((c) => c.kind === 'fake')).toBe(false) } })
 })
 describe('공룡나라를 숨긴 뒤 배움', () => {
   it('공룡나라에서만 내던 기술은 셈에서 빠지고, 생각 1~4단계가 모두 올라감', () => {

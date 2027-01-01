@@ -11,12 +11,14 @@ export const MAX_WAIT = 9000
 export const points = (miss: number, together = false) => (together ? 0 : miss === 0 ? 2 : miss === 1 ? 1 : 0)
 
 /* ---------- 이어서 진 판 수 (놀이마다) ---------- */
-export type FairGame = 'race' | 'bots'
+export type FairGame = 'race' | 'bots' | `pg:${string}` | `dv:${string}`
 export const fairStore = createStore<{ version: 1; lost: Record<string, number> }>('fair', { version: 1, lost: {} })
 /** 이기는 점수: 두 판을 이어서 졌으면 8점부터 (더 낮추지 않음) */
 export const winLine = (winAt: number, lost: number) => (lost >= 2 ? Math.min(winAt, 8) : winAt)
 export const lineFor = (g: FairGame, winAt: number) => winLine(winAt, fairStore.get().lost[g] ?? 0)
 export const noteMatch = (g: FairGame, won: boolean) => fairStore.set((s) => ({ ...s, lost: { ...s.lost, [g]: won ? 0 : (s.lost[g] ?? 0) + 1 } }))
+/** 32번: 두 판을 이어서 지면 그 다음 판만 쉽게 (보기 3개 · 문제를 두 번 들려줌). 아이에게 알리지 않음 */
+export const easyNow = (g: FairGame) => (fairStore.get().lost[g] ?? 0) % 3 === 2
 /** 졌을 때의 한 판 끝: 꽃가루·박수 없이 「오늘 한 놀이」 별과 내 공룡만 똑같이 */
 export function quietEnd() { markPlayed(); window.dispatchEvent(new CustomEvent('dd:praise', { detail: { big: true } })) }
 

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { BotPic, SnackBot, type BotHandle, type BotId } from '../../shared/art/characters/snackbots/SnackBot'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { SnackBot, type BotHandle, type BotId } from '../../shared/art/characters/snackbots/SnackBot'
 import { KGlyph } from '../../shared/KGlyph'
 import { ListenButton } from '../../shared/ListenButton'
 import { Pic } from '../../shared/art/Pic'
@@ -11,111 +11,113 @@ import { withAuto } from '../../shared/audioBus'
 import { firstToday } from '../../shared/onceToday'
 import { sfx } from '../../shared/sfx'
 import { shuffle } from '../../shared/storage'
-import { BOTS, makeLetters, type LetterQ } from './letterRules'
-import { SAY, type Say } from './lines'
-import { Done, hush, sleep, Stars, talk, useFinish, useQuiz, useSkip } from './kit'
+import { useAlive } from '../../shared/useAlive'
+import { BOTS, makeLetters, makeSwap, type ChargeQ } from './letterRules'
+import { SAY, soloWord, type Say } from './lines'
+import { Done, hush, Lost, sleep, talk, useFinish, useQuiz } from './kit'
 import css from './playground.module.css'
 
 /* effects-ok-file: 축하는 kit.tsx useFinish 의 useComplete 한 번 */
-/* 28번 3장: 변신! 글자 로봇 — 1·2 낱말판 고르기 · 3 ㄱ+ㅏ→가 · 4 고+ㅁ→곰, 마지막은 받침 바꾸기
-   맞히면 글자판이 가운데로 모여 한 글자(글꼴 그대로)가 되고, 로봇이 탈것으로 변신해 그림을 태우고 왼쪽으로 나감 */
-export function Letter({ onExit, stage }: { onExit: () => void; stage?: number }) { const [n, setN] = useState(0); return <Round key={n} stage={stage} onExit={onExit} onAgain={() => setN(n + 1)} /> }
+/* 32번 2-4: 로봇 충전소 (28번 변신! 글자 로봇을 바꿈) — 처음에 맞힌 글자판만 배터리로 들어감. 다섯 문제 뒤 3칸 이상이면 그때 한 번만 변신
+   변신한 뒤: 글자만 적힌 상자 3개를 듣고 싣기(지지 않음) → 4단계는 받침 바꾸기(덤) → 출발 */
+export function Letter({ onExit, stage }: { onExit: () => void; stage?: number }) { const [r, setR] = useState({ n: 0, carry: [] as ChargeQ[] }); return <Round key={r.n} stage={stage} carry={r.carry} onExit={onExit} onAgain={(carry) => setR({ n: r.n + 1, carry })} /> }
 export default Letter
-let lastBots: BotId[] = []
-const pickBots = () => { const l = shuffle(BOTS.filter((b) => !lastBots.includes(b))).slice(0, 4); lastBots = l; return l }
-function Round({ onExit, onAgain, stage: fixed }: { onExit: () => void; onAgain: () => void; stage?: number }) {
-  const list = useMemo(() => makeLetters(fixed ?? areaStage('ko')), []), bots = useMemo(pickBots, []) // eslint-disable-line react-hooks/exhaustive-deps
-  const res = useRef<Result[]>([]), { fin, finish } = useFinish(res), [i, setI] = useState(0)
-  const t = list[i], next = () => { if (i + 1 >= list.length) finish(); else setI(i + 1) }
-  if (fin) return <Done onAgain={onAgain} onExit={onExit} />
-  return <div className={css.room} data-pg="letter" data-i={i} data-k={t.k}>
-    <SceneBg scene="field" />
-    <Stars n={list.length} at={i} />
-    {t.k === 'swap' ? <Swap q={t} bots={bots} onDone={next} /> : t.k === 'word' ? <Words key={i} n={i} q={t} bots={bots} res={res} onDone={next} /> : <Parts key={i} n={i} q={t} bots={bots} res={res} onDone={next} />}
-  </div>
-}
-type P<K> = { n: number; q: Extract<LetterQ, { k: K }>; bots: BotId[]; res: { current: Result[] }; onDone: () => void }
-/** 변신해서 그림을 태우고 왼쪽으로 (탈것 그림은 왼쪽을 봄 — 로봇을 담은 상자를 옮김) */
-function Rider({ id, e, go, onGone }: { id: BotId; e: string; go: boolean; onGone?: () => void }) {
-  const bot = useRef<BotHandle>(null), [off, setOff] = useState(false), cb = useRef(onGone); cb.current = onGone
-  useEffect(() => {
-    if (!go) return
-    let on = true
-    void (async () => { bot.current?.face('joy'); await Promise.race([bot.current?.to('ride'), sleep(1900)]); if (!on) return; void bot.current?.act('drive'); setOff(true); sfx.whoosh(); await sleep(750); if (on) cb.current?.() })()
-    return () => { on = false }
-  }, [go])
-  return <span className={css.rider} data-off={off ? '' : undefined}><SnackBot ref={bot} id={id} />{go && <span className={css.load}><Pic e={e} /></span>}</span>
-}
-function Words({ n, q: t, bots, res, onDone }: P<'word'>) {
-  const q = useQuiz({ id: 'w' + n, ask: t.say, help: [], lead: n === 0 && firstToday('pg-letter-w') ? [[SAY.listen, 'ko']] : [], active: true, skill: t.skill, item: t.item, game: 'pg-letter' }, res), skip = useSkip()
-  const pick = async (w: string) => {
-    if (!q.can(w)) return
-    if (w !== t.w) { q.wrong(w, [[w + '!', 'ko']]); return }
-    q.right(); sfx.boing(); const go = skip.arm()
-    await Promise.race([go, (async () => { await talk(t.done, q.alive, true); await talk([[SAY.morph, 'ko']], q.alive); await sleep(1500); await hush(0) })()])
-    if (q.alive()) onDone()
+export const NEED = 3
+let lastBot: BotId | null = null
+const pickBot = () => (lastBot = shuffle(BOTS.filter((b) => b !== lastBot))[0])
+function Round({ onExit, onAgain, carry, stage: fixed }: { onExit: () => void; onAgain: (carry: ChargeQ[]) => void; carry: ChargeQ[]; stage?: number }) {
+  const res = useRef<Result[]>([]), { fin, finish, lost, lose, easy } = useFinish(res, 'pg:letter'), alive = useAlive()
+  const stage = useMemo(() => fixed ?? areaStage('ko'), []), list = useMemo(() => makeLetters(stage, { size: easy ? 3 : 4, carry }), []), id = useMemo(pickBot, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const [i, setI] = useState(0), [got, setGot] = useState<ChargeQ[]>([]), [step, setStep] = useState<'ask' | 'morph' | 'load' | 'swap' | 'drive' | 'flat'>('ask'), [cargo, setCargo] = useState<string[]>([]), bot = useRef<BotHandle>(null)
+  const next = async (hit: boolean) => {
+    const mine = hit ? [...got, list[i]] : got
+    if (hit) { setGot(mine); sfx.sparkle(); bot.current?.face('joy'); void bot.current?.act('cheer') }
+    if (i + 1 < list.length) { setI(i + 1); return }
+    await sleep(700); if (!alive()) return
+    if (mine.length < NEED) {
+      /* 부르르 떨다가 푸슈~ 하고 주저앉음 */
+      setStep('flat'); bot.current?.face('think'); sfx.chika(); await sleep(1100); sfx.whoosh(); bot.current?.face('sleep'); await sleep(1300); if (alive()) lose(); return
+    }
+    setStep('morph'); await sleep(200); sfx.sparkle()
+    await Promise.all([talk([[SAY.morph, 'ko']], alive, true), Promise.race([bot.current?.to('ride'), sleep(2200)])]); await sleep(300); if (alive()) setStep('load')
   }
-  return <div className={css.words} data-right={q.done ? '' : undefined} onPointerDown={skip.press}>
-    {t.opts.map((o, k) => <Tap key={o.w} className={css.wbot} data-paced="" data-opt={o.w} data-ok={o.w === t.w ? '' : undefined} data-off={q.off.has(o.w) ? '' : undefined} data-hint={q.hint && o.w === t.w ? '' : undefined} aria-label={o.w} onTap={() => void pick(o.w)}>
-      <span className={css.wpic}>{q.done && o.w === t.w ? <Rider id={bots[k]} e={t.e} go /> : <BotPic id={bots[k]} />}</span>
-      <span className={css.wboard} style={{ ['--n' as string]: o.w.length } as CSSProperties}>{t.pics && <Pic e={o.e} />}<b>{o.w}</b></span>
-    </Tap>)}
-    <ListenButton wiggle={q.hint} onTap={() => { if (!q.done) void q.ask(true) }} />
+  const loaded = () => { if (stage >= 4) setStep('swap'); else void drive() }
+  const drive = async () => { setStep('drive'); void bot.current?.act('drive'); sfx.whoosh(); await sleep(1500); await hush(0); if (alive()) finish() }
+  if (fin) return <Done onAgain={() => onAgain([])} onExit={onExit} />
+  if (lost) return <Lost onAgain={() => onAgain(list.filter((q) => !got.includes(q)))} onExit={onExit}><SnackBot id={id} face="sleep" /><Pic e="💨" /></Lost>
+  const t = list[i]
+  return <div className={css.room} data-pg="letter" data-i={step === 'ask' ? i : list.length} data-step={step} data-k={t.k}>
+    <SceneBg scene="field" />
+    <div className={css.power} aria-label={`배터리 ${got.length}칸`}>{list.map((_, k) => <i key={k} data-on={k < got.length ? '' : undefined} data-goal={k === NEED - 1 ? '' : undefined}>{k < got.length && <Pic e="⚡" />}</i>)}</div>
+    <div className={css.hero} data-step={step}><SnackBot ref={bot} id={id} />{cargo.map((e, k) => <span key={e} className={css.cargo} data-k={k}><Pic e={e} /></span>)}</div>
+    {step === 'ask' && <One key={i} n={i} q={t} easy={easy} res={res} onNext={(hit) => void next(hit)} />}
+    {step === 'load' && <Load list={got.slice(0, 3)} onPut={(e) => { setCargo((c) => [...c, e]); bot.current?.face('joy') }} onDone={loaded} />}
+    {step === 'swap' && <Swap onDone={() => void drive()} />}
   </div>
 }
-/* ask → put(끼움) → join(한 글자로) → ride(변신) */
-function Parts({ n, q: t, bots, res, onDone }: P<'syl'>) {
-  const q = useQuiz({ id: 's' + n, ask: t.say, help: [], lead: [], play: undefined, active: true, skill: t.skill, item: t.item, game: 'pg-letter' }, res), skip = useSkip()
-  const [ph, setPh] = useState<'ask' | 'put' | 'join' | 'ride'>('ask'), refs = useRef<(BotHandle | null)[]>([])
-  /* 낱말 → (하루 한 번) 「빠진 글자를 찾아 줘!」 */
-  useEffect(() => { if (n || !firstToday('pg-letter')) return; const a = setTimeout(() => void withAuto('first', () => talk([[SAY.missing, 'ko']], q.live)), 300); return () => clearTimeout(a) }, []) // eslint-disable-line react-hooks/exhaustive-deps
-  const mid = t.parts.length === 3 ? 1 : 0
+/** 문제 하나: 낱말판 고르기(1·2단계) 또는 빠진 글자 조각 끼우기(3·4단계) */
+function One({ n, q: t, easy, res, onNext }: { n: number; q: ChargeQ; easy: boolean; res: { current: Result[] }; onNext: (hit: boolean) => void }) {
+  const ans = t.k === 'word' ? t.w : t.parts[t.miss], keys = t.k === 'word' ? t.opts.map((o) => o.w) : t.opts, [ph, setPh] = useState<'ask' | 'join' | 'fly'>('ask')
+  const q = useQuiz({ id: 'c' + n, ask: t.say, help: [], lead: n === 0 && firstToday32.take() ? [[SAY.charge, 'ko']] : [], active: true, skill: t.skill, item: t.item, game: 'pg-letter', fair: { n: keys.length, reveal: t.done, twice: easy, onLost: () => onNext(false) } }, res)
   const pick = async (c: string) => {
     if (!q.can(c)) return
-    if (c !== t.parts[t.miss]) { q.wrong(c, []); return }
-    q.right(); sfx.pop(); setPh('put'); const go = skip.arm()
-    await Promise.race([go, (async () => {
-      await sleep(260); if (!q.alive()) return; setPh('join')
-      await sleep(260); void talk(t.done, q.alive, true); await sleep(650); await hush(0); if (!q.alive()) return
-      setPh('ride'); refs.current.forEach((b, k) => { if (k !== mid) { b?.face('joy'); void b?.act('cheer') } }); void talk([[SAY.morph, 'ko']], q.alive); await sleep(2450); await hush(0)
-    })()])
-    if (q.alive()) onDone()
+    if (c !== ans) { q.wrong(c, t.k === 'word' ? [[c + '!', 'ko']] : []); return }
+    const hit = q.right(); sfx.pop(); setPh('join')
+    await Promise.all([(async () => { await sleep(250); await talk(t.done, q.alive, true) })(), sleep(1100)]); if (!q.alive()) return
+    if (hit) { setPh('fly'); sfx.whoosh(); await sleep(480); if (!q.alive()) return }
+    onNext(hit)
   }
-  return <div className={css.parts} data-right={q.done ? '' : undefined} data-ph={ph} onPointerDown={skip.press}>
-    <span className={css.goal}><Pic e={t.e} /></span>
-    <div className={css.team} data-n={t.parts.length}>
-      {t.parts.map((c, k) => <span key={k} className={css.mate} style={{ ['--d' as string]: mid + (t.parts.length === 2 ? 0.5 : 0) - k } as CSSProperties}>
-        {k === mid ? <Rider id={bots[k]} e={t.e} go={ph === 'ride'} /> : <SnackBot ref={(h) => { refs.current[k] = h }} id={bots[k]} />}
-        <span className={css.tile} data-kbox="" data-empty={k === t.miss && ph === 'ask' ? '' : undefined}>{k === t.miss && ph === 'ask' ? <i className={css.q}>?</i> : <KGlyph t={c} fill={0.95} />}</span>
-      </span>)}
+  const word = t.k === 'word' ? t.w : t.syl
+  return <>
+    {t.k === 'syl' && <div className={css.make} data-ph={ph}>
+      <span className={css.goalPic}><Pic e={t.e} /></span>
+      {t.parts.map((c, k) => <span key={k} className={css.tile} data-kbox="" data-empty={k === t.miss && ph === 'ask' ? '' : undefined}>{k === t.miss && ph === 'ask' ? (q.hint && q.misses >= 2 ? <KGlyph t={c} fill={0.95} /> : <i className={css.q}>?</i>) : <KGlyph t={c} fill={0.95} />}</span>)}
+    </div>}
+    {ph !== 'ask' && <span className={css.plate} data-kbox="" data-ph={ph} data-n={word.length} data-syl={word}>{word.length === 1 ? <KGlyph t={word} /> : word}</span>}
+    <div className={css.picks} data-word={t.k === 'word' ? '' : undefined} data-n={keys.length} data-shut={q.shut ? '' : undefined} data-gone={ph !== 'ask' ? '' : undefined}>
+      {q.mix(keys).map((c) => <Tap key={c} className={css.pick} data-kbox="" data-paced="" data-opt={c} data-ok={c === ans ? '' : undefined} data-hint={q.hint && c === ans ? '' : undefined} aria-label={q.shut ? '카드' : c} onTap={() => void pick(c)}>
+        {t.k === 'word' ? <>{t.pics && <Pic e={t.opts.find((o) => o.w === c)!.e} />}<b>{c}</b></> : <KGlyph t={c} fill={0.95} />}
+      </Tap>)}
     </div>
-    {(ph === 'join' || ph === 'ride') && <span className={css.syl} data-kbox="" data-syl={t.syl}><KGlyph t={t.syl} /></span>}
-    <div className={css.jamos}>{t.opts.map((c) => <Tap key={c} className={css.jamo} data-kbox="" data-paced="" data-opt={c} data-ok={c === t.parts[t.miss] ? '' : undefined} data-off={q.off.has(c) ? '' : undefined} data-hint={q.hint && c === t.parts[t.miss] ? '' : undefined} aria-label={c} onTap={() => void pick(c)}><KGlyph t={c} fill={0.95} /></Tap>)}</div>
-    <ListenButton wiggle={q.hint} onTap={() => { if (!q.done) void q.ask(true) }} />
-  </div>
+    <ListenButton wiggle={q.hint} onTap={() => { if (!q.done && !q.shut) void q.ask(true) }} />
+  </>
 }
-/** 받침 바꾸기: 눌러 볼 때마다 글자와 그림이 함께 바뀜 (정답 없음, 기록 안 함). 모두 눌러 보면 끝 */
-function Swap({ q: t, bots, onDone }: { q: Extract<LetterQ, { k: 'swap' }>; bots: BotId[]; onDone: () => void }) {
-  const [cur, setCur] = useState(t.js[0]), [seen, setSeen] = useState<string[]>([]), [go, setGo] = useState(false), on = useRef(true), bot = useRef<BotHandle>(null), busy = useRef(false)
+/* 「글자를 모아서 충전하자!」는 하루 한 번 (그릴 때마다 세지 않게) */
+const firstToday32 = { v: null as boolean | null, take() { return (this.v ??= firstToday('pg-letter32')) } }
+/** 짐 싣기: 방금 모은 낱말이 글자로만 적힌 상자. 지지 않음, 기록 안 함 */
+function Load({ list, onPut, onDone }: { list: ChargeQ[]; onPut: (e: string) => void; onDone: () => void }) {
+  const on = useRef(true), busy = useRef(true), order = useMemo(() => shuffle(list), []), [boxes, setBoxes] = useState(() => shuffle(list)), [k, setK] = useState(0), [hint, setHint] = useState(false), miss = useRef(0) // eslint-disable-line react-hooks/exhaustive-deps
+  const t = order[Math.min(k, order.length - 1)], ask = (press = false) => talk([[soloWord(t.w), 'ko']], () => on.current, press)
+  useEffect(() => { on.current = true; return () => { on.current = false } }, [])
+  useEffect(() => { busy.current = true; miss.current = 0; setHint(false); const a = setTimeout(() => void withAuto('first', async () => { if (k === 0) void talk([[SAY.load, 'ko']], () => on.current); await ask(); busy.current = false }), 350); return () => clearTimeout(a) }, [k]) // eslint-disable-line react-hooks/exhaustive-deps
+  const tap = async (b: ChargeQ) => {
+    if (busy.current) return
+    busy.current = true
+    if (b !== t) { sfx.tong(); if (++miss.current > 1) setHint(true); await talk([[soloWord(b.w), 'ko']], () => on.current, true); await ask(); busy.current = false; return }
+    sfx.thunk(); onPut(b.e); setBoxes((l) => l.filter((x) => x !== b))
+    await sleep(700); await hush(0); if (!on.current) return
+    if (k + 1 >= order.length) onDone(); else setK(k + 1)
+  }
+  return <>
+    <div className={css.picks} data-word="" data-box="" data-n={3}>{boxes.map((b) => <Tap key={b.w} className={css.pick} data-opt={b.w} data-ok={b === t ? '' : undefined} data-hint={hint && b === t ? '' : undefined} aria-label={b.w} onTap={() => void tap(b)}><Pic e="📦" /><b>{b.w}</b></Tap>)}</div>
+    <ListenButton wiggle={hint} onTap={() => { if (!busy.current) void ask(true) }} />
+  </>
+}
+/** 받침 바꾸기 (덤): 눌러 볼 때마다 글자와 그림이 함께 바뀜 (정답 없음, 기록 안 함). 모두 눌러 보면 끝 */
+function Swap({ onDone }: { onDone: () => void }) {
+  const t = useMemo(makeSwap, []), [cur, setCur] = useState(t.js[0]), [seen, setSeen] = useState<string[]>([]), on = useRef(true), busy = useRef(false)
   const ask = (press = false) => talk([[SAY.swap, 'ko']], () => on.current, press)
   useEffect(() => { on.current = true; const a = setTimeout(() => void withAuto('first', () => talk([[t.js[0][1] + '!', 'ko'], [SAY.swap, 'ko']] as Say[], () => on.current)), 300); return () => { on.current = false; clearTimeout(a) } }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const tap = async (j: [string, string, string]) => {
     if (busy.current) return
-    busy.current = true; sfx.thunk(); setCur(j); const s = seen.includes(j[0]) ? seen : [...seen, j[0]]; setSeen(s); void bot.current?.act('cheer')
+    busy.current = true; sfx.thunk(); setCur(j); const s = seen.includes(j[0]) ? seen : [...seen, j[0]]; setSeen(s)
     await Promise.all([talk([[j[1] + '!', 'ko']], () => on.current, true), sleep(700)]); if (!on.current) return
     if (s.length < t.js.length) { busy.current = false; return }
-    setGo(true); void talk([[SAY.morph, 'ko']], () => on.current); await sleep(2500); await hush(0); if (on.current) onDone()
+    await sleep(300); if (on.current) onDone()
   }
-  return <div className={css.parts} data-ph="swap">
-    <span className={css.goal}><Pic e={cur[2]} key={cur[1]} /></span>
-    <div className={css.team} data-n={2}>
-      <span className={css.mate}><Rider id={bots[0]} e={cur[2]} go={go} /></span>
-      <span className={css.mate}><SnackBot ref={bot} id={bots[2]} /><span className={css.tile} data-kbox=""><KGlyph t={cur[0]} fill={0.95} /></span></span>
-      <span key={cur[1]} className={css.syl} data-kbox="" data-syl={cur[1]} data-side=""><KGlyph t={cur[1]} /></span>
-    </div>
-    <div className={css.jamos}>{shuffled(t).map((j) => <Tap key={j[0]} className={css.jamo} data-kbox="" data-opt={j[0]} data-free={seen.includes(j[0]) ? undefined : ''} data-seen={seen.includes(j[0]) ? '' : undefined} aria-label={j[0]} onTap={() => void tap(j)}><KGlyph t={j[0]} fill={0.95} /></Tap>)}</div>
+  return <>
+    <div className={css.make} data-ph="swap"><span className={css.goalPic} key={cur[1]}><Pic e={cur[2]} /></span><span className={css.tile} data-big="" data-kbox="" data-syl={cur[1]}><KGlyph t={cur[1]} /></span></div>
+    <div className={css.picks} data-n={t.js.length}>{[...t.js.slice(1), t.js[0]].map((j) => <Tap key={j[0]} className={css.pick} data-kbox="" data-opt={j[0]} data-free={seen.includes(j[0]) ? undefined : ''} data-seen={seen.includes(j[0]) ? '' : undefined} aria-label={j[0]} onTap={() => void tap(j)}><KGlyph t={j[0]} fill={0.95} /></Tap>)}</div>
     <ListenButton onTap={() => { if (!busy.current) void ask(true) }} />
-  </div>
+  </>
 }
-/** 지금 끼운 받침은 맨 뒤로 (먼저 다른 것을 눌러 보게) */
-const shuffled = (t: Extract<LetterQ, { k: 'swap' }>) => [...t.js.slice(1), t.js[0]]

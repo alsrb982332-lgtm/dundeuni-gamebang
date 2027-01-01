@@ -4,7 +4,7 @@ import { BASIC_CONS, BRIDGE, join, ROWS, split, WORDS } from '../hangul-town/dat
 import { ofWord, SYL_WORDS, type Say } from './lines'
 import type { BotId } from '../../shared/art/characters/snackbots/snackbots.js'
 
-/* 28번 3장 변신! 글자 로봇 규칙 (React 없이) — 글자 공장·받침 다리의 차례와 낱말을 이어받음 */
+/* 28번 3장 로봇 충전소(32번, 예전 변신! 글자 로봇) 규칙 (React 없이) — 글자 공장·받침 다리의 차례와 낱말을 이어받음 */
 export type LetterQ =
   | { k: 'word'; w: string; e: string; pics: boolean; opts: { w: string; e: string }[]; skill: string; item: string; say: Say[]; done: Say[] }
   | { k: 'syl'; w: string; e: string; syl: string; parts: string[]; miss: number; opts: string[]; skill: string; item: string; say: Say[]; done: Say[] }
@@ -22,32 +22,42 @@ export function opened(st: LearnState = learnState.get()) {
   return { rows: ROWS.slice(0, row + 1), cons: BASIC_CONS.slice(0, cons) }
 }
 export function openedJong(st: LearnState = learnState.get()) { const gi = BRIDGE.groups.findIndex((g) => g.some((j) => !mastered(BRIDGE.skill[j], st))); return BRIDGE.groups.slice(0, (gi < 0 ? BRIDGE.groups.length - 1 : gi) + 1).flat() }
-const three = (ans: string, all: string[]) => shuffle([ans, ...shuffle(all.filter((x) => x !== ans)).slice(0, 2)])
+/* 32번 2-4: 보기는 4개. 배우지 않은 글자는 넣지 않으므로 모자라면 3개 */
+const some = (ans: string, all: string[], n: number) => shuffle([ans, ...shuffle(all.filter((x) => x !== ans)).slice(0, n - 1)])
 
-function sylQ(syl: string, o = opened()): LetterQ {
+function sylQ(syl: string, o = opened(), n = 4): LetterQ {
   const x = SYL.find((s) => s.syl === syl)!, vows = o.rows.map((r) => r.v)
   const miss = vows.length >= 3 && Math.random() < 0.4 ? 1 : 0 /* 모음은 세 줄을 배운 뒤부터 빠짐 */
-  return { k: 'syl', w: x.w, e: x.e, syl, parts: [x.cho, x.jung], miss, opts: three(miss ? x.jung : x.cho, miss ? vows : o.cons), skill: ROWS.find((r) => r.v === x.jung)!.skill, item: syl, say: [[ofWord(x.w), 'ko']], done: [[ofWord(x.w), 'ko']] }
+  return { k: 'syl', w: x.w, e: x.e, syl, parts: [x.cho, x.jung], miss, opts: some(miss ? x.jung : x.cho, miss ? vows : o.cons, n), skill: ROWS.find((r) => r.v === x.jung)!.skill, item: syl, say: [[ofWord(x.w), 'ko']], done: [[ofWord(x.w), 'ko']] }
 }
-function jongQ(w: string, allowed = openedJong()): LetterQ {
+function jongQ(w: string, allowed = openedJong(), n = 4): LetterQ {
   const b = BRIDGE.words.find((x) => x.w === w)!, s = split(w)!
-  return { k: 'syl', w, e: b.e, syl: w, parts: [s.cho, s.jung, s.jong], miss: 2, opts: three(s.jong, allowed), skill: BRIDGE.skill[s.jong], item: w, say: [[w + '!', 'ko']], done: [[w + '!', 'ko']] }
+  return { k: 'syl', w, e: b.e, syl: w, parts: [s.cho, s.jung, s.jong], miss: 2, opts: some(s.jong, allowed, n), skill: BRIDGE.skill[s.jong], item: w, say: [[w + '!', 'ko']], done: [[w + '!', 'ko']] }
 }
-export function makeLetters(stage: number, n = 5): LetterQ[] {
+/** 변신 뒤의 덤 (4단계): 받침 바꾸기 */
+export const makeSwap = (): Extract<LetterQ, { k: 'swap' }> => ({ k: 'swap', ...SWAPS[Math.floor(Math.random() * SWAPS.length)] })
+export type ChargeQ = Exclude<LetterQ, { k: 'swap' }>
+/** carry = 지난 판에 못 맞힌 문제부터, size = 보기 수 */
+export function makeLetters(stage: number, { n = 5, size = 4, carry = [] as ChargeQ[] } = {}): ChargeQ[] {
+  const first = carry.slice(0, n), out = [...first]
+  for (let k = 0; out.length < n && k < 20; k++) for (const q of makeSome(stage, n, size)) if (out.length < n && (k > 10 || !out.some((x) => x.w === q.w))) out.push(q)
+  return out
+}
+function makeSome(stage: number, n: number, size: number): ChargeQ[] {
   const game = 'pg-letter'
   if (stage <= 2) {
     const skill = stage <= 1 ? 'ko.word.picture' : 'ko.word.whole', list = WORDS.filter((x) => x.w.length >= 2 && x.w.length <= 3 && !x.e.includes(':')) /* 점토 공룡 낱말(dino:번호)은 빼고 */
     return nextItems('ko', n, { pool: list.map((x) => ({ skill, item: x.w })), game }).map((c) => {
-      const x = list.find((y) => y.w === c.item)!, others = shuffle(list.filter((y) => y.w !== x.w && y.e !== x.e && y.theme !== x.theme && y.w[0] !== x.w[0])).slice(0, 3)
+      const x = list.find((y) => y.w === c.item)!, others = shuffle(list.filter((y) => y.w !== x.w && y.e !== x.e && y.theme !== x.theme && y.w[0] !== x.w[0])).slice(0, size - 1)
       return { k: 'word', w: x.w, e: x.e, pics: stage <= 1, opts: shuffle([x, ...others]).map((y) => ({ w: y.w, e: y.e })), skill, item: x.w, say: [[x.w + '!', 'ko']], done: [[x.w + '!', 'ko']] }
     })
   }
   const o = opened(), syl = SYL.filter((x) => o.cons.includes(x.cho) && o.rows.some((r) => r.v === x.jung)).map((x) => ({ skill: ROWS.find((r) => r.v === x.jung)!.skill, item: x.syl }))
-  if (stage === 3) return nextItems('ko', n, { pool: syl, game }).map((c) => sylQ(c.item, o))
-  /* 4단계: 받침 낱말 + (아직 덜 배운 모음 줄이 있으면) 받침 없는 글자 하나 + 마지막은 받침 바꾸기 */
+  if (stage === 3) return nextItems('ko', n, { pool: syl, game }).map((c) => sylQ(c.item, o, size) as ChargeQ)
+  /* 4단계: 받침 낱말 + (아직 덜 배운 모음 줄이 있으면) 받침 없는 글자 하나 */
   const js = openedJong(), jong = BRIDGE.words.filter((w) => js.includes(w.jong)).map((w) => ({ skill: BRIDGE.skill[w.jong], item: w.w }))
   const a = ROWS.some((r) => !mastered(r.skill)) ? 1 : 0
-  return [...nextItems('ko', a, { pool: a ? syl : [], game }).map((c) => sylQ(c.item, o)), ...nextItems('ko', n - 1 - a, { pool: jong, game }).map((c) => jongQ(c.item, js)), { k: 'swap', ...SWAPS[Math.floor(Math.random() * SWAPS.length)] }]
+  return [...nextItems('ko', a, { pool: a ? syl : [], game }).map((c) => sylQ(c.item, o, size)), ...nextItems('ko', n - a, { pool: jong, game }).map((c) => jongQ(c.item, js, size))] as ChargeQ[]
 }
 /** 모두 이어 붙이면 그 글자가 되나 (시험) */
 export const glue = (p: string[]) => join(p[0], p[1], p[2] ?? '')
