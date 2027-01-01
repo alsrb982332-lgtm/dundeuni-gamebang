@@ -83,7 +83,7 @@ export async function openBrowser({ w = 800, h = 1280, args = [] } = {}) {
 }
 
 /** 형 방에서 검사할 화면 (게임마다 주소) */
-export const HYEONG_SCREENS = ['/main', '/play/today-learn', '/play/hangul-town', '/play/num-think', '/play/english-town', '/play/playground', '/play/hyeonga-rang', '/play/heart-hub', '/play/storybook', '/play/maeum-ilgi', '/play/dino', '/play/trace', '/play/sound-quiz', '/play/sangsang-dohwaji', '/play/monster-maker', '/play/puzzle', '/play/maeum-nalssi', '/play/banjjak-habits', '/play/buddy-talk', '/mydino']
+export const HYEONG_SCREENS = ['/main', '/play/today-learn', '/play/hangul-town', '/play/num-think', '/play/english-town', '/play/playground', '/play/hyeonga-rang', '/play/dino-village', '/play/storybook', '/play/maeum-ilgi', '/play/dino', '/play/trace', '/play/sound-quiz', '/play/sangsang-dohwaji', '/play/monster-maker', '/play/puzzle', '/play/buddy-talk', '/mydino']
 
 /** 동생 방에서 검사할 화면 (17차) */
 export const DONG_SCREENS = ['/main', '/play/play-path', '/play/dino', '/play/baby-words', '/play/baby-nums', '/play/baby-imagine', '/play/sound-quiz', '/play/heart-hub', '/play/storybook', '/play/maeum-ilgi', '/play/monster-maker', '/play/sangsang-dohwaji', '/play/puzzle', '/play/trace', '/play/dance-party', '/play/maeum-nalssi', '/play/banjjak-habits', '/mydino']

@@ -78,12 +78,12 @@ async function acts() {
 const inFrame = (js) => `document.querySelector('iframe').contentWindow.document.${js}`
 const SCREENS = ROOM_ARG === 'dong' ? DONG_SCREENS.map((u) => [u, u]) : [
   ['메인', '/main'], ['오늘의 학습', '/play/today-learn'], ['한글 마을', '/play/hangul-town'], ['수·생각', '/play/num-think'], ['놀이터', '/play/playground'], ['영어 마을', '/play/english-town'],
-  ['마음·습관', '/play/heart-hub'], ['동화책', '/play/storybook'], ['마음일기', '/play/maeum-ilgi'], ['상상 놀이', '/play/hyeonga-rang'], ['내 공룡', '/mydino'], ['다 자란 내 공룡', '/mydino'],
+  ['공룡 마을', '/play/dino-village'], ['동화책', '/play/storybook'], ['마음일기', '/play/maeum-ilgi'], ['상상 놀이', '/play/hyeonga-rang'], ['내 공룡', '/mydino'], ['다 자란 내 공룡', '/mydino'],
   ['공룡나라 지도', '/play/dino'],
   ['공룡나라 먹이', '/play/dino', inFrame(`querySelectorAll('.tile')[0].click()`)], ['공룡나라 도와주기', '/play/dino', inFrame(`querySelectorAll('.tile')[4].click()`)],
   ['따라 쓰기', '/play/trace', inFrame(`querySelector('.go-start').click()`)], ['블록 놀이', '/play/blocks', inFrame(`querySelector('#games button').click()`)],
   ['누구 소리일까', '/play/sound-quiz'], ['도화지', '/play/sangsang-dohwaji'], ['괴물 연구소', '/play/monster-maker'], ['퍼즐', '/play/puzzle'],
-  ['마음 날씨', '/play/maeum-nalssi'], ['습관 놀이', '/play/banjjak-habits'], ['댄스파티', '/play/dance-party'],
+  ['댄스파티', '/play/dance-party'],
 ]
 let okScr = 0
 async function screens(list) {

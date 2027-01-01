@@ -28,7 +28,7 @@ describe('게임 목록', () => {
     expect(guestsOf('sound-quiz', 'dong', false)).toEqual([])
   })
   it('18차-B: 방마다 메인 카드 — 형 방 = 공룡나라·따라 쓰기·블록·영어 마을·상상 놀이·마음·습관 / 동생 방 = 쉬운 놀이 6개', () => {
-    expect(mainGames('hyeong', true).map((g) => g.id)).toEqual(['playground', 'hangul-town', 'num-think', 'english-town', 'hyeonga-rang', 'heart-hub', 'storybook', 'maeum-ilgi'])
+    expect(mainGames('hyeong', true).map((g) => g.id)).toEqual(['playground', 'hangul-town', 'num-think', 'english-town', 'hyeonga-rang', 'dino-village', 'storybook', 'maeum-ilgi'])
     /* 13차: 따라 쓰기는 한글 마을 안, 블록 놀이는 수·생각 놀이터 안 */
     expect(guestsOf('hangul-town', 'hyeong').map((g) => g.id)).toEqual(['trace'])
     expect(guestsOf('num-think', 'hyeong').map((g) => g.id)).toEqual(['blocks'])
@@ -38,7 +38,8 @@ describe('게임 목록', () => {
     expect(guestsOf('heart-hub', 'dong').map((g) => g.id).sort()).toEqual(['banjjak-habits', 'maeum-nalssi'])
     expect(guestsOf('baby-imagine', 'dong').map((g) => g.id).sort()).toEqual(['monster-maker', 'puzzle', 'sangsang-dohwaji', 'trace'])
     expect(GAMES.filter((g) => inRoom(g, 'hyeong')).some((g) => /^baby-|play-path/.test(g.id))).toBe(false)
-    expect(guestsOf('heart-hub', 'hyeong').map((g) => g.id).sort()).toEqual(['banjjak-habits', 'maeum-nalssi'])
+    expect(guestsOf('heart-hub', 'hyeong')).toEqual([]) /* 29번: 형 방은 공룡 마을로 (동생 방은 그대로) */
+    for (const id of ['heart-hub', 'maeum-nalssi', 'banjjak-habits']) { const g = GAMES.find((x) => x.id === id)!; expect(inRoom(g, 'hyeong')).toBe(false); expect(inRoom(g, 'dong')).toBe(true) }
     expect(guestsOf('english-town', 'hyeong').map((g) => g.id)).toEqual(['alpha-monster'])
     expect(guestsOf('english-town', 'dong')).toEqual([])
     expect(guestsOf('sound-quiz', 'dong', true).map((g) => g.id)).toEqual(['dance-party'])

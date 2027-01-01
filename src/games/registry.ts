@@ -66,16 +66,18 @@ export const GAMES: Game[] = [
   { id: 'baby-nums', name: '아기 수·모양 놀이', color: '#6FA8E0', kind: 'module', component: lazy(() => import('./baby-play/Menus').then((m) => ({ default: m.BabyNums }))), rooms: ['dong'] },
   { id: 'baby-imagine', name: '상상 놀이', color: '#DE7BA8', kind: 'module', component: lazy(() => import('./baby-play/Imagine')), rooms: ['dong'] },
   { id: 'play-path', name: '오늘의 놀이 길', color: '#F2B84B', kind: 'module', component: lazy(() => import('./play-path')), rooms: ['dong'], host: '__main' },
+  /* 29번: 공룡 마을 (형 방 메인, 마음·습관 놀이 자리) — 옛 마음·습관 놀이는 형 방에서만 숨김 (코드·별·스티커 기록은 그대로) */
+  { id: 'dino-village', name: '공룡 마을', color: '#E9B92A', kind: 'module', component: lazy(() => import('./dino-village')), rooms: ['hyeong'] },
   /* 18차: 마음·습관 놀이 묶음 (src/games/heart-hub — 공통 묶음 화면 HubScreen) */
-  { id: 'heart-hub', name: '마음·습관 놀이', color: '#E9B92A', kind: 'module', component: lazy(() => import('./heart-hub')) },
+  { id: 'heart-hub', name: '마음·습관 놀이', color: '#E9B92A', kind: 'module', component: lazy(() => import('./heart-hub')), rooms: ['dong'] },
   /* 18차-C: 부모 의뢰서 두 개 — 내가 주인공 동화책 · 마음일기 (두 방 모두, 동생 방은 3살 맞춤) */
   { id: 'storybook', name: '내가 주인공 동화책', color: '#F2A65A', kind: 'module', component: lazy(() => import('./storybook')) },
   { id: 'maeum-ilgi', name: '마음일기', color: '#7CC47F', kind: 'module', component: lazy(() => import('./maeum-ilgi')) },
   /* 2026-12-31 (부모 요청): 내 친구 버디 — 집 PC 의 영어 대화 친구를 화면 안에 띄움 (shared/buddyLink.ts). 마음일기를 쉬는 동안 그 자리, 켜면 상상 놀이 안 */
   { id: 'buddy-talk', name: '내 친구 버디', color: '#E8574F', kind: 'module', component: lazy(() => import('./buddy-talk')), host: 'hyeonga-rang', rooms: ['hyeong'] },
   /* 다른 게임 안에 들어가는 게임 (메인 카드 없음 — 방마다 다르면 roomHost) */
-  { id: 'maeum-nalssi', name: '마음 날씨', color: '#E9B92A', kind: 'module', component: lazy(() => import('./maeum-nalssi')), host: 'heart-hub' },
-  { id: 'banjjak-habits', name: '반짝반짝 습관 놀이', color: '#9D7FDA', kind: 'module', component: lazy(() => import('./banjjak-habits')), host: 'heart-hub' },
+  { id: 'maeum-nalssi', name: '마음 날씨', color: '#E9B92A', kind: 'module', component: lazy(() => import('./maeum-nalssi')), host: 'heart-hub', rooms: ['dong'] },
+  { id: 'banjjak-habits', name: '반짝반짝 습관 놀이', color: '#9D7FDA', kind: 'module', component: lazy(() => import('./banjjak-habits')), host: 'heart-hub', rooms: ['dong'] },
   { id: 'sound-quiz', name: '누구 소리일까?', color: '#E58F3E', kind: 'module', component: lazy(() => import('./sound-quiz')), host: 'hyeonga-rang', roomHost: { dong: null } },
   { id: 'sangsang-dohwaji', name: '상상도화지', color: '#5DBB6B', kind: 'module', component: lazy(() => import('./sangsang-dohwaji')), host: 'hyeonga-rang', roomHost: { dong: 'baby-imagine' } },
   /* 16차: 새로 만든 「괴물 연구소」(monster-lab — 점토 부품 74개) · 17차: 동생 방도 같은 연구소에 아기 규칙(roomFeatures lab). id 는 같이 씀(켜고 끄기·사용 기록) */
@@ -100,7 +102,7 @@ const DONG_NAME: Record<string, string> = { dino: '아기 공룡나라', 'sound-
 if (ROOM === 'dong') for (const g of GAMES) if (DONG_NAME[g.id]) g.name = DONG_NAME[g.id]
 /** 18차: 방마다 메인 카드 순서 */
 const ORDER: Record<RoomId, string[]> = {
-  hyeong: ['playground', 'hangul-town', 'num-think', 'english-town', 'hyeonga-rang', 'heart-hub', 'storybook', 'maeum-ilgi', STAND_IN.hyeong],
+  hyeong: ['playground', 'hangul-town', 'num-think', 'english-town', 'hyeonga-rang', 'dino-village', 'storybook', 'maeum-ilgi', STAND_IN.hyeong],
   dong: ['dino', 'baby-words', 'baby-nums', 'sound-quiz', 'baby-imagine', 'heart-hub', 'storybook', 'maeum-ilgi', STAND_IN.dong], /* 17차 C-1 */
 }
 /** 메인 화면에 카드로 나오는 게임 (마음일기 보이기에 따라 바뀌므로 그릴 때마다 부름) */
