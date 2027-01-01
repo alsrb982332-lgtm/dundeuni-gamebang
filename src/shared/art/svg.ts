@@ -478,7 +478,7 @@ export const GAME_ART: Record<string, () => string> = {
    「다리 놓기」는 금문교 대신 다리를 건너는 곰, 「왜 그럴까」 같은 뜻이 안 맞는 그림도 여기서 바로잡음 */
 const HY_GAME_ART: Record<string, string> = {
   dino: 'clay:dino/050-happy.webp', trace: '✏️', blocks: '🧱', 'hangul-town': '🏡', 'num-think': '🔢', 'english-town': '🔤',
-  'hyeonga-rang': '🎨', 'sangsang-nori': '🎨', 'heart-hub': '🌞+🪥' /* 21차 2-3: 마음일기와 같은 마음이 그림이던 것 → 해와 칫솔 */, storybook: '📖', 'maeum-ilgi': 'clay:friends/maeumi-sleep.webp',
+  'hyeonga-rang': '🎨', 'sangsang-nori': '🎨', 'dino-village': '🌋', 'heart-hub': '🌞+🪥' /* 21차 2-3: 마음일기와 같은 마음이 그림이던 것 → 해와 칫솔 */, storybook: '📖', 'maeum-ilgi': 'clay:friends/maeumi-sleep.webp',
   'maeum-nalssi': '🌤️', 'banjjak-habits': '🪥', 'sound-quiz': '👂', 'sangsang-dohwaji': '🖍️', 'monster-maker': 'clay:friends/monster-joy.webp',
   'buddy-talk': 'clay:friends/buddy.webp', puzzle: '🧩', 'dance-party': '🪩', 'magic-mirror': '🪞', 'today-learn': '⭐',
   'baby-words': '🐶', 'baby-nums': '🍪', 'baby-imagine': '🎨', 'play-path': '⭐',

@@ -27,7 +27,7 @@ const DARK = `!!document.querySelector('[role=dialog][aria-label="잘 시간"]')
 async function bedOff(room) {
   const b = await start(room, false, true)
   await b.send('Page.addScriptToEvaluateOnNewDocument', { source: CLOCK + ';window.__ddQuiet=[];window.__ddAudio=[];window.__hash=[];setInterval(()=>{const h=location.hash;if(window.__hash.at(-1)!==h)window.__hash.push(h)},50)' })
-  await b.go(srv.url + room + '/#/play/heart-hub', 1500); await b.tap(400, 1270)
+  await b.go(srv.url + room + '/#/play/' + (room === 'dong' ? 'heart-hub' : 'dino-village'), 1500); await b.tap(400, 1270)
   let t = 0; for (; t < 60 && !(await b.ev(DARK)); t++) await sleep(200)
   const t0 = Date.now(); ok(room, '숨김: 잘 시간에 어두워짐', t < 60)
   await sleep(6500); await shot(b, `잘시간_${room}`)
@@ -40,14 +40,14 @@ async function bedOff(room) {
   const said = JSON.parse(q ?? '[]').filter((x) => x.played).map((x) => x.text)
   ok(room, '숨김: 저절로 나온 말은 「잘 자」 하나', said.filter((x) => /잘 자/.test(x)).length === 1 && !said.some((x) => /놀까|놀이를/.test(x)), said.join(' | '))
   ok(room, '숨김: 마음일기로 안 감', !(await b.ev('window.__hash.join()')).includes('maeum-ilgi'))
-  await b.go(srv.url + room + '/#/play/heart-hub', 1500); await b.tap(400, 1270); await sleep(5000)
+  await b.go(srv.url + room + '/#/play/' + (room === 'dong' ? 'heart-hub' : 'dino-village'), 1500); await b.tap(400, 1270); await sleep(5000)
   ok(room, '숨김: 다시 열어도 그날은 안 어두워짐', !(await b.ev(DARK)))
   b.close()
 }
 async function bedOn(room) {
   const b = await start(room, true, true)
   await b.send('Page.addScriptToEvaluateOnNewDocument', { source: CLOCK })
-  await b.go(srv.url + room + '/#/play/heart-hub', 1500); await b.tap(400, 1270)
+  await b.go(srv.url + room + '/#/play/' + (room === 'dong' ? 'heart-hub' : 'dino-village'), 1500); await b.tap(400, 1270)
   let h = ''; for (let i = 0; i < 100 && !/maeum-ilgi/.test(h); i++) { await sleep(200); h = await b.ev(HASH) }
   ok(room, '켬: 잘 시간에 마음일기로 감', /maeum-ilgi/.test(h), h)
   b.close()
