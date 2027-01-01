@@ -37,7 +37,8 @@ const KO: ComponentType<{ onExit: () => void }>[] = [
   lazy(() => import('../hangul-town/Train').then((m) => ({ default: m.Train }))),
 ]
 const NUM: ComponentType[] = ['MoreLess', 'Bus', 'Ordinal', 'Story', 'Measure'].map((n) => lazy(() => import('../num-think/Num').then((m) => ({ default: (m as unknown as Record<string, ComponentType>)[n] }))))
-const THINK: ComponentType[] = ['Sort', 'Pattern', 'Cause', 'Clue'].map((n) => lazy(() => import('../num-think/Think').then((m) => ({ default: (m as unknown as Record<string, ComponentType>)[n] }))))
+/* 28번: 규칙은 놀이터의 「동물 행진대」로 */
+const THINK: ComponentType[] = ['Sort', 'March', 'Cause', 'Clue'].map((n) => lazy(() => (n === 'March' ? import('../playground/March') : import('../num-think/Think')).then((m) => ({ default: (m as unknown as Record<string, ComponentType>)[n] }))))
 const Spell = L(() => import('../english-town/courses/spelling/SpellShop'))
 const Balloon = L(() => import('../english-town/games/Balloon'))
 void L

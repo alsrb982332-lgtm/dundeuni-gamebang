@@ -138,10 +138,12 @@ export function recordAnswer(a: Answer, now = new Date()): string | undefined {
     const quick = a.quick ? { ...Object.fromEntries(Object.entries(s.quick ?? {}).filter(([d]) => d >= addDays(day, -13))), [day]: (s.quick?.[day] ?? 0) + 1 } : s.quick
     const st0 = { ...s, quick, skills: { ...s.skills, [a.skill]: { ...sr, recent, n: sr.n + 1, ok: sr.ok + (a.firstTry && counted ? 1 : 0), last: day, done } } }
     /* 이 단계 기술의 2/3 이상을 해내면 다음 단계 (부모가 정했으면 그 값 그대로) */
-    if (newly && !skillById(newly)?.extra && !s.parent[area] && kidConfig().stage !== 0) {
+    if (!skillById(a.skill)?.extra && !s.parent[area] && kidConfig().stage !== 0) {
       const stage = areaStage(area, st0)
       const here = SKILL_LIST.filter((k) => k.area === area && k.stage === stage && !k.extra && issued(k.id)) /* 19차: 낼 놀이가 있는 기술만 셈 */
-      if (stage < 4 && here.filter((k) => st0.skills[k.id]?.done).length >= Math.ceil((here.length * 2) / 3)) auto = { ...s.auto, [area]: (stage + 1) as Stage }
+      const got = here.filter((k) => st0.skills[k.id]?.done).length
+      /* 28번: 셀 기술이 줄어 이미 다 해낸 단계면 새로 해낸 것이 없어도 다음 단계로 */
+      if (stage < 4 && here.length && (newly ? got >= Math.ceil((here.length * 2) / 3) : got === here.length)) auto = { ...s.auto, [area]: (stage + 1) as Stage }
     }
     return { ...st0, auto, items: { ...s.items, [key]: next }, log }
   })

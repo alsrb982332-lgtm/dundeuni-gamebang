@@ -1,6 +1,7 @@
 import { premadeFiles, loadPremade } from './useVoice'
 import { AUDIO } from './audioConfig'
 import { isStrictAudio } from './audioBus'
+import { dinoOn } from './settings'
 
 /* 고급 목소리 파일 미리 받아 두기 (비행기 모드에서도 모든 소리가 나오게)
    - 부모 설정 「⬇️ 모두 내려받기」(PremadePanel)와 형 방 자동 받기가 같이 씀
@@ -16,8 +17,17 @@ async function cacheMonster(stop?: () => boolean) {
     for (const f of allFiles()) { if (stop?.()) return; const u = partURL(f); if (!(await c.match(u))) { const r = await fetch(u); if (r.ok && !(await c.match(u))) await c.put(u, r) } }
   } catch { /* 캐시를 못 쓰거나 오프라인 — 놀 때 받음 */ }
 }
-export async function cacheAllVoices(onProgress?: (st: { done: number; fail: number }) => void, workers = 6, stop?: () => boolean) {
+/** 받을 소리 목록 — 28번: 공룡나라를 숨긴 방은 공룡나라만 쓰는 소리를 뺌 (파일은 지우지 않음) */
+export async function voiceList(): Promise<string[]> {
   const list = premadeFiles()
+  if (dinoOn()) return list
+  try {
+    const t = await (await fetch(import.meta.env.BASE_URL + 'audio/tts/names-dino.txt')).text(), skip = new Set(t.match(/[0-9a-f]{16}/g) ?? [])
+    return list.filter((u) => !skip.has(u.slice(-20, -4)))
+  } catch { return list }
+}
+export async function cacheAllVoices(onProgress?: (st: { done: number; fail: number }) => void, workers = 6, stop?: () => boolean) {
+  const list = await voiceList()
   let c: Cache | null = null
   try { c = await caches.open(TTS_CACHE) } catch { /* 캐시를 못 쓰는 브라우저 */ }
   const st = { done: 0, fail: 0 }

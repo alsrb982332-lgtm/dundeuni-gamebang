@@ -1,6 +1,6 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 import { ROOM, type RoomId } from '../shared/room'
-import { ilgiOn } from '../shared/settings'
+import { dinoOn, ilgiOn } from '../shared/settings'
 
 /* 게임 목록 — 여기에 한 줄만 추가하면 메인 화면에 게임이 나옵니다.
 
@@ -45,7 +45,9 @@ export const GAMES: Game[] = [
   /* 17차 D-1: 동생 방은 새로 만든 「아기 공룡나라」(baby-dino), 형 방은 1단계 복사본 그대로 */
   ROOM === 'dong'
     ? { id: 'dino', name: '든든 공룡나라', color: '#5DBB6B', kind: 'module', component: lazy(() => import('./baby-dino')), oldStars: true }
-    : { id: 'dino', name: '든든 공룡나라', color: '#5DBB6B', kind: 'legacy', src: 'legacy/dino/index.html', oldStars: true },
+    : { id: 'dino', name: '든든 공룡나라', color: '#5DBB6B', kind: 'legacy', src: 'legacy/dino/index.html', oldStars: true, roomHost: { hyeong: 'hyeonga-rang' } /* 28번: 켜면 상상 놀이 안 여섯 번째 칸 */ },
+  /* 28번 의뢰서: 로봇·동물 놀이터 — 형 방 메인 첫 자리 (공룡나라가 있던 곳) */
+  { id: 'playground', name: '로봇·동물 놀이터', color: '#5DBB6B', kind: 'module', component: lazy(() => import('./playground')), rooms: ['hyeong'] },
   /* 19차: 따라 쓰기는 두 방 모두 — 동생 방은 마음·습관 놀이 묶음 안에서 「📛 이름 쓰기」만 */
   /* 17차 D-6: 동생 방은 「쭉쭉 선 긋기」 (이름 쓰기는 그 안 두 번째 칸) */
   ROOM === 'dong'
@@ -87,7 +89,7 @@ export const GAMES: Game[] = [
 ]
 
 /** 18차: 이 방에 있는 게임인가 (방 고르기·시험에서는 모두) */
-export const inRoom = (g: Game, room: RoomId | null = ROOM, ilgi = ilgiOn()) => (g.id !== 'maeum-ilgi' || !room || ilgi) && (!room || !g.rooms || g.rooms.includes(room))
+export const inRoom = (g: Game, room: RoomId | null = ROOM, ilgi = ilgiOn(), dino = dinoOn(room)) => (g.id !== 'dino' || !room || dino) && (g.id !== 'maeum-ilgi' || !room || ilgi) && (!room || !g.rooms || g.rooms.includes(room))
 /** 23번 의뢰서 4장: 마음일기를 쉬는 동안 그 자리(메인 맨 끝)에 나오는 놀이 — 마음일기를 켜면 원래 있던 놀이 안으로 돌아감. 어느 때나 8장 */
 const STAND_IN: Record<RoomId, string> = { hyeong: 'buddy-talk', dong: 'dance-party' }
 /** 18차: 이 방에서 이 게임이 들어가는 곳 (없으면 메인 카드) */
@@ -98,16 +100,16 @@ const DONG_NAME: Record<string, string> = { dino: '아기 공룡나라', 'sound-
 if (ROOM === 'dong') for (const g of GAMES) if (DONG_NAME[g.id]) g.name = DONG_NAME[g.id]
 /** 18차: 방마다 메인 카드 순서 */
 const ORDER: Record<RoomId, string[]> = {
-  hyeong: ['dino', 'hangul-town', 'num-think', 'english-town', 'hyeonga-rang', 'heart-hub', 'storybook', 'maeum-ilgi', STAND_IN.hyeong],
+  hyeong: ['playground', 'hangul-town', 'num-think', 'english-town', 'hyeonga-rang', 'heart-hub', 'storybook', 'maeum-ilgi', STAND_IN.hyeong],
   dong: ['dino', 'baby-words', 'baby-nums', 'sound-quiz', 'baby-imagine', 'heart-hub', 'storybook', 'maeum-ilgi', STAND_IN.dong], /* 17차 C-1 */
 }
 /** 메인 화면에 카드로 나오는 게임 (마음일기 보이기에 따라 바뀌므로 그릴 때마다 부름) */
-export const mainGames = (room: RoomId | null = ROOM, ilgi = ilgiOn()) => {
-  const list = GAMES.filter((g) => inRoom(g, room, ilgi) && !hostOf(g, room, ilgi))
+export const mainGames = (room: RoomId | null = ROOM, ilgi = ilgiOn(), dino = dinoOn(room)) => {
+  const list = GAMES.filter((g) => inRoom(g, room, ilgi, dino) && !hostOf(g, room, ilgi))
   if (!room) return list
   return [...list].sort((a, b) => ORDER[room].indexOf(a.id) - ORDER[room].indexOf(b.id))
 }
 /** 이 게임 안에 들어가는 게임 (지금 방) */
-export const guestsOf = (hostId: string, room: RoomId | null = ROOM, ilgi = ilgiOn()) => GAMES.filter((g) => inRoom(g, room, ilgi) && hostOf(g, room, ilgi) === hostId)
+export const guestsOf = (hostId: string, room: RoomId | null = ROOM, ilgi = ilgiOn(), dino = dinoOn(room)) => GAMES.filter((g) => inRoom(g, room, ilgi, dino) && hostOf(g, room, ilgi) === hostId)
 
 export const gameById = (id: string | undefined) => GAMES.find((g) => g.id === id)

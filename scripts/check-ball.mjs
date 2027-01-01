@@ -35,8 +35,7 @@ async function run(b, [room, play, id, st], n) {
   if (play !== 'session') await b.go(url, 600)
   if (play === 'session') {
     const pt = async (sel) => { for (let k = 0; k < 60; k++) { const p = await b.ev(`(()=>{const e=${sel};if(!e||!e.getClientRects().length)return 0;const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()`); if (Array.isArray(p)) { await b.tap(...p); await sleep(900); return true } await sleep(100) } why.add('버튼 없음 ' + sel.slice(0, 60)) }
-    await b.go(`${srv.url}${room}/#/play/${room === 'dong' ? 'baby-nums' : 'num-think'}`, 1200)
-    if (room === 'hyeong') await pt(`document.querySelector('[data-g=num]')`)
+    await b.go(`${srv.url}${room}/#/play/${room === 'dong' ? 'baby-nums' : 'playground'}`, 1200)
     await pt(`[...document.querySelectorAll('button')].find(e=>/로봇 공놀이/.test(e.textContent))`); await sleep(1600)
     if (shots) { const p = await b.send('Page.captureScreenshot', { format: 'jpeg', quality: 80 }); fs.writeFileSync(`${shots}/${name.replace(/ /g, '-')}-고르기.jpg`, Buffer.from(p.result.data, 'base64')) }
     await pt(id === 'ride' ? `document.querySelector('[data-ride]')` : `document.querySelectorAll('button[data-bot]')[${id}]`)

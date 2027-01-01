@@ -11,7 +11,7 @@ import { celebrate } from '../../../shared/fx'
 export function Finish({ ctx, stars, onHome, onBoard }: { ctx: PlayCtx; stars: number; onHome: () => void; onBoard: () => void }) {
   useEffect(() => {
     celebrate()
-    say('done', { vars: { count: String(stars) } })
+    say('hy_done', { /* 28번: 마음 날씨의 'done' 과 이름표가 같아 서로 덮어쓰던 것 */ vars: { count: String(stars) } })
   }, [stars])
   return (
     <main className={cx('screen')}>

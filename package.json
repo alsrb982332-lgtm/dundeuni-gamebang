@@ -39,6 +39,7 @@
     "check:bots": "node scripts/check-bots.mjs",
     "check:ball": "node scripts/check-ball.mjs",
     "check:pals": "node scripts/check-pals.mjs",
+    "check:playground": "node scripts/check-playground.mjs",
     "check:race": "node scripts/check-race.mjs",
     "check:return": "node scripts/check-return.mjs",
     "check:rest": "node scripts/check-rest.mjs",

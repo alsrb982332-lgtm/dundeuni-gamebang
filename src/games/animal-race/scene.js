@@ -1,10 +1,10 @@
 /* 27번 의뢰서 6장: 경주 그림 (캔버스 한 장). 배경·길·문은 시범판(27_동물달리기_시범.html)의 makeBG·drawGate 를 그대로 옮김 (2027-01-01)
    더한 것: 바람 줄·「슝~」·무지개 꼬리·별 (부스터가 셀수록 많아짐). shadowBlur·filter 안 씀. 배경 4장은 화면 크기가 바뀔 때만 다시 그림 */
 const INK='#3a3550',RAIN=['#ff7f9e','#ffb35c','#ffe066','#7fd88a','#7db4ff','#b79bf0'];
-export function makeScene(cv){
+export function makeScene(cv,zoom=1){
 const cx=cv.getContext('2d',{alpha:false});let W=0,H=0,D=1,BG=null,lanes=3,R=null;
 const ell=(x,a,b,rx,ry,c)=>{x.fillStyle=c;x.beginPath();x.ellipse(a,b,rx,ry,0,0,7);x.fill();};
-const unit=()=>Math.min(W*.3,H*.36);
+const unit=()=>Math.min(W*.3*Math.min(zoom,1.45),H*.36*zoom); // zoom: 줄이 여럿인 낮은 화면에서 동물을 크게 (28번 달려라 멈춰라)
 function layer(w,h,f){const c=document.createElement('canvas');c.width=Math.ceil(w*D);c.height=Math.ceil(h*D);const x=c.getContext('2d');x.scale(D,D);f(x,w,h);return{c,w,h};}
 
 function wrap(x,w,a,r,f){for(const o of [0,-w,w])if(a+o+r>0&&a+o-r<w){x.save();x.translate(a+o,0);f();x.restore();}}

@@ -4,7 +4,7 @@ import { Tap } from '../shared/Tap'
 import { Friend, PALETTE } from '../shared/art/Art'
 import type { Kind } from '../shared/art/svg'
 import { BuddySettings } from './BuddySettings'
-import { DEFAULT_NAMES, ilgiOn, settingsStore, useSettings, type ColorKey, type Role } from '../shared/settings'
+import { DEFAULT_NAMES, dinoOn, ilgiOn, settingsStore, useSettings, type ColorKey, type Role } from '../shared/settings'
 import { isBabyRoom, ROOM } from '../shared/room'
 import { has } from '../shared/roomFeatures'
 import { stickerStore } from '../shared/useStickers'
@@ -302,6 +302,11 @@ function Settings() {
                   </div>
                 </Row>}
                 {gtab === 'dino' && (<>
+            {/* 28번 의뢰서: 공룡나라 보이기 (이 방만) */}
+            <Row title={'공룡나라 보이기' + (dinoOn(ROOM, s) ? '' : ' (지금은 쉬는 중)')}>
+              <div className="seg">{([[1, '보이기'], [0, '숨기기']] as const).map(([v, l]) => <Tap key={v} aria-pressed={dinoOn(ROOM, s) === (v === 1)} onTap={() => set({ dinoShow: v === 1 })}>{l}</Tap>)}</div>
+              <p className="note">숨겨도 박물관·보물·배움 기록은 그대로 남아 있고, 켜면 {isBabyRoom() ? '메인 첫 자리' : '「상상 놀이」 여섯 번째 칸'}에 다시 나와요. (이 방만 바뀌어요)</p>
+            </Row>
             <Row title="공룡나라 › 공룡 도와주기">
               <div className="name-row">주사 도구<Seg value={rs.noShot ? 1 : 0} options={[[0, '보이기'], [1, '끄기 (약병으로)']]} onChange={(v) => rescueStore.patch({ noShot: v === 1 })} /></div>
               <div className="name-row">한 판 친구 수 (동생)<Seg value={rs.dongCount} options={[[2, '2'], [3, '3'], [4, '4']]} onChange={(v) => rescueStore.patch({ dongCount: v })} /></div>

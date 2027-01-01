@@ -13,6 +13,7 @@ const ActPage = lazy(() => import('./ActPage'))
 const MovingPage = lazy(() => import('./MovingPage'))
 const PuzzleArtPage = lazy(() => import('./PuzzleArtPage'))
 const RaceDev = lazy(() => import('./RaceDev'))
+const PlaygroundDev = lazy(() => import('./PlaygroundDev'))
 const EggMoves = lazy(() => import('./EggMoves'))
 const SnackBotsDev = lazy(() => import('./SnackBotsDev'))
 /* 개발용 점검 페이지 (npm run dev 에서만 — 배포 빌드에는 들어가지 않음)
@@ -48,6 +49,7 @@ export default function DevPages() {
   if (page === 'puzzle-art') return <Suspense fallback={null}><PuzzleArtPage /></Suspense>
   if (page?.startsWith('snackbots')) return <Suspense fallback={null}><SnackBotsDev page={page} /></Suspense>
   if (page?.startsWith('pals') || page?.startsWith('race')) return <Suspense fallback={null}><RaceDev key={page} page={page} /></Suspense>
+  if (page?.startsWith('pg-')) return <Suspense fallback={null}><PlaygroundDev key={page} page={page} /></Suspense>
   if (page === 'egg-moves') return <Suspense fallback={null}><EggMoves /></Suspense>
   if (page === 'scene') return <div style={wrap}><SceneView scene={sampleScene()} ctx={{}} moving /></div>
   if (page === 'deco') return (

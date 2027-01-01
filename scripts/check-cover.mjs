@@ -20,6 +20,7 @@ export const SIZES = PICK ? PICK.split(',').map((x) => x.split('x').map(Number))
 /* 일부러 그런 것 [어디, 무엇, 까닭] */
 const OKS = [
   [/문장 기차/, /화면 밖/, '기차가 화면 밖으로 달려 나감'],
+  [/playground/, /카드 안 겹침.*꼭꼭 숨어라/, '상자 속에 숨은 토끼의 안 보이는 몸 (잘려서 안 보임)'],
 ]
 const OLD = fs.readFileSync('scripts/lib/cover-probe.js', 'utf8'), NEW = fs.readFileSync('scripts/lib/layout-probe.js', 'utf8')
 const rows = [], smallRows = []

@@ -10,8 +10,8 @@ const P = (sel) => `(()=>{const e=${sel};if(!e||!e.getClientRects().length)retur
 const txt = (re) => `[...document.querySelectorAll('button')].find(e=>${re}.test(e.getAttribute('aria-label')||e.textContent))`
 const COVER = `document.querySelector('[aria-label="쉬는 시간"]')`
 const JOBS = [
-  ['형 동물 달리기', 'hyeong', 'num-think', [`document.querySelector('[data-g=num]')`, txt('/동물 달리기/'), `document.querySelector('[data-course=land]')`, `document.querySelector('button[data-pal]')`, `document.querySelector('[data-go]:not([disabled])')`], `document.querySelector('[data-v]')`],
-  ['형 로봇 공놀이', 'hyeong', 'num-think', [`document.querySelector('[data-g=num]')`, txt('/로봇 공놀이/')], ''],
+  ['형 동물 달리기', 'hyeong', 'playground', [txt('/동물 달리기/'), `document.querySelector('[data-course=land]')`, `document.querySelector('button[data-pal]')`, `document.querySelector('[data-go]:not([disabled])')`], `document.querySelector('[data-v]')`],
+  ['형 로봇 공놀이', 'hyeong', 'playground', [txt('/로봇 공놀이/')], ''],
   ['형 공룡나라(복사본)', 'hyeong', 'dino', [], ''],
   ['동생 말놀이', 'dong', 'baby-words', [`[...document.querySelectorAll('[data-menu] button,button[data-menu]')].find(e=>e.offsetWidth>150)`], ''],
   ['동생 소리 놀이', 'dong', 'sound-quiz', [`[...document.querySelectorAll('[data-menu] button,button[data-menu]')].find(e=>e.offsetWidth>150)||document.querySelectorAll('button')[1]`], ''],

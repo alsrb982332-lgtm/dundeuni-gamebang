@@ -8,10 +8,14 @@ import { useGo } from '../kids-mode/BackGuard'
 import { Actor, type ActorHandle } from '../shared/actor/Actor'
 import { TitleFriend } from '../shared/actor/Live'
 import { aspectOf } from '../shared/actor/moves'
+import { dinoOn } from '../shared/settings'
 import { dinoImg, dinoName, FIRST_PICKS, myDinoStore, nextStage, stageOf, STAGES, stepFrac } from '../shared/myDino'
 import { isBabyRoom } from '../shared/room'
 import { Pic } from '../shared/art/Pic'
 import css from './mydino.module.css'
+
+/** 28번: 공룡나라를 숨긴 방은 「놀이터에서 놀면」 (playground/lines.ts SAY.egg 와 같은 문장) */
+const eggSay = () => (dinoOn() ? say('md_egg') : say('pg_egg', { text: '알이야! 놀이터에서 놀면 알이 깨어나!' }))
 
 /* 13차 H: 내 공룡 키우기 화면 (형 방 메인 위 「내 공룡」 버튼)
    - 처음: 세 친구 가운데 하나를 고름 → 알
@@ -88,7 +92,7 @@ export function MyDino() {
         sfx.fanfare()
         celebrate('stars', { big: true })
         void say(si === STAGES.length - 1 ? 'md_king' : st.id === 'baby' ? 'md_hatch' : 'md_grew')
-      } else void say(st.id === 'egg' ? 'md_egg' : 'md_hi')
+      } else void (st.id === 'egg' ? eggSay() : say('md_hi'))
       myDinoStore.patch({ seen: s.xp })
     }, 900)
     return () => clearTimeout(t)
@@ -98,7 +102,7 @@ export function MyDino() {
     sfx.pop()
     stopVoice()
     myDinoStore.patch({ no, seen: s.xp })
-    void say(s.xp > 0 ? 'md_hi' : 'md_egg')
+    void (s.xp > 0 ? say('md_hi') : eggSay())
   }
   const tapDino = () => {
     sfx.boing()
@@ -143,7 +147,7 @@ export function MyDino() {
           </div>}
           <div className={css.card}>
             <b>{st.id === 'egg' ? `${dinoName(s.no)} 알` : `${st.name} ${dinoName(s.no)}`}</b>
-            {nextStage(s.xp) ? <><Steps frac={stepFrac(s.xp)} />{!baby && <span className={css.hint}>오늘 하면 재밌는 놀이 · 공룡 놀이를 하면 발자국이 차요</span>}</> : <span className={css.hint}>다 자랐어요! 언제나 같이 놀아요</span>}
+            {nextStage(s.xp) ? <><Steps frac={stepFrac(s.xp)} />{!baby && <span className={css.hint}>오늘 하면 재밌는 놀이 · {dinoOn() ? '공룡 놀이' : '놀이터 놀이'}를 하면 발자국이 차요</span>}</> : <span className={css.hint}>다 자랐어요! 언제나 같이 놀아요</span>}
           </div>
         </main>
       )}

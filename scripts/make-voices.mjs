@@ -21,7 +21,7 @@ const TONE_VOICES = {
 /* 14차 C-5: 무료 한도 지키기 — Chirp3-HD 는 한 달 100만 글자까지 무료. 한 번에 30만 글자를 넘기면 만들지 않고 멈춤 */
 const MAX_CHARS = 300000
 /* 16차 E-3: 이번 작업(16번 의뢰서)에서 만들 수 있는 글자 — 여러 번 나눠 돌려도 모두 더해 1만 글자를 넘기면 멈춤 */
-const JOB = { id: 'job-27more', max: 6500 } /* 동물 달리기: 문제 더 (글자→동물·특징 15·크기·이야기 셈, 부모 요청 2027-01-01) */
+const JOB = { id: 'job-28doc', max: 2000 } /* 28번 의뢰서: 로봇·동물 놀이터 */
 const COMPARE = { low: ['Charon', 'Algenib', 'Orus'], mid: ['Puck', 'Achird'], high: ['Leda', 'Zephyr'] }
 const FORMAT = 2
 const force = process.argv.includes('--force')
@@ -66,6 +66,7 @@ for (const it of items) {
   if (!force && (it.tone ? sameTones : sameBase) && fs.existsSync(`${OUT}/${name}`)) continue
   todo.push({ tk, spoken, lang, name, tone: it.tone })
 }
+if (process.argv.includes('--dry')) fs.writeFileSync('node_modules/.cache/voice-todo.txt', todo.map((t) => t.tk).join('\n'))
 const chars = todo.reduce((a, t) => a + t.spoken.length, 0)
 console.log(`문장 ${Object.keys(files).length}개 · 새로 만들 것 ${todo.length}개 · 글자 ${chars.toLocaleString()}자 (한 번 한도 ${MAX_CHARS.toLocaleString()}자)`)
 if (chars > MAX_CHARS) { console.error('글자 수가 한도를 넘어서 만들지 않아요 (무료 한도 지키기). 문장을 줄이거나 나눠서 만들어 주세요.'); process.exit(2) }
@@ -118,6 +119,9 @@ const keep = new Set(Object.values(files))
 for (const f of fs.readdirSync(OUT)) if (f.endsWith('.mp3') && !keep.has(f)) fs.unlinkSync(`${OUT}/${f}`)
 /* 14차 A-1: 앱은 이름 목록만 받음 (파일 이름 = sha1(이름표) 앞 16자리) */
 fs.writeFileSync(OUT + '/names.txt', [...keep].filter((f) => fs.existsSync(`${OUT}/${f}`)).map((f) => f.slice(0, 16)).sort().join(''))
+/* 28번 의뢰서: 공룡나라만 쓰는 소리 — 공룡나라를 숨긴 방은 「모두 내려받기」에서 뺌 (voiceCache.ts) */
+const dinoOnly = items.filter((i) => /^(legacy|html):dino$/.test(i.src ?? '')).map((i) => files[i.tone ? toneKey(i.text, i.lang.startsWith('en') ? 'en-US' : 'ko-KR', i.tone) : textKey(i.text, i.lang.startsWith('en') ? 'en-US' : 'ko-KR')]).filter(Boolean)
+fs.writeFileSync(OUT + '/names-dino.txt', [...new Set(dinoOnly)].map((f) => f.slice(0, 16)).sort().join(''))
 fs.writeFileSync(OUT + '/manifest.json', JSON.stringify({ version: 1, format: FORMAT, voices: VOICES, tones: TONE_VOICES, files }))
 const bytes = [...keep].reduce((a, f) => a + (fs.existsSync(`${OUT}/${f}`) ? fs.statSync(`${OUT}/${f}`).size : 0), 0)
 console.log(`끝: 파일 ${keep.size}개 · ${(bytes / 1048576).toFixed(1)}MB · 실패 ${fail}`)

@@ -64,6 +64,8 @@ export async function openBrowser({ w = 800, h = 1280, args = [] } = {}) {
   /* 23번 의뢰서: 마음일기는 숨어 있음 → 주소에 maeum-ilgi 가 있을 때만 켜고 엶 (다른 화면은 숨긴 그대로).
      ILGI=on 이면 늘 켠 채 · 저장소에 dundeuni:test:ilgi 가 있으면 건드리지 않음 (check-bed 가 직접 바꿈) */
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `(()=>{try{if(localStorage.getItem('dundeuni:test:ilgi'))return;const m=/\\/(hyeong|dong)\\//.exec(location.pathname);if(!m||window!==top)return;const k='dundeuni:'+m[1]+':roomSettings',v=JSON.parse(localStorage.getItem(k)||'{}');const on=${process.env.ILGI === 'on'}||location.hash.includes('maeum-ilgi');if(on===!!v.ilgiShow)return;if(on)v.ilgiShow=true;else delete v.ilgiShow;localStorage.setItem(k,JSON.stringify(v))}catch{}})()` })
+  /* 28번 의뢰서: 형 방 공룡나라도 숨어 있음 → 주소에 /play/dino 가 있을 때만 켜고 엶 (저장소에 dundeuni:test:dino 가 있으면 건드리지 않음) */
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `(()=>{try{if(localStorage.getItem('dundeuni:test:dino')||window!==top||!/\\/hyeong\\//.test(location.pathname))return;const k='dundeuni:hyeong:roomSettings',v=JSON.parse(localStorage.getItem(k)||'{}'),on=location.hash.includes('/play/dino');if(on===!!v.dinoShow)return;if(on)v.dinoShow=true;else delete v.dinoShow;localStorage.setItem(k,JSON.stringify(v))}catch{}})()` })
   const ev = async (js) => { const r = await send('Runtime.evaluate', { expression: js, awaitPromise: true, returnByValue: true }); return r.result?.result?.value ?? r.result?.exceptionDetails?.exception?.description }
   const go = async (url, wait = 2500) => { await send('Page.navigate', { url: 'about:blank' }); await sleep(80); await send('Page.navigate', { url }); await sleep(wait) }
   const tap = async (x, y) => {
@@ -81,7 +83,7 @@ export async function openBrowser({ w = 800, h = 1280, args = [] } = {}) {
 }
 
 /** 형 방에서 검사할 화면 (게임마다 주소) */
-export const HYEONG_SCREENS = ['/main', '/play/today-learn', '/play/hangul-town', '/play/num-think', '/play/english-town', '/play/hyeonga-rang', '/play/heart-hub', '/play/storybook', '/play/maeum-ilgi', '/play/dino', '/play/trace', '/play/sound-quiz', '/play/sangsang-dohwaji', '/play/monster-maker', '/play/puzzle', '/play/maeum-nalssi', '/play/banjjak-habits', '/play/buddy-talk', '/mydino']
+export const HYEONG_SCREENS = ['/main', '/play/today-learn', '/play/hangul-town', '/play/num-think', '/play/english-town', '/play/playground', '/play/hyeonga-rang', '/play/heart-hub', '/play/storybook', '/play/maeum-ilgi', '/play/dino', '/play/trace', '/play/sound-quiz', '/play/sangsang-dohwaji', '/play/monster-maker', '/play/puzzle', '/play/maeum-nalssi', '/play/banjjak-habits', '/play/buddy-talk', '/mydino']
 
 /** 동생 방에서 검사할 화면 (17차) */
 export const DONG_SCREENS = ['/main', '/play/play-path', '/play/dino', '/play/baby-words', '/play/baby-nums', '/play/baby-imagine', '/play/sound-quiz', '/play/heart-hub', '/play/storybook', '/play/maeum-ilgi', '/play/monster-maker', '/play/sangsang-dohwaji', '/play/puzzle', '/play/trace', '/play/dance-party', '/play/maeum-nalssi', '/play/banjjak-habits', '/mydino']

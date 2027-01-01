@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { GAMES, gameById, hostOf, mainGames } from '../games/registry'
 import { playedStore, playedToday } from '../shared/playedToday'
 import { Card } from '../shared/BigButton'
@@ -34,6 +34,8 @@ import { PATH_LABELS, PATH_PICS, pathDone, pathStep, pathStore } from '../games/
 import md from './mydino.module.css'
 import css from './app.module.css'
 
+/** 28번: 놀이터 카드 그림 (로봇·동물 부품은 메인 묶음에 넣지 않고 따로 받음) */
+const PgArt = lazy(() => import('../games/playground').then((m) => ({ default: m.PgArt })))
 /** 15차: 캐릭터가 그려진 메인 카드 */
 const CARD_WHO: Record<string, Who> = { dino: 'dino:50', 'maeum-ilgi': 'maeumi', 'monster-maker': 'monster' }
 
@@ -149,7 +151,7 @@ export function Main() {
         {list.map((g) => (
           <Card
             key={g.id}
-            art={clay && CARD_WHO[g.id] ? <Actor ref={(h) => { cardActs.current[g.id] = h }} who={CARD_WHO[g.id]} rest={g.id === 'maeum-ilgi' ? 'sleep' : 'basic'} still onTap="none" mouth={false} noShadow className={css.cardAct} /> : <GameArt id={g.art || g.id} />}
+            art={clay && CARD_WHO[g.id] ? <Actor ref={(h) => { cardActs.current[g.id] = h }} who={CARD_WHO[g.id]} rest={g.id === 'maeum-ilgi' ? 'sleep' : 'basic'} still onTap="none" mouth={false} noShadow className={css.cardAct} /> : g.id === 'playground' ? <Suspense fallback={null}><PgArt /></Suspense> : <GameArt id={g.art || g.id} />}
             label={g.name}
             dim={(over && !timeFree(g.id, ROOM)) || locked(g.id)}
             glow={(left > 0 || nameL > 0) && g.id === WRITE_GAME}

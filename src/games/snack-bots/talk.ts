@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { onPointer, isHeld, sleepUnheld, withAuto } from '../../shared/audioBus'
-import { freeRepeat, prefetchSay, say, sayText } from '../../shared/useVoice'
+import { freeRepeat, prefetchSay, say, sayPieces, sayText } from '../../shared/useVoice'
 import { motionLevel } from '../../shared/actor/engine'
 import { present } from '../../shared/presence'
 import { sleep } from '../../shared/storage'
@@ -8,7 +8,8 @@ import SnackBots, { type BotId } from '../../shared/art/characters/snackbots/sna
 import type { Say } from './rounds'
 
 /* 26번: 말·날아가기 도우미 */
-const raw = (t: string, l: 'en' | 'ko') => (l === 'en' ? say('__en__', { text: t, lang: 'en-US' }) : sayText(t))
+/* '|' = 두 조각을 이어 붙이는 말 (28번 「The fox is|in the box.」) */
+const raw = (t: string, l: 'en' | 'ko') => (t.includes('|') ? sayPieces(t.split('|'), { lang: l === 'en' ? 'en-US' : undefined }) : l === 'en' ? say('__en__', { text: t, lang: 'en-US' }) : sayText(t))
 /** 한 마디. 소리가 없거나 늦어도 4초면 이어짐 (멈추지 않게) */
 export const sp = (t: string, l: 'en' | 'ko' = 'en', max = 4000): Promise<void> => Promise.race([freeRepeat(() => raw(t, l)), sleepUnheld(max)])
 /** 로봇을 누를 때마다 크게 나오는 이름 */

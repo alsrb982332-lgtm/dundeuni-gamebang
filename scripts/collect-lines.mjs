@@ -193,6 +193,7 @@ async function extraLines(load) {
   for (const w of L.WORD_LIST) out.push([`Find the ${w.en}!`, 'en-US'])
   out.push(...(await load('/src/games/snack-bots/lines.ts')).botLines()) /* 26번 간식 로봇단 */
   out.push(...(await load('/src/games/animal-race/lines.ts')).raceLines(), ...(await load('/src/games/animal-race/traits.ts')).traitLines()) /* 27번 동물 달리기 */
+  out.push(...(await load('/src/games/playground/lines.ts')).pgLines()) /* 28번 로봇·동물 놀이터 */
   out.push(...(await load('/src/games/english-town/courses/egg-pop/sound.ts')).eggLines()) /* 20번 알 팡팡 새 말 */
   out.push(...(await load('/src/games/english-town/courses/sen-train/sentence.ts')).trainLines()) /* 25번 5장 영어 문장 기차 */
   /* 18차-C: 내가 주인공 동화책 · 마음일기 — 이야기·제목·활동·마음이 대사 (이름 자리는 「나/너」로 바꾼 문장) */
@@ -287,7 +288,7 @@ async function extraLines(load) {
     const F2 = (k, vars) => { if (all[k]) KO(V.fill(all[k], vars)) }
     const kc = (n) => (['영', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'][n] ?? String(n)) + ' 개'
     for (let n = 0; n <= 10; n++) for (const k of ['write_main', 'write_main_left', 'write_locked', 'write_first', 'write_again']) F2(k, { count: kc(n) })
-    for (let n = 0; n <= 40; n++) for (const k of ['done', 'mon_bye', 'mon_bye_none', 'pz_count', 'pz_bye', 'pz_bye_none', 'dh_bye', 'dh_bye_none']) F2(k, { count: String(n) })
+    for (let n = 0; n <= 40; n++) for (const k of ['done', 'hy_done', 'mon_bye', 'mon_bye_none', 'pz_count', 'pz_bye', 'pz_bye_none', 'dh_bye', 'dh_bye_none']) F2(k, { count: String(n) })
     const PJ = JSON.parse(fs.readFileSync('src/games/hyeonga-rang/data/pictures.json', 'utf8'))
     for (const who of ['형', '동생', '든든이', '친구']) for (const p of PJ.pictures) for (const rg of p.regions ?? []) { const c = PJ.colors[rg.color] ?? { name: '' }; F2('color_need', { 색: c.name, 누구: who, 칸: rg.name }); F2('color_mine', { 색: c.name, 누구: who, 칸: rg.name }) }
     const H2 = await load('/src/games/banjjak-habits/data/habits.ts')
@@ -319,7 +320,7 @@ export async function collectLines() {
     const extra = await extraLines((f) => server.ssrLoadModule(f))
     for (const [t, l, tone, src] of extra) add(t, l, tone, src ?? 'extra')
     /* 19차: 1단계 복사본이 조립하는 문장 (scripts/collect-legacy.mjs 가 게임 데이터로 만들어 둔 것) */
-    if (fs.existsSync('scripts/legacy-lines.json')) for (const it of JSON.parse(fs.readFileSync('scripts/legacy-lines.json', 'utf8'))) add(it.text, it.lang, undefined, 'legacy:' + (it.game ?? it.src ?? ''))
+    if (fs.existsSync('scripts/legacy-lines.json')) for (const it of JSON.parse(fs.readFileSync('scripts/legacy-lines.json', 'utf8'))) add(it.text, it.lang, undefined, 'legacy:' + (it.g ?? ''))
     /* 1단계 복사본: 문자열 안의 한국어 문장 (따옴표·백틱 안, 변수 끼워 넣기 없는 것) */
     for (const f of ['public/legacy/dino/index.html', 'public/legacy/trace/index.html', 'public/legacy/blocks/index.html', 'public/legacy/dino/rescue.json']) {
       const s = fs.readFileSync(f, 'utf8')

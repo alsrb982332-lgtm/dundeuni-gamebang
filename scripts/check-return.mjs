@@ -9,8 +9,8 @@ const P = (sel) => `(()=>{const e=${sel};if(!e||!e.getClientRects().length)retur
 const txt = (re) => `[...document.querySelectorAll('button')].find(e=>${re}.test(e.getAttribute('aria-label')||e.textContent))`
 /* [이름, 주소, 눌러서 들어갈 것, 지금 화면을 알아보는 것] */
 const JOBS = [
-  ['동물 달리기', 'num-think', [`document.querySelector('[data-g=num]')`, txt('/동물 달리기/'), `document.querySelector('[data-course=sea]')`, `document.querySelector('button[data-pal]')`], `document.querySelector('[data-step=pick]')`],
-  ['동물 달리기 경주 중', 'num-think', [`document.querySelector('[data-g=num]')`, txt('/동물 달리기/'), `document.querySelector('[data-course=land]')`, `document.querySelector('button[data-pal]')`, `document.querySelector('[data-go]:not([disabled])')`], `document.querySelector('[data-race]')`],
+  ['동물 달리기', 'playground', [txt('/동물 달리기/'), `document.querySelector('[data-course=sea]')`, `document.querySelector('button[data-pal]')`], `document.querySelector('[data-step=pick]')`],
+  ['동물 달리기 경주 중', 'playground', [txt('/동물 달리기/'), `document.querySelector('[data-course=land]')`, `document.querySelector('button[data-pal]')`, `document.querySelector('[data-go]:not([disabled])')`], `document.querySelector('[data-race]')`],
   ['상상도화지', 'sangsang-dohwaji', [`document.querySelectorAll('button')[1]`], `document.querySelector('[class*=stage] > div > *')`],
   ['공룡나라(복사본)', 'dino', [], `document.querySelector('iframe')`],
 ]

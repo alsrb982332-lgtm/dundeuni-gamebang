@@ -28,7 +28,7 @@ describe('게임 목록', () => {
     expect(guestsOf('sound-quiz', 'dong', false)).toEqual([])
   })
   it('18차-B: 방마다 메인 카드 — 형 방 = 공룡나라·따라 쓰기·블록·영어 마을·상상 놀이·마음·습관 / 동생 방 = 쉬운 놀이 6개', () => {
-    expect(mainGames('hyeong', true).map((g) => g.id)).toEqual(['dino', 'hangul-town', 'num-think', 'english-town', 'hyeonga-rang', 'heart-hub', 'storybook', 'maeum-ilgi'])
+    expect(mainGames('hyeong', true).map((g) => g.id)).toEqual(['playground', 'hangul-town', 'num-think', 'english-town', 'hyeonga-rang', 'heart-hub', 'storybook', 'maeum-ilgi'])
     /* 13차: 따라 쓰기는 한글 마을 안, 블록 놀이는 수·생각 놀이터 안 */
     expect(guestsOf('hangul-town', 'hyeong').map((g) => g.id)).toEqual(['trace'])
     expect(guestsOf('num-think', 'hyeong').map((g) => g.id)).toEqual(['blocks'])
@@ -43,6 +43,10 @@ describe('게임 목록', () => {
     expect(guestsOf('english-town', 'dong')).toEqual([])
     expect(guestsOf('sound-quiz', 'dong', true).map((g) => g.id)).toEqual(['dance-party'])
     expect(guestsOf('sound-quiz', 'hyeong')).toEqual([])
+    /* 28번: 공룡나라 — 형 방은 숨김, 켜면 상상 놀이 안 (메인은 늘 8장) · 동생 방은 그대로 */
+    const dino = GAMES.find((g) => g.id === 'dino')!
+    expect(inRoom(dino, 'hyeong')).toBe(false); expect(inRoom(dino, 'dong')).toBe(true); expect(hostOf(dino, 'hyeong')).toBe('hyeonga-rang'); expect(hostOf(dino, 'dong')).toBeUndefined()
+    for (const on of [true, false]) { expect(mainGames('hyeong', false, on)).toHaveLength(8); expect(guestsOf('hyeonga-rang', 'hyeong', false, on).some((g) => g.id === 'dino')).toBe(on) }
     expect(guestsOf('hyeonga-rang', 'hyeong').map((g) => g.id)).not.toContain('magic-mirror')
     expect(GAMES.filter((g) => inRoom(g, 'dong') || inRoom(g, 'hyeong')).map((g) => g.id)).not.toContain('magic-mirror')
     for (const id of ['blocks', 'english-town', 'hyeonga-rang', 'alpha-monster']) expect(inRoom(GAMES.find((g) => g.id === id)!, 'dong')).toBe(false)

@@ -120,10 +120,11 @@ const raw = JSON.parse(decode(m[1]))
 /* 문장 · 문장 조각 · 쉼표 마디로 펼치기 (useVoice 의 sentences·piecesOf 와 같은 방식) */
 const sentences = (t) => (t.match(/[^.!?]+[.!?]*/g) || [t]).map((s) => s.trim()).filter(Boolean)
 const out = new Map()
-let LANG = 'ko-KR'
-const add = (t) => { t = t.trim(); if (t && /[\p{L}\p{N}]/u.test(t) && (LANG !== 'ko-KR' || /[가-힣]/.test(t)) && !t.includes('ⓝ') && !/[{}<>]/.test(t) && t.length <= 160) out.set(LANG + '|' + t, { text: t, lang: LANG }) }
+let LANG = 'ko-KR', GAME = '' /* 28번: 한 게임만 쓰는 문장이면 g = 그 게임 (공룡나라 전용 소리 가려내기) */
+const add = (t) => { t = t.trim(); if (t && /[\p{L}\p{N}]/u.test(t) && (LANG !== 'ko-KR' || /[가-힣]/.test(t)) && !t.includes('ⓝ') && !/[{}<>]/.test(t) && t.length <= 160) { const k = LANG + '|' + t, was = out.get(k); out.set(k, { text: t, lang: LANG, ...(!was || was.g === GAME ? { g: GAME } : {}) }) } }
 let errs = 0
 for (const [id, list] of Object.entries(raw)) {
+  GAME = id
   for (let t of list) {
     if (t.startsWith('ERR ')) { errs++; console.warn(id, t); continue }
     LANG = t.startsWith('en:') ? 'en-US' : 'ko-KR'
