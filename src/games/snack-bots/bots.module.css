@@ -93,6 +93,20 @@
 .fly { position: absolute; left: 0; top: 0; width: 110px; height: 110px; opacity: 0; pointer-events: none; z-index: 4 }
 .fly > span { display: block; width: 100%; height: 100% }
 
+/* 끌기 */
+.it[data-held], .bigBall[data-held], .src[data-held] { z-index: 6 }
+.hand { position: absolute; left: 0; top: 0; width: 96px; height: 96px; opacity: 0; pointer-events: none; z-index: 8 }
+.hand img { width: 100%; height: 100% }
+.src { position: relative; z-index: 3; flex: 0 0 auto; width: 150px; height: 150px; border: 0; padding: 0; background: none; border-radius: 50% }
+.src > span, .src > span > span { display: block; width: 100%; height: 100%; pointer-events: none }
+.src[data-off] { visibility: hidden }
+.run[data-over] .frame, .run[data-over] .mixer, .it[data-over] { outline: 9px solid #FFCB2F; outline-offset: 4px }
+.run[data-over] .mixer { border-radius: 60px }
+.bot { transition: transform .15s }
+.run[data-over] .bot { transform: scale(1.05) }
+.big:has([data-held]) { animation: none }
+.low[data-kind=frame] .it { width: auto; height: auto; background: none; box-shadow: none }
+
 /* 놀이판 가운데 */
 .frame { flex: 0 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 12px; border-radius: 26px; background: #E9B981; box-shadow: var(--sh-2), inset 0 -8px 0 #CF975A; --c: clamp(60px, 11vw, 84px) }
 .frame[data-size='3'] { grid-template-columns: repeat(3, 1fr); --c: 110px }
@@ -100,7 +114,6 @@
 .frame[data-small] { --c: clamp(44px, 7vw, 58px) }
 .cell { width: var(--c); height: var(--c); border-radius: 18px; background: #FFF6E6; display: block }
 .cell > span { display: block; width: 100%; height: 100% }
-.two { display: flex; gap: 20px; align-items: center }
 .pin { border: 0; background: none; padding: 0; display: block; width: 96px; height: 130px }
 .pin svg { width: 100%; height: 100%; display: block }
 .rack { display: flex; flex-wrap: wrap; justify-content: center; max-width: 500px }

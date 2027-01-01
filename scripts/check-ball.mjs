@@ -24,7 +24,8 @@ const box=(s)=>{const e=R.querySelector(s);return e&&e.getBoundingClientRect()};
 const ask=box('[class*=_ask]');if(ask&&(ask.left<0||ask.right>innerWidth))bad.push('문제 글자 넘침');
 for(const c of R.querySelectorAll('.dd-listen')){const l=c.getBoundingClientRect();if(ask&&ask.right>l.left+4&&ask.top<l.bottom-4)bad.push('듣기 버튼이 문제를 가림')}
 const ok=el.filter(e=>e.hasAttribute('data-ok')||(e.hasAttribute('data-catch')&&R.hasAttribute('data-wait')));const P=e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};const it=el.filter(e=>e.hasAttribute('data-v')||e.hasAttribute('data-catch'));
-return {q:R.dataset.q,fly:R.dataset.play==='catch',moving,ok:ok.map(P),all:it.map(P),no:it.filter(e=>!e.hasAttribute('data-ok')&&!e.hasAttribute('data-catch')).map(P),opts:it.length,bad,pace:document.documentElement.dataset.pace==='on',title:R.querySelector('[class*=_title]')?.textContent}})()`
+const mb=box('[class*=_bot]'),kind=R.querySelector('[data-drag]')?.dataset.drag,src=R.querySelector('[data-src]');const T=e=>{const p=P(e),k=e.dataset.drag;return !k?null:k==='aim'?[P(src),p]:k==='to'?[p,[m.left+m.width/2,m.top+m.height/2]]:k==='up'?[p,[p[0],Math.max(20,p[1]-230)]]:[p,[p[0]+150,p[1]-110]]};
+return {q:R.dataset.q,at:R.dataset.at,kind,okD:ok.map(T),noD:it.filter(e=>!e.hasAttribute('data-ok')&&!e.hasAttribute('data-catch')).map(T),fly:R.dataset.play==='catch',moving,ok:ok.map(P),all:it.map(P),no:it.filter(e=>!e.hasAttribute('data-ok')&&!e.hasAttribute('data-catch')).map(P),opts:it.length,bad,pace:document.documentElement.dataset.pace==='on',title:R.querySelector('[class*=_title]')?.textContent}})()`
 /* 겹침: 게임방 소리 기록(window.__ddAudio — check:audio 와 같은 것)의 시작·끝을 시간순으로 */
 const overlap = (log) => { let n = 0, max = 0; for (const [, d] of log.filter(([k]) => k !== 'vx').map(([k, t]) => [t, k === 'vs' ? 1 : -1]).sort((a, b) => a[0] - b[0] || a[1] - b[1])) { n = Math.max(0, n + d); max = Math.max(max, n) } return max }
 async function run(b, [room, play, id, st], n) {
@@ -40,27 +41,31 @@ async function run(b, [room, play, id, st], n) {
     if (shots) { const p = await b.send('Page.captureScreenshot', { format: 'jpeg', quality: 80 }); fs.writeFileSync(`${shots}/${name.replace(/ /g, '-')}-고르기.jpg`, Buffer.from(p.result.data, 'base64')) }
     await pt(id === 'ride' ? `document.querySelector('[data-ride]')` : `document.querySelectorAll('button[data-bot]')[${id}]`)
   }
-  const t0 = Date.now(); let last = Date.now(), prev = '', taps = 0, wrongs = 0, shotN = 0, end = false
+  const t0 = Date.now(); const tried = new Set(); let drags = 0, last = Date.now(), prev = '', taps = 0, wrongs = 0, shotN = 0, end = false
   const mash = play !== 'session' && n % 4 === 0 ? 10000 : 0, W = b.land ? 1280 : 800, H = b.land ? 800 : 1280
   for (;;) {
     const v = await b.ev(LOOK)
     if (v?.end) { end = true; break }
     if (Date.now() - last > 20000) { why.add('멈춤 ' + JSON.stringify(v).slice(0, 160)); break }
     if (Date.now() - t0 > 300000) { why.add('너무 김'); break }
-    const sig = v?.q + '|' + v?.ok?.length + '|' + v?.title; if (sig !== prev) { prev = sig; last = Date.now() }
+    const sig = v?.q + '|' + v?.at + '|' + v?.ok?.length + '|' + v?.title; if (sig !== prev) { prev = sig; last = Date.now() }
     for (const x of v?.bad ?? []) why.add((b.land ? '가로 ' : '세로 ') + x)
     if (shots && v?.q && shotN < 2 && !v.moving && v.all.length && Date.now() - t0 > (shotN ? 9000 : 1500)) { const p = await b.send('Page.captureScreenshot', { format: 'jpeg', quality: 75 }); fs.writeFileSync(`${shots}/${name.replace(/ /g, '-')}-${++shotN}.jpg`, Buffer.from(p.result.data, 'base64')) }
     if (Date.now() - t0 < mash) { const p = Math.random() < 0.4 || !v?.all?.length ? [Math.random() * W, H * 0.25 + Math.random() * H * 0.7] : v.all[Math.floor(Math.random() * v.all.length)]; await b.tap(...p); taps++; await sleep(60); continue }
     if (!v?.q || v.pace || v.moving) { await sleep(60); continue }
     if (!v.ok.length) { if (!v.fly) { await sleep(300); const w = await b.ev(LOOK); if (w && !w.end && !w.moving && !w.pace && w.q === v.q && w.opts && !w.ok.length) why.add('정답 없음 ' + w.title) } else await sleep(60); continue }
     const bad = wrongs < 3 && v.no.length && Math.random() < 0.3; if (bad) wrongs++
-    const p = bad ? v.no[0] : v.ok[0]; await b.tap(...p); taps++; await sleep(120)
+    const p = bad ? v.no[0] : v.ok[0], d = bad ? v.noD[0] : v.okD[0]
+    /* 끌기 차례: 처음 한 번은 눌러만 봐서 넘어가지 않는지 봄 → 그다음 진짜로 끔 */
+    if (d && !tried.has(v.q) && tried.size < 2) { tried.add(v.q); await b.tap(...p); await sleep(700); const w = await b.ev(LOOK); if (w && !w.end && w.q === v.q && w.ok.length < v.ok.length && !w.moving) why.add('누르기만 했는데 넘어감'); else if (w?.q !== v.q) why.add('누르기만 했는데 다음 문제로'); continue }
+    if (d) { await b.drag(...d); drags++ } else await b.tap(...p)
+    taps++; await sleep(d ? 650 : 120)
   }
   const spy = overlap(JSON.parse(await b.ev('JSON.stringify(window.__ddAudio)') || '[]')), heard = await b.ev(`JSON.stringify(JSON.parse(localStorage.getItem('dundeuni:heard')||'{}'))`)
   if (spy > 1) why.add('목소리 겹침 ' + spy)
   if (b.errs.length) why.add(b.errs[0])
   if (heard && heard.length > 4) { why.add('소리 없는 말 ' + heard.slice(0, 200)); await b.ev(`localStorage.removeItem('dundeuni:heard')`) }
-  rows.push({ 놀이: name, 화면: b.land ? '가로' : '세로', 끝: end ? ((Date.now() - t0) / 1000).toFixed(0) + '초' : '✗', 누름: taps, 겹침: spy, 결과: why.size ? '✗ ' + [...why].slice(0, 3).join(' / ') : '통과' })
+  rows.push({ 놀이: name, 화면: b.land ? '가로' : '세로', 끝: end ? ((Date.now() - t0) / 1000).toFixed(0) + '초' : '✗', 누름: taps, 끌기: drags, 겹침: spy, 결과: why.size ? '✗ ' + [...why].slice(0, 3).join(' / ') : '통과' })
 }
 let at = 0
 const lane = async () => {

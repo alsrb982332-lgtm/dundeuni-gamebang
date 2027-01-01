@@ -14,6 +14,7 @@ export type Play = 'catch' | 'goal' | 'basket' | 'bowling' | 'rescue'
 export type Stage = 0 | 1 | 2 | 3 | 4
 export type Look =
   | { t: 'ball'; c: BallColor; text?: string; s?: 'big' | 'little' } | { t: 'num'; n: number } | { t: 'pic'; e: string; word?: string } | { t: 'word'; w: string } | { t: 'btn'; e: string; w: string; lang: 'en' | 'ko' }
+  | { t: 'frame'; n: number; c: BallColor }
   | { t: 'scene'; e?: string; c?: BallColor; s?: 'big' | 'little'; n?: number; mood?: 'happy' | 'sad' }
 export type Say = [text: string, lang: 'en' | 'ko']
 export type Item = { k: number; v: string; say: string; ko?: string; look: Look; /** 들은 낱말 기록 */ word?: string }
@@ -45,6 +46,16 @@ export function isOk(p: Pick<Phase, 'steps' | 'ordered' | 'keep'>, used: string[
   const left = [...p.steps]
   for (const u of used) { const k = left.indexOf(u); if (k >= 0) left.splice(k, 1) }
   return left.includes(v)
+}
+
+/** 끌어서 하는 차례인가 — to: 위로 끌어다 넣기 · aim: 공 하나를 골대·친구에게 · up: 위로 밀기 · away: 쓸어 내기. 수 고르기·삽질은 누르기 */
+export type Drag = 'to' | 'aim' | 'up' | 'away'
+export function dragOf(p: Phase, play: Play): Drag | undefined {
+  if (p.roll || p.steps[0] === 'up') return 'up'
+  if (p.give || play === 'goal') return 'aim'
+  if (p.fill || p.merge) return 'to'
+  if (play !== 'rescue' || p.keep || p.items[0].look.t === 'num') return undefined
+  return p.items[0].v === 'b' ? 'away' : 'to'
 }
 
 const rnd = (a: number, b: number) => a + Math.floor(Math.random() * (b - a + 1))
@@ -135,14 +146,14 @@ export const SENTENCES: Record<string, Sen> = {
 }
 const SUB_GOAL = '잘 듣고 골대를 골라 봐!'
 export function goalRound(stage: Stage): Mission[] {
-  const nOf = (i: number) => (i < 3 ? 3 : 4)
+  const nOf = (_: number) => 4 /* 2027-01-01 부모: 보기 3개는 너무 쉬움 → 형 방은 늘 4개 */
   if (stage >= 4) {
     const c = nextItems('en', 5, { pool: D.goal.stage4.map((x) => ({ skill: 'en.sentence', item: x.pic })), game: 'bot-goal' })
     return c.map(({ item }, i) => { const s = SENTENCES[item]; return { phases: [{ title: s.say, sub: SUB_GOAL, ask: [[s.say, 'en']], help: s.ko, items: mk(shuffle([s.ok, ...s.no.slice(0, nOf(i) - 1)])), steps: [s.ok.v], rec: { skill: 'en.sentence', item }, after: [['Goal!', 'en'], [s.say, 'en']] }] } })
   }
   if (stage === 3) {
     const pool = D.goal.stage3.map((x) => ({ ...x, skill: 'en.spell.blank', item: x.word }))
-    return nextItems('en', 5, { pool, game: 'bot-goal' }).map((q) => letterQ(q.word, q.show, q.answer, q.choices, { skill: q.skill, item: q.item }))
+    return nextItems('en', 5, { pool, game: 'bot-goal' }).map((q) => letterQ(q.word, q.show, q.answer, [...q.choices, ...shuffle(['a', 'e', 'i', 'o', 'u'].filter((v) => !q.choices.includes(v)))].slice(0, 4), { skill: q.skill, item: q.item }))
   }
   if (stage === 2) {
     const pool = D.goal.stage2.map((x) => ({ ...x, skill: 'en.letter.sound', item: x.letter }))
@@ -177,7 +188,7 @@ export function basketRound(stage: Stage): Mission[] {
       return { panel: { frame: 5, have: 0 }, phases: [{ title: t, sub: '바구니에 공을 담아 줘!', ask: [[t, 'en']], help: koBalls(c, n), items: mk(shuffle([...Array.from({ length: Math.min(5, n + 1) }, () => ball(c)), ...o.map((x) => ball(x)), ...(n < 4 ? [ball(o[0])] : [])])), steps: Array(n).fill(c), count: 0, fill: true, rec: { skill, item } }] }
     })
   }
-  const nn = (i: number) => (i < 3 ? 3 : 4)
+  const nn = (_: number) => 4
   if (stage === 2) return shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 5).sort((a, b) => a - b).map((k, i) => {
     const c = COLORS[rnd(0, 6)], frame = k < 5 ? 5 : 10
     return { panel: { frame, have: k, c }, phases: [
@@ -199,7 +210,7 @@ export function basketRound(stage: Stage): Mission[] {
   const lv = Math.min(4, botStore.get().add), pool = D.basket.stage4.add.filter((x) => lv === 4 || x.b === lv).map((x) => ({ ...x, skill: 'num.add10', item: `bot${x.a}+${x.b}` }))
   return nextItems('num', 5, { pool, game: 'bot-basket' }).sort((a, b) => a.sum - b.sum).map((x, i) => five.includes(i) ? {
     panel: { frame: 10, have: x.a, add: x.b, c: 'red', c2: 'blue' }, phases: [
-      { title: `${x.a} + ${x.b}`, sub: '합쳐 보자!', ask: [['합쳐 보자!', 'ko']], items: mk([{ v: 'go', say: 'Mix!', look: { t: 'btn', e: '🧺', w: '합쳐!', lang: 'ko' } }]), steps: ['go'], merge: true },
+      { title: `${x.a} + ${x.b}`, sub: '합쳐 보자!', ask: [['합쳐 보자!', 'ko']], items: mk([{ v: 'go', say: 'Mix!', look: { t: 'frame', n: x.b, c: 'blue' } }]), steps: ['go'], merge: true },
       { title: '모두 몇 개?', sub: '모두 몇 개지?', ask: [['모두 몇 개지?', 'ko']], items: numChoices(x.sum, nn(i)), steps: [String(x.sum)], rec: { skill: x.skill, item: x.item }, eq: `${x.a} + ${x.b} = ${x.sum}`, after: [[N[x.sum] + ' balls!', 'en']] },
     ] } : { phases: [] })
 }
@@ -215,7 +226,7 @@ function distinctN<T>(l: T[], f: (x: T) => number): T[] {
 /* ---------- 3-4 데굴 볼링 ---------- */
 const ROLL: Phase = { title: 'Roll!', sub: '공을 데굴데굴 굴려 봐!', ask: [['Ready? Go!', 'en']], help: '공을 데굴데굴 굴려 봐!', items: mk([ball('red', { v: 'roll', say: 'Roll!' })]), steps: ['*'], roll: true }
 export function bowlingRound(stage: Stage): Mission[] {
-  const nn = (i: number) => (i < 3 ? 3 : 4)
+  const nn = (_: number) => 4
   const both = (d: number, u: number): Say[] => [[N[d] + ' down!', 'en'], [N[u] + ' up!', 'en']]
   const qDown = (d: number, i: number, hi: number): Phase => ({ title: '몇 개 넘어졌지?', sub: '핀을 누르면 같이 세어 줄게', ask: [['몇 개 넘어졌지?', 'ko']], items: numChoices(d, nn(i), 1, hi), steps: [String(d)] })
   const qUp = (u: number, i: number, hi: number): Phase => ({ title: '몇 개 서 있지?', sub: '핀을 누르면 같이 세어 줄게', ask: [['몇 개 서 있지?', 'ko']], items: numChoices(u, nn(i), 1, hi), steps: [String(u)] })
@@ -265,12 +276,12 @@ export function rescueMission(id: BotId, stage: Stage): Mission {
     case 'kiwi': {
       if (stage === 4) return sized(4, sub)
       const W = D.voice.en.filter((t) => t.startsWith('Find the ')).map((t) => t.slice(9, -1))
-      const a = shuffle(W).slice(0, baby ? 2 : stage === 1 ? 3 : 4), t = a[0], ko = (wordOf.get(t)?.ko ?? KOW[t]) + '!'
+      const a = shuffle(W).slice(0, baby ? 2 : 4), t = a[0], ko = (wordOf.get(t)?.ko ?? KOW[t]) + '!'
       return { phases: [{ title: `Find the ${t}!`, sub: baby ? ko : sub, ask: [[`Find the ${t}!`, 'en'], ...K(ko)], help: ko, items: mk(shuffle(a).map((w) => wItem(w, { word: stage === 2, pic: stage !== 3 }))), steps: [t], rec: { skill: 'en.word.listen', item: t } }] }
     }
     case 'berry': {
       if (stage === 4) return sized(4, sub)
-      const a = shuffle(baby || stage === 1 ? COLORS.slice(0, 5).filter((c) => !baby || ['red', 'yellow', 'blue'].includes(c)) : COLORS).slice(0, baby ? 2 : stage === 1 ? 3 : 4)
+      const a = shuffle(baby || stage === 1 ? COLORS.slice(0, 5).filter((c) => !baby || ['red', 'yellow', 'blue'].includes(c)) : COLORS).slice(0, baby ? 2 : 4)
       return { phases: [{ title: up(a[0]) + ' ball!', sub: baby ? koBall(a[0]) : sub, ask: [[up(a[0]) + ' ball!', 'en'], ...K(koBall(a[0]))], help: koBall(a[0]), items: mk(shuffle(a).map((c) => stage === 3 ? { ...ball(c), look: { t: 'word', w: c } } : ball(c))), steps: [a[0]], rec: { skill: 'en.word.listen', item: a[0] } }] }
     }
     case 'waffle': {
@@ -286,12 +297,12 @@ export function rescueMission(id: BotId, stage: Stage): Mission {
     case 'cookie': {
       if (baby) { const c = shuffle<BallColor>(['red', 'yellow', 'blue']).slice(0, 2); return { phases: [{ title: up(c[0]) + ' ball!', sub: koBall(c[0]), ask: [[up(c[0]) + ' ball!', 'en'], [koBall(c[0]), 'ko']], items: mk(shuffle(c).map((x) => ball(x))), steps: [c[0]] }] } }
       const r = MIX[rnd(0, 2)], t = `Make ${r[0]}!`
-      return { panel: { mix: true, swatch: stage <= 3 ? r[0] : undefined }, phases: [{ title: t, sub, ask: [[t, 'en']], help: sub, items: mk(shuffle<BallColor>(stage === 1 ? [r[1], r[2], (['red', 'yellow', 'blue'] as const).find((x) => x !== r[1] && x !== r[2])!] : ['red', 'yellow', 'blue', ...(stage === 2 ? [] : (['pink'] as const))]).map((c) => stage >= 3 ? { ...ball(c), look: { t: 'word', w: c } } : ball(c))), steps: [r[1], r[2]], after: [[up(r[0]) + '!', 'en']] }] }
+      return { panel: { mix: true, swatch: stage <= 3 ? r[0] : undefined }, phases: [{ title: t, sub, ask: [[t, 'en']], help: sub, items: mk(shuffle<BallColor>(['red', 'yellow', 'blue', 'pink']).map((c) => stage >= 3 ? { ...ball(c), look: { t: 'word', w: c } } : ball(c))), steps: [r[1], r[2]], after: [[up(r[0]) + '!', 'en']] }] }
     }
     case 'melon': {
       if (stage === 4) return sized(4, sub)
       const s = (['big', 'little'] as const)[rnd(0, 1)], n = baby ? 1 : stage === 1 ? 1 : stage === 2 ? 2 : 3, t = `${up(s)} ball${n > 1 ? 's' : ''}!`, ko = s === 'big' ? BABY.big : BABY.little
-      const l = (['big', 'little'] as const).flatMap((z) => Array.from({ length: Math.max(n, baby ? 1 : n === 1 ? (z === s ? 1 : 2) : n) }, () => ball(COLORS[rnd(0, 6)], { v: z, say: up(z) + '!', ko: z === 'big' ? BABY.big : BABY.little, word: z, s: z })))
+      const l = (['big', 'little'] as const).flatMap((z) => Array.from({ length: Math.max(n, baby ? 1 : n === 1 ? (z === s ? 1 : 3) : n) }, () => ball(COLORS[rnd(0, 6)], { v: z, say: up(z) + '!', ko: z === 'big' ? BABY.big : BABY.little, word: z, s: z })))
       return { phases: [{ title: t, sub: baby ? ko : sub, ask: [[t, 'en'], ...K(ko)], help: ko, items: mk(shuffle(l)), steps: Array(n).fill(s), rec: { skill: 'en.word.listen', item: s } }] }
     }
     case 'grape': {

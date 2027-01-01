@@ -19,6 +19,8 @@ export const SIZED: BallColor[] = ['red', 'blue', 'yellow', 'green']
 export const PRAISE = { gone: '공이 사라졌네!', found: '공을 모두 찾았어!', who: '누구랑 놀까?', bye: '오늘 공놀이 끝! 재밌었다!', babyBye: '공놀이 끝!', garage: '만난 로봇들이야!' }
 /** 우리말을 붙일 수 있게 짧게 (아기 방) */
 export const BABY = { dig: '파자!', up: '위로 위로!', order: '차례로 태우자!', down: '거꾸로 세자!', give: '공 주자!', sweep1: '하나 쓸자!', sweep2: '두 개 쓸자!', big: '큰 공!', little: '작은 공!', find: '찾았다!', tap: '공을 톡!', put: '공을 담자!' }
+/** 끌기 놀이에서 누르기만 했을 때 한 번 */
+export const DRAG = { to: '쭉 끌어다 줘!', aim: '공을 쭉 끌어다 줘!', up: '위로 쭉 밀어 봐!', away: '쓱쓱 밀어 봐!' }
 const PALS = ['새', '별', '사과', '사자', '고양이', '강아지', '바나나', '물고기', '곰', '자동차', '토끼', '판다']
 
 export function botLines(): [string, 'en-US' | 'ko-KR', undefined, 'baby'?][] {
@@ -34,7 +36,7 @@ export function botLines(): [string, 'en-US' | 'ko-KR', undefined, 'baby'?][] {
   for (const w of ['rabbit', 'panda', 'pig', 'frog', 'duck', 'monkey', 'happy', 'sad']) EN(up(w) + '!')
   /* 우리말: 도움말(세 번째 도움)과 아기 방 */
   for (const c of Object.keys(CK)) { KO(CK[c][0] + '!'); KO(koBall(c)); for (let n = 1; n <= 5; n++) KO(koBalls(c, n)) }
-  for (const t of ['합쳐 보자!', '공을 쏙 넣어 봐!', '들은 수만큼 올려 보자!', '큰 공을 찾자!', '작은 공을 찾자!', '커튼 뒤에 몇 개 서 있을까?', PRAISE.garage]) KO(t)
+  for (const t of ['합쳐 보자!', '공을 쏙 넣어 봐!', '들은 수만큼 올려 보자!', '큰 공을 찾자!', '작은 공을 찾자!', '커튼 뒤에 몇 개 서 있을까?', PRAISE.garage, ...Object.values(DRAG)]) KO(t)
   Object.values(BABY).forEach(BB); BB(PRAISE.babyBye); BB(PRAISE.who); BB(PRAISE.gone)
   KO_N.slice(1).forEach(BB); for (let n = 1; n <= 3; n++) BB(`공 ${countWord(n, '개')}!`)
   for (const c of ['red', 'yellow', 'blue']) { BB(CK[c][0] + '!'); BB(koBall(c)) }

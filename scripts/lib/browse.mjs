@@ -70,8 +70,14 @@ export async function openBrowser({ w = 800, h = 1280, args = [] } = {}) {
     await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
     await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
   }
+  /** 끌기: a 에서 b 로 (손가락을 조금씩 옮김) */
+  const drag = async (a, b, steps = 6) => {
+    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: a[0], y: a[1] }] })
+    for (let i = 1; i <= steps; i++) { await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: a[0] + (b[0] - a[0]) * i / steps, y: a[1] + (b[1] - a[1]) * i / steps }] }); await sleep(16) }
+    await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  }
   const close = () => { try { ws.close() } catch { /* 무시 */ } p.once('exit', () => { try { fs.rmSync(prof, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }) } catch { /* 잠김 */ } }); p.kill() }
-  return { send, ev, go, tap, close, on: (f) => listeners.push(f) }
+  return { send, ev, go, tap, drag, close, on: (f) => listeners.push(f) }
 }
 
 /** 형 방에서 검사할 화면 (게임마다 주소) */

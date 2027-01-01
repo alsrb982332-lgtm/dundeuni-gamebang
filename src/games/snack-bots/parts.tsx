@@ -11,6 +11,7 @@ export function LookView({ l }: { l: Look }): ReactNode {
   if (l.t === 'num') return <b className={css.num}>{l.n}</b>
   if (l.t === 'word') return <b className={css.word} lang="en" data-long={l.w.length > 5 ? '' : undefined}>{l.w}</b>
   if (l.t === 'btn') return <span className={css.act}><Pic e={l.e} /><b lang={l.lang}>{l.w}</b></span>
+  if (l.t === 'frame') return <Frame size={5} a={l.n} c={l.c} small />
   if (l.t === 'pic') return <span className={css.pic}><Pic e={l.e} />{l.word && <b lang="en">{l.word}</b>}</span>
   return <span className={css.scn} data-n={l.n} data-size={l.s} data-mood={l.mood}>
     {l.c ? <Ball color={l.c} /> : Array.from({ length: l.n ?? 1 }, (_, k) => <Pic key={k} e={l.e!} />)}

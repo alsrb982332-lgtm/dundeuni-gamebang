@@ -17,7 +17,7 @@ import { Finish } from '../../shared/learn/Quiz'
 import { Bounce, Catch } from './Catch'
 import { Run } from './Run'
 import { Bottle } from './parts'
-import { PRAISE } from './lines'
+import { DRAG, PRAISE } from './lines'
 import { botStore, isEnBot, makeRound, meet, missionKo, pickThree, rescueOnly, stageFor, type Mission, type Play, type Say, type Stage } from './rounds'
 import { nameSay, sp, warm } from './talk'
 import css from './bots.module.css'
@@ -90,7 +90,7 @@ export function SnackBotsGame({ onExit, onDone }: { onExit: () => void; onDone?:
     if (!chain.current) return go('bounce')
     chain.current = false; load({ id: who.id, play: 'rescue' }); go('gone')
   }
-  const lead: Say[] = who.play === 'catch' ? (baby ? [["Let's play ball!", 'en']] : firstToday('bot_catch') ? [['공을 톡 눌러 봐!', 'ko'], ['My turn!', 'en']] : [['My turn!', 'en']])
+  const lead: Say[] = who.play === 'catch' ? (baby ? [["Let's play ball!", 'en']] : firstToday('bot_catch') ? [[DRAG.up, 'ko'], ['My turn!', 'en']] : [['My turn!', 'en']])
     : PLAYSAY[who.play] && firstToday('bot_' + who.play) ? [[PLAYSAY[who.play]!, 'ko']] : []
   return (
     <div className={css.room} data-snack={step} data-bot={who.id} data-kind={rescue ? 'rescue' : who.play} data-stage={stage}>

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import D from './data.json'
 import { botLines } from './lines'
-import { isOk, catchBalls, makeRound, pickThree, picOf, SENTENCES, type Item, type Mission, type Play, type Stage } from './rounds'
+import { dragOf, isOk, catchBalls, makeRound, pickThree, picOf, SENTENCES, type Item, type Mission, type Play, type Stage } from './rounds'
 import { learnState } from '../../shared/learn/engine'
 import { skillById } from '../../shared/learn/engine'
 import type { BotId } from '../../shared/art/characters/snackbots/snackbots.js'
@@ -28,6 +28,7 @@ function check(ms: Mission[], name: string) {
         expect(p.items.filter((i) => i.v === p.steps[0]).length, name).toBe(1)
         if (p.rec && p.items[0].look.t !== 'ball') expect(new Set(p.items.map(look)).size, name + JSON.stringify(p.items)).toBe(p.items.length)
       }
+      if (!/아기|0$/.test(name) && p.steps.length === 1 && p.steps[0] !== '*' && !p.keep && !p.fill && !p.merge) expect(p.items.length, name + ' 보기 4개').toBe(4)
       if (p.items[0].look.t === 'num' && p.steps.length === 1) for (const i of p.items) expect(Math.abs(+i.v - +p.steps[0]), name).toBeLessThanOrEqual(3)
       for (const [t, l] of [...p.ask, ...(p.after ?? [])]) has(t, l)
       if (p.help) has(p.help, 'ko')
@@ -43,6 +44,15 @@ describe('간식 로봇단 문제', () => {
   for (const play of ['goal', 'basket', 'bowling'] as Play[]) for (const st of [1, 2, 3, 4] as Stage[]) it(`${play} ${st}단계 30판`, () => { setStage(st); for (let i = 0; i < 30; i++) { const r = makeRound('mango', play, st); expect(r.length).toBe(play === 'bowling' ? 6 : 5); check(r, play + st) } })
   for (const id of IDS) it(`구조대 ${id}`, () => { for (const st of [0, 1, 2, 3, 4] as Stage[]) { setStage(Math.max(1, st)); for (let i = 0; i < 20; i++) { const r = makeRound(id, 'rescue', st); expect(r.length).toBe(3); check(r, id + st); if (st === 0) for (const m of r) for (const p of m.phases) { expect(p.items.length).toBeLessThanOrEqual(3); expect(p.rec && !['kiwi', 'berry', 'melon'].includes(id)).toBeFalsy(); for (const i of p.items) if (i.ko) has(i.ko, 'ko') } } } })
   it('어떤 차례로 눌러도 끝까지 풀림 (색 섞기를 거꾸로 눌러도)', () => { for (const id of IDS) for (const st of [0, 1, 2, 3, 4] as Stage[]) for (let i = 0; i < 20; i++) for (const m of makeRound(id, 'rescue', st)) for (const p of m.phases) { const used: string[] = [], gone = new Set<number>(); for (let k = 0; k < p.steps.length; k++) { const ok = p.items.filter((x) => !gone.has(x.k) && isOk(p, used, x.v)); expect(ok.length, id + st).toBeGreaterThan(0); const x = ok[Math.floor(Math.random() * ok.length)]; used.push(x.v); if (!p.keep) gone.add(x.k) } } })
+  it('끌기로 하는 차례', () => {
+    const k = (ms: Mission[], play: Play) => ms.map((m) => m.phases.map((p) => dragOf(p, play) ?? '-').join()).filter((x, i, a) => a.indexOf(x) === i)
+    setStage(4)
+    expect(k(makeRound('melon', 'goal', 1), 'goal')).toEqual(['aim'])
+    expect(k(makeRound('waffle', 'basket', 1), 'basket')).toEqual(['to']); expect(k(makeRound('waffle', 'basket', 2), 'basket')).toEqual(['-,to']); expect(k(makeRound('waffle', 'basket', 4), 'basket')).toEqual(['to,-'])
+    expect(k(makeRound('mango', 'bowling', 1), 'bowling')).toEqual(['up,-', 'up'])
+    const R: Record<string, string> = { mango: 'to', kiwi: 'to', berry: 'to', waffle: '-,-', cherry: 'up', cookie: 'to', melon: 'to', grape: '-', mint: 'away,-', pudding: 'aim,-' }
+    for (const id of IDS) expect(k(makeRound(id, 'rescue', 2), 'rescue'), id).toEqual([R[id]])
+  })
   it('아기 바구니·주고받기', () => { for (let i = 0; i < 30; i++) { check(makeRound('waffle', 'basket', 0), '아기 바구니'); const c = catchBalls(0); expect(c.length).toBe(5); c.forEach((x) => { has(x.say, 'en'); has(x.ko!, 'ko') }) } })
   it('주고받기 수: 1·2단계 5번, 3·4단계 10번', () => { for (const st of [1, 2, 3, 4] as Stage[]) { setStage(st); const c = catchBalls(st); expect(c.length).toBe(st <= 2 ? 5 : 10); c.forEach((x) => has(x.say, 'en')) } })
   it('로봇 3대는 서로 다른 놀이', () => { for (let i = 0; i < 50; i++) for (const b of [true, false]) { const t = pickThree(b); expect(new Set(t.map((x) => x.play)).size).toBe(3); expect(new Set(t.map((x) => x.id)).size).toBe(3) } })
