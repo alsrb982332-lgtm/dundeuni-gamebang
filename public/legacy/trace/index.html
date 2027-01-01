@@ -1575,7 +1575,7 @@ window.__ddTraceTest={
 
 /* ---------- drawing ---------- */
 function poly(pts,from,to){if(to-from<1)return;ctx.beginPath();ctx.moveTo(pts[from][0],pts[from][1]);for(let i=from+1;i<=to;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.stroke();}
-function circle(p,r){ctx.beginPath();ctx.arc(p[0],p[1],r,0,TAU);ctx.fill();}
+function circle(p,r){ctx.beginPath();ctx.arc(p[0],p[1],Math.max(0,r),0,TAU);ctx.fill();}
 function badge(p,num,r){
   ctx.globalAlpha=.25;ctx.fillStyle=C.start;circle(p,r*1.4);ctx.globalAlpha=1;
   ctx.fillStyle=C.start;circle(p,r);
@@ -2676,7 +2676,7 @@ function nmDraw(){
   const s0=nmU2P(st[NW.prog]);
   if(NSTRICT){
     const ft=(performance.now()-NW.flash)/900;
-    if(ft<1){x.globalAlpha=(1-ft)*.5;x.fillStyle=C.start||'#5DBB6B';x.beginPath();x.arc(s0[0],s0[1],S*(.05+ft*.08),0,TAU);x.fill();x.globalAlpha=1;}
+    if(ft<1){x.globalAlpha=(1-ft)*.5;x.fillStyle=C.start||'#5DBB6B';x.beginPath();x.arc(s0[0],s0[1],S*Math.max(0,.05+ft*.08),0,TAU);x.fill();x.globalAlpha=1;}
     if(NW.prog>0){ /* 따라온 곳: 작은 별 */
       x.save();x.translate(s0[0],s0[1]);x.fillStyle='#FFC93C';x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();
       for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?S*.018:S*.042;x.lineTo(Math.cos(a)*r,Math.sin(a)*r);}
