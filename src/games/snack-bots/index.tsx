@@ -157,7 +157,7 @@ export function Garage({ onBack, all }: { onBack: () => void; all?: BotId[] }) {
   const turn = (d: number) => { sfx.pop(); setCur(null); setPage((page + d + pages) % pages) }
   return (
     <div className={css.room} data-snack="garage">
-      <SceneBg scene="room" />
+      <SceneBg scene="field" />
       <h1 className={css.h1}>로봇 차고</h1>
       <div className={css.garage}>{list.slice(page * 4, page * 4 + 4).map((id) => <Tap key={id} className={css.card} data-paced="" data-bot={id} aria-label={SnackBots.get(id).ko} onTap={() => tap(id)}><span className={css.gpic}>{cur === id ? <SnackBot ref={ref} id={id} talks /> : <BotPic id={id} />}</span><b className={css.nm}>{SnackBots.get(id).ko}</b></Tap>)}</div>
       <nav className={css.nav}>

@@ -140,7 +140,7 @@ function Draw({ w, start, ctx, onDone, hi }: { w: BabyWorld; start: Scene; hi?: 
       const l = pages[page].filter((x) => !x.m && !next.stickers.some((s) => s.id === x.id))
       /* 오늘의 낱말이 있으면 그것부터 물음 */
       const c = l.find((x) => today.includes(BABY_ART[x.id].w)) ?? l[Math.floor(Math.random() * l.length)]
-      if (c) { clearTimeout(seekT.current); void word.current.then(() => { seekT.current = window.setTimeout(() => { setSeek({ id: c.id, miss: false }); void sayText(whereLine(BABY_ART[c.id].w)) }, 500) }) }
+      if (c) { clearTimeout(seekT.current); const go = () => { if (!pace.open()) { seekT.current = window.setTimeout(go, 400); return } /* 26번: 방금 붙인 것의 말이 끝난 뒤에 물음 */ setSeek({ id: c.id, miss: false }); void pace.hold(sayText(whereLine(BABY_ART[c.id].w)), { board: true }) }; void word.current.then(() => { seekT.current = window.setTimeout(go, 500) }) }
     }
     if (!canAdd(next)) void word.current.then(() => void say('bd_full'))
   }

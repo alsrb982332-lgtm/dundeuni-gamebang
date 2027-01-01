@@ -13,6 +13,7 @@ const only = argv.find((x) => x === 'hyeong' || x === 'dong'), words = argv.filt
 /* 일부러 그런 것 [어디, 무엇, 까닭] */
 const OKS = [
   [/끼리끼리 상자/, /1f4e6/, '상자 그림은 같고 색을 칠해 구분함'],
+  [/로봇 공놀이/, /1f6a8/, '출동 표시(사이렌)는 같고 탈것 그림이 다름 (26번)'],
   [/박물관|\/mydino/, /닮은 공룡/, '모두 모아 보는 곳'],
 ]
 const dex = /id="dexTxt"[^>]*>([\s\S]*?)<\/script>/.exec(fs.readFileSync('public/legacy/dino/index.html', 'utf8'))[1]
