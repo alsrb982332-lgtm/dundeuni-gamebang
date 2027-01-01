@@ -21,8 +21,8 @@ describe('19차 D: 든든 댄스파티 곡 데이터', () => {
         for (const m of mv) expect(MOVES[m], `${s.id} ${m}`).toBeTruthy()
       }
     }
-    /* 아기 댄스파티: 작은 별 · 나비야 · 든든이 댄스 */
-    expect(SONGS.filter((s) => s.baby).map((s) => s.id).sort()).toEqual(['butterfly', 'dundeuni', 'twinkle'])
+    /* 아기 댄스파티: 작은 별 · 나비야 · 든든이 댄스 · 곰 세 마리 */
+    expect(SONGS.filter((s) => s.baby).map((s) => s.id).sort()).toEqual(['butterfly', 'dundeuni', 'threebears', 'twinkle'])
   })
   it('박 → 동작 타임라인 (줄 안에서 바뀌는 동작, 반복)', () => {
     const s = SONGS.find((x) => x.id === 'dundeuni')!
