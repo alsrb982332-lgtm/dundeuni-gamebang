@@ -4,7 +4,7 @@ import { openBrowser, serveDist, SETUP, sleep } from './browse.mjs'
 
 /* [주소, 먼저 누를 것] — 적힌 화면의 큰 버튼을 하나씩 들어가 봄 */
 export const HUBS = {
-  hyeong: [['/main'], ['/mydino'], ['/play/today-learn'], ['/play/hangul-town'], ['/play/num-think', ['수 놀이']], ['/play/num-think', ['생각 놀이']], ['/play/num-think', ['생각 놀이', '다음 쪽']], ['/play/num-think', ['더 놀기']], ['/play/english-town'], ['/play/hyeonga-rang'], ['/play/dino'], ['/play/trace'], ['/play/sound-quiz'],
+  hyeong: [['/main'], ['/mydino'], ['/play/today-learn'], ['/play/hangul-town'], ['/play/num-think', ['수 놀이']], ['/play/num-think', ['수 놀이', '다음 쪽']], ['/play/num-think', ['생각 놀이']], ['/play/num-think', ['생각 놀이', '다음 쪽']], ['/play/num-think', ['더 놀기']], ['/play/english-town'], ['/play/hyeonga-rang'], ['/play/dino'], ['/play/trace'], ['/play/sound-quiz'],
     ['/play/heart-hub'], ['/play/blocks'], ['/play/alpha-monster'], ['/play/puzzle'], ['/play/storybook'], ['/play/maeum-ilgi'], ['/play/maeum-nalssi'], ['/play/banjjak-habits'], ['/play/banjjak-habits', ['시작']], ['/play/monster-maker'], ['/play/sangsang-dohwaji'], ['/play/dance-party'], ['/play/buddy-talk']],
   dong: [['/main'], ['/mydino'], ['/play/play-path'], ['/play/baby-words'], ['/play/baby-nums'], ['/play/baby-imagine'], ['/play/sound-quiz'], ['/play/dino'], ['/play/trace'], ['/play/puzzle'], ['/play/heart-hub'], ['/play/storybook'], ['/play/maeum-ilgi'], ['/play/maeum-nalssi'], ['/play/banjjak-habits'], ['/play/monster-maker'], ['/play/sangsang-dohwaji'], ['/play/dance-party']],
 }

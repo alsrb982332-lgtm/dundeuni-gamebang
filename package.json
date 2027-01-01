@@ -36,6 +36,8 @@
     "check:english": "node scripts/check-english.mjs",
     "check:canvas": "node scripts/check-canvas.mjs",
     "check:egg": "node scripts/check-egg.mjs",
+    "check:bots": "node scripts/check-bots.mjs",
+    "check:ball": "node scripts/check-ball.mjs",
     "check:cover": "node scripts/check-cover.mjs",
     "check:pics": "node scripts/check-pics.mjs",
     "check:glyphs": "node scripts/check-glyphs.mjs"

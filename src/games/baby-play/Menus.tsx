@@ -6,7 +6,7 @@ import { stopVoice } from '../../shared/useVoice'
 import { noteUse } from '../../parent/usage'
 import type { PlayProps } from './Round'
 
-/* 17차 C: 아기 말놀이(5 — 20번 알 톡톡) · 아기 수·모양 놀이(5) 고르는 화면 — 큰 카드 4장씩 */
+/* 17차 C: 아기 말놀이(5 — 20번 알 톡톡) · 아기 수·모양 놀이(6 — 26번 로봇 공놀이) 고르는 화면 — 큰 카드 4장씩 */
 type P = { id: string; name: string; e: string[]; C: LazyExoticComponent<ComponentType<PlayProps>> }
 export const WORD_PLAYS: P[] = [
   { id: 'find', name: '어디 있지?', e: ['🍎', '🐶'], C: lazy(() => import('./Words').then((m) => ({ default: m.Find }))) },
@@ -16,6 +16,7 @@ export const WORD_PLAYS: P[] = [
   { id: 'egg', name: '알 톡톡', e: ['🥚', '⭐'], C: lazy(() => import('./EggTok').then((m) => ({ default: m.EggTok }))) },
 ]
 export const NUM_PLAYS: P[] = [
+  { id: 'bots', name: '로봇 공놀이', e: ['⚽', '🧺'], C: lazy(() => import('../snack-bots').then((m) => ({ default: m.SnackBotsGame as ComponentType<PlayProps> }))) }, /* 26번 */
   { id: 'count', name: '하나, 둘!', e: ['🍪', '🍪'], C: lazy(() => import('./Nums').then((m) => ({ default: m.Count }))) },
   { id: 'many', name: '많다 적다', e: ['🍓', '🍇'], C: lazy(() => import('./Nums').then((m) => ({ default: m.Many }))) },
   { id: 'same', name: '똑같은 것', e: ['🧦', '🧦'], C: lazy(() => import('./Nums').then((m) => ({ default: m.Same }))) },
