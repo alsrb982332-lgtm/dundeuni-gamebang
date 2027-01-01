@@ -10,7 +10,7 @@ const dist = 'node_modules/.cache/check-dist'
 if (!process.env.NOBUILD) await new Promise((res, rej) => { const p = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--mode', 'check', '--outDir', dist, '--emptyOutDir'], { stdio: 'ignore' }); p.on('close', (c) => (c ? rej(new Error('빌드 실패')) : res())) })
 const A = JSON.parse(fs.readFileSync('src/games/animal-race/data.json', 'utf8')).animals, by = (t) => A.filter((a) => a.track === t).map((a) => a.id)
 const jobs = []
-for (const room of ['hyeong', 'dong']) { jobs.push([room, 'menu', 'land'], [room, 'menu', 'relay']); for (const a of A) jobs.push([room, 'one', a.id]); for (const k of room === 'dong' ? [3] : [2, 6]) jobs.push([room, 'relay', [by('land')[k], by('sea')[k], by('sky')[k]].join('-')]) }
+for (const room of ['dong'] /* 31번: 형 방은 점수로 이기는 이어달리기(Relay.tsx)로 바뀌어 여기서 안 봄 */) { jobs.push([room, 'menu', 'land'], [room, 'menu', 'relay']); for (const a of A) jobs.push([room, 'one', a.id]); for (const k of room === 'dong' ? [3] : [2, 6]) jobs.push([room, 'relay', [by('land')[k], by('sea')[k], by('sky')[k]].join('-')]) }
 const list = args.length ? jobs.filter((j) => args.some((a) => j.join('-').includes(a))) : jobs
 const SIZES = [[800, 1280], [1280, 800], [800, 1180], [1280, 700]]
 const srv = await serveDist(dist, '/dundeuni-gamebang/', 'public'), rows = []

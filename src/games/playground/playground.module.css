@@ -25,6 +25,8 @@
 .aR { height: 74%; aspect-ratio: 1; max-width: 50%; align-self: flex-end; margin-bottom: 5% }
 .aRow { display: flex !important; width: 100%; align-items: center; justify-content: center; padding-top: 6%; box-sizing: border-box }
 .aRow > span { flex: 0 0 40%; margin: 0 -4.5%; transform: scaleX(-1) }
+.aRelay { display: flex !important; width: 100%; align-items: center; justify-content: center }
+.aRelay > span { flex: 0 0 41%; margin: 0 -4.5% }
 .did, .fresh { position: absolute; top: 12px; width: 62px; height: 62px }
 .did { right: 12px }
 .fresh { left: 12px }

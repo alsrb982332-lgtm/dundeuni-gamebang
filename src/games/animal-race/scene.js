@@ -52,12 +52,19 @@ function wind(m,u){const n=R.lite?4+(m.lv>>1):4+m.lv*2,sp=W*(1.5+.14*m.lv);cx.li
 /* 부스터 꼬리: 줄 → 무지개 */
 function trail(m,u){const x=W*.3+(m.x-R.cam)*u-u*.3,y=H*ty(0)-u*.44-m.y*u,L=u*(.7+.16*R.lv)*Math.min(1,R.boost*2.5),n=R.lv>=3?RAIN.length:3,h=u*(R.lv>=3?.075:.06);cx.lineCap='round';cx.lineWidth=h;
   for(let i=0;i<n;i++){const o=(i-(n-1)/2)*h*(R.lv>=3?.98:2.6),w=Math.sin(R.t*16+i*.5)*u*.03;const g=cx.createLinearGradient(x-L,0,x,0);const c=R.lv>=3?RAIN[i]:'#ffffff';g.addColorStop(0,c+'00');g.addColorStop(.6,c);cx.strokeStyle=g;cx.beginPath();cx.moveTo(x-L,y+o-w);cx.quadraticCurveTo(x-L*.5,y+o+w*2,x,y+o);cx.stroke();}}
+/* 31번: 수 징검다리. 밟은 돌은 노란색 + 수, 남은 돌은 흰색 + ? */
+function drawStones(z,u){const y=H*ty(0)+u*.04;cx.textAlign='center';cx.textBaseline='middle';
+  for(let k=0;k<=z.n;k++){const x=W*.3+(z.x+z.gap*k-R.cam)*u;if(x<-u||x>W+u)continue;const on=k<=z.at;
+    ell(cx,x,y+u*.05,u*.6,u*.15,'rgba(58,53,80,.28)');ell(cx,x,y,u*.6,u*.15,on?'#e9a900':'#cfc8e0');ell(cx,x,y-u*.03,u*.57,u*.135,on?'#ffd95a':'#ffffff');
+    cx.fillStyle=on?'#7a5200':'#8d86a3';cx.font=Math.round(u*.24)+'px Jua, sans-serif';cx.fillText(on?z.text[k]||'':'?',x,y-u*.02);}
+  cx.textBaseline='alphabetic';}
 function draw(){
   const u=unit();cx.setTransform(D,0,0,D,0,0);const off=R.still?0:R.cam*u,hz=H*ROAD.top,air=R.track==='sky',low=air?H*.7:hz;scroll(BG.sky,0,0,air?H:hz);scroll(BG.far,off*.12,0,low);scroll(BG.mid,off*.4,0,air?low:hz+2);scroll(BG.road,off,hz-(air?16:8),H);
   const gs=R.gates.map(g=>[g,0]).concat([[{x:R.end},1]]),m=R.run[0],fx=!R.plain&&R.boost>0;gs.forEach(([g,e])=>drawGate(g,u,false,e));
   if(fx)wind(R,u);
   const sea=R.track!=='land';
-  for(let l=R.run.length-1;l>=0;l--){const r=R.run[l],k=sc(l),s=u*k,x=W*.3+(r.x-R.cam)*u+u*.34*l,y=H*ty(l),go=r.v>.25||r.y>0,sh=go?r.go:r.idle;if(!sh)continue;const i=Math.floor(r.f*sh.n)%sh.n,z=s*400/280,fl=sea?-s*.03:0;
+  if(R.stones)drawStones(R.stones,u);
+  for(let l=R.run.length-1;l>=0;l--){const r=R.run[l],k=sc(l),s=u*k,x=W*.3+(r.x-R.cam)*u+u*.34*l,y=H*ty(l),go=r.v>.25||r.y>0||r.over,sh=go?r.go:r.idle;if(!sh)continue;const i=Math.floor(r.f*sh.n)%sh.n,z=s*400/280,fl=sea?-s*.03:0;
     if(!l&&fx)trail(m,u);
     ell(cx,x,y+2,s*.33*(1-Math.min(.5,r.y*.6)),s*.035,sea?'rgba(30,50,110,.14)':'rgba(90,50,30,.22)');
     cx.drawImage(sh.canvas,i*sh.size,0,sh.size,sh.size,x-z/2,y-z*(318/400)-r.y*s+fl,z,z);}

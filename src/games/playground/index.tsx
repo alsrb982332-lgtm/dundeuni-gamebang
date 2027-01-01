@@ -25,7 +25,7 @@ type Id = 'race' | 'bots' | 'letter' | 'hide' | 'stop' | 'march'
 type Info = { id: Id; name: string; line: string; tint: string; fresh?: boolean; art: ReactNode; comp: ComponentType<{ onExit: () => void }> }
 const L = (f: () => Promise<{ default: ComponentType<{ onExit: () => void }> }>) => lazy(f)
 export const CARDS: Info[] = [
-  { id: 'race', name: '동물 달리기', line: '동물 달리기!', tint: 'sky', comp: L(() => import('../animal-race')), art: <span className={css.a1}><PalPic id="lion" motion="go" t={0.15} face="joy" /></span> },
+  { id: 'race', name: '동물 이어달리기', line: '동물 이어달리기!', tint: 'sky', comp: L(() => import('../animal-race')), art: <span className={css.aRelay}>{['lion', 'dolphin', 'parrot'].map((id) => <PalPic key={id} id={id} motion="go" t={0.15} face="joy" />)}</span> },
   { id: 'bots', name: '로봇 공놀이', line: '로봇 공놀이!', tint: 'grass', comp: L(() => import('../snack-bots')), art: <><span className={css.a1}><BotPic id="mango" face="joy" /></span><span className={css.aBall}><Ball color="red" /></span></> },
   { id: 'letter', name: '변신! 글자 로봇', line: SAY.letter, tint: 'sun', fresh: true, comp: L(() => import('./Letter')), art: <><span className={css.a1}><BotPic id="berry" face="joy" /></span><span className={css.aTile}>가</span></> },
   { id: 'hide', name: '꼭꼭 숨어라', line: SAY.hide, tint: 'grass', fresh: true, comp: L(() => import('./Hide')), art: <span className={css.aHide}><Hidden id="rabbit" at="box" /></span> },

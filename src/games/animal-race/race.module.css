@@ -107,6 +107,27 @@
 .baton { width: 90px; height: 90px; animation: baton 1s .35s ease-in-out both }
 .baton img { width: 100%; height: 100% }
 @keyframes baton { from { transform: translate(-130px, 0) } 50% { transform: translate(0, -90px) rotate(180deg) } to { transform: translate(130px, 0) rotate(360deg) } }
+/* 31번: 듣고 나서 누르기 · 같이 풀기 · 징검다리 · 친구 얼굴 */
+.opt { transition: opacity .2s }
+.opt[data-wait] { opacity: .42; box-shadow: none }
+.one { grid-template-columns: minmax(0, 420px); justify-content: center }
+.one .opt[data-wait] { opacity: 1 }
+.food [data-hit] { border-radius: 50%; box-shadow: 0 0 0 4px #ffc93c; background: #fff3b0 }
+.three { grid-template-columns: repeat(3, 1fr); flex: 0 1 230px }
+.three .big { font-size: 110px }
+.road { flex: 0 0 auto; display: flex; gap: 12px; justify-content: center }
+.road span { width: 96px; height: 84px; border-radius: 26px; background: rgba(255, 255, 255, .8); display: grid; place-items: center; font-size: 46px; line-height: 1; color: #8d86a3 }
+.road [data-on] { background: #ffe38a; color: #3a3550 }
+.road [data-now] { box-shadow: 0 0 0 7px #ffc93c; background: #fff; font-size: 56px }
+.mate { position: absolute; top: 36px; left: 5%; width: 50px; height: 50px; margin-left: -25px; border-radius: 50%; border: 5px solid #4a86e8; background: #dbe8ff; box-sizing: border-box; transition: left .25s linear }
+.mate[data-side=red] { border-color: #ef5b6b; background: #ffe0e3 }
+.mates { flex: 0 0 auto; display: flex; justify-content: space-between; padding: 0 5% }
+.mates > span { width: min(24vw, 20vh); height: min(24vw, 20vh); animation: hopUp .5s ease-in-out 6 alternate }
+@keyframes hopUp { to { transform: translateY(-16px) } }
+.clap { width: 84px; height: 84px; animation: pulse .35s ease-in-out 12 alternate }
+.clap img { width: 100%; height: 100% }
+.hopBtn { transform-origin: 50% 100%; animation: bigHop .8s ease-in-out infinite alternate; scale: 1.12 }
+@keyframes bigHop { from { transform: scale(1.04, .96) } to { transform: translateY(-16px) scale(.99, 1.03) } }
 /* 시상대 */
 .stand { flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; gap: 12px; padding: 0 18px; width: 100%; max-width: 1000px; margin: 0 auto; box-sizing: border-box }
 .st { flex: 1 1 0; max-width: 320px; align-self: flex-end; border: 0; padding: 0; background: none; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; font-family: inherit; color: inherit }
@@ -151,4 +172,10 @@
   .st b { font-size: 54px }
   .st b span { font-size: 30px; min-height: 30px }
 }
-@media (prefers-reduced-motion: reduce) { .tapBtn, .swap, .baton, .goBtn[data-wait], .panel[data-done] .ask { animation: none } }
+@media (orientation: landscape) {
+  .one { grid-template-columns: minmax(0, 420px) }
+  .three { grid-template-columns: repeat(3, 1fr); max-width: 900px; flex: 1 1 0 }
+  .road span { height: 66px }
+  .mates { position: absolute; left: 0; right: 0; bottom: 130px; padding: 0 2% }
+}
+@media (prefers-reduced-motion: reduce) { .mates > span, .clap, .hopBtn, .tapBtn, .swap, .baton, .goBtn[data-wait], .panel[data-done] .ask { animation: none } }

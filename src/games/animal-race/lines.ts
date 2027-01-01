@@ -18,6 +18,8 @@ export const COURSE: Record<Course, { ko: string; move: string; moveKo: string; 
   sky: { ko: '하늘에서 날기', move: 'Fly!', moveKo: '날아라!', hero: 'parrot' }, relay: { ko: '이어달리기', move: '', moveKo: '', hero: '' },
 }
 export const WHO = { where: '어디서 달릴까?', pick: '누구랑 달릴까?', land: '땅에서 달릴 친구는?', sea: '바다에서 헤엄칠 친구는?', sky: '하늘을 날 친구는?', end: '모두 잘 달렸어!', go: '톡톡 눌러 달리자!' }
+/** 31번 (형 방): 동물 이어달리기 */
+export const FAIR = { together: '같이 풀어 보자!', steps: '다음 수를 눌러 달리자!', we: '우리가 일등!', again: '아깝다! 한 번 더 하면 이길 수 있어!' }
 /** 1 + 7 → 「일에 칠을 더하면 얼마일까?」 One plus seven? / 7 - 2 → 「칠에서 이를 빼면 얼마일까?」 Seven minus two? */
 const KO = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'], EUL = (n: number) => KO[n] + ([2, 4, 5, 9].includes(n) ? '를' : '을')
 export const sumSay = (op: '+' | '-', a: number, b: number) => (op === '+'
@@ -27,7 +29,7 @@ export const sumSay = (op: '+' | '-', a: number, b: number) => (op === '+'
 export function raceLines(): [string, 'en-US' | 'ko-KR', undefined, 'baby'?][] {
   const out: [string, 'en-US' | 'ko-KR', undefined, 'baby'?][] = []
   for (const t of D.voice.en) out.push([t, 'en-US', undefined])
-  for (const t of D.voice.ko) out.push([t, 'ko-KR', undefined])
+  for (const t of [...D.voice.ko, ...Object.values(FAIR)]) out.push([t, 'ko-KR', undefined])
   for (const a of ANIMALS) { out.push([a.ko + '!', 'ko-KR', undefined, 'baby']) }
   for (const t of [...Object.values(WHO), ...Object.values(COURSE).map((c) => c.ko + '!')]) out.push([t, 'ko-KR', undefined, 'baby'])
   for (let a = 1; a <= 9; a++) for (let b = 1; b <= 9; b++) for (const op of ['+', '-'] as const) { if (op === '+' ? a + b < 5 || a + b > 12 : a < 3 || b >= a) continue; const s = sumSay(op, a, b); out.push([s.ko, 'ko-KR', undefined], [s.en, 'en-US', undefined], [s.yes, 'en-US', undefined]) }

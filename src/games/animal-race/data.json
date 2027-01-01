@@ -264,7 +264,8 @@
     "stage1": 5,
     "other": 10
    },
-   "friendWinsEvery": 3
+   "friendWinsEvery": 3,
+    "winAt": 9
   },
   "dong": {
    "racers": 2,

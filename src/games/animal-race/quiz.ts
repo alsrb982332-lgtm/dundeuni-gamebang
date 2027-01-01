@@ -122,6 +122,8 @@ export function friends(id: string, n: number, now = new Date()): string[] {
   const l = shuffle(ANIMALS.filter((a) => a.track === animal(id).track && a.id !== id)).sort((a, b) => Number(h[b.en]?.last === y) - Number(h[a.en]?.last === y)).map((a) => a.id)
   return l.reduce<string[]>((o, x) => (o.length < n && TWIN[x] !== id && !o.includes(TWIN[x]) ? [...o, x] : o), [])
 }
+/** 31번 (형 방): 이기는 점수 (14점 가운데). 너무 자주 지면 data.json 에서 8로 */
+export const WIN_AT = D.race.hyeong.winAt
 export const FRIEND_WINS = D.race.hyeong.friendWinsEvery
 /** 세 판에 한 번은 친구가 일등 */
 export const winnerOf = (ids: string[], round: number) => (FRIEND_WINS > 0 && round % FRIEND_WINS === 0 && ids.length > 1 ? ids[1] : ids[0])

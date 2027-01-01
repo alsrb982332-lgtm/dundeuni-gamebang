@@ -13,6 +13,7 @@ import { useAlive } from '../../shared/useAlive'
 import { warm } from '../snack-bots/talk'
 import { hush, talk } from './say'
 import { RaceView } from './RaceView'
+import { Relay, RelayPodium, type RelayEnd } from './Relay'
 import { ANIMALS, animal, COURSE, imA, isNth, PLACE, up, WHO, type Course, type Say } from './lines'
 import { sleep } from '../../shared/storage'
 import { ME } from './traits'
@@ -27,9 +28,21 @@ type Step = { s: 'home' } | { s: 'pick'; course: Course; team: string[] } | { s:
 const LEGS: Track[] = ['land', 'sea', 'sky']
 const CARDS: Course[] = ['land', 'sea', 'sky', 'relay']
 
+/** 형 방 = 이어달리기 하나 (31번) · 동생 방 = 땅·바다·하늘·이어달리기 (27번 그대로) */
 export function AnimalRace({ start }: { onExit?: () => void; start?: string[] }) {
+  return isBabyRoom() || start?.length === 1 ? <Classic start={start} /> : <RelayGame start={start} />
+}
+const newRound = (last: string) => { const n = raceStore.get().n + 1; raceStore.set((s) => ({ ...s, n, last })); return n }
+function RelayGame({ start }: { start?: string[] }) {
+  const [team, setTeam] = useState<string[]>(start ?? []), [n, setN] = useState(() => (start ? newRound('relay') : 0)), [end, setEnd] = useState<RelayEnd | null>(null)
+  if (team.length < 3) return <Choose key={team.length} track={LEGS[team.length]} team={team} relay baby={false} onGo={(id) => { const t = [...team, id]; if (t.length === 3) setN(newRound('relay')); setTeam(t) }} />
+  if (!end) return <Relay key={n} team={team} round={n} onDone={setEnd} />
+  /* 졌으면 고르는 화면 없이 같은 친구로 바로 */
+  return <RelayPodium end={end} team={team} onAgain={() => { if (!end.won) setN(newRound('relay')); else setTeam([]); setEnd(null) }} />
+}
+function Classic({ start }: { start?: string[] }) {
   const baby = isBabyRoom()
-  const begin = (course: Course, team: string[]): Step => { const n = raceStore.get().n + 1; raceStore.set((s) => ({ ...s, n, last: course })); return { s: 'race', course, team, n } }
+  const begin = (course: Course, team: string[]): Step => ({ s: 'race', course, team, n: newRound(course) })
   const [step, setStep] = useState<Step>(() => (start ? begin(start.length > 1 ? 'relay' : animal(start[0]).track, start) : { s: 'home' }))
   if (step.s === 'home') return <Home onPick={(course) => { void talk([[COURSE[course].ko + '!', 'ko']], undefined, true); setStep({ s: 'pick', course, team: [] }) }} />
   if (step.s === 'pick') {
@@ -63,7 +76,7 @@ function Home({ onPick }: { onPick: (c: Course) => void }) {
 }
 
 /* ---------- 동물 고르기 (형 방 10마리 한 화면 · 동생 방 4마리씩) ---------- */
-function Choose({ track, team, relay, baby, onGo, onBack }: { track: Track; team: string[]; relay: boolean; baby: boolean; onGo: (id: string) => void; onBack: () => void }) {
+function Choose({ track, team, relay, baby, onGo, onBack }: { track: Track; team: string[]; relay: boolean; baby: boolean; onGo: (id: string) => void; onBack?: () => void }) {
   const alive = useAlive(), pace = usePace(), { word, show } = useBigWord()
   const [sel, setSel] = useState<string | null>(null), [page, setPage] = useState(0), gone = useRef(false), touched = useRef(false), [wait, setWait] = useState(false)
   const all = useMemo(() => { const l = ANIMALS.filter((a) => a.track === track); return baby ? [...l].sort((a, b) => Number(b.easy) - Number(a.easy)) : l }, [track, baby])
@@ -95,7 +108,7 @@ function Choose({ track, team, relay, baby, onGo, onBack }: { track: Track; team
       </div>
       <nav className={css.nav}>
         {pages > 1 && <Tap className={css.navBtn} aria-label="앞 쪽" onTap={() => { sfx.pop(); setSel(null); setPage((page - 1 + pages) % pages) }}><Pic e="⬅️" /></Tap>}
-        {!baby && <Tap className={css.navBtn} aria-label="달릴 곳 고르기" data-back="" onTap={() => { sfx.pop(); onBack() }}><Pic e="🗺️" /></Tap>}
+        {!baby && onBack && <Tap className={css.navBtn} aria-label="달릴 곳 고르기" data-back="" onTap={() => { sfx.pop(); onBack() }}><Pic e="🗺️" /></Tap>}
         <Tap className={css.goBtn} data-go="" aria-label="출발" data-wait={wait ? '' : undefined} disabled={!sel} onTap={() => sel && void go(sel)}><Pic e="▶️" /><span>{relay && team.length < 2 ? '다음 친구' : '출발!'}</span></Tap>
         {pages > 1 && <Tap className={css.navBtn} aria-label="다음 쪽" onTap={() => { sfx.pop(); setSel(null); setPage((page + 1) % pages) }}><Pic e="➡️" /></Tap>}
       </nav>

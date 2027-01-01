@@ -10,7 +10,7 @@ const P = (sel) => `(()=>{const e=${sel};if(!e||!e.getClientRects().length)retur
 const txt = (re) => `[...document.querySelectorAll('button')].find(e=>${re}.test(e.getAttribute('aria-label')||e.textContent))`
 const COVER = `document.querySelector('[aria-label="쉬는 시간"]')`
 const JOBS = [
-  ['형 동물 달리기', 'hyeong', 'playground', [txt('/동물 달리기/'), `document.querySelector('[data-course=land]')`, `document.querySelector('button[data-pal]')`, `document.querySelector('[data-go]:not([disabled])')`], `document.querySelector('[data-v]')`],
+  ['형 동물 달리기', 'hyeong', 'playground', [txt('/동물 이어달리기/'), `document.querySelector('button[data-pal]')`, `document.querySelector('[data-go]:not([disabled])')`], `document.querySelector('[data-v]')`],
   ['형 로봇 공놀이', 'hyeong', 'playground', [txt('/로봇 공놀이/')], ''],
   ['형 공룡나라(복사본)', 'hyeong', 'dino', [], ''],
   ['동생 말놀이', 'dong', 'baby-words', [`[...document.querySelectorAll('[data-menu] button,button[data-menu]')].find(e=>e.offsetWidth>150)`], ''],
