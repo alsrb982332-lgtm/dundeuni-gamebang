@@ -4,7 +4,7 @@ import { shuffle } from '../../shared/storage'
 
 /* 28번 6장 동물 행진대 규칙 (React 없이) — 줄은 6자리, 빈자리의 답은 언제나 하나 */
 export const LEN = 6
-export type Row = { track: Track; pat: string; unit: string[]; seq: string[]; hole: number; ans: string; opts: string[] }
+export type Row = { /** gap 빈자리 · odd 잘못 선 친구 (32번) */ k?: 'gap' | 'odd'; /** odd: 그 자리에 서야 할 친구 */ right?: string; track: Track; pat: string; unit: string[]; seq: string[]; hole: number; ans: string; opts: string[] }
 /** 생김새·색이 비슷해 한 줄(과 보기)에 같이 세우지 않는 동물 */
 const ALIKE = [['lion', 'tiger'], ['shark', 'dolphin', 'whale', 'mackerel', 'hairtail'], ['crow', 'magpie'], ['eagle', 'owl', 'sparrow']]
 export const alike = (a: string, b: string) => a !== b && ALIKE.some((g) => g.includes(a) && g.includes(b))
@@ -37,9 +37,36 @@ export function makeRow(stage: number, track: Track = (['land', 'sea', 'sky'] as
     return { track, pat, unit, seq, hole, ans, opts: shuffle(four) }
   }
 }
-/** 한 판: 같은 줄이 두 번 나오지 않게 */
-export function makeMarch(stage: number, n: number): Row[] {
-  const out: Row[] = [], tracks = shuffle<Track>(['land', 'sea', 'sky'])
-  for (let k = 0; out.length < n; k++) { const r = makeRow(stage, tracks[out.length % 3]); if (k > 200 || !out.some((x) => x.seq.join() === r.seq.join())) out.push(r) }
-  return out
+/** 32번 2-5: 한 자리만 고치면 규칙이 되는 자리 모두 (되풀이 2~3마리, 같은 동물만 있는 줄은 아님) — 하나여야 낼 수 있음 */
+export function fixes(seq: string[]): number[] {
+  const out = new Set<number>(), all = [...new Set(seq)]
+  for (let i = 0; i < seq.length; i++) for (const x of all) {
+    if (x === seq[i]) continue
+    const t = seq.map((y, k) => (k === i ? x : y))
+    if (new Set(t).size > 1 && [2, 3].some((p) => t.every((y, k) => y === t[k % p]))) out.add(i)
+  }
+  return [...out]
+}
+/** 잘못 선 친구: 둘이 되풀이되는 줄에서 한 자리만 다름. 1·2단계는 줄에 없던 동물, 3·4단계는 줄에 있는 동물 */
+export function makeOdd(stage: number, track: Track = (['land', 'sea', 'sky'] as const)[rnd(3)]): Row {
+  for (;;) {
+    const four = apart(walkers(track), 4)
+    if (four.length < 4) continue
+    const unit = four.slice(0, 2), good = Array.from({ length: LEN }, (_, i) => unit[i % 2]), hole = 1 + rnd(LEN - 1), ans = stage <= 2 ? four[2] : unit[(hole + 1) % 2]
+    const seq = good.map((x, k) => (k === hole ? ans : x))
+    if (fixes(seq).join() !== String(hole)) continue
+    return { k: 'odd', right: good[hole], track, pat: 'ab', unit: [...unit, ...(stage <= 2 ? [ans] : [])], seq, hole, ans, opts: [] }
+  }
+}
+/** 한 판 (네 문제): 빈자리 2 + 잘못 선 친구 2 를 번갈아. carry = 지난 판에 못 맞힌 줄부터. size 3 = 두 판 이어 진 뒤 */
+export const MARCH_N = 4
+export function makeMarch(stage: number, { carry = [] as Row[], size = 4 } = {}): Row[] {
+  const out = carry.slice(0, MARCH_N), tracks = shuffle<Track>(['land', 'sea', 'sky'])
+  for (let n = 0; out.length < MARCH_N; n++) {
+    const odd = out.filter((r) => r.k === 'odd').length, gap = out.length - odd, t = tracks[out.length % 3]
+    const r: Row = odd < 2 && (gap >= 2 || out[out.length - 1]?.k === 'gap') ? makeOdd(stage, t) : { ...makeRow(stage, t), k: 'gap' }
+    if (n < 200 && out.some((x) => x.seq.join() === r.seq.join())) continue
+    out.push(r)
+  }
+  return out.map((r) => (r.k === 'gap' ? { ...r, opts: shuffle([r.ans, ...shuffle(r.opts.filter((o) => o !== r.ans)).slice(0, size - 1)]) } : r))
 }

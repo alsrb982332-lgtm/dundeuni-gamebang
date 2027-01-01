@@ -100,10 +100,29 @@
 .finBtn { width: 170px; height: 170px; padding: 0; border: 0; border-radius: 50px; background: #fffdf8; box-shadow: var(--sh-2), 0 9px 0 rgba(58, 53, 80, .16); display: grid; place-items: center }
 .finBtn img { width: 66%; height: 66% }
 
-/* ---------- 공룡 병원 ---------- */
-.pale, .gray { position: absolute; inset: 0; transition: opacity 2s; pointer-events: none }
-.pale { background: #eef1f4; opacity: .62 }
-.pale[data-well] { opacity: 0 }
+/* ---------- 뒤죽박죽 공룡 병원 (32번) ---------- */
+.gray { position: absolute; inset: 0; transition: opacity 2s; pointer-events: none }
+.ward { position: absolute; top: 0; bottom: 0; width: 50% }
+.ward[data-k='1'] { left: 50% }
+.ward[data-n='1'] { width: 100% }
+.ward .patient { width: 92%; margin-left: -46%; height: 41%; bottom: 8% }
+.ward[data-n='1'] .patient { width: 56%; margin-left: -28%; height: 46% }
+.need { position: absolute; z-index: 3; left: 50%; bottom: 52%; width: 132px; height: 132px; margin-left: -66px; border-radius: 46px; background: #fffdf8; box-shadow: var(--sh-2); display: grid; place-items: center; animation: pop .3s ease; pointer-events: none }
+.ward[data-n='1'] .need { bottom: 56% }
+.need::after { content: ''; position: absolute; left: 50%; bottom: -18px; margin-left: -14px; border: 14px solid transparent; border-top: 18px solid #fffdf8; border-bottom: 0 }
+.need img { width: 74%; height: 74% }
+.bed { position: absolute; z-index: 2; left: 4%; right: 4%; bottom: 4%; height: 50%; padding: 0; border: 0; border-radius: 50px; background: transparent }
+.ward[data-n='1'] .bed { left: 20%; right: 20% }
+.bed[data-pick] { background: rgba(255, 255, 255, .28); box-shadow: inset 0 0 0 7px rgba(255, 201, 60, .9) }
+.tray .opt { touch-action: none }
+.item { width: 100%; height: 100%; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px }
+.opt[data-sel] { box-shadow: 0 0 0 9px #ffc93c, var(--sh-2); transform: translateY(-10px) }
+.opt[data-held] { z-index: 9 }
+.opt[data-held] .item { position: relative; z-index: 9 }
+.party { position: absolute; inset: 0; display: flex; flex-wrap: wrap; align-items: flex-end; align-content: center; justify-content: center; gap: 20px; padding: 180px 20px 40px; box-sizing: border-box }
+.party > span { position: relative; width: 29%; height: 27%; animation: jig .5s ease-in-out 5 alternate }
+.party > span > svg { width: 100%; height: 100%; display: block }
+@keyframes jig { from { transform: rotate(-5deg) } to { transform: translateY(-16%) rotate(5deg) } }
 .aid { position: absolute; left: 24%; top: 44%; width: 24%; aspect-ratio: 1 }
 .aid img { width: 100%; height: 100% }
 
@@ -255,18 +274,29 @@
 .awake { left: 0 !important; margin: 0 !important; width: 100% !important; height: 100% !important; bottom: 0 !important }
 .bot { position: absolute; right: 1%; width: 32%; bottom: 3%; height: 34% }
 .bot > div, .bot svg { width: 100%; height: 100%; display: block; overflow: visible }
-.digBox { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: 31%; display: grid; place-items: center }
-.mound { position: relative; width: min(70%, 460px); aspect-ratio: 200 / 130; padding: 0; border: 0; background: none }
-.mound > svg { position: relative; z-index: 1; width: 100%; height: 100%; display: block }
-.peek { position: absolute; z-index: 0; left: 50%; bottom: 8%; width: 130px; height: 130px; margin-left: -65px }
-.peek img { width: 100%; height: 100% }
-.partPic { width: 96%; height: 96%; min-height: 0 }
-.spellWord { position: absolute; z-index: 4; left: 50%; transform: translateX(-50%); bottom: 32.5%; display: flex; align-items: center; gap: 22px; padding: 8px 32px; border-radius: 34px; background: #fffdf8; box-shadow: var(--sh-2) }
-.spellWord img, .spellWord svg { width: 110px; height: 110px }
-.spellWord b { font-weight: 400; font-size: 96px; line-height: 1.1; display: flex; gap: 6px }
-.spellWord i { font-style: normal; min-width: .55em; text-align: center }
-.spellWord i[data-blank] { border-radius: 18px; background: #fff3c4; box-shadow: inset 0 0 0 5px #ffc93c; min-width: .9em; min-height: 1.1em }
-.opt .letter { font-size: 130px; line-height: 1 }
+.digStage { bottom: 47% }
+.digStage .frame { top: 290px; bottom: 4% }
+.digStage .bot { height: 46% }
+.gas { position: absolute; z-index: 3; left: 244px; right: 164px; top: calc(34px + env(safe-area-inset-top, 0px)); height: 56px; display: flex; align-items: center; justify-content: center; gap: 6px; pointer-events: none }
+.gas img { width: 56px; height: 56px; margin-right: 4px }
+.gas i { flex: 0 1 34px; height: 40px; border-radius: 10px; background: rgba(255, 255, 255, .5); box-shadow: inset 0 0 0 3px rgba(58, 53, 80, .18) }
+.gas i[data-on] { background: linear-gradient(#ffd34d, #ff9f3d); box-shadow: inset 0 0 0 3px rgba(150, 80, 10, .28) }
+.digSay { position: absolute; z-index: 6; left: 50%; top: calc(152px + env(safe-area-inset-top, 0px)); width: 128px; height: 128px; margin-left: -64px; border-radius: 44px; background: #fffdf8; box-shadow: var(--sh-2), inset 0 0 0 5px #ffdf8c; display: grid; place-items: center; pointer-events: none }
+.digSay img { width: 74%; height: 74%; transition: transform .2s }
+.digSay[data-on] img { transform: scale(1.14) }
+.field9 { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: 47%; box-sizing: border-box; padding: 16px 20px calc(22px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 14px; background: linear-gradient(#f0d29a, #dcb273) }
+.field9[data-wait] .sign { opacity: .55 }
+.plot { position: relative; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 34px; background: radial-gradient(ellipse at 50% 78%, #f9e4b6 42%, #e7c182 72%); box-shadow: inset 0 -7px 0 rgba(140, 95, 40, .22); display: grid; place-items: center; font-family: inherit; color: inherit }
+.plot[data-hole] { background: #dfba7c }
+.sign { position: relative; display: grid; place-items: center; min-width: 62%; height: 62%; margin-bottom: 14%; padding: 0 14px; box-sizing: border-box; border-radius: 22px; background: linear-gradient(#fffaf0, #ffeccb); box-shadow: 0 0 0 6px #b97a3f, 0 8px 0 6px rgba(90, 55, 20, .25); transition: opacity .2s }
+.sign::after { content: ''; position: absolute; left: 50%; top: calc(100% + 6px); width: 16px; height: 26px; margin-left: -8px; background: #96602f; border-radius: 0 0 6px 6px }
+.sign b { font-weight: 400; font-size: 84px; line-height: 1 }
+.pit { position: relative; display: grid; place-items: center; width: 74%; height: 56%; border-radius: 50%; background: radial-gradient(#6d4523, #95673a); box-shadow: inset 0 10px 14px rgba(50, 25, 5, .5) }
+.pit img { width: 62%; height: 120%; object-fit: contain; animation: pop .35s ease }
+.zzz { position: absolute; left: 8%; top: -18%; width: 40%; aspect-ratio: 1 }
+.zzz img { width: 100%; height: 100% }
+.nap { display: block }
+.nap > div { width: 100%; height: 100% }
 
 /* ---------- 공룡 박물관 ---------- */
 .hall { position: absolute; left: 0; right: 0; top: 300px; height: 24% }
@@ -287,7 +317,7 @@
   .stage { right: 44%; bottom: 0 }
   .stars { right: 46% }
   .pair { left: 28%; max-width: calc(56% - 24px); top: calc(124px + env(safe-area-inset-top, 0px)) }
-  .opts, .digBox, .clock { left: 56%; top: 160px; height: auto; bottom: 0 }
+  .opts, .clock { left: 56%; top: 160px; height: auto; bottom: 0 }
   .opts { flex-wrap: wrap; align-content: center; gap: 20px; padding: 6px 22px 20px }
   .opt, .opts[data-wide] .opt { flex: 0 0 calc(50% - 10px); height: calc(50% - 12px); max-height: 270px }
   .opt b[data-big] { font-size: clamp(30px, 3.6vw, 46px) }
@@ -320,11 +350,15 @@
   .fin .pair { left: 50% }
   .finRow { left: 56%; bottom: auto; top: 46% }
   .frame { top: 262px; width: 66%; left: 3% }
-  .spellWord { left: 78%; top: 168px; bottom: auto }
-  .spellWord img, .spellWord svg { width: 92px; height: 92px }
-  .spellWord b { font-size: 84px }
-  .spell .opts { top: 310px }
-  .spell .opt { flex: 0 1 30%; height: 220px }
+  .digStage { right: 50%; bottom: 0 }
+  .digStage .frame { top: 290px; width: 64% }
+  .digStage .bot { height: 34%; width: 38% }
+  .digSay { left: 25% }
+  .room[data-dv=bones] .pair { left: 25%; max-width: calc(50% - 20px) }
+  .gas { right: 52% }
+  .field9 { left: 50%; top: 150px; height: auto }
+  .party { padding: 150px 40px 20px }
+  .party > span { width: 24%; height: 40% }
   .opts[data-n='3'] { align-content: center }
   .prints { gap: 5% }
   .countBox .pair { left: 50% }

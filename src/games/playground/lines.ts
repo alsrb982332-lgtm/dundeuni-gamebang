@@ -3,11 +3,11 @@ import { ANIMALS, up, type Say } from '../animal-race/lines'
 /* 28번 의뢰서 (2027-01-01): 로봇·동물 놀이터의 말 — 화면도 이 표로 말하고 scripts/collect-lines.mjs 가 pgLines() 로 고급 목소리를 만듦 (React 없이)
    '|' 는 두 조각을 이어 붙이는 말 (sayPieces) */
 export const SAY = {
-  hub: '로봇·동물 놀이터!', letter: '로봇 충전소!', hide: '꼭꼭 숨어라!', stop: '로봇이 돌아본다!', march: '동물 행진대!',
+  hub: '로봇·동물 놀이터!', letter: '로봇 충전소!', hide: '살금살금 숨바꼭질!', stop: '로봇이 돌아본다!', march: '흔들흔들 다리 행진!',
   missing: '빠진 글자를 찾아 줘!', morph: '변신!', swap: '받침을 바꿔 볼까?',
   listen: '잘 듣고 찾아봐!', left: '다섯 마리 중에 셋 찾았어. 몇 마리 남았지?', found: '몇 마리 찾았지?', all: '다 찾았다!',
   how: '로봇이 돌아보면 멈춰!', close: '아깝다! 한 번 더 해 볼까?', charge: '글자를 모아서 충전하자!', load: '짐을 실어 줘!',
-  next: '다음은 누구일까?', here: '여기는 누구일까?', go: '행진!', leader: '네가 대장이야! 줄을 세워 봐!',
+  next: '다음은 누구일까?', here: '여기는 누구일까?', odd: '잘못 선 친구는 누구일까?', cross: '다리를 건너자!', watch: '어디 숨는지 잘 봐!', boo: '까꿍!', go: '행진!', leader: '네가 대장이야! 줄을 세워 봐!',
   egg: '알이야! 놀이터에서 놀면 알이 깨어나!',
 } as const
 

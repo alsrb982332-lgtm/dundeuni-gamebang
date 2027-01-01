@@ -25,6 +25,9 @@
 .aFox { position: absolute; left: 3%; bottom: 7%; height: 58%; aspect-ratio: 1 }
 .aLook { position: absolute; right: 2%; bottom: 8%; height: 84%; aspect-ratio: 1; max-width: 60% }
 .aGift { position: absolute; right: 42%; bottom: 5%; height: 32%; aspect-ratio: 1 }
+.aTorch { position: absolute; right: 6%; top: 8%; height: 34%; aspect-ratio: 1 }
+.aTorch img { width: 100%; height: 100%; display: block }
+.aDeck { position: absolute; left: 0; right: 0; bottom: 0; height: 24%; background: linear-gradient(#c58a50 34%, #6fbcec 34%) }
 .aHide { height: 94%; aspect-ratio: 1; max-width: 94% }
 .aL { height: 86%; aspect-ratio: 1; max-width: 50%; margin-right: -4% }
 .aR { height: 74%; aspect-ratio: 1; max-width: 50%; align-self: flex-end; margin-bottom: 5% }
@@ -86,6 +89,24 @@
 .opt { position: relative; aspect-ratio: 1; min-width: 0; padding: 6px; border: 0; border-radius: 34px; background: #fffdf8; box-shadow: var(--sh-2), 0 8px 0 rgba(58, 53, 80, .14) }
 .opt > span { width: 100%; height: 100% }
 
+button.stand { padding: 0; border: 0; background: none; border-radius: 30px; font-family: inherit }
+.field[data-odd] { bottom: 24% }
+.planks { position: absolute; z-index: 3; left: 244px; right: 164px; top: calc(40px + env(safe-area-inset-top, 0px)); display: flex; justify-content: center; gap: 10px; pointer-events: none }
+.planks i { flex: 0 1 84px; height: 38px; border-radius: 12px; background: rgba(255, 255, 255, .45); box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .9) }
+.planks i[data-on], .deck i[data-on] { background: linear-gradient(#e0a566, #b97a3f); box-shadow: inset 0 0 0 4px #96602f, 0 5px 0 rgba(70, 40, 10, .3); animation: pop .4s ease }
+.river { position: absolute; inset: 0; background: linear-gradient(#bfe6ff, #eef9ff 46%, #b9e08c 46.2%, #a5d676 60%, #7cc8f2 60.2%, #4f9fdc) }
+.bank { position: absolute; left: 0; width: 18%; bottom: 0; height: 41%; border-radius: 0 40px 0 0; background: linear-gradient(#a8dc84 34px, #c79a62 34px, #a97b48) }
+.bank[data-r] { left: auto; right: 0; border-radius: 40px 0 0 0 }
+.deck { position: absolute; left: 17%; right: 17%; bottom: 37.5%; display: flex; gap: 8px; transform-origin: 50% -200% }
+.deck[data-sway] { animation: sway .84s ease-in-out 6 alternate }
+.deck i { flex: 1; height: 34px; border-radius: 10px }
+@keyframes sway { from { transform: rotate(-.6deg) } to { transform: rotate(.6deg) translateY(5px) } }
+.faller { position: absolute; left: 0; bottom: 40%; width: min(20vw, 24vh); aspect-ratio: 1; margin-left: calc(min(20vw, 24vh) / -2); transform: translateX(120vw); animation: dive 3.4s linear both }
+.faller > span { width: 100%; height: 100%; transform: scaleX(-1) }
+.faller > img { position: absolute; left: 20%; bottom: -6%; width: 60%; opacity: 0; animation: wet 3.4s linear both; animation-delay: inherit }
+@keyframes dive { from { transform: translateX(120vw) } 25% { transform: translateX(var(--gx)) } 29% { transform: translate(var(--gx), -3vh) } 38% { transform: translate(var(--gx), 27vh) rotate(-24deg) } 48% { transform: translate(var(--gx), 21vh) } to { transform: translate(-24vw, 22vh) } }
+@keyframes wet { 0%, 36% { opacity: 0 } 40%, 56% { opacity: 1 } 64%, to { opacity: 0 } }
+
 /* ---------- 꼭꼭 숨어라 ---------- */
 .grass { position: absolute; inset: 0; background: linear-gradient(#bfe6ff, #eef9ff 30%, #cdeaa0 30.2%, #98d374) }
 .slots { position: absolute; z-index: 2; left: 244px; right: 164px; top: calc(20px + env(safe-area-inset-top, 0px)); display: flex; justify-content: center; gap: 6px; pointer-events: none }
@@ -115,7 +136,7 @@
 .popOut { position: absolute; left: 50%; top: 50%; width: min(86%, 300px); aspect-ratio: 1; margin: 0; transform: translate(-50%, -62%); z-index: 2 }
 .popOut > span { animation: pop .4s ease }
 .cards { position: absolute; left: 24px; right: 24px; top: 180px; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 24px }
-.card { min-width: 0; min-height: 0; padding: 12px; border: 0; border-radius: 40px; background: linear-gradient(#e3f5ff 66%, #cdeaa0 66%); box-shadow: var(--sh-2), 0 8px 0 rgba(58, 53, 80, .14); display: grid; place-items: center; overflow: hidden }
+.card { position: relative; min-width: 0; min-height: 0; padding: 12px; border: 0; border-radius: 40px; background: linear-gradient(#e3f5ff 66%, #cdeaa0 66%); box-shadow: var(--sh-2), 0 8px 0 rgba(58, 53, 80, .14); display: grid; place-items: center; overflow: hidden }
 .card[data-yes], .num[data-yes] { box-shadow: 0 0 0 10px #ffc93c, var(--sh-2) }
 .sq { display: block }
 .card > .sq { width: min(100%, 38vh); aspect-ratio: 1; display: grid; place-items: center }
@@ -127,7 +148,16 @@
 .countAsk { margin: 0; font-size: clamp(36px, 6vmin, 52px); padding: 14px 40px; border-radius: 40px; background: #fffdf8; box-shadow: var(--sh-1) }
 .sum { font-weight: 400; font-size: clamp(52px, 8vmin, 76px); color: #2f76c9 }
 .nums { display: flex; gap: 24px }
-.num { width: 150px; height: 150px; border: 0; border-radius: 44px; background: #fffdf8; box-shadow: var(--sh-2), 0 8px 0 rgba(58, 53, 80, .14); font-family: inherit; font-size: 92px; line-height: 1; color: inherit }
+.num { width: 150px; height: 150px; border: 0; border-radius: 44px; background: #fffdf8; box-shadow: var(--sh-2), 0 8px 0 rgba(58, 53, 80, .14); font-family: inherit; font-size: 92px; line-height: 1; color: inherit; position: relative }
+.num b { font-weight: 400 }
+
+.lights { position: absolute; z-index: 3; left: 0; right: 0; top: calc(112px + env(safe-area-inset-top, 0px)); display: flex; justify-content: center; gap: 12px; pointer-events: none }
+.lights span { width: 62px; height: 62px; opacity: .25; filter: grayscale(1); transition: opacity .3s }
+.lights span[data-on] { opacity: 1; filter: none }
+.lights img { width: 100%; height: 100%; display: block }
+.popOut[data-front] { transform: translate(-50%, -34%) }
+.runner { position: absolute; z-index: 5; left: 0; top: 0; width: min(34vw, 26vh); aspect-ratio: 1; pointer-events: none }
+.runner > span { width: 100%; height: 100% }
 
 /* ---------- 32번: 지는 끝 · 뒤집힌 카드 ---------- */
 .lost { background: radial-gradient(circle at 50% 38%, #e9f3ff, #bcd5ee); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding-top: 120px; box-sizing: border-box }

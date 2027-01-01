@@ -23,9 +23,9 @@ type Id = 'hospital' | 'foot' | 'bones' | 'home' | 'heart' | 'clean'
 type Info = { id: Id; name: ReactNode; label: string; say: PairId; tint: string; art: ReactNode; comp: ComponentType<PlayProps> }
 const L = (f: () => Promise<{ default: ComponentType<PlayProps> }>) => lazy(f)
 const ALL: Info[] = [
-  { id: 'hospital', name: '공룡 병원', label: '공룡 병원', say: 't.hospital', tint: 'pink', comp: L(() => import('./Hospital')), art: <><DinoStill no={26} cell={5} className={css.a1} /><Pic e="🩹" className={css.aSide} /></> },
+  { id: 'hospital', name: <>뒤죽박죽<br />공룡 병원</>, label: '뒤죽박죽 공룡 병원', say: 't.hospital', tint: 'pink', comp: L(() => import('./Hospital')), art: <><DinoStill no={26} cell={5} className={css.a1} /><Pic e="🩹" className={css.aSide} /></> },
   { id: 'foot', name: <>알을 찾아라,<br />공룡 탐정</>, label: '알을 찾아라, 공룡 탐정', say: 't.steps', tint: 'sand', comp: L(() => import('./Foot')), art: <><DinoStill no={80} className={css.a2} /><FootPrint kind="sharp3" className={css.aFoot} /><Pic e="🥚" className={css.aEgg} /></> },
-  { id: 'bones', name: '공룡 뼈 탐험대', label: '공룡 뼈 탐험대', say: 't.bones', tint: 'sand', comp: L(() => import('./Bones')), art: <><span className={css.aBot}><BotPic id="waffle" form="ride" face="joy" /></span><Pic e="🦴" className={css.aBone} /></> },
+  { id: 'bones', name: '파라, 와플!', label: '파라, 와플!', say: 't.bones', tint: 'sand', comp: L(() => import('./Bones')), art: <><span className={css.aBot}><BotPic id="waffle" form="ride" face="joy" /></span><Pic e="🦴" className={css.aBone} /></> },
   { id: 'home', name: <>엄마한테<br />가는 지도</>, label: '엄마한테 가는 지도', say: 't.home', tint: 'grass', comp: L(() => import('./Home')), art: <><Pic e="🗺️" className={css.aMap} /><DinoStill no={71} cell={4} className={css.aMom} /><DinoStill no={71} className={css.aBaby} /></> },
   { id: 'heart', name: '공룡 마음 날씨', label: '공룡 마음 날씨', say: 't.heart', tint: 'sky', comp: L(() => import('./Heart')), art: <><i className={css.aRain} /><Pic e="☀️" className={css.aSun} /><Pic e="🌧️" className={css.aCloud} /><DinoStill no={77} cell={4} className={css.a3} /></> },
   { id: 'clean', name: '반짝반짝 아기 공룡', label: '반짝반짝 아기 공룡', say: 't.clean', tint: 'mint', comp: L(() => import('./Clean')), art: <><DinoStill no={50} cell={4} className={css.a1} /><Pic e="🪥" className={css.aSide} /><Pic e="🫧" className={css.aBub} /></> },

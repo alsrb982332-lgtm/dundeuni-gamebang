@@ -83,11 +83,11 @@ export function sayPair(id: PairId, { first = 'en', gap = SHORT, press = false, 
   })
 }
 /** 32번: 여러 말을 이어서 — 영어를 모두 듣고 생각할 틈(이때부터 누를 수 있음)을 둔 뒤 우리말 */
-export function saySplit(ids: PairId[], { press = false, onOpen, onSecond }: Pick<PairOpt, 'press' | 'onOpen' | 'onSecond'> = {}): Promise<void> {
+export function saySplit(ids: PairId[], { press = false, onOpen, onSecond, onEach }: Pick<PairOpt, 'press' | 'onOpen' | 'onSecond'> & { /** k 번째 말(영어)이 시작됨 */ onEach?: (k: number) => void } = {}): Promise<void> {
   const tag = press ? null : autoNow() ?? 'first'
   const one = (id: PairId, l: Lang) => speak(id, l, () => say('__pair__', { text: P[id][l === 'en' ? 0 : 1], lang: l === 'en' ? 'en-US' : 'ko-KR', pitch: toneOfPair(id) ? TONE_PITCH.high : undefined }), P[id][l === 'en' ? 0 : 1], tag)
   return line(press, async (on) => {
-    for (const id of ids) { set({ id, name: '', part: 'en', hideKo: true, lock: true }); await one(id, 'en'); if (!on()) return; await nap(120); if (!on()) return }
+    for (const [k, id] of ids.entries()) { set({ id, name: '', part: 'en', hideKo: true, lock: true }); onEach?.(k); await one(id, 'en'); if (!on()) return; await nap(120); if (!on()) return }
     set({ part: null, lock: false }); onOpen?.()
     await nap(THINK); if (!on()) return
     onSecond?.()
@@ -98,7 +98,9 @@ export function saySplit(ids: PairId[], { press = false, onOpen, onSecond }: Pic
 /** 공룡 이름 (우리말만) */
 export const sayName = (name: string, press = false) => line(press, async (on) => { set({ id: null, name, part: 'ko', hideKo: false, lock: false }); await speak('name', 'ko', () => say('__pair__', { text: nameLine(name), lang: 'ko-KR' }), nameLine(name), null); if (on()) set({ part: null }) })
 /** 글자를 눌렀을 때의 글자 소리 */
-export const sayLetter = (l: string) => line(true, async () => { await speak('letter', 'en', () => sayPhonics(l), l, null) })
+export const sayLetter = (l: string, press = true) => line(press, async () => { await speak('letter', 'en', () => sayPhonics(l), l, press ? null : autoNow() ?? 'first') })
+/** 글자 이름 「B」 */
+export const sayAbc = (l: string, press = true) => line(press, async () => { await speak('letter', 'en', () => say('__pair__', { text: l.toUpperCase() + '.', lang: 'en-US' }), l.toUpperCase() + '.', press ? null : autoNow() ?? 'first') })
 /** 화면을 나감: 모두 멈춤 */
 export function hushAll() { gen++; for (const w of [...wakes]) w(); stopVoice(); tail = Promise.resolve(); set({ id: null, name: '', part: null, hideKo: false, lock: false }) }
 /** 다음에 할 말의 소리 파일을 미리 */

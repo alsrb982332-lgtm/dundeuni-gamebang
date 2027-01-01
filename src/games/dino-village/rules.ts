@@ -8,18 +8,11 @@ import type { PairId } from './lines'
 /* 29번 의뢰서: 공룡 마을 여섯 놀이의 문제 만들기 (React·소리 없이 — dino-village.test.ts 가 단계마다 1,000개씩 봄) */
 export const ROUND = 5
 export const clampStage = (n: number) => Math.min(4, Math.max(1, Math.round(n || 1)))
-/** 보기 수: 처음 3문제는 3개, 그 뒤 4개 */
-export const optCount = (k: number) => (k < 3 ? 3 : 4)
 /** 앞의 두 문제는 우리말 먼저 */
 export const koFirst = (k: number, n: number = D.timing.koFirstQuestions) => k < n
 /** 후보에서 n 개 고르기 (학습 엔진 nextItems 를 넘겨받음). 모자라면 되풀이하되 바로 앞과 같은 것은 피함 */
 export type Picker = <T extends Cand>(pool: T[], n: number) => T[]
 export const byLuck: Picker = (pool, n) => shuffle(pool).slice(0, n)
-function fillUp<T extends Cand>(pool: T[], n: number, take: Picker): T[] {
-  const mine = pool, out = take(mine, n).slice(0, n)
-  while (out.length < n) { const rest = mine.filter((c) => c.item !== out[out.length - 1]?.item && out.filter((o) => o.item === c.item).length <= out.length / mine.length); out.push(pick(rest.length ? rest : mine)) }
-  return out
-}
 
 /* ---------- 주인공 공룡 ---------- */
 /** 물속 공룡은 걷지 못하니 주인공에서 뺌 */
@@ -43,22 +36,26 @@ const eats = (food: Tool) => (CASES.find((c) => c.tool === food)!.dinos as strin
 const EATERS = CASES.flatMap((c) => (c.dinos === 'any' ? [] : c.dinos.map(Number)))
 /** 이 공룡에게 보여도 되는 것 (먹을 것은 그 공룡이 먹는 것만) */
 export const fits = (tool: Tool, dino: number) => !FOODS.includes(tool) || eats(tool).includes(dino)
-export type HospitalQ = Cand & { dino: number; say: PairId; ans: Tool; opts: Tool[] }
-export function makeHospital(stage: number, last: number[] = [], take: Picker = byLuck): HospitalQ[] {
-  const key = (['tool', 'need', 'want', 'both'] as const)[stage - 1], skill = ['en.word.listen', 'en.word.listen', 'en.sent.i', 'en.sentence'][stage - 1]
-  /* 2단계 「배고파」는 어느 먹을 것이든 답이 되므로 한 판에 한 번만 */
-  let hungry = 0
-  const cases = fillUp(shuffle(CASES).filter((c) => stage !== 2 || !FOODS.includes(c.tool) || hungry++ === 0).map((c) => ({ ...c, skill, item: c.tool as string })), ROUND, take)
-  const used: number[] = []
-  return cases.map((c, k) => {
-    const from = c.dinos === 'any' ? WALKERS : (c.dinos as string[]).map(Number)
-    const fresh = from.filter((d) => !used.includes(d) && !last.includes(d)), dino = pick(fresh.length ? fresh : from.filter((d) => d !== used[used.length - 1]))
-    used.push(dino)
-    const food = FOODS.includes(c.tool)
-    const others = shuffle(CASES.map((x) => x.tool)).filter((t) => t !== c.tool && (!FOODS.includes(t) || (!food && fits(t, dino))))
-    const opts: Tool[] = [c.tool]
-    for (const t of others) if (opts.length < optCount(k) && !(FOODS.includes(t) && opts.some((x) => FOODS.includes(x)))) opts.push(t)
-    return { skill, item: c.item, dino, say: c[key] as PairId, ans: c.tool, opts: shuffle(opts) }
+/** 32번 2-8 뒤죽박죽 공룡 병원: 환자 1마리 → 2마리 → 2마리. 한 번에 먹을 것은 하나, 같은 것은 겹치지 않음 */
+export const WARDS = [1, 2, 2], HEAL = 3
+export type Patient = Cand & { dino: number; say: PairId; ans: Tool }
+export type Ward = { who: Patient[]; /** 아래 물건 4개 */ tools: Tool[] }
+export function makeHospital(stage: number, { last = [] as number[], carry = [] as Tool[], take = byLuck as Picker } = {}): Ward[] {
+  const key = (['tool', 'need', 'want', 'both'] as const)[stage - 1], skill = ['en.word.listen', 'en.word.listen', 'en.sent.i', 'en.sentence'][stage - 1], used: number[] = []
+  const all = CASES.map((c) => ({ ...c, skill, item: c.tool as string })), first = take(all, all.length), food = (t: Tool) => FOODS.includes(t)
+  /* 지난 판에 못 고친 것 → 배움 엔진이 고른 것. 여덟 가지 가운데 다섯 */
+  const line = [...carry.flatMap((t) => all.filter((c) => c.tool === t)), ...first.filter((c) => !carry.includes(c.tool)), ...shuffle(all.filter((c) => !carry.includes(c.tool) && !first.some((x) => x.tool === c.tool)))]
+  return WARDS.map((n) => {
+    const mine: typeof line = []
+    while (mine.length < n) mine.push(line.splice(line.findIndex((c) => !(food(c.tool) && mine.some((m) => food(m.tool)))), 1)[0])
+    const who = mine.map((c): Patient => {
+      const from = c.dinos === 'any' ? WALKERS.filter((d) => !EATERS.includes(d)) /* 먹이가 정해진 공룡은 남겨 둠 */ : (c.dinos as string[]).map(Number), free = from.filter((d) => !used.includes(d) && !used.some((x) => alike(x, d))), fresh = free.filter((d) => !last.includes(d))
+      const dino = pick(fresh.length ? fresh : free.length ? free : from.filter((d) => !used.includes(d))); used.push(dino)
+      return { skill, item: c.item, dino, say: c[key] as PairId, ans: c.tool }
+    })
+    const tools = who.map((w) => w.ans)
+    for (const t of shuffle(CASES.map((c) => c.tool))) if (tools.length < 4 && !tools.includes(t) && !(food(t) && (tools.some(food) || !who.every((w) => fits(t, w.dino))))) tools.push(t)
+    return { who, tools: shuffle(tools) }
   })
 }
 export const HOSPITAL_DINOS = [...new Set([...WALKERS, ...EATERS])]
@@ -89,23 +86,26 @@ export type Part = 'head' | 'neck' | 'body' | 'tail' | 'leg'
 export const PARTS = D.bones.parts as Part[]
 /** 머리·목·몸·꼬리·다리가 모두 잘 보이는 목 긴 공룡 (옛 뼈 조각은 네모로 자른 것이라 다섯으로 묶을 수 없었음) */
 export const BONE_DINOS = [31, 101, 26]
-export type BoneOpt = { id: string; part?: Part; big?: boolean; letter?: string }
-export type BoneQ = Cand & { part: Part; say: PairId; /** 글자 놀이의 낱말·빈칸 */ word?: string; blank?: number; pic?: string; ans: string; opts: BoneOpt[] }
-const half = (p: Part, big: boolean) => `${p}-${big ? 'big' : 'little'}`
-export function makeBones(stage: number, take: Picker = byLuck): BoneQ[] {
-  const skill = ['en.word.listen', 'en.letter.sound', 'en.spell.blank', 'en.sentence'][stage - 1], parts = shuffle(PARTS)
-  if (stage === 1) return fillUp(PARTS.map((p) => ({ skill, item: p as string, part: p })), ROUND, take).map((c, k) => ({ ...c, say: c.part as PairId, ans: c.part, opts: shuffle([c.part, ...shuffle(PARTS.filter((x) => x !== c.part)).slice(0, optCount(k) - 1)]).map((p) => ({ id: p, part: p })) }))
-  if (stage < 4) {
-    const src = (stage === 2 ? D.bones.letters : D.bones.vowels) as { word: string; blank: number; choices: string[]; pic?: string }[]
-    return shuffle(src).map((w, k) => ({ skill, item: stage === 2 ? w.word[w.blank] : w.word, part: stage === 2 ? (w.word as Part) : w.word === 'leg' ? 'leg' : parts.filter((p) => p !== 'leg')[src.filter((x) => x.word !== 'leg').findIndex((x) => x.word === w.word)], say: w.word as PairId, word: w.word, blank: w.blank, pic: w.pic && w.pic !== 'bone' ? w.pic : undefined, ans: w.choices[0], opts: shuffle(w.choices).map((l) => ({ id: l, letter: l })), k }))
-  }
-  return shuffle(D.bones.sentences as [PairId, PairId][]).map((two, k) => {
-    const big = Math.random() < 0.5, say = two[big ? 0 : 1], part = say.split('.')[2] as Part
-    return { skill, item: say.slice(2).replace('.', ' '), part, say, ans: half(part, big), opts: shuffle([{ id: half(part, true), part, big: true }, { id: half(part, false), part, big: false }, ...shuffle(PARTS.filter((p) => p !== part)).slice(0, optCount(k) - 2).map((p) => { const b = Math.random() < 0.5; return { id: half(p, b), part: p, big: b } })]) }
-  })
+/** 32번 2-7 파라, 와플!: 3×3 모래밭의 알파벳 팻말. 연료 8칸, 뼈 5개 */
+export const FUEL = 8, CELLS = 9
+/** 첫 글자를 찾는 낱말 (짝 말과 그림이 모두 있는 것) */
+export const DIG_WORDS = D.bones.words as unknown as [letter: string, id: PairId, pic: string][]
+/** 글자 이름·소리로 낼 글자 — 같은 소리가 나는 c·q·x 는 소리 단계에서 뺌 */
+const ABC = [...'abcdefghijklmnopqrstuvwxyz'], SAME = ['c', 'q', 'x']
+/** 한 판에 하나만 넣는 글자들 */
+export const TWINS = [['b', 'd', 'p', 'q'], ['m', 'n', 'w', 'u'], ['i', 'l', 'j'], ['g', 'z'], ['c', 'k']]
+export const clash = (a: string, b: string) => a !== b && TWINS.some((t) => t.includes(a) && t.includes(b))
+export type DigAsk = Cand & { l: string; /** 3·4단계의 낱말 */ id?: PairId; pic?: string }
+/** signs = 아홉 팻말 (모두 물어볼 수 있는 글자) — 먼저 물어볼 차례로 order */
+export function makeDig(stage: number, { carry = [] as string[], take = byLuck as Picker } = {}): { signs: string[]; order: DigAsk[] } {
+  const skill = stage === 1 ? 'en.letter.name' : 'en.letter.sound', pool: DigAsk[] = stage <= 2 ? ABC.filter((l) => stage === 1 || !SAME.includes(l)).map((l) => ({ skill, item: stage === 1 ? l.toUpperCase() : l, l })) : DIG_WORDS.map(([l, id, pic]) => ({ skill, item: l, l, id, pic }))
+  const first = take(pool, pool.length), line = [...pool.filter((x) => carry.includes(x.l)), ...first, ...shuffle(pool)], order: DigAsk[] = []
+  /* 낱말 단계는 글자가 모자라 b·d·p·q 만 가림 (쓰는 낱말에 b 만 있음) */
+  for (const x of line) if (order.length < CELLS && !order.some((o) => o.l === x.l || (stage <= 2 && clash(o.l, x.l)))) order.push(x)
+  return { signs: shuffle(order.map((o) => o.l)), order }
 }
-/** 누른 뼈의 이름 */
-export const bonePair = (o: BoneOpt, stage: number): PairId => (stage === 4 ? (D.bones.sentences as [PairId, PairId][]).find((s) => s[0].endsWith('.' + o.part))![o.big ? 0 : 1] : (o.part as PairId))
+/** 한 번에 듣는 낱말 수 (4단계는 둘을 기억해 차례로) */
+export const askSize = (stage: number, left: number) => (stage === 4 ? Math.min(2, left) : 1)
 
 /* ---------- 엄마한테 가는 지도 (32번 2-3) ---------- */
 export type Dir = 'up' | 'down' | 'left' | 'right'

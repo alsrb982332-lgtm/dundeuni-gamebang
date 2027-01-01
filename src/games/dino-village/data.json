@@ -4,9 +4,9 @@
   "timing": { "koFirstQuestions": 2, "gapThinkMs": 2500, "gapShortMs": 300, "maxWaitMs": 1500, "helpAfterMs": 8000 },
   "pairs": {
     "village": ["Dino Village!", "공룡 마을!"],
-    "t.hospital": ["Dino Hospital!", "공룡 병원!"],
+    "t.hospital": ["Dino Hospital!", "뒤죽박죽 공룡 병원!"],
     "t.steps": ["Dino Detective!", "알을 찾아라, 공룡 탐정!"],
-    "t.bones": ["Dino bones!", "공룡 뼈 탐험대!"],
+    "t.bones": ["Dig, Waffle!", "파라, 와플!"],
     "t.home": ["Go to Mom!", "엄마한테 가는 지도!"],
     "t.heart": ["Dino feelings!", "공룡 마음 날씨!"],
     "t.clean": ["Clean baby dino!", "반짝반짝 아기 공룡!"],
@@ -27,6 +27,7 @@
     "n3": ["Three!", "셋!"],
     "n4": ["Four!", "넷!"],
     "n5": ["Five!", "다섯!"],
+    "b.gas": ["Out of gas!", "연료가 다 떨어졌어!"],
     "lose": ["So close! One more time?", "아깝다! 한 번 더 해 볼까?"],
     "f.egg": ["Oh no! My egg!", "알이 없어졌어!"],
     "f.same": ["Find the same footprints!", "같은 발자국을 찾아 줘!"],
@@ -232,7 +233,8 @@
   },
   "bones": {
     "parts": ["head", "neck", "body", "tail", "leg"],
-    "letters": [
+    "words": [["b", "bug", "🐛"], ["b", "bed", "🛏️"], ["c", "cup", "🥤"], ["f", "fish", "🐟"], ["f", "flower", "🌷"], ["h", "hat", "🎩"], ["h", "house", "🏠"], ["l", "log", "🪵"], ["l", "leaves", "🍃"], ["m", "meat", "🍖"], ["m", "mountain", "⛰️"], ["r", "rock", "🪨"], ["s", "scarf", "🧣"], ["t", "tree", "🌳"], ["w", "water", "💧"]],
+      "letters": [
       { "word": "head", "blank": 0, "choices": ["h", "s", "m"] },
       { "word": "neck", "blank": 0, "choices": ["n", "t", "f"] },
       { "word": "body", "blank": 0, "choices": ["b", "s", "l"] },

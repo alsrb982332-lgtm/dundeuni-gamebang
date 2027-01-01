@@ -7,18 +7,18 @@ import { settingsStore } from '../../shared/settings'
 import { textKey } from '../../shared/useVoice'
 import { sha1hex as sha1 } from '../../shared/sha1'
 import { ROWS, split } from '../hangul-town/data'
-import { alike, LEN, makeMarch, makeRow, readings } from './marchRules'
+import { alike, fixes, LEN, makeMarch, makeOdd, makeRow, readings } from './marchRules'
 import { countQ, makeHide } from './hideRules'
 import { glue, makeLetters, opened, openedJong, SWAPS } from './letterRules'
 import { makeStop, RULE, StopGame, type Hooks } from './stopRules'
-import { pgLines, SPOTS, SYL_WORDS, whereEn } from './lines'
+import { pgLines, SYL_WORDS, whereEn } from './lines'
 
 const pics = JSON.parse(fs.readFileSync('public/art/fluent/index.json', 'utf8')) as Record<string, string>
 const hasPic = (e: string) => !!pics[[...e].map((c) => c.codePointAt(0)!.toString(16)).filter((h) => h !== 'fe0f').join('-')]
 const START = JSON.stringify(learnState.get())
 beforeEach(() => learnState.set(JSON.parse(START)))
 
-describe('동물 행진대', () => {
+describe('흔들흔들 다리 행진', () => {
   it('5,000줄: 답이 하나, 두 규칙으로 읽히지 않음, 닮은 동물 없음, 보기 4개', () => {
     for (let n = 0; n < 5000; n++) {
       const r = makeRow(1 + (n % 4))
@@ -28,21 +28,27 @@ describe('동물 행진대', () => {
       if (n % 4 < 3) expect(r.hole).toBe(LEN - 1)
     }
   })
-  it('한 판에 같은 줄이 없음', () => { for (let s = 1; s <= 4; s++) for (let n = 0; n < 50; n++) { const l = makeMarch(s, 5); expect(l).toHaveLength(5); expect(new Set(l.map((r) => r.seq.join())).size).toBe(5) } })
+  it('잘못 선 친구 4,000줄: 고칠 자리가 하나뿐, 둘이 되풀이되는 줄, 1·2단계는 줄에 없던 친구', () => {
+    for (let n = 0; n < 4000; n++) {
+      const st = 1 + (n % 4), r = makeOdd(st); expect(fixes(r.seq)).toEqual([r.hole]); expect(r.seq[r.hole]).toBe(r.ans); expect(r.right).not.toBe(r.ans)
+      const good = r.seq.map((x, k) => (k === r.hole ? r.right! : x)); expect(good.every((x, k) => x === good[k % 2])).toBe(true); expect(good.includes(r.ans)).toBe(st > 2)
+    }
+  })
+  it('한 판: 빈자리 2 + 잘못 선 친구 2, 못 맞힌 줄부터, 쉬운 판은 보기 3개', () => { for (let s = 1; s <= 4; s++) for (let n = 0; n < 50; n++) { const l = makeMarch(s); expect(l.filter((r) => r.k === 'odd')).toHaveLength(2); expect(l).toHaveLength(4); expect(new Set(l.map((r) => r.seq.join())).size).toBe(4); const m = makeMarch(s, { carry: [l[1], l[2]], size: 3 }); expect(m.slice(0, 2).map((r) => r.seq)).toEqual([l[1].seq, l[2].seq]); expect(m.filter((r) => r.k === 'odd')).toHaveLength(2); for (const r of m) if (r.k === 'gap') { expect(r.opts).toHaveLength(3); expect(r.opts).toContain(r.ans) } } })
 })
-describe('꼭꼭 숨어라', () => {
+describe('살금살금 숨바꼭질', () => {
   it('말한 곳과 숨은 곳이 늘 같음, 사자·호랑이는 같이 없음, 장면 답은 하나', () => {
     for (let n = 0; n < 400; n++) {
       const s = 1 + (n % 4), l = makeHide(s)
       expect(l).toHaveLength(5); expect(new Set(l.map((x) => x.id)).size).toBe(5); expect(new Set(l.map((x) => x.at)).size).toBe(5)
       expect(l.some((a) => l.some((b) => alike(a.id, b.id)))).toBe(false)
       for (const f of l) {
-        if (s === 1) expect(f.say[0][0]).toBe(`Find the ${f.item}!`)
-        if (s === 2) expect(f.say[0][0]).toBe(SPOTS.find((x) => x.id === f.at)!.en)
+        if (s <= 2) expect(f.say[0][0]).toBe(`Find the ${f.item}!`)
         if (s >= 3) { expect(new Set(f.cards!.map(whereEn)).size).toBe(4); expect(f.say[0][0].split('|')[1]).toBe(whereEn(f.cards![f.ok!])) }
         expect(skillById(f.skill)).toBeTruthy()
       }
     }
+    for (let s = 1; s <= 4; s++) for (let n = 0; n < 100; n++) { const l = makeHide(s), m = makeHide(s, { carry: l.slice(3), size: 3 }); expect(m.slice(0, 2).map((x) => x.id)).toEqual(l.slice(3).map((x) => x.id)); expect(new Set(m.map((x) => x.id)).size).toBe(5); expect(new Set(m.map((x) => x.at)).size).toBe(5); if (s >= 3) for (const f of m) { expect(f.cards).toHaveLength(3); expect(f.say[0][0].split('|')[1]).toBe(whereEn(f.cards![f.ok!])) } }
     for (let s = 1; s <= 4; s++) { const c = countQ(s); expect(c.ans).toBe(c.ask === 'found' ? 3 : 2); expect(c.opts).toContain(c.ans); expect(skillById(c.skill)).toBeTruthy() }
   })
 })

@@ -137,9 +137,9 @@ export function useHear(early: boolean) {
   return {
     ready: L.ready, close: L.close,
     /** 들려주고 펼침. lead 는 앞말 */
-    hear: async (ids: PairId[], o: { lead?: PairId[]; twice?: boolean } = {}) => {
+    hear: async (ids: PairId[], o: { lead?: PairId[]; twice?: boolean; /** 짝 말 대신 (글자 소리·여러 공룡이 차례로). 누를 수 있게 되면 open 을 부름 */ play?: (open: () => void) => Promise<unknown>; /** play 가 우리말까지 들려줌 */ ko?: boolean } = {}) => {
       warmPairs(ids); st.current.ko = false
-      await L.lock((async () => { for (const id of o.lead ?? []) { await sayPair(id, { first: 'ko' }); if (!live.current) return } if (o.twice) await say(ids); if (live.current) await new Promise<void>((r) => void say(ids, r).then(r)) })(), 24000)
+      await L.lock((async () => { for (const id of o.lead ?? []) { await sayPair(id, { first: 'ko' }); if (!live.current) return } const one = (r?: () => void) => (o.play ? o.play(r ?? (() => undefined)) : say(ids, r)); if (o.play && o.ko) st.current.ko = true; if (o.twice) await one(); if (live.current) await new Promise<void>((r) => void one(r).then(() => r())) })(), 24000)
       st.current.at = performance.now()
     },
     /** 듣기 버튼·8초 조용할 때: 잠그지 않고 다시 */
@@ -147,7 +147,7 @@ export function useHear(early: boolean) {
     can: () => L.open() && canPress(),
     /** 펼쳐진 지 1초 안에 누름 = 찍은 것 (배움 기록에 안 넣음) */
     quick: () => performance.now() - st.current.at < 1000,
-    heardKo: () => st.current.ko,
+    heardKo: () => st.current.ko, koNow: () => { st.current.ko = true },
   }
 }
 /** 배움 기록: 우리말까지 듣고 맞힌 것은 「들은 낱말」로만 */
