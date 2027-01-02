@@ -37,14 +37,14 @@
 .stage { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 80px 12px 20px; touch-action: manipulation }
 .bar { position: absolute; left: 90px; right: 24px; top: 30px; height: 12px; border-radius: 6px; background: rgba(255,255,255,.2); overflow: hidden }
 .bar > div { width: 100%; height: 100%; background: #FFE27A; transform-origin: left; transform: scaleX(0) }
-.card { margin-top: 2vh; min-width: 200px; min-height: 150px; padding: 10px 26px; border-radius: 34px; background: #FFFDF5; color: #3A3060; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 8px 0 rgba(0,0,0,.2); animation: cardIn .35s cubic-bezier(.3,1.5,.5,1) }
-.card span { font-size: clamp(80px, 13vh, 130px); line-height: 1.05 }
-.card b { font-weight: 400; font-size: 28px }
+.card { margin-top: 2vh; min-width: 300px; min-height: 225px; padding: 10px 26px; border-radius: 34px; background: #FFFDF5; color: #3A3060; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 8px 0 rgba(0,0,0,.2); animation: cardIn .35s cubic-bezier(.3,1.5,.5,1) }
+.card span { font-size: clamp(120px, 15vh, 195px); line-height: 1.05 }
+.card b { font-weight: 400; font-size: 40px }
 .cardFrozen { background: #DFF3FF }
 @keyframes cardIn { from { transform: scale(.7) } }
-.floor { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 2vw; padding-bottom: 6vh; position: relative }
-.floor::after { content: ''; position: absolute; left: 4%; right: 4%; bottom: 3vh; height: 6vh; border-radius: 50%; background: rgba(255,255,255,.14) }
-.dancer { position: relative; z-index: 1; width: calc(min(86vw, 760px) / var(--n)); max-width: 300px; display: flex; justify-content: center; transform-origin: 50% 90% }
+.floor { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 15vh; position: relative } /* 33번: 친구를 크게 가운데로 */
+.floor::after { content: ''; position: absolute; left: 4%; right: 4%; bottom: 12vh; height: 6vh; border-radius: 50%; background: rgba(255,255,255,.14) }
+.dancer { position: relative; z-index: 1; --dw: min(calc(min(108vw, 1300px) / var(--n)), 480px, 42vh); flex: 0 0 auto; width: var(--dw); margin: 0 calc(var(--dw) * -.083); display: flex; justify-content: center; transform-origin: 50% 90% }
 .dun { width: 100%; aspect-ratio: 200 / 160; height: auto }
 .kid { width: 82%; height: auto }
 .lyric { margin: 0 0 12px; padding: 10px 22px; border-radius: 20px; background: rgba(0,0,0,.25); font-size: clamp(24px, 4vw, 34px) }
@@ -96,6 +96,7 @@
 .inst[aria-pressed="true"] { background: rgba(255,255,255,.34); border-color: #FFE27A }
 
 @media (max-width: 640px) { .modes { grid-template-columns: 1fr 1fr } .songs { grid-template-columns: 1fr } .conductor { flex-direction: column } .inst { width: 88px; height: 88px } }
+@media (orientation: landscape) { .stage { padding-top: 50px } .card { margin-top: 0; min-height: 190px; padding: 4px 26px } .card span { font-size: 130px } .card b { font-size: 34px } .floor { padding-bottom: 5vh } .floor::after { bottom: 2vh } .dancer { --dw: min(calc(min(120vw, 1300px) / var(--n)), 44vh) } }
 @media (prefers-reduced-motion: reduce) { .dancer, .lights i, .bowRow > * { animation: none !important } }
 
 /* 17차: 아기 방 */

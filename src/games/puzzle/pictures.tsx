@@ -89,6 +89,7 @@ export function ensureUrls(jobs: Job[], each?: () => void /* 22차: 하나 준�
   const todo = jobs.filter((j) => !cache.has(j.key))
   if (!todo.length) return Promise.resolve(false)
   const painted = todo.filter((j) => j.paint)
-  if (painted.length) return Promise.all(painted.map((j) => j.paint!().then((u) => { if (u) { cache.set(j.key, u); each?.() } }).catch(() => 0))).then(() => ensureUrls(todo.filter((j) => !j.paint)).then(() => true))
+  /* 33번 2-3: 빈 칸이 오래 보이지 않게 — 한 장씩 차례로 칠해서 되는 대로 보여 줌 */
+  if (painted.length) return (async () => { for (const j of painted) { if (cache.has(j.key)) continue; try { const u = await j.paint!(); if (u) { cache.set(j.key, u); each?.() } } catch { /* 이 그림만 건너뜀 */ } await new Promise((r) => setTimeout(r, 0)) } })().then(() => ensureUrls(todo.filter((j) => !j.paint)).then(() => true))
   return Promise.all(todo.map((j) => j.ready?.().catch(() => 0))).then(() => new Promise((res) => setTimeout(() => { for (const j of todo) { try { rasterize(j.key, j.node()) } catch { /* 이 그림만 건너뜀 */ } } res(true) }, 0)))
 }

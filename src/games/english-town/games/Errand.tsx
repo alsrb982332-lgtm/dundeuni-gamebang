@@ -52,6 +52,21 @@ export default function Errand({ who, onDone }: PlayProps) {
   }, [i, pokeN])
   const resetHint = () => { poke.current++; setPokeN(poke.current) }
 
+  /* 33번 2-4: 누르기만 하면 손가락이 끄는 모습을 보여 줌. 맞는 물건을 세 번 누르면 저절로 건네줌 */
+  const taps = useRef(0), [finger, setFinger] = useState<{ x: number; y: number; dx: number; dy: number; n: number } | null>(null)
+  useEffect(() => { taps.current = 0; setFinger(null) }, [i])
+  const showDrag = (key: string) => {
+    const a = document.querySelector(`[data-item="${key}"]`)?.parentElement?.getBoundingClientRect(), b = document.querySelector(`[data-drop="${isGive(q) ? q.to : q.place?.id}"]`)?.getBoundingClientRect()
+    if (!a || !b) return
+    const x = a.left + a.width / 2, y = a.top + a.height / 2
+    setFinger((f) => ({ x, y, dx: b.left + b.width / 2 - x, dy: b.top + b.height / 2 - y, n: (f?.n ?? 0) + 1 }))
+  }
+  const tapItem = (it: ErrandItem) => {
+    void sayEn(up(it.label) + '!')
+    if (it.key === q.item && ++taps.current >= 3) { setFinger(null); void success(it, q.place ? (q.to.split(':')[1] as Prep) : undefined); return }
+    showDrag(it.key)
+  }
+
   const ask = (qq: Q) => sayEnTwice(qq.text, alive)
   useEffect(() => {
     void (async () => {
@@ -154,14 +169,15 @@ export default function Errand({ who, onDone }: PlayProps) {
             onTap={() => {
               if (busy.current) return
               if (baby) { if (it.key === q.item) void success(it); else void miss(it, null) }
-              else void sayEn(up(it.label) + '!')
+              else tapItem(it)
             }}
             onDrop={(t, fy) => drop(it, t, fy)}>
-            {itemPic(it)}
+            <span data-item={it.key} style={{ display: 'contents' }} />{itemPic(it)}
             <span className={css.en} lang="en">{it.label}</span>
           </Drag>
         ))}
       </div>
+      {finger && !done && <span key={finger.n} className={css.dragFinger} aria-hidden="true" onAnimationEnd={() => setFinger(null)} style={{ left: finger.x, top: finger.y, ['--dx' as string]: finger.dx + 'px', ['--dy' as string]: finger.dy + 'px' } as CSSProperties}>👆</span>}
     </div>
   )
 }

@@ -26,6 +26,7 @@
 .grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(0, 1fr); gap: 14px; padding: 6px 20px }
 .grid[data-n='10'] > :last-child { grid-column: 2 }
 .room[data-baby] .grid { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; grid-auto-rows: auto }
+.room[data-baby] .grid[data-n='2'] { grid-template-columns: minmax(0, 460px); justify-content: center }
 .pal { border: 0; padding: 8px 6px 10px; border-radius: 30px; background: #fffdf8; box-shadow: var(--sh-1), 0 6px 0 rgba(58, 53, 80, .12); display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 0; font-family: inherit; color: inherit }
 .pal[data-sel] { box-shadow: 0 0 0 8px #ffc93c, var(--sh-2) }
 .palArt { flex: 1; min-height: 0; width: 88% }
@@ -161,6 +162,7 @@
   .grid, .room[data-baby] .grid { grid-template-columns: repeat(5, 1fr) }
   .grid[data-n='10'] > :last-child { grid-column: auto }
   .room[data-baby] .grid { grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr; max-height: 420px; margin: auto 0; flex: 1 1 auto }
+  .room[data-baby] .grid[data-n='2'] { grid-template-columns: repeat(2, 24vw); justify-content: center }
   .nav { padding: 10px 16px 14px; min-height: 104px }
   .navBtn, .goBtn { height: 104px }
   .team { position: absolute; left: 20px; bottom: 16px; gap: 10px; padding: 0 }

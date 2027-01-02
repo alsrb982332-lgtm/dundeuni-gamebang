@@ -28,8 +28,10 @@ export function Dots({ n, size = 1, frame = false }: { n: number; size?: number;
 const Objs = ({ n, e }: { n: number; e: string }) => <span className={css.objs} aria-label={n + '개'}>{Array.from({ length: n }, (_, k) => <i key={k}>{e}</i>)}</span>
 function numOpt(n: number, mode: Mode, e = '🍪', frame = false) {
   const pic: ReactNode = mode === 'obj' ? <Objs n={n} e={e} /> : mode === 'dots' ? <Dots n={n} size={0.9} frame={frame} /> : <span className={css.numeral}>{n}</span>
-  return { id: String(n), pic, label: mode === 'num' ? undefined : String(n) }
+  /* 33번 2-3: 숫자를 크게(72px 이상), 그림은 그 위에 작게 */
+  return { id: String(n), pic: mode === 'num' ? pic : <span className={css.numBox}>{pic}<b>{n}</b></span> }
 }
+const nameN = (id: string) => T.n(+id).replace(/!$/, '')
 /** 19차 3-3: 한 문제의 보기는 한 가지 그림 — 점 보기에 6 넘는 수가 있으면 모두 열 칸 그림으로 */
 const numOpts = (xs: number[], mode: Mode, e = '🍪') => { const f = xs.some((x) => x > 6); return xs.map((x) => numOpt(x, mode, e, f)) }
 /* 18차 9번: 보기 4개 (가까운 수에서 — 범위 끝이면 ±3 까지) */
@@ -78,8 +80,8 @@ export function MoreLess() {
     }, N).map(({ kind, n }, i): Q => {
       const ans = kind === 'more' ? n + 1 : kind === 'less' ? n - 1 : n
       const mode = modeAt(i, N)
-      if (kind === 'flash') return { skill: 'num.subitize', item: 'flash' + n, top: <Flash key={'f' + i} n={n} />, ask: () => say(i === 0 ? 'nt_look' : 'nt_howmany'), opts: numOpts(near(ans, 1, 10), mode), ans: String(ans), after: () => sayText(T.n(ans)) }
-      return { skill: 'num.more1', item: kind + n, top: <Plate key={'p' + i} n={n} more={kind === 'more'} />, ask: () => sayText(kind === 'more' ? T.more(n) : T.less(n)), opts: numOpts(near(ans, 0, 10), mode), ans: String(ans), after: () => { document.querySelector('.' + css.plate)?.classList.add(css.eqOn); return sayText(T.n(ans)) } }
+      if (kind === 'flash') return { skill: 'num.subitize', item: 'flash' + n, top: <Flash key={'f' + i} n={n} />, ask: () => say(i === 0 ? 'nt_look' : 'nt_howmany'), nameOf: nameN, opts: numOpts(near(ans, 1, 10), mode), ans: String(ans), after: () => sayText(T.n(ans)) }
+      return { skill: 'num.more1', item: kind + n, top: <Plate key={'p' + i} n={n} more={kind === 'more'} />, ask: () => sayText(kind === 'more' ? T.more(n) : T.less(n)), nameOf: nameN, opts: numOpts(near(ans, 0, 10), mode), ans: String(ans), after: () => { document.querySelector('.' + css.plate)?.classList.add(css.eqOn); return sayText(T.n(ans)) } }
     })
   }} />
 }
@@ -94,7 +96,7 @@ export function Bus() {
       return {
         skill: count ? 'num.count10' : seats === 5 ? 'num.split' : 'num.make10', item: `bus${seats}${count ? 'c' : 'e'}${n}`,
         top: /* 33번: 문제마다 새 버스 (key 가 없으면 「출발」 표시가 남아 둘째 문제부터 버스가 안 보였음) */ <BusArt key={'b' + i} seats={seats as 5 | 10} riders={riders} />,
-        ask: () => (count ? say('nt_bus_count') : sayText(T.bus(seats, n))), opts: numOpts(near(ans, 0, seats), modeAt(i, N), '💺'), ans: String(ans),
+        ask: () => (count ? say('nt_bus_count') : sayText(T.bus(seats, n))), nameOf: nameN, opts: numOpts(near(ans, 0, seats), modeAt(i, N), '💺'), ans: String(ans),
         after: () => sayText(T.n(ans)).then(() => { document.querySelector('.' + css.busArt)?.classList.add(css.go); return sayText(T.vroom) }),
       }
     })
@@ -152,7 +154,7 @@ export function Story() {
       return {
         skill: sub ? 'num.sub10' : 'num.add10', item: (sub ? 's' : 'a') + a + '.' + c,
         top: <StoryPics key={'s' + i} a={a} c={c} sub={sub} e={th.e} />,
-        ask: () => speakParts(parts, 'num-think'), lines: () => parts.map((p) => p[0]), short: () => sayText(sub ? T.left : T.all), opts: numOpts(near(ans, 0, 10), modeAt(i, N), th.e), ans: String(ans),
+        ask: () => speakParts(parts, 'num-think'), lines: () => parts.map((p) => p[0]), short: () => sayText(sub ? T.left : T.all), nameOf: nameN, opts: numOpts(near(ans, 0, 10), modeAt(i, N), th.e), ans: String(ans),
         after: () => { document.querySelector('.' + css.story)?.classList.add(css.merged); return sayText(sub ? T.subEq(a, c, ans) : T.addEq(a, c, ans)) },
       }
     })

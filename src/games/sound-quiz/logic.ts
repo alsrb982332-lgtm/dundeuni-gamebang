@@ -56,7 +56,8 @@ export function checkSeq(seq: { id: string }[], taps: string[]): 'ok' | 'go' | '
 
 /* ---------- 말 ---------- */
 export const rightKo = (c: Critter) => (c.kind === 'monster' ? `맞아! ${josa(c.ko, '이')} ${c.cry} 하고 말했어!` : `맞아! ${saysKo(c)}`)
-export const wrongKo = (c: Critter) => `이건 ${c.ko} 소리야. 다시 들어 볼까?`
+/** 33번 2-4: 짧게 */
+export const wrongKo = (c: Critter) => `이건 ${c.ko}!`
 export const rightEn = (c: Critter) => `${c.en[0].toUpperCase() + c.en.slice(1)}! ${c.cryEn}`
 export const meetKo = (c: Critter) => (c.kind === 'monster' ? `나는 ${c.ko}야! ${c.cry}` : `${c.ko}! ${c.cry}`)
 

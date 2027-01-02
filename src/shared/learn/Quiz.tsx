@@ -5,7 +5,7 @@ import { Dundeuni } from '../Dundeuni'
 import { Actor, type ActorHandle } from '../actor/Actor'
 import type { Rest } from '../actor/engine'
 import { aspectOf, type Act, type Who } from '../actor/moves'
-import { prefetchSay, say, stopVoice } from '../useVoice'
+import { hasVoice, prefetchSay, say, stopVoice } from '../useVoice'
 import { sfx } from '../sfx'
 import { useComplete } from '../useComplete'
 import { useAlive } from '../useAlive'
@@ -32,6 +32,8 @@ const star = () => picURL('⭐') ?? ''
    - 문제마다 ask(말) → 보기 누르기. 틀려도 벌 없음: 살짝 흔들리고 흐려짐 + 「다시 골라 볼까?」, coach.glowAt 번 틀리면 답이 반짝
    - 가만히 있으면 coach.idleMs 마다 다시 물어봄 (coach.idleMax 번까지)
    - 맞히면 학습 엔진에 recordAnswer({ skill, item, firstTry }) → after() → 다음 문제
+   - 33번 2-2 (형 방): 처음 틀림 = 누른 것의 이름을 말하고 자리를 섞어 다시 물음 · 두 번째(보기 2~3개는 첫 번째) = 정답을 보여 주고 다음 문제
+     노란 별은 처음에 맞힌 문제만. 모자라면 폭죽 없이 「아깝다! 한 번 더 해 볼까?」 → 다시 하면 못 맞힌 문제부터
    - 다 하면 「다 했다!」 + 한 번 더 / 돌아가기 (다음 판은 저절로 시작하지 않음) */
 
 export type Opt = { id: string; pic?: ReactNode; label?: string; style?: CSSProperties }
@@ -98,7 +100,11 @@ export function Choices({ opts, onPick, dim, glow, done, cols, text, point }: { 
 /** 15차 E: 문제를 같이 푸는 친구 (형 방) — 맞히면 right 몸짓, 다시 해 볼 때 wrong 몸짓. 소리는 내지 않음(문제·칭찬 말과 겹치지 않게) */
 export type Buddy = { who: Who; right?: Act; wrong?: Act }
 
-export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'lq_done', scene = 'field', buddy }: { qs: Q[]; game: string; onDone?: (r: Result[]) => void; onExit: () => void; onAgain?: () => void; title?: ReactNode; doneSay?: string; scene?: Scene; buddy?: Buddy }) {
+/** 33번 2-2: 이만큼 처음에 맞혀야 폭죽 (보기가 2~3개뿐이면 찍기 쉬우니 더 많이) */
+export const needStars = (n: number, few: boolean) => Math.ceil(n * (few ? 0.75 : 0.6))
+const mixed = (ids: string[]) => { for (let k = 0; k < 9; k++) { const a = [...ids].sort(() => Math.random() - 0.5); if (a.some((x, n) => x !== ids[n])) return a } return ids }
+
+export function QuizRun({ qs: first0, game, onDone, onExit, onAgain, title, doneSay = 'lq_done', scene = 'field', buddy }: { qs: Q[]; game: string; onDone?: (r: Result[]) => void; onExit: () => void; onAgain?: () => void; title?: ReactNode; doneSay?: string; scene?: Scene; buddy?: Buddy }) {
   const hy = useClay()
   const baby = isBabyRoom()
   const [point, setPoint] = useState<string>() /* 17차: 손가락 시범 (아기 방 — 12초 가만히 · 두 번 틀림) */
@@ -115,6 +121,11 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
   const [glow, setGlow] = useState<string>()
   const [right, setRight] = useState<string>()
   const [fin, setFin] = useState(false)
+  const [lost, setLost] = useState(false)
+  const [redo, setRedo] = useState<Q[] | null>(null) /* 「다시」: 못 맞힌 문제부터 */
+  const qs = redo ?? first0
+  const [marks, setMarks] = useState<Record<number, boolean>>({})
+  const [order, setOrder] = useState<string[] | null>(null)
   const miss = useRef(0)
   const busy = useRef(false)
   const asking = useRef(false)
@@ -127,11 +138,12 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
   if (demo.current === null) demo.current = shape && !mastered(qs[0].skill) && firstToday('demo:' + game)
   const useLast = shape && i === qs.length - 1
   const q = qs[i]
+  const shown = order ? order.map((id) => q.opts.find((o) => o.id === id)!).filter(Boolean) : q?.opts ?? []
   const isAns = (id: string) => (typeof q.ans === 'function' ? q.ans(id) : q.ans === id)
 
   useEffect(() => {
     if (!q) return
-    freshAsk(); miss.current = 0; busy.current = false; setDim(new Set()); setGlow(undefined); setRight(undefined); setWig(false); setPoint(undefined)
+    freshAsk(); miss.current = 0; busy.current = false; setOrder(null); setDim(new Set()); setGlow(undefined); setRight(undefined); setWig(false); setPoint(undefined)
     shownAt.current = Date.now(); firstPick.current = true; quick.current = false
     const ask = () => {
       if (listen.current) { listen.current = false; return say('lq_listen').then(() => (alive() ? q.ask() : undefined)) }
@@ -157,7 +169,7 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
     if (nq) setTimeout(() => prefetchSay(() => (nq.lines ? nq.lines().forEach((t) => void sayText(t)) : nq.ask())), 1200) /* 14차 A-1: 다음 문제 소리만 미리 (19차: 읽을 문장 목록이 있으면 그것만) */
     idle.current = { t: Date.now(), n: 0 }
     return () => clearTimeout(t)
-  }, [i]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [i, redo]) // eslint-disable-line react-hooks/exhaustive-deps
   /* 가만히 있으면 다시 물어봄 */
   useEffect(() => {
     if (fin) return
@@ -197,12 +209,53 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
     busy.current = false; setPoint(undefined)
     void onPick(right, null)
   }
+  /* 33번 2-2 (형 방): 찍어서는 못 깨게 */
+  const bigWrong = async (id: string) => {
+    const at = i, here = () => alive() && at === iNow.current
+    busy.current = true; sfx.boing(); stopVoice(); asking.current = false
+    setDim(new Set([id]))
+    void dun.current?.play('tilt'); void bud.current?.play(buddy?.wrong ?? 'tilt')
+    const nm = q.nameOf ? q.nameOf(id) : q.opts.find((o) => o.id === id)?.label
+    const call = nm && [nm + '!', nm].find((t) => hasVoice(t, 'ko-KR') || hasVoice(t))
+    const rightId = q.opts.find((o) => isAns(o.id))?.id
+    if (miss.current >= 2 || q.opts.length <= 3) {
+      /* 정답을 보여 주고 다음 문제로 */
+      setGlow(rightId); await say('lq_here'); if (!here()) return
+      setGlow(undefined); setDim(new Set(q.opts.map((o) => o.id).filter((x) => x !== rightId))); setRight(rightId)
+      if (!q.noRecord) recordAnswer({ skill: q.skill, item: q.item, firstTry: false, game })
+      res.current.push({ item: q.item, skill: q.skill, firstTry: false }); setMarks((m) => ({ ...m, [at]: false }))
+      if (q.after && rightId) await q.after(rightId)
+      await next(here); return
+    }
+    /* 누른 것의 이름 → 자리를 섞고 다시 물음 */
+    if (call) await (hasVoice(call, 'ko-KR') ? sayText(call) : say('__text__', { text: call, lang: 'en-US' })); else await say(retryKey())
+    if (!here()) return
+    setDim(new Set()); if (!q.row && (q.cols ?? 0) <= 4) setOrder(mixed(shown.map((o) => o.id)))
+    freshAsk(); shownAt.current = Date.now(); idle.current = { t: Date.now(), n: 0 }; busy.current = false
+    await (q.hint ? q.hint() : q.short ? q.short() : q.ask())
+  }
+  const iNow = useRef(0); iNow.current = i
+  const next = async (ok: () => boolean) => {
+    await new Promise((r) => setTimeout(r, 450))
+    if (!ok()) return
+    if (i + 1 < qs.length) { setI(i + 1); return }
+    const r = res.current, good = r.filter((x) => x.firstTry).length
+    if (!baby && !embed && r.length > 1 && good < needStars(r.length, qs.every((x) => x.opts.length <= 3))) { onDone?.(r); setLost(true); void say('lq_close'); return }
+    setFin(true)
+    onDone?.(r)
+    complete({ type: 'confetti', big: true, sound: 'clap', say: () => say(doneSay) })
+    if (embed) setTimeout(() => { if (alive()) embed.done(r) }, 2200)
+  }
+  const retry = () => {
+    const bad = qs.filter((_, k) => marks[k] === false), ok = qs.filter((_, k) => marks[k] !== false)
+    stopVoice(); res.current = []; demo.current = false; setMarks({}); setLost(false); setRedo([...bad, ...ok]); setI(0)
+  }
   const onPick = async (id: string, el: HTMLElement | null) => {
     if (busy.current || dim.has(id)) return /* 회색 카드는 또 눌러도 아무 소리 없음 */
     idle.current.t = Date.now(); setWig(false)
     if (firstPick.current && !baby) {
       firstPick.current = false
-      const pos = q.opts.findIndex((o) => o.id === id), h = posHist.current
+      const pos = shown.findIndex((o) => o.id === id), h = posHist.current
       quick.current = Date.now() - shownAt.current < 1000 || (h.length >= 2 && h[h.length - 1] === pos && h[h.length - 2] === pos && q.opts.length > 2)
       posHist.current = [...h, pos].slice(-3)
       quickRun.current = quick.current ? quickRun.current + 1 : 0
@@ -211,47 +264,26 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
     if (!isAns(id)) {
       miss.current++
       if (baby) { setDim((d) => new Set(d).add(id)); void babyWrong(id); return }
-      sfx.boing()
-      /* 18차 10번: 틀린 카드는 한 번 흔들리고 회색 (그림은 알아보게) · 처음 = 다시 해 보자는 말(6가지, 연달아 같은 말 없음) · 두 번째 = 문제에 맞는 힌트 · 세 번째 = 정답 하나만 남고 통통 */
-      const rightId = q.opts.find((o) => isAns(o.id))?.id
-      if (miss.current >= 3) {
-        setDim(new Set(q.opts.map((o) => o.id).filter((x) => x !== rightId)))
-        setGlow(rightId)
-        void say('lq_here')
-      } else {
-        setDim((d) => new Set(d).add(id))
-        if (miss.current >= cfg.glowAt) setGlow(rightId)
-        if (miss.current === 2) void (q.hint ? q.hint() : say('lq_hint').then(() => { if (alive()) void q.ask() }))
-        else if (asking.current && q.short) { asking.current = false; void say(retryKey()).then(() => { if (alive()) void q.short?.() }) }
-        else void say(retryKey())
-      }
-      void dun.current?.play('tilt') /* 갸웃 → 다시 가리키며 말하기. 울지 않음 */
-      void bud.current?.play(buddy?.wrong ?? 'tilt')
+      void bigWrong(id)
       return
     }
     busy.current = true
     setRight(id); setPoint(undefined); setGlow(undefined); sfx.ding()
     const first = miss.current === 0
     if (!q.noRecord) recordAnswer({ skill: q.skill, item: q.item, firstTry: first, game, quick: quick.current })
-    res.current.push({ item: q.item, skill: q.skill, firstTry: first })
+    res.current.push({ item: q.item, skill: q.skill, firstTry: first }); setMarks((m) => ({ ...m, [i]: first }))
     stopVoice()
     complete({ type: 'sparkle', origin: el, big: false, sound: false })
     void dun.current?.play(i % 2 ? 'cheer' : 'clap')
     if (q.hero) void hero.current?.play(q.hero.right ?? 'laugh').then((ok) => { if (ok && alive()) void hero.current?.play('laugh') })
     void bud.current?.play(buddy?.right ?? 'laugh').then((ok) => { if (ok && buddy?.right === 'eat') void bud.current?.play('smile') })
     if (q.after) await q.after(id)
-    else await say(pick(['lq_ok1', 'lq_ok2', 'lq_ok3']))
+    else await say(baby ? pick(['lq_ok1', 'lq_ok2', 'lq_ok3']) : praiseKey(first))
     if (!alive()) return
-    await new Promise((r) => setTimeout(r, 450))
-    if (!alive()) return
-    if (i + 1 >= qs.length) {
-      setFin(true)
-      onDone?.(res.current)
-      complete({ type: 'confetti', big: true, sound: 'clap', say: () => say(doneSay) })
-      if (embed) setTimeout(() => { if (alive()) embed.done(res.current) }, 2200)
-    } else setI(i + 1)
+    await next(alive)
   }
 
+  if (lost) return <CloseOne onAgain={retry} onExit={onExit} />
   if (fin) return embed ? <div className={css.finish}><Dundeuni face="cheer" className={css.finPic} /><p className={css.finText}>다 했다!</p></div> : <Finish onAgain={onAgain} onExit={onExit} />
   if (!q) return null
   /* 14차 F: 형 방 공통 놀이 틀 — 가운데 위 별 진행(글자 제목 없음) · 오른쪽 위 듣기 140px · 가운데 장면 · 아래 큰 카드 */
@@ -259,7 +291,7 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
     <div className={css.quiz + ' ' + css.hy + (q.box ? ' ' + q.box : '') + ((q.cols ?? 0) > 4 || q.row ? ' ' + css.many : '')}>
       <SceneBg scene={useLast ? OTHER[scene] : scene} />
       {baby && <span className={css.pale} data-on={q.hero?.pale && !right ? '' : undefined} aria-hidden="true" />}
-      {!baby && <div className={css.stars} aria-label={`${qs.length}문제 중 ${i + 1}번째`}>{qs.map((_, k) => <img key={k} src={star()} alt="" draggable={false} className={k < i ? css.sOn : k === i ? css.sNow : css.sOff} />)}</div>}
+      {!baby && <div className={css.stars} aria-label={`${qs.length}문제 중 ${i + 1}번째`}>{qs.map((_, k) => <img key={k} src={star()} alt="" draggable={false} data-star={k < i || right ? (marks[k] ? 'on' : marks[k] === false ? 'off' : undefined) : undefined} className={k > i ? css.sOff : marks[k] === false ? css.sOff : k < i ? css.sOn : css.sNow} />)}</div>}
       <ListenButton wiggle={wig} onTap={() => { idle.current.t = Date.now(); setWig(false); void q.ask() }} />
       <div className={css.stage + (q.top && q.hero !== null ? ' ' + css.withTop : '')} data-right={right ? '' : undefined}>
         <div className={css.topBox}>{q.top}</div>
@@ -267,7 +299,7 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
         {q.hero ? <Actor key={i} ref={hero} who={q.hero.who} rest={right ? 'smile' : q.hero.rest ?? 'basic'} className={css.hero} style={{ aspectRatio: String(aspectOf(q.hero.who)), ['--ar' as string]: aspectOf(q.hero.who) }} />
         : q.hero === null ? null : <div className={css.duo}><Dundeuni ref={dun} act="point" className={css.stageDun} />{buddy && <Actor ref={bud} who={buddy.who} className={css.stageBud} style={{ aspectRatio: String(aspectOf(buddy.who)) }} />}</div>}
       </div>
-      <Choices opts={q.opts} onPick={onPick} dim={dim} glow={glow} done={right} cols={q.cols} text={q.text} point={point} />
+      <Choices opts={shown} onPick={onPick} dim={dim} glow={glow} done={right} cols={q.cols} text={q.text} point={point} />
     </div>
   )
   return (
@@ -278,11 +310,33 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
         <Tap className={css.again} aria-label="다시 듣기" onTap={() => { idle.current.t = Date.now(); void q.ask() }}>🔊</Tap>
       </div>
       {q.top && <div className={css.top}>{q.top}</div>}
-      <Choices opts={q.opts} onPick={onPick} dim={dim} glow={glow} done={right} cols={q.cols} text={q.text} />
+      <Choices opts={shown} onPick={onPick} dim={dim} glow={glow} done={right} cols={q.cols} text={q.text} />
     </div>
   )
 }
 
+/** 33번 2-2: 별이 모자란 끝 — 폭죽 없이 큰 「다시」 */
+function CloseOne({ onAgain, onExit }: { onAgain: () => void; onExit: () => void }) {
+  return (
+    <div className={css.finish} data-close="">
+      <SceneBg scene="field" />
+      <Dundeuni className={css.finPic} />
+      <p className={css.finText}>아깝다!</p>
+      <div className={css.finRow}>
+        <Tap className={css.finBtn + ' ' + css.again33} aria-label="다시" onTap={onAgain}><Pic e="🔁" /></Tap>
+        <Tap className={css.finBtn} aria-label="돌아가기" onTap={onExit}><Pic e="⬅️" /></Tap>
+      </div>
+    </div>
+  )
+}
+
+/** 33번 2-4: 맞혔을 때 칭찬 9가지 — 연달아 같은 말 없이, 「한 번에」는 처음에 맞혔을 때만 */
+let lastOk = ''
+function praiseKey(first: boolean) {
+  const k = pick(['lq_ok1', 'lq_ok2', 'lq_ok3', 'lq_ok4', 'lq_ok5', 'lq_ok6', 'lq_ok8', 'lq_ok9', ...(first ? ['lq_ok7'] : [])].filter((x) => x !== lastOk))
+  lastOk = k
+  return k
+}
 export function Finish({ onAgain, onExit, text = '다 했다!', bare }: { onAgain?: () => void; onExit: () => void; text?: string; /** 놀이 길 안: 버튼 없이 */ bare?: boolean }) {
   /* 19차: 오늘 하면 재밌는 놀이 안이면 버튼 없이 다음 칸으로 (글자 공장·받침 다리 등) */
   const embed = useContext(LearnEmbed)

@@ -154,6 +154,7 @@ async function extraLines(load) {
   for (const l of CR.critterLines()) out.push([l.text, l.lang, l.tone])
   for (const l of (await load('/src/shared/actor/cast.ts')).actorLines()) out.push([l.text, 'ko-KR', l.tone]) /* 15차: 캐릭터 짧은 말 */
   for (const l of (await load('/src/games/sound-quiz/logic.ts')).quizLines()) out.push([l.text, l.lang])
+  for (const t of JSON.parse(fs.readFileSync('src/games/english-town/data/sentences.json', 'utf8')).thanks) out.push([t, 'en-US']) /* 33번: 심부름 고마워 말 */
   for (const l of (await load('/src/games/english-town/courses/song-room/rhymes.ts')).rhymeLines()) out.push([l.text, l.lang])
   for (const g of (await load('/src/games/hyeonga-rang/screens/Select.tsx')).GUESTS) out.push([g.line, 'ko-KR'])
   /* 16차: 괴물 캐릭터 목소리 — 머리마다 높낮이(toneOf) 따로. 자기소개는 「나는 ○○야!」 + 대사 두 마디 (introParts) */

@@ -12,6 +12,13 @@
 .col { display: flex; flex-direction: column; gap: 22px; height: 100%; justify-content: center; min-height: 0 }
 .card { position: relative; border: 0; border-radius: 36px; background: rgba(255, 255, 255, .86); box-shadow: var(--sh-2), inset 0 0 0 4px #EFE7D8; padding: 14px 8px 12px; display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 0; font-family: inherit }
 .three .card { flex: 0 1 420px; background: rgba(255, 255, 255, .96) }
+/* 33번 2-3: 세로에서 로봇 카드를 크게 — 위에 둘, 아래 가운데 하나 */
+@media (orientation: portrait) {
+  .three { grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr 1fr; align-items: stretch; inset: 170px 24px 150px }
+  .three .card { grid-column: span 2 }
+  .three .card:nth-child(3) { grid-column: 2 / span 2 }
+  .three .nm { font-size: 44px }
+}
 .drive { flex: 1; width: 100%; min-height: 0; animation: come .8s ease-out both }
 .drive > div { width: 100%; height: 100% }
 @keyframes come { from { transform: translateX(-130vw) } }

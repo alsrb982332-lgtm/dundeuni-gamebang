@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { isBabyRoom } from '../../shared/room'
+import { ListenButton } from '../../shared/ListenButton'
 import { guestsOf, type GameProps } from '../registry'
 import { useSettings } from '../../shared/settings'
 import { Tap } from '../../shared/Tap'
@@ -142,10 +143,10 @@ function Quiz({ mode, onDone }: { mode: 'animal' | 'dino'; onDone: (met: Critter
   return (
     <div className={css.page}>
       <Dots n={n} total={qs.length} />
-      <Tap className={css.ear} aria-label="다시 듣기" disabled={busy} onTap={() => void listen(false)}>
-        <span key={wave} className={css.earIc}>👂</span><span>다시 듣기</span>
-      </Tap>
-      <div className={css.options + (q.options.length === 4 ? ' ' + css.four : '')}>
+      {/* 33번 2-4: 들려주는 동안 카드는 흐리게·귀가 통통 → 끝나면 한꺼번에 밝아짐. 다시 듣기는 오른쪽 위 큰 단추 */}
+      <span key={wave} className={css.earNow} data-on={busy && !hit ? '' : undefined} aria-hidden="true">👂</span>
+      <ListenButton onTap={() => { if (!busy && !hit) void listen(false) }} />
+      <div data-wait={busy && !hit ? '' : undefined} className={css.options + (q.options.length === 4 ? ' ' + css.four : '')}>
         {q.options.map((c) => (
           <Tap key={n + c.id} id={'sq-' + c.id} className={css.opt + (dim.includes(c.id) ? ' ' + css.dim : '') + (hit === c.id ? ' ' + css.hit : '')}
             aria-label={c.ko} onTap={() => void pick(c)}>

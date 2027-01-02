@@ -311,6 +311,8 @@
   .station { padding-top: 72px; gap: 14px }
   .stTrain { padding-bottom: 22px }
 }
+.dragFinger { position: fixed; z-index: 30; font-size: 110px; line-height: 1; margin: -20px 0 0 -40px; pointer-events: none; animation: dragFinger 1.6s ease-in-out forwards }
+@keyframes dragFinger { 0% { transform: none; opacity: 0 } 15% { transform: scale(.88); opacity: 1 } 80% { transform: translate(var(--dx), var(--dy)) scale(.88); opacity: 1 } 100% { transform: translate(var(--dx), var(--dy)); opacity: 0 } }
 /* 14차 E-3 (형 방): 코드로 그린 집 모양 대신 크림색 카드 + Fluent 그림 (한글 마을과 같은 틀) */
 :global(html[data-ui=big]) .houseSvg { display: none }
 :global(html[data-ui=big]) .house { background: linear-gradient(#fffefb, #fff1d8); box-shadow: 0 10px 0 #e6b878, 0 18px 20px rgba(110, 70, 20, .2), inset 0 5px 0 #fff; justify-content: center; padding-bottom: 12px }
