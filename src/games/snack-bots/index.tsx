@@ -121,7 +121,7 @@ function Choose({ three, baby, onPick, onGarage }: { three: Pickd[]; baby: boole
   return (
     <div className={css.room} data-snack="choose">
       <SceneBg scene="field" />
-      <h1 className={css.h1}>{baby ? '공놀이 하자!' : '누구랑 놀까?'}</h1>
+      <h1 className={css.h1} style={word ? { visibility: 'hidden' } : undefined}>{baby ? '공놀이 하자!' : '누구랑 놀까?'}</h1>
       <div className={css.three} data-baby={baby ? '' : undefined}>
         {three.map((p, k) => {
           const ride = p.play === 'rescue'
@@ -161,7 +161,7 @@ export function Garage({ onBack, all }: { onBack: () => void; all?: BotId[] }) {
   return (
     <div className={css.room} data-snack="garage">
       <SceneBg scene="field" />
-      <h1 className={css.h1}>로봇 차고</h1>
+      <h1 className={css.h1} style={word ? { visibility: 'hidden' } : undefined}>로봇 차고</h1>
       <div className={css.garage}>{list.slice(page * 4, page * 4 + 4).map((id) => <Tap key={id} className={css.card} data-paced="" data-bot={id} aria-label={SnackBots.get(id).ko} onTap={() => tap(id)}><span className={css.gpic}>{cur === id ? <SnackBot ref={ref} id={id} talks /> : <BotPic id={id} />}</span><b className={css.nm}>{SnackBots.get(id).ko}</b></Tap>)}</div>
       <nav className={css.nav}>
         {pages > 1 && <Tap className={css.navBtn} aria-label="앞 쪽" onTap={() => turn(-1)}><Pic e="⬅️" /></Tap>}

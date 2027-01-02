@@ -87,6 +87,11 @@ describe('18차 11번: 쓰기 미션 1 → 2 → 3단계', () => {
     expect(M.nameStages('김하늘', 0)).toEqual(['김', '김하', '김하늘'])
     expect(M.surnameLen('김하늘')).toBe(1)
   })
+  it('성을 쓰는 첫 단계만 「성」 표시 (「내 이름이야」라고 하지 않게)', () => {
+    S.settingsStore.patch({ nameWords: [{ w: '김하늘', who: 'hyeong' }] }); M.startName()
+    const it = M.missionStore.get().cur!.items
+    expect(it.map((x) => [x.v, !!x.sur])).toEqual([['김', true], ['하늘', false], ['김하늘', false]])
+  })
   it('미션 낱말은 모두 맞는 그림이 있음', () => {
     for (let i = 0; i < 40; i++) {
       const k = M.makeMix('ko', 1)

@@ -4,7 +4,7 @@ import { SceneBg } from '../../shared/SceneBg'
 import { Pic } from '../../shared/art/Pic'
 import { isHeld } from '../../shared/audioBus'
 import { motionLevel } from '../../shared/actor/engine'
-import { FULL, STEPS } from '../../shared/fair'
+
 import { sfx } from '../../shared/sfx'
 import { sleep } from '../../shared/storage'
 import { Race } from '../animal-race/engine'
@@ -12,10 +12,12 @@ import { N } from '../animal-race/lines'
 import { speed } from '../animal-race/Relay'
 import { makeScene } from '../animal-race/scene.js'
 import { drop, hush, talk } from '../animal-race/say'
-import { Steps } from '../animal-race/Steps'
+import { countTo, Steps } from '../animal-race/Steps'
 import { Run } from './Run'
 import { SHOOT } from './lines'
-import { makeTasks, stages, type Task } from './shootRules'
+import { CallIt } from '../animal-race/CallIt'
+import { BOT_FULL as FULL, makeTasks, type Task } from './shootRules'
+import { warm } from './talk'
 import rc from '../animal-race/race.module.css'
 import css from './bots.module.css'
 
@@ -28,17 +30,19 @@ export const Battery = ({ pts, line, off }: { pts: number; line: number; off?: b
 
 export function Match({ me, foe, line, onDone }: { me: BotId; foe: BotId; line: number; onDone: (pts: number) => void }) {
   const cv = useRef<HTMLCanvasElement>(null), race = useRef<Race | null>(null), on = useRef(true), resize = useRef(() => undefined as void), bot = useRef<BotHandle | null>(null), covered = useRef(false)
-  const [tasks] = useState(makeTasks), [lv] = useState(stages), [pts, setPts] = useState(0), score = useRef(0)
+  const [tasks] = useState(makeTasks), [pts, setPts] = useState(0), score = useRef(0)
   const [task, setTask] = useState<{ i: number; t: Task } | null>(null), [peek, setPeek] = useState(false), [steps, setSteps] = useState(false), [big, setBig] = useState('')
-  const live = () => on.current
+  const live = () => on.current, best = useRef(''), [call, setCall] = useState(false)
+  /* 33번: 문제 말을 달리는 동안 미리 받아 둠 (문제 말 먼저) */
+  const ahead = (i: number) => { const ps = tasks[i]?.mission.phases ?? []; warm([...ps.flatMap((p) => p.ask), ...ps.flatMap((p) => p.after ?? []), ...ps.flatMap((p) => p.items.slice(0, 4).map((x): [string, 'en'] => [x.say, 'en']))]) }
   const add = (n: number) => { score.current += n; setPts(score.current); if (race.current) { race.current.fair!.score = score.current; race.current.shine = score.current / FULL } }
   covered.current = !!task && !peek
   useEffect(() => {
-    on.current = true
+    on.current = true; ahead(0)
     let raf = 0, stop = false, t0 = 0, slow = 0
     const scene = makeScene(cv.current!), calm = motionLevel() === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches
     const r: Race & { still?: boolean } = new Race({
-      track: 'land', ids: [me, foe], gates: tasks.length, sprint: STEPS, last: true, fair: { score: 0, rates: [line / tasks.length], first: 24, next: 14 },
+      track: 'land', ids: [me, foe], gates: tasks.length, sprint: countTo(-1).length, last: true, fair: { score: 0, rates: [line / tasks.length], first: 24, next: 14 },
       on: { gate: (i) => { void (async () => { await hush(0); if (live()) { setBig(''); setTask({ i, t: tasks[i] }) } })() }, star: () => sfx.pop(), whoosh: () => sfx.whoosh(), count: () => undefined, sprint: () => setSteps(true), finish: () => undefined, leg: () => undefined },
     })
     r.ball = { x: 0.46, l: 0, to: 0, f: 0 }; r.still = calm; r.plain = calm; race.current = r
@@ -72,13 +76,14 @@ export function Match({ me, foe, line, onDone }: { me: BotId; foe: BotId; line: 
     await Promise.all([talk([['Oops!', 'en']], live), sleep(1700)])
     if (live()) { setBig(''); setPeek(false) }
   }
-  const solved = (n: number) => { add(n); setTask(null); race.current?.pass(n === 2, n > 0); void talk([['Go, go, go!', 'en']], live) }
+  const solved = (n: number) => { ahead((task?.i ?? 0) + 1); if (n === 2 && task?.t.first) best.current = task.t.first; add(n); setTask(null); race.current?.pass(n === 2, n > 0); void talk([['Go, go, go!', 'en']], live) }
   return (
     <div className={rc.race} data-race="land" data-match="" data-gate={task ? task.i : undefined} style={{ background: '#76bd5b', ['--slot' as string]: steps ? undefined : '0px' }}>
       <canvas ref={cv} className={rc.cv} data-canvas="" onPointerDown={() => { const r = race.current; if (r?.mode === 'run' && r.jump()) sfx.boing() }} />
       {big && <div className={rc.word} data-big="" lang="en">{big}</div>}
-      {steps && <Steps dir={-1} stage={lv.num} intro={[SHOOT.down, 'ko']} onStart={(n) => { setBig(N(n) + '!'); const z = race.current?.stones; if (z) z.text[0] = String(n) }} onHop={(n, v) => { setBig(N(n) + '!'); race.current?.hop(String(n), v) }} onSlip={(v) => race.current?.slip(v)}
-        onDone={(n) => { add(n); setBig(''); void sleep(900).then(() => { if (live()) onDone(score.current) }) }} />}
+      {steps && <Steps dir={-1} intro={[SHOOT.down, 'ko']} onHop={(n, v) => { setBig(N(n) + '!'); race.current?.hop(String(n), v) }}
+        onDone={(n) => { add(n); setBig(''); void sleep(900).then(() => { if (!live()) return; if (best.current) setCall(true); else onDone(score.current) }) }} />}
+      {call && <CallIt en={best.current} onDone={() => { if (live()) onDone(score.current) }} />}
       {task && <div className={css.room + ' ' + css.cover} data-peek={peek ? '' : undefined} data-kind={task.t.kind}><SceneBg scene="field" /><Battery pts={pts} line={line} />{/* 말하는 큰 글자가 배터리 위에 보이게 안에 하나 더 */}<Run key={task.i} id={me} play={task.t.play} stage={3} missions={[task.t.mission]} form="bot" bot={bot} onDone={() => undefined} fair={{ p: pts / FULL, onMiss: miss, onPts: solved }} /></div>}
       <div className={task ? css.under : undefined}><Battery pts={pts} line={line} /></div>
     </div>

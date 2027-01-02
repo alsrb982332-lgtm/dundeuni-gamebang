@@ -51,7 +51,7 @@ export const GAMES: Game[] = [
   /* 19차: 따라 쓰기는 두 방 모두 — 동생 방은 마음·습관 놀이 묶음 안에서 「📛 이름 쓰기」만 */
   /* 17차 D-6: 동생 방은 「쭉쭉 선 긋기」 (이름 쓰기는 그 안 두 번째 칸) */
   ROOM === 'dong'
-    ? { id: 'trace', name: '쭉쭉 선 긋기', color: '#5C9FDA', kind: 'module', component: lazy(() => import('./baby-lines')), roomHost: { hyeong: 'hangul-town', dong: 'baby-imagine' }, oldStars: true }
+    ? { id: 'trace', name: '이게 뭐야?', color: '#5C9FDA', kind: 'module', component: lazy(() => import('./baby-lines')), roomHost: { hyeong: 'hangul-town', dong: 'baby-imagine' }, oldStars: true }
     : { id: 'trace', name: '따라 쓰기 놀이', color: '#5C9FDA', kind: 'legacy', src: 'legacy/trace/index.html', roomHost: { hyeong: 'hangul-town', dong: 'baby-imagine' } }, /* 13차: 형 방은 한글 마을 안 「쓰기 집」 */
   /* 13차 B: 한글 마을 (형 방 메인) */
   { id: 'hangul-town', name: '한글 마을', color: '#F2A65A', kind: 'module', component: lazy(() => import('./hangul-town')), rooms: ['hyeong'] },
@@ -98,7 +98,7 @@ const STAND_IN: Record<RoomId, string> = { hyeong: 'buddy-talk', dong: 'dance-pa
 export const hostOf = (g: Game, room: RoomId | null = ROOM, ilgi = ilgiOn()): string | undefined =>
   room && !ilgi && STAND_IN[room] === g.id ? undefined : room && g.roomHost && room in g.roomHost ? g.roomHost[room] ?? undefined : g.host
 /** 방마다 이름이 다른 게임 (17차: 동생 방 카드 이름) */
-const DONG_NAME: Record<string, string> = { dino: '아기 공룡나라', 'sound-quiz': '동물 소리 놀이', trace: '쭉쭉 선 긋기', 'dance-party': '아기 댄스파티', 'monster-maker': '괴물 연구소' }
+const DONG_NAME: Record<string, string> = { dino: '아기 공룡나라', 'sound-quiz': '동물 소리 놀이', trace: '이게 뭐야?', 'dance-party': '아기 댄스파티', 'monster-maker': '괴물 연구소' }
 if (ROOM === 'dong') for (const g of GAMES) if (DONG_NAME[g.id]) g.name = DONG_NAME[g.id]
 /** 18차: 방마다 메인 카드 순서 */
 const ORDER: Record<RoomId, string[]> = {

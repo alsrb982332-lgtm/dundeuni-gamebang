@@ -82,7 +82,7 @@ function Choose({ track, team, relay, baby, onGo, onBack }: { track: Track; team
   const all = useMemo(() => { const l = ANIMALS.filter((a) => a.track === track); return baby ? [...l].sort((a, b) => Number(b.easy) - Number(a.easy)) : l }, [track, baby])
   const pages = baby ? Math.ceil(all.length / 4) : 1, list = baby ? all.slice(page * 4, page * 4 + 4) : all
   const q = relay ? WHO[track] : WHO.pick, ask = (press = false) => talk([[q, 'ko']], () => alive() && (press || !touched.current), press)
-  const sayOf = (id: string): Say[] => { const a = animal(id); return baby ? [[up(a.en) + '!', 'en'], [a.ko + '!', 'ko']] : [[imA(a), 'en'], [ME[id], 'en']] }
+  const sayOf = (id: string): Say[] => { const a = animal(id); return baby ? [[up(a.en) + '!', 'en'], [a.ko + '!', 'ko']] : /* 33번: 낱말 하나만 */ [[up(a.en) + '!', 'en']] }
   useEffect(() => { const t = window.setTimeout(() => void withAuto('first', () => ask()), 300); return () => clearTimeout(t) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const t = setTimeout(() => warm(list.flatMap((a) => sayOf(a.id).slice(0, 1))), 900); return () => clearTimeout(t) }, [page]) // eslint-disable-line react-hooks/exhaustive-deps
   /** 동물의 말이 끝까지 나온 뒤에 넘어감 */
@@ -96,7 +96,8 @@ function Choose({ track, team, relay, baby, onGo, onBack }: { track: Track; team
   }
   return (
     <div className={css.room} data-step="pick" data-t={track} data-baby={baby ? '' : undefined}>
-      <h1 className={css.h1}>{q}</h1>
+      {/* 33번: 큰 영어 글자가 제목 자리에 뜨므로 그동안 제목은 숨김 (자리는 그대로) */}
+      <h1 className={css.h1} style={word ? { visibility: 'hidden' } : undefined}>{q}</h1>
       {relay && <div className={css.team} aria-hidden="true">{LEGS.map((t, k) => <span key={t} data-on={k === team.length ? '' : undefined}>{team[k] ? <PalPic id={team[k]} /> : <Pic e={t === 'land' ? '🌳' : t === 'sea' ? '🌊' : '☁️'} />}</span>)}</div>}
       <div className={css.grid} data-n={list.length} data-relay={relay ? '' : undefined}>
         {list.map((a) => (

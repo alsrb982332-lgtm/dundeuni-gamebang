@@ -5,6 +5,7 @@ import { dundeuniInner, type DunFace, type DunStyle } from './characters/dundeun
 import { face2, friendNew, softenStroke } from './characters/friends'
 import { eyeStr } from './parts'
 import { CLAY, dunURL, friendURL, svgImage, svgPic, useClay, type ClayMood, type ClayPose } from './clay'
+import { isBabyRoom } from '../room'
 
 export const OUT = '#3B3651'
 
@@ -477,7 +478,7 @@ export const GAME_ART: Record<string, () => string> = {
 /* 14차 E-3·E-5 (형 방): 코드로 그린 카드 그림 → 점토 그림(clay:파일) 또는 Fluent 그림(이모지)
    「다리 놓기」는 금문교 대신 다리를 건너는 곰, 「왜 그럴까」 같은 뜻이 안 맞는 그림도 여기서 바로잡음 */
 const HY_GAME_ART: Record<string, string> = {
-  dino: 'clay:dino/050-happy.webp', trace: '✏️', blocks: '🧱', 'hangul-town': '🏡', 'num-think': '🔢', 'english-town': '🔤',
+  dino: 'clay:dino/050-happy.webp', trace: isBabyRoom() ? '🍎' : '✏️', blocks: '🧱', 'hangul-town': '🏡', 'num-think': '🔢', 'english-town': '🔤',
   'hyeonga-rang': '🎨', 'sangsang-nori': '🎨', 'dino-village': '🌋', 'heart-hub': '🌞+🪥' /* 21차 2-3: 마음일기와 같은 마음이 그림이던 것 → 해와 칫솔 */, storybook: '📖', 'maeum-ilgi': 'clay:friends/maeumi-sleep.webp',
   'maeum-nalssi': '🌤️', 'banjjak-habits': '🪥', 'sound-quiz': '👂', 'sangsang-dohwaji': '🖍️', 'monster-maker': 'clay:friends/monster-joy.webp',
   'buddy-talk': 'clay:friends/buddy.webp', puzzle: '🧩', 'dance-party': '🪩', 'magic-mirror': '🪞', 'today-learn': '⭐',

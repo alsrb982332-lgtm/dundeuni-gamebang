@@ -19,7 +19,7 @@ import { countAloud, sino } from './numerals'
 
 /* 18차 11번: 미션 하나 = 낱말 하나를 1 → 2 → 3단계로 조금씩 완성 (ㅅ → 사 → 산 · 시 → 소 → 시소 · c → ca → cat · 3 → 사과 세기 → 1, 2, 3 · 성 → 이름 → 성+이름)
    t: count = 그림을 눌러 세기 · num 의 v 가 「1,2,3」이면 차례로 · en 의 v 가 여러 글자면 차례로. pic = 낱말 그림(단계마다 또렷해짐), say = 마지막 단계 뒤 이어 읽기 */
-export type MItem = { t: 'name' | 'ko' | 'num' | 'en' | 'count'; v: string; hint?: number; who?: string; skill?: string; stage?: 1 | 2 | 3; word?: string; pic?: string; say?: [string, string][] }
+export type MItem = { t: 'name' | 'ko' | 'num' | 'en' | 'count'; v: string; hint?: number; who?: string; skill?: string; stage?: 1 | 2 | 3; word?: string; pic?: string; say?: [string, string][]; /** 이름 쓰기의 첫 단계가 성 → 「내 이름이야」 대신 「내 성이야」 */ sur?: true }
 export type Mission = { kind: 'name' | 'mix'; area?: Area; items: MItem[]; done: number; back?: string; word?: string }
 export type MissionState = {
   version: 1
@@ -94,7 +94,7 @@ export function startName(now = new Date()) {
   const need = nameNeed(s)
   void need
   const items: MItem[] = name
-    ? nameStages(name, surnameLen(name, s)).map((v, i) => ({ t: 'name' as const, v, hint: 0, who: ROOM ?? 'hyeong', skill: 'ko.write.name', stage: (i + 1) as 1 | 2 | 3, word: name, ...(i === 2 ? { say: [['이름 완성!', 'ko-KR']] as [string, string][] } : {}) }))
+    ? nameStages(name, surnameLen(name, s)).map((v, i) => ({ t: 'name' as const, v, hint: 0, who: ROOM ?? 'hyeong', skill: 'ko.write.name', stage: (i + 1) as 1 | 2 | 3, word: name, ...(i === 0 && surnameLen(name, s) > 0 && surnameLen(name, s) < [...name].length ? { sur: true as const } : {}), ...(i === 2 ? { say: [['이름 완성!', 'ko-KR']] as [string, string][] } : {}) }))
     : wordItems('ko', '곰', 'ko.write.word')
   missionStore.set({ ...m, noName: !name, cur: { kind: 'name', items, done: m.nameDone } })
   flushStores()
@@ -253,6 +253,6 @@ export function missionLines(): [string, string][] {
   for (const w of Object.keys(KPIC)) { for (const v of stagesKo(w)) { ko(v); for (const s of v) ko(s) } ko(finalKo(w)) }
   for (const w of Object.keys(EPIC)) { for (const l of w) out.push([l, 'en-US']); out.push([w + '!', 'en-US']) }
   for (let n = 1; n <= 52; n++) { ko(finalNum(n)); ko(readN(n)) }
-  for (const t of ['이어서 읽으면', '하나씩 눌러서 세어 보자!', '다 세었다!', '이름 완성!', '끝까지 쭉!', '쓰기 미션! 이 글자를 써 보자.']) ko(t)
+  for (const t of ['이어서 읽으면', '하나씩 눌러서 세어 보자!', '다 세었다!', '이름 완성!', '내 성이야!', '끝까지 쭉!', '쓰기 미션! 이 글자를 써 보자.']) ko(t)
   return out
 }

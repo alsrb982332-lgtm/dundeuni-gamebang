@@ -8,7 +8,7 @@ import { BigWord, useBigWord } from '../../shared/BigWord'
 import { usePace } from '../../shared/pace'
 import { withAuto } from '../../shared/audioBus'
 import { useAlive } from '../../shared/useAlive'
-import { FULL, lineFor, noteMatch } from '../../shared/fair'
+import { lineFor, noteMatch } from '../../shared/fair'
 import { sfx } from '../../shared/sfx'
 import { sleep } from '../../shared/storage'
 import { hush, talk } from '../animal-race/say'
@@ -16,7 +16,7 @@ import { Finale, type Ending } from './Finale'
 import { Match } from './Match'
 import { PRAISE } from './lines'
 import { botStore } from './rounds'
-import { foeOf, metBot, threeBots, WIN_AT, wonBot } from './shootRules'
+import { BOT_FULL as FULL, foeOf, metBot, threeBots, WIN_AT, wonBot } from './shootRules'
 import { nameSay, warm } from './talk'
 import css from './bots.module.css'
 
@@ -47,7 +47,7 @@ function Choose({ onPick, onGarage }: { onPick: (id: BotId) => void; onGarage: (
   return (
     <div className={css.room} data-snack="choose">
       <SceneBg scene="field" />
-      <h1 className={css.h1}>{PRAISE.who}</h1>
+      <h1 className={css.h1} style={word ? { visibility: 'hidden' } : undefined}>{PRAISE.who}</h1>
       <div className={css.three}>{three.map((id) => <Tap key={id} className={css.card} data-paced="" data-bot={id} aria-label={SnackBots.get(id).ko} onTap={() => void pick(id)}><span className={css.gpic}><SnackBot id={id} /></span><b className={css.nm}>{SnackBots.get(id).ko}</b></Tap>)}</div>
       {botStore.get().ever.length > 0 && <Tap className={css.garageBtn} data-garage="" onTap={onGarage}><Pic e="🏠" /><span>로봇 차고</span></Tap>}
       <BigWord word={word} />
@@ -75,7 +75,7 @@ function Garage({ onBack, onShow }: { onBack: () => void; onShow: (id: BotId) =>
   return (
     <div className={css.room} data-snack="garage">
       <SceneBg scene="field" />
-      <h1 className={css.h1}>로봇 차고</h1>
+      <h1 className={css.h1} style={word ? { visibility: 'hidden' } : undefined}>로봇 차고</h1>
       <div className={css.garage}>{list.slice(page * 4, page * 4 + 4).map((id) => <Tap key={id} className={css.card} data-paced="" data-bot={id} data-won={won.includes(id) ? '' : undefined} aria-label={SnackBots.get(id).ko} onTap={() => void tap(id)}>
         <span className={css.gpair}><span>{cur === id ? <SnackBot ref={ref} id={id} talks className={css.bigIn} /> : <BotPic id={id} className={css.gart} />}</span><span className={css.gcar}>{won.includes(id) ? <BotPic id={id} form="ride" className={css.gart} /> : '?'}</span></span>
         {gold.includes(id) && <span className={css.gstar}><Pic e="🌟" /></span>}

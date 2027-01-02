@@ -24,7 +24,9 @@ import css from './lines.module.css'
 /* 17차 D-6 쭉쭉 선 긋기 (동생 방 따라 쓰기 자리): 자유 끼적이기 → 굵은 직선 → 동그라미. 벗어나도 이어지고 틀림이 없음
    두 번째 칸 = 지금까지의 「이름 쓰기」(1단계 복사본, 동생 방은 이름만) — 눌러야만 열림 */
 const NAME: LegacyGame = { id: 'trace', name: '이름 쓰기', color: '#5C9FDA', kind: 'legacy', src: 'legacy/trace/index.html' }
-export default function BabyLines(_: GameProps) {
+export { PicTalk as default } from './PicTalk'
+/** 쓰기는 아직 일러서 쉼 (2027-01-02 부모). 나중에 다시 켤 때 쓰려고 남겨 둠 */
+export function BabyLines(_: GameProps) {
   const [scr, setScr] = useState<'home' | 'lines' | 'name'>('home')
   const [run, setRun] = useState(0)
   const home = () => { stopVoice(); setScr('home') }

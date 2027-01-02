@@ -15,6 +15,7 @@ import { Companion } from '../shared/Companion'
 import { goMission, MissionCall, MissionStamps, MissionSuccess, useMissionGate } from '../shared/MissionUI'
 import { missionRoom, nameLeft } from '../shared/mission'
 import { LearnPop } from '../shared/learn/LearnPop'
+import { GameCatch } from './GameCatch'
 import css from './app.module.css'
 
 /** 21차 1-5: 서로 오가는 짝 (괴물 연구소 ↔ 상상도화지) */
@@ -62,13 +63,13 @@ function PlayIn({ id }: { id?: string }) {
   if (left > 0 && !isWrite) return <WriteCall key="call" onGo={() => go('/play/' + WRITE_GAME)} />
   return (
     <GameShell onHome={home} onTimeUp={() => go('/sleep')} free={free} noRest={game.id === 'buddy-talk'} color={game.color}>
-      {covered && !played.current ? null : <div className={css.under} data-covered={covered ? '' : undefined} aria-hidden={covered || undefined}>{game.kind === 'legacy' ? (
+      {covered && !played.current ? null : <div className={css.under} data-covered={covered ? '' : undefined} aria-hidden={covered || undefined}><GameCatch key={game.id} game={game.id} onBroken={() => go('/main')}>{game.kind === 'legacy' ? (
         <LegacyFrame key={game.id} game={game} onOpen={(g) => go('/play/' + g)} />
       ) : (
         <Suspense fallback={<div className={css.center}><Dundeuni face="cheer" className={css.emptyPic} /></div>}>
           <game.component onExit={home} openGuest={(g) => { const gg = gameById(g); if (gg && inRoom(gg) && (hostOf(gg) === game.id || PALS[game.id] === g) && !s.gamesOff.includes(g)) go('/play/' + g) }} />
         </Suspense>
-      )}</div>}
+      )}</GameCatch></div>}
       {covered && <div className={css.over}>
         {writing ? <><LegacyFrame game={gameById(WRITE_GAME) as LegacyGame} /><MissionStamps /></>
           : mission && <MissionCall kind={mission} onGo={() => { goMission(mission, '/play/' + game.id); setWriting(true) }} />}

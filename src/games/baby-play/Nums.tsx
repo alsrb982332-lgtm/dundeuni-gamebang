@@ -67,7 +67,7 @@ export function Count({ onExit, onDone }: PlayProps) {
       </div>
     }>
       {Array.from({ length: n }, (_, c) => (
-        <Tap key={i + '-' + c} className={css.card + ' ' + css.cookie + (put.includes(c) ? ' ' + css.gone : '')} aria-label="과자" data-opt="" onTap={() => void tap(c)}>
+        <Tap key={i + '-' + c} className={css.card + ' ' + css.cookie + (put.includes(c) ? ' ' + css.gone : '')} aria-label="과자" data-opt="" data-hear="" onTap={() => void tap(c)}>
           <Pic e="🍪" className={css.cardPic} />{hint === 2 && c === [0, 1, 2].find((x) => !put.includes(x)) && <Pic e="👆" className={css.finger} />}
         </Tap>
       ))}

@@ -8,7 +8,7 @@ import { textKey } from '../../shared/useVoice'
 import { sha1hex as sha1 } from '../../shared/sha1'
 import { ROWS, split } from '../hangul-town/data'
 import { alike, fixes, LEN, makeMarch, makeOdd, makeRow, readings } from './marchRules'
-import { countQ, makeHide } from './hideRules'
+import { makeHide } from './hideRules'
 import { glue, makeLetters, opened, openedJong, SWAPS } from './letterRules'
 import { makeStop, RULE, StopGame, type Hooks } from './stopRules'
 import { pgLines, SYL_WORDS, whereEn } from './lines'
@@ -40,16 +40,16 @@ describe('살금살금 숨바꼭질', () => {
   it('말한 곳과 숨은 곳이 늘 같음, 사자·호랑이는 같이 없음, 장면 답은 하나', () => {
     for (let n = 0; n < 400; n++) {
       const s = 1 + (n % 4), l = makeHide(s)
-      expect(l).toHaveLength(5); expect(new Set(l.map((x) => x.id)).size).toBe(5); expect(new Set(l.map((x) => x.at)).size).toBe(5)
+      expect(l).toHaveLength(3); expect(new Set(l.map((x) => x.id)).size).toBe(3); expect(new Set(l.map((x) => x.at)).size).toBe(3)
       expect(l.some((a) => l.some((b) => alike(a.id, b.id)))).toBe(false)
       for (const f of l) {
-        if (s <= 2) expect(f.say[0][0]).toBe(`Find the ${f.item}!`)
-        if (s >= 3) { expect(new Set(f.cards!.map(whereEn)).size).toBe(4); expect(f.say[0][0].split('|')[1]).toBe(whereEn(f.cards![f.ok!])) }
+        if (s <= 2) expect(f.say[0][0]).toBe(`${f.item[0].toUpperCase()}${f.item.slice(1)}!`)
+        if (s >= 3) { expect(new Set(f.cards!.map(whereEn)).size).toBe(3); expect(f.say[0][0].split('|')[1]).toBe(whereEn(f.cards![f.ok!])) }
         expect(skillById(f.skill)).toBeTruthy()
       }
     }
-    for (let s = 1; s <= 4; s++) for (let n = 0; n < 100; n++) { const l = makeHide(s), m = makeHide(s, { carry: l.slice(3), size: 3 }); expect(m.slice(0, 2).map((x) => x.id)).toEqual(l.slice(3).map((x) => x.id)); expect(new Set(m.map((x) => x.id)).size).toBe(5); expect(new Set(m.map((x) => x.at)).size).toBe(5); if (s >= 3) for (const f of m) { expect(f.cards).toHaveLength(3); expect(f.say[0][0].split('|')[1]).toBe(whereEn(f.cards![f.ok!])) } }
-    for (let s = 1; s <= 4; s++) { const c = countQ(s); expect(c.ans).toBe(c.ask === 'found' ? 3 : 2); expect(c.opts).toContain(c.ans); expect(skillById(c.skill)).toBeTruthy() }
+    for (let s = 1; s <= 4; s++) for (let n = 0; n < 100; n++) { const l = makeHide(s), m = makeHide(s, { carry: l.slice(1), size: 3 }); expect(m.slice(0, 2).map((x) => x.id)).toEqual(l.slice(1).map((x) => x.id)); expect(new Set(m.map((x) => x.id)).size).toBe(3); expect(new Set(m.map((x) => x.at)).size).toBe(3); if (s >= 3) for (const f of m) { expect(f.cards).toHaveLength(3); expect(f.say[0][0].split('|')[1]).toBe(whereEn(f.cards![f.ok!])) } }
+
   })
 })
 describe('로봇 충전소', () => {

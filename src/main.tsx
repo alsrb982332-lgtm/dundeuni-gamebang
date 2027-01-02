@@ -13,6 +13,7 @@ import { ROOM } from './shared/room'
 import { has } from './shared/roomFeatures'
 import { installNoTTS } from './shared/noTTS'
 import { k } from './shared/storage'
+import { setParentStage } from './shared/learn/engine'
 import { takeBuddyLink } from './shared/buddyLink'
 
 /* 4차: 「누가 놀까」 고르기 없앰 · 18차: 방이 아이를 정함 (형 방 = 형, 동생 방 = 동생 모드) — 방 안에서는 바꿀 수 없음 */
@@ -75,6 +76,14 @@ if (ROOM === 'hyeong' && !localStorage.getItem(k('mission13'))) { const s = sett
 
 /* 2027-01-02 부모 요청: 미션이 너무 자주 나와 힘들어함 → 지금 값에서 한 번만 5분 늘림 (그 뒤엔 부모 설정을 따름). 쉬는 시간은 playtime.ts 에서 15분 */
 if (ROOM === 'hyeong' && !localStorage.getItem(k('writeEvery5more'))) { settingsStore.patch({ writeEveryMin: settingsStore.get().writeEveryMin + 5 }); localStorage.setItem(k('writeEvery5more'), '1') }
+/* 2027-01-02 부모 요청: 형 방은 미션이 있으니 쉬는 시간은 뺌 (한 번만 끔 — 부모 설정에서 다시 켤 수 있음. 미션이 없는 동생 방은 그대로) */
+if (ROOM === 'hyeong' && !localStorage.getItem(k('restOff1'))) { settingsStore.patch({ restReminder: false }); localStorage.setItem(k('restOff1'), '1') }
+
+/* 33번 2-1: 영어 문제는 1단계(낱말 하나)부터 — 한 번만 (부모 설정 배움 기록에서 바꿀 수 있음) */
+if (ROOM === 'hyeong' && !localStorage.getItem(k('enOne33'))) { setParentStage('en', 1); localStorage.setItem(k('enOne33'), '1') }
+
+/* 2027-01-02 부모 요청 「전체 문제 수준을 더 낮춰 줘」: 한글·수·생각도 1단계부터 (듣고 그림 고르기) — 한 번만 */
+if (ROOM === 'hyeong' && !localStorage.getItem(k('koOne33'))) { setParentStage('ko', 1); setParentStage('num', 1); setParentStage('think', 1); localStorage.setItem(k('koOne33'), '1') }
 
 /* 게임 화면(공룡나라 등) 안에서 바뀐 기록을 게임방에도 바로 반영 (같은 주소의 다른 창에서만 storage 이벤트가 옴) */
 window.addEventListener('storage', (e) => {

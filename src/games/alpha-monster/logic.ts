@@ -239,6 +239,7 @@ export function lines(): Record<string, string> {
   }
   for (const w of WORDS) {
     const k = id(w)
+    out['am_one_' + k] = up(noun(w)) + '!' /* 33번: 쉬운 단계는 낱말 하나만 */
     if (w.food) {
       out[`am_want0_${k}`] = `I want ${an(w)} ${noun(w)}, please!`
       out[`am_want1_${k}`] = `Can I have ${an(w)} ${noun(w)}?`

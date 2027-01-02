@@ -14,7 +14,7 @@ import { useAlive } from '../../shared/useAlive'
 import { sleep } from '../../shared/storage'
 import { HouseIcon } from './HouseIcon'
 import { PlayHeader } from './PlayHeader'
-import { englishSettings, PLAY_NAME, startPlay, type KidId, type PlayId, type Who, useKid } from './progress'
+import { englishSettings, REST, PLAY_NAME, startPlay, type KidId, type PlayId, type Who, useKid } from './progress'
 import { PARROT_ROOM, SONG_ROOM } from './course'
 import { DailyPath, MailboxBtn, MailOverlay, TownLayer } from './daily/Daily'
 import { hushEnglish, sayKo, sayWord } from './voice'
@@ -130,7 +130,7 @@ function TownMap({ onPick, onGuest }: { onPick: (p: PlayId) => void; onGuest?: (
     /* 19차 3-2: 누르면 먼저 들어가고 집 이름은 들어가면서 (첫 문제까지 4초 안) */
     void goThenSay(() => onPick(p), 'et_' + p)
   }
-  const houses = HOUSES.filter((h) => (h.id === 'song' ? songShown : h.id === 'parrot' && !PARROT_ROOM ? false : baby ? OLD.includes(h.id) || h.id === 'library' || h.id === 'fishing' : true))
+  const houses = HOUSES.filter((h) => (h.id === 'song' ? songShown : h.id === 'parrot' && !PARROT_ROOM ? false : baby ? OLD.includes(h.id) || h.id === 'library' || h.id === 'fishing' : set.showRest || !REST.includes(h.id)))
   return (
     <div className={css.map}>
       <header className={css.mapTop}>

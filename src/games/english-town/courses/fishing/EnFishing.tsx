@@ -9,7 +9,8 @@ import { english } from '../../../../shared/numerals'
 import { say } from '../../../../shared/useVoice'
 import { Pond } from '../../../sangsang-dohwaji/fishing/Pond'
 import { ToyFish } from '../../../sangsang-dohwaji/fishing/FishArt'
-import { ALL_ON, colorById, fishById, fishLabelEn, fishRules, type Fish, type MissionKind } from '../../../sangsang-dohwaji/fishing/logic'
+import { easyEn } from '../../../../shared/learn/engine'
+import { ALL_ON, EN_ONE, colorById, fishById, fishLabelEn, fishRules, type Fish, type MissionKind } from '../../../sangsang-dohwaji/fishing/logic'
 import { fishingSettings, meetFish } from '../../../sangsang-dohwaji/fishing/progress'
 import { hasWord, word, type Word } from '../../logic'
 import { wordByEn } from '../../course'
@@ -53,7 +54,7 @@ export default function EnFishing({ who, onDone }: PlayProps) {
 
   if (step.s === 'pond') return (
     <div className={fcss.root}>
-      <Pond key={step.n} en kinds={KINDS} world={{ season: 'summer', land: 'sea', sky: 'day' }} mode={mode} level={level} settings={settings}
+      <Pond key={step.n} en kinds={easyEn() ? EN_ONE : KINDS} world={{ season: 'summer', land: 'sea', sky: 'day' }} mode={mode} level={level} settings={settings}
         ctx={{ season: 'summer', avatars }} isNew={(sp) => meetFish(who, sp)}
         onDone={(list) => { setCaught(list); setTimeout(() => setStep({ s: 'count' }), 900) }} />
     </div>

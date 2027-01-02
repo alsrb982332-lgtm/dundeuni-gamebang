@@ -2,7 +2,7 @@ import { ListenButton } from '../ListenButton'
 import { overHold, setHeld } from '../audioBus'
 import { useEffect, useRef, useState } from 'react'
 import { Choices, retryKey } from './Quiz'
-import { recordAnswer } from './engine'
+import { easyKo, recordAnswer } from './engine'
 import { MAKERS, POP_KINDS, type PopQ } from './pops'
 import { Tap } from '../Tap'
 import { say, sayText, speakParts, stopVoice } from '../useVoice'
@@ -38,7 +38,9 @@ export function LearnPop({ game }: { game: string }) {
       clearTimeout(t)
       t = setTimeout(() => {
         if (missionDue() || dialogOpen() || popSkipped(game) || document.visibilityState !== 'visible') return /* 다른 창이 떠 있으면 버림 */
-        const kinds = POP_KINDS[game]
+        /* 쉬운 단계: 글자를 읽어야 하는 질문(꾸미는 말 글자·첫 글자)은 내지 않음 */
+        const kinds = POP_KINDS[game].filter((x) => !easyKo() || !['firstSyl', 'adj', 'position'].includes(x))
+        if (!kinds.length) return
         const kind = kinds[c.kind++ % kinds.length]
         c.shown++
         setQ((old) => old ?? { q: MAKERS[kind](Math.random), n: c.shown })

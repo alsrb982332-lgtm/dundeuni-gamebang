@@ -275,6 +275,9 @@ html.dd-mission-bar iframe { margin-top: 76px; height: calc(100% - 76px) !import
 .fold > * + * { margin-top: 12px }
 .fold .seg { width: fit-content; max-width: 100%; flex-wrap: wrap }
 
+/* 2027-01-02: 다 듣고 고르기 — 말하는 동안 답 카드는 흐리게 (shared/listenGate.ts) */
+[data-hear] { transition: opacity .2s }
+html[data-hearing] [data-hear] { opacity: .5 }
 /* 25번 1-3: 누르는 간격 — 누른 카드는 통통 + 둘레 고리, 같이 쓰는 나머지 카드는 살짝 흐리게 (shared/pace.ts) */
 [data-paced] { transition: opacity .15s }
 html[data-pace=on] [data-paced]:not([data-pace-me]) { opacity: .6 }

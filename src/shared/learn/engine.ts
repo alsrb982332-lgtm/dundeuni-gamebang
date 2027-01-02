@@ -85,6 +85,10 @@ export function areaStage(area: Area, st = learnState.get()): Stage {
   return (st.parent[area] || st.auto[area] || kidConfig().stage) as Stage
 }
 export const placed = (area: Area, st = learnState.get()) => !!st.parent[area] || !!st.auto[area]
+/** 33번 2-1: 쉬운 영어 (부모가 영어를 2단계 이상으로 정해 두지 않음) — 묻는 말은 우리말, 영어는 낱말 하나 */
+export const easyEn = () => learnState.get().parent.en <= 1
+/** 2027-01-02 부모 요청: 아직 한글 글자를 읽고 고르지 못함 — 1단계면 글자만 보고 고르는 문제를 내지 않음 (듣고 그림으로) */
+export const easyKo = () => areaStage('ko') <= 1
 export function setParentStage(area: Area, stage: 0 | Stage) { learnState.set((s) => ({ ...s, parent: { ...s.parent, [area]: stage } })) }
 /** 시작 놀이 5문제 결과 → 단계 (맞힌 문제의 단계로: 1단계 문제부터 차례로 냈다고 보고, 처음 틀린 곳 바로 앞 단계) */
 export function placeFrom(results: { stage: Stage; ok: boolean }[]): Stage {

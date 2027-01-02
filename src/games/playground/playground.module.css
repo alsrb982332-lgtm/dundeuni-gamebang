@@ -119,13 +119,17 @@ button.stand { padding: 0; border: 0; background: none; border-radius: 30px; fon
 .hi > span { width: min(56vw, 46vh); aspect-ratio: 1 }
 .hiPals { display: flex; justify-content: center; width: 100% }
 .hiPals > span { flex: 0 1 200px; min-width: 0; aspect-ratio: 1 }
-.spots { position: absolute; left: 20px; right: 20px; top: 176px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 12px }
+.spots { position: absolute; left: 20px; right: 20px; top: 176px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 12px }
 .spot { position: relative; grid-column: span 3; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 40px; background: transparent; display: grid; place-items: center }
-.spot:nth-child(5) { grid-column: 2 / span 4 }
+.spot:nth-child(3) { grid-column: 2 / span 4 } /* 2027-01-02: 세 곳 */
+.tag { font-weight: 400; font-size: clamp(34px, 5.2vw, 52px); white-space: nowrap; line-height: 1; display: flex; align-items: baseline; gap: 14px; padding: 8px 22px 10px; margin-top: -6px; border-radius: 24px; background: #fffdf8; box-shadow: 0 5px 0 rgba(58, 53, 80, .16); color: #3a3550; position: relative; z-index: 2; transition: opacity .2s }
+.tag small { font-size: .66em; color: #6B6480 }
+.tag[data-off] { opacity: 0 }
+.spot[data-gone] .tag { opacity: .45 }
 .spot[data-gone] > .hid { opacity: .75 }
 .spot[data-off] { opacity: 1 }
 .spot[data-off] > :global(span) { opacity: .5 }
-.hid { position: relative; display: block; width: min(100%, (100vh - 250px) / 3, 330px); aspect-ratio: 1 }
+.hid { position: relative; display: block; width: min(100%, (100vh - 400px) / 2, 380px); aspect-ratio: 1 }
 .himg, .hpal { position: absolute; display: block }
 .hpal { width: 100%; height: 100%; transition: transform .28s cubic-bezier(.3, 1.5, .5, 1) }
 .hpal > span { width: 100%; height: 100% }
@@ -215,6 +219,9 @@ button.stand { padding: 0; border: 0; background: none; border-radius: 30px; fon
 .picks[data-word] .pick { width: calc(50% - 11px); height: min(200px, 19vh); display: flex; align-items: center; justify-content: center; gap: 16px }
 .picks[data-word] .pick img { width: 104px; height: 104px }
 .picks[data-word] .pick b { font-weight: 400; font-size: 72px; white-space: nowrap }
+.picks[data-pics] .pick { flex-direction: column; gap: 4px; height: min(250px, 21vh) }
+.picks[data-pics] .pick img { width: auto; height: 68%; aspect-ratio: 1 }
+.picks[data-pics] .pick b { font-size: 34px }
 .picks[data-box] { top: auto }
 .picks[data-box] .pick { width: 232px; height: 250px; flex-direction: column; gap: 2px }
 .picks[data-box] .pick b { font-size: 66px }
@@ -266,11 +273,9 @@ button.stand { padding: 0; border: 0; background: none; border-radius: 30px; fon
   .grid { gap: 20px; padding: 6px 30px calc(22px + env(safe-area-inset-bottom, 0px)) }
   .grid[data-n='6'] { grid-template-columns: repeat(3, minmax(0, 1fr)) }
   .play b { font-size: clamp(28px, 4.4vh, 38px); padding: 6px 6px 10px }
-  .spots { top: 172px; grid-template-rows: repeat(2, minmax(0, 1fr)) }
-  .spot .hid { width: min(100%, (100vh - 216px) / 2, 330px) }
-  .spot { grid-column: span 2 }
-  .spot:nth-child(4) { grid-column: 2 / span 2 }
-  .spot:nth-child(5) { grid-column: span 2 }
+  .spots { top: 172px; grid-template-rows: minmax(0, 1fr) }
+  .spot .hid { width: min(100%, 100vh - 320px, 380px) }
+  .spot, .spot:nth-child(3) { grid-column: span 2 }
   .cards { top: 160px; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 18px; bottom: 10% }
   .cards[data-two] { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); bottom: 20px }
   .cards[data-two] .two { height: 100%; width: auto; aspect-ratio: 5 / 3 }
@@ -292,6 +297,9 @@ button.stand { padding: 0; border: 0; background: none; border-radius: 30px; fon
   .picks[data-word] .pick { height: 190px }
   .picks[data-word] .pick img { width: 88px; height: 88px }
   .picks[data-word] .pick b { font-size: 62px }
+  .picks[data-pics] .pick { height: min(270px, 34vh) }
+  .picks[data-pics] .pick img { width: auto; height: 68% }
+  .picks[data-pics] .pick b { font-size: 32px }
   .picks[data-box] { top: 210px }
   .picks[data-box] .pick { width: 196px; height: 240px }
   .sgTop { height: 190px }

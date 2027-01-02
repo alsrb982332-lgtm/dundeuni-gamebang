@@ -174,6 +174,9 @@
 .vs > span img { width: 100%; height: 100%; display: block }
 /* 큰 글자가 배터리·집 버튼과 겹치지 않게 */
 .room[data-snack=hi] :global(.dd-bigword), .room[data-snack=finale] :global(.dd-bigword) { top: 22% }
+/* 33번: 고르기·차고의 큰 글자는 제목 자리에, 집·놀이터·듣기 버튼을 덮지 않게 */
+.room[data-snack=choose] :global(.dd-bigword), .room[data-snack=garage] :global(.dd-bigword) { top: 24px; padding: 0 172px 0 244px }
+.room[data-snack=choose] :global(.dd-bigword) span, .room[data-snack=garage] :global(.dd-bigword) span { font-size: 46px; line-height: 1.05 }
 .run[data-fair] :global(.dd-bigword) { left: 250px; right: 180px; z-index: 13 }
 /* 마지막 슛 */
 .shot { position: absolute; left: 0; right: 0; top: 190px; bottom: 130px }

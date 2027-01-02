@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { onPointer, isHeld, sleepUnheld, withAuto } from '../../shared/audioBus'
-import { freeRepeat, prefetchSay, say, sayPieces, sayText } from '../../shared/useVoice'
+import { isQuiet, onPointer, isHeld, sleepUnheld, withAuto } from '../../shared/audioBus'
+import { freeRepeat, isPrefetching, prefetchSay, say, sayPieces, sayText, voiceStarts } from '../../shared/useVoice'
 import { motionLevel } from '../../shared/actor/engine'
 import { present } from '../../shared/presence'
 import { sleep } from '../../shared/storage'
@@ -10,8 +10,13 @@ import type { Say } from './rounds'
 /* 26번: 말·날아가기 도우미 */
 /* '|' = 두 조각을 이어 붙이는 말 (28번 「The fox is|in the box.」) */
 const raw = (t: string, l: 'en' | 'ko') => (t.includes('|') ? sayPieces(t.split('|'), { lang: l === 'en' ? 'en-US' : undefined }) : l === 'en' ? say('__en__', { text: t, lang: 'en-US' }) : sayText(t))
-/** 한 마디. 소리가 없거나 늦어도 4초면 이어짐 (멈추지 않게) */
-export const sp = (t: string, l: 'en' | 'ko' = 'en', max = 4000): Promise<void> => Promise.race([freeRepeat(() => raw(t, l)), sleepUnheld(max)])
+/** 한 마디. 소리가 끝내 안 오면 9초에 이어짐 (멈추지 않게).
+    33번: 4초 → 9초 — 파일을 늦게 받으면 말이 나오기도 전에 다음 말이 밀어냈음. 소리가 아예 안 났으면 한 번 더 말함 */
+export async function sp(t: string, l: 'en' | 'ko' = 'en', max = 9000): Promise<void> {
+  const n = voiceStarts(), once = () => Promise.race([freeRepeat(() => raw(t, l)), sleepUnheld(max)])
+  await once()
+  if (voiceStarts() === n && !isPrefetching() && !isQuiet()) { await sleep(250); if (voiceStarts() === n) await once() }
+}
 /** 로봇을 누를 때마다 크게 나오는 이름 */
 export const nameSay = (id: BotId) => `I'm ${SnackBots.get(id).name}!`
 /** 여러 마디를 차례로 — on() 이 false 면 멈춤 */

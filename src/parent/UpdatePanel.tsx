@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { NOW_VER, updateNow, useUpdate } from '../kids-mode/update'
 import { Tap } from '../shared/Tap'
+import { errorStore } from '../app/gameErrors'
 import css from './parent.module.css'
 
 const when = (iso: string) => { const d = new Date(iso); return isNaN(+d) ? '-' : d.toLocaleString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }) }
 /** 부모 설정: 지금 버전 · 배포 시각 · 지금 업데이트 */
 export function UpdatePanel() {
   const u = useUpdate()
+  const errs = errorStore.use().l
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
   const go = async () => {
@@ -22,6 +24,7 @@ export function UpdatePanel() {
       {fresh && <p className={css.version}>새 버전 <b>{u.latest!.id}</b> · 배포 {when(u.latest!.at)} — {u.phase === 'ready' ? '준비됐어요. 메인 화면으로 가면 바뀌어요.' : '받는 중이에요.'}</p>}
       <div className="start-row"><Tap className="toolbtn" disabled={busy} onTap={() => void go()}>🔄 지금 업데이트</Tap></div>
       {msg && <p className={css.version} role="status">{msg}</p>}
+      {errs.length > 0 && <p className={css.version}>놀이가 멈춘 기록 (마지막 3개)<br />{errs.map((e, i) => <span key={i}>{e.day} · {e.game} · {e.text}<br /></span>)}</p>}
       <p className={css.version}>업데이트해도 스티커·놀이 기록·설정·녹음은 그대로 남아요.</p>
     </div>
   )

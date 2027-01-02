@@ -51,7 +51,7 @@ function Round({ onExit, onAgain, carry, stage: fixed }: { onExit: () => void; o
     <div className={css.power} aria-label={`배터리 ${got.length}칸`}>{list.map((_, k) => <i key={k} data-on={k < got.length ? '' : undefined} data-goal={k === NEED - 1 ? '' : undefined}>{k < got.length && <Pic e="⚡" />}</i>)}</div>
     <div className={css.hero} data-step={step}><SnackBot ref={bot} id={id} />{cargo.map((e, k) => <span key={e} className={css.cargo} data-k={k}><Pic e={e} /></span>)}</div>
     {step === 'ask' && <One key={i} n={i} q={t} easy={easy} res={res} onNext={(hit) => void next(hit)} />}
-    {step === 'load' && <Load list={got.slice(0, 3)} onPut={(e) => { setCargo((c) => [...c, e]); bot.current?.face('joy') }} onDone={loaded} />}
+    {step === 'load' && <Load pics={stage <= 1} list={got.slice(0, 3)} onPut={(e) => { setCargo((c) => [...c, e]); bot.current?.face('joy') }} onDone={loaded} />}
     {step === 'swap' && <Swap onDone={() => void drive()} />}
   </div>
 }
@@ -74,7 +74,7 @@ function One({ n, q: t, easy, res, onNext }: { n: number; q: ChargeQ; easy: bool
       {t.parts.map((c, k) => <span key={k} className={css.tile} data-kbox="" data-empty={k === t.miss && ph === 'ask' ? '' : undefined}>{k === t.miss && ph === 'ask' ? (q.hint && q.misses >= 2 ? <KGlyph t={c} fill={0.95} /> : <i className={css.q}>?</i>) : <KGlyph t={c} fill={0.95} />}</span>)}
     </div>}
     {ph !== 'ask' && <span className={css.plate} data-kbox="" data-ph={ph} data-n={word.length} data-syl={word}>{word.length === 1 ? <KGlyph t={word} /> : word}</span>}
-    <div className={css.picks} data-word={t.k === 'word' ? '' : undefined} data-n={keys.length} data-shut={q.shut ? '' : undefined} data-gone={ph !== 'ask' ? '' : undefined}>
+    <div className={css.picks} data-word={t.k === 'word' ? '' : undefined} data-pics={t.k === 'word' && t.pics ? '' : undefined} data-n={keys.length} data-shut={q.shut ? '' : undefined} data-gone={ph !== 'ask' ? '' : undefined}>
       {q.mix(keys).map((c) => <Tap key={c} className={css.pick} data-kbox="" data-paced="" data-opt={c} data-ok={c === ans ? '' : undefined} data-hint={q.hint && c === ans ? '' : undefined} aria-label={q.shut ? '카드' : c} onTap={() => void pick(c)}>
         {t.k === 'word' ? <>{t.pics && <Pic e={t.opts.find((o) => o.w === c)!.e} />}<b>{c}</b></> : <KGlyph t={c} fill={0.95} />}
       </Tap>)}
@@ -85,7 +85,7 @@ function One({ n, q: t, easy, res, onNext }: { n: number; q: ChargeQ; easy: bool
 /* 「글자를 모아서 충전하자!」는 하루 한 번 (그릴 때마다 세지 않게) */
 const firstToday32 = { v: null as boolean | null, take() { return (this.v ??= firstToday('pg-letter32')) } }
 /** 짐 싣기: 방금 모은 낱말이 글자로만 적힌 상자. 지지 않음, 기록 안 함 */
-function Load({ list, onPut, onDone }: { list: ChargeQ[]; onPut: (e: string) => void; onDone: () => void }) {
+function Load({ list, pics, onPut, onDone }: { pics: boolean; list: ChargeQ[]; onPut: (e: string) => void; onDone: () => void }) {
   const on = useRef(true), busy = useRef(true), order = useMemo(() => shuffle(list), []), [boxes, setBoxes] = useState(() => shuffle(list)), [k, setK] = useState(0), [hint, setHint] = useState(false), miss = useRef(0) // eslint-disable-line react-hooks/exhaustive-deps
   const t = order[Math.min(k, order.length - 1)], ask = (press = false) => talk([[soloWord(t.w), 'ko']], () => on.current, press)
   useEffect(() => { on.current = true; return () => { on.current = false } }, [])
@@ -99,7 +99,7 @@ function Load({ list, onPut, onDone }: { list: ChargeQ[]; onPut: (e: string) => 
     if (k + 1 >= order.length) onDone(); else setK(k + 1)
   }
   return <>
-    <div className={css.picks} data-word="" data-box="" data-n={3}>{boxes.map((b) => <Tap key={b.w} className={css.pick} data-opt={b.w} data-ok={b === t ? '' : undefined} data-hint={hint && b === t ? '' : undefined} aria-label={b.w} onTap={() => void tap(b)}><Pic e="📦" /><b>{b.w}</b></Tap>)}</div>
+    <div className={css.picks} data-word="" data-box="" data-pics={pics ? '' : undefined} data-n={3}>{boxes.map((b) => <Tap key={b.w} className={css.pick} data-opt={b.w} data-ok={b === t ? '' : undefined} data-hint={hint && b === t ? '' : undefined} aria-label={b.w} onTap={() => void tap(b)}><Pic e={pics ? b.e : '📦'} /><b>{b.w}</b></Tap>)}</div>
     <ListenButton wiggle={hint} onTap={() => { if (!busy.current) void ask(true) }} />
   </>
 }

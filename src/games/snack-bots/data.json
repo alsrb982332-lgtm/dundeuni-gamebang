@@ -1,5 +1,5 @@
 {"version":2,
-"shoot":{"winAt":9},
+"shoot":{"winAt":6},
 "bots":[{"id":"mango","name":"Mango","ko":"망고","ride":"train","verb":"roll","say":"Roll!","special":"Choo-choo!"},{"id":"kiwi","name":"Kiwi","ko":"키위","ride":"helicopter","verb":"throw","say":"Throw!","special":"Fly up!"},{"id":"berry","name":"Berry","ko":"베리","ride":"submarine","verb":"catch","say":"Catch!","special":"Dive!"},{"id":"waffle","name":"Waffle","ko":"와플","ride":"digger","verb":"pick up","say":"Pick up!","special":"Dig, dig!"},{"id":"cherry","name":"Cherry","ko":"체리","ride":"ladder truck","verb":"reach","say":"Reach!","special":"Ladder up!"},{"id":"cookie","name":"Cookie","ko":"쿠키","ride":"mixer truck","verb":"spin","say":"Spin!","special":"Mix, mix!"},{"id":"melon","name":"Melon","ko":"멜론","ride":"tractor","verb":"kick","say":"Kick!","special":"Big wheels!"},{"id":"grape","name":"Grape","ko":"그레이프","ride":"rocket","verb":"jump","say":"Jump!","special":"Blast off!"},{"id":"mint","name":"Mint","ko":"민트","ride":"sweeper","verb":"push","say":"Push!","special":"Sweep, sweep!"},{"id":"pudding","name":"Pudding","ko":"푸딩","ride":"camper","verb":"bounce","say":"Bounce!","special":"Camp time!"}],
 "plays":[{"id":"catch","ko":"주고받기",
 "bots":["kiwi","berry","grape"],"rooms":["hyeong","dong"]},{"id":"goal","ko":"골대 슛",

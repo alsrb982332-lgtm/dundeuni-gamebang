@@ -832,7 +832,7 @@ function rStack(){
   const sh=pickOne(pool.length?pool:SHAPES.slice(0,open));lastShape=sh.name;
   const cells=sh.cells.map(([x,y,t,c])=>({x,y,t,c,on:false}));
   const T=cells.length;round.T=T;round.c=0;round.sh=sh;round.cells=cells;
-  setAsk('블록으로 <b>'+sh.name+'</b>을 만들어 봐요!','네모 세모 블록으로 '+sh.say+(/[가-힣]$/.test(sh.say)&&(sh.say.charCodeAt(sh.say.length-1)-0xAC00)%28?'을':'를')+' 만들어 봐요!');
+  setAsk('블록으로 <b>'+sh.name+'</b>'+(hasB(sh.name)?'을':'를')+' 만들어 봐요!','네모 세모 블록으로 '+sh.say+(/[가-힣]$/.test(sh.say)&&(sh.say.charCodeAt(sh.say.length-1)-0xAC00)%28?'을':'를')+' 만들어 봐요!');
   const bd=$('#board');bd.classList.add('shape-mode');
   bd.innerHTML='<div class="pile" id="pile"></div><div class="bignum" id="cnum">0</div><div class="dropzone shapezone" id="tw"></div>';
   const xs=cells.map(c=>c.x),ys=cells.map(c=>c.y),minX=Math.min(...xs),minY=Math.min(...ys);

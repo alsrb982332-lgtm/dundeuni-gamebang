@@ -327,6 +327,9 @@ async function decodeURL(c: AudioContext, u: string) {
   return b
 }
 const stopped = new WeakSet<AudioBufferSourceNode>()
+/** 33번: 지금까지 정말 소리가 나기 시작한 말의 수 (놀이가 「말이 났나」를 확인) */
+let starts = 0
+export const voiceStarts = () => starts
 let voiceAt = -1 /* 마지막 목소리가 나오기 시작한 때 */
 let quietUntil = 0 /* 줄여 끄는 중인 말이 완전히 멈추는 때 — 그 전엔 새 말을 시작하지 않음 */
 function stopNode(fadeMs: number) {
@@ -369,6 +372,7 @@ function playBuf(c: AudioContext, load: () => Promise<AudioBuffer>, speed: numbe
       s.onended = () => { if (!stopped.has(s)) { audioLog('ve'); voicePlay(false) } if (curNode?.s === s) curNode = null; fin() }
       s.start(lag ? c.currentTime + lag / 1000 : 0)
       voiceAt = performance.now() + lag
+      starts++
       audioLog('vs', voiceAt)
       voicePlay(true, lag)
       setTimeout(fin, lag + (buf.duration / (speed || 1)) * 1000 + AUDIO.FALLBACK_EXTRA_MS)
@@ -406,7 +410,7 @@ function playURL(url: string, fallbackText: string, tone?: { pitch?: number; rat
         guard = setTimeout(fin, (a.duration / (speed || 1)) * 1000 + AUDIO.FALLBACK_EXTRA_MS)
       }
       if (fading) { try { fading.pause() } catch { /* 무시 */ } fading = null }
-      a.play().catch(fallback)
+      a.play().then(() => { starts++ }, fallback)
     } catch {
       fallback()
     }
@@ -418,9 +422,12 @@ const blobs = new Map<string, string>()
 async function blobURL(u: string) {
   const had = blobs.get(u)
   if (had) return had
-  const r = await fetch(u)
-  if (!r.ok) throw new Error(String(r.status))
-  const b = URL.createObjectURL(await r.blob())
+  /* 33번: 받다가 끊기면 한 번 더 */
+  const get = async () => { const r = await fetch(u); if (!r.ok) throw new Error(String(r.status)); return r.blob() }
+  const data = await get().catch(async () => { await wait(400); return get() })
+  const now = blobs.get(u)
+  if (now) return now
+  const b = URL.createObjectURL(data)
   blobs.set(u, b)
   if (blobs.size > 80) { const [k, v] = blobs.entries().next().value as [string, string]; URL.revokeObjectURL(v); blobs.delete(k) }
   return b

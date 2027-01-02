@@ -1,6 +1,6 @@
 import { learnState, mastered, nextItems, type LearnState } from '../../shared/learn/engine'
 import { shuffle } from '../../shared/storage'
-import { BASIC_CONS, BRIDGE, join, ROWS, split, WORDS } from '../hangul-town/data'
+import { BASIC_CONS, BRIDGE, EASY_WORDS, join, ROWS, split, WORDS } from '../hangul-town/data'
 import { ofWord, SYL_WORDS, type Say } from './lines'
 import type { BotId } from '../../shared/art/characters/snackbots/snackbots.js'
 
@@ -46,7 +46,7 @@ export function makeLetters(stage: number, { n = 5, size = 4, carry = [] as Char
 function makeSome(stage: number, n: number, size: number): ChargeQ[] {
   const game = 'pg-letter'
   if (stage <= 2) {
-    const skill = stage <= 1 ? 'ko.word.picture' : 'ko.word.whole', list = WORDS.filter((x) => x.w.length >= 2 && x.w.length <= 3 && !x.e.includes(':')) /* 점토 공룡 낱말(dino:번호)은 빼고 */
+    const skill = stage <= 1 ? 'ko.word.picture' : 'ko.word.whole', list = (stage <= 1 ? EASY_WORDS : WORDS).filter((x) => x.w.length >= 2 && x.w.length <= 3 && !x.e.includes(':')) /* 점토 공룡 낱말(dino:번호)은 빼고 */
     return nextItems('ko', n, { pool: list.map((x) => ({ skill, item: x.w })), game }).map((c) => {
       const x = list.find((y) => y.w === c.item)!, others = shuffle(list.filter((y) => y.w !== x.w && y.e !== x.e && y.theme !== x.theme && y.w[0] !== x.w[0])).slice(0, size - 1)
       return { k: 'word', w: x.w, e: x.e, pics: stage <= 1, opts: shuffle([x, ...others]).map((y) => ({ w: y.w, e: y.e })), skill, item: x.w, say: [[x.w + '!', 'ko']], done: [[x.w + '!', 'ko']] }

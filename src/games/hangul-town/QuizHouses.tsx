@@ -1,10 +1,10 @@
 import { useMemo, useRef, useState } from 'react'
 import { QuizRun, optsOf, type Q } from '../../shared/learn/Quiz'
-import { areaStage, nextItems, withNewCap } from '../../shared/learn/engine'
+import { areaStage, easyKo, nextItems, withNewCap } from '../../shared/learn/engine'
 import { say, sayText, stopVoice } from '../../shared/useVoice'
 import { Tap } from '../../shared/Tap'
 import { shuffle } from '../../shared/storage'
-import { CHAIN, clash, firstSound, nextWords, POND, WORDS, wordOf, wordsByWeek, type Word } from './data'
+import { CHAIN, clash, EASY_WORDS, firstSound, nextWords, POND, WORDS, wordOf, wordsByWeek, type Word } from './data'
 import { T } from './lines'
 import css from './hangul.module.css'
 
@@ -14,11 +14,11 @@ const talk = async (...ps: (string | [string])[]) => { for (const p of ps) { if 
 const Pic = ({ w, label }: { w: Word; label?: boolean }) => <span className={css.wpic}><span className={css.emo}>{w.e}</span>{label && <b>{w.w}</b>}</span>
 /** 다른 그림의 낱말 k 개 (같은 주제 먼저) */
 function others(w: Word, k: number, ok: (x: Word) => boolean = () => true) {
-  const pool = WORDS.filter((x) => x.w !== w.w && x.e !== w.e && !clash(x.w, w.w) && ok(x))
-  const same = shuffle(pool.filter((x) => x.theme === w.theme)), rest = shuffle(pool.filter((x) => x.theme !== w.theme))
+  const pool = (easyKo() ? EASY_WORDS : WORDS).filter((x) => x.w !== w.w && x.e !== w.e && !clash(x.w, w.w) && ok(x))
+  const same = easyKo() ? [] : shuffle(pool.filter((x) => x.theme === w.theme)), rest = shuffle(pool.filter((x) => x.theme !== w.theme))
   return [...same, ...rest].slice(0, k)
 }
-const capPool = (skill: string) => withNewCap('ko', wordsByWeek().map((w) => ({ skill, item: w.w })))
+const capPool = (skill: string) => withNewCap('ko', wordsByWeek().filter((w) => !easyKo() || EASY_WORDS.includes(w)).map((w) => ({ skill, item: w.w })))
 
 /* ---------- 1. 낱말 시장: 듣고 그림 고르기 → 글자 카드 짝짓기 → 그림 없이 글자만 보고 고르기 ---------- */
 export function Market({ onExit }: { onExit: () => void }) {
@@ -50,7 +50,7 @@ export function Expr({ onExit }: { onExit: () => void }) {
     const picks = nextItems('ko', 4, { pool: [...capPool('ko.onomat'), ...capPool('ko.adj')], game: 'ht-expr' })
     return picks.map((c, i): Q => {
       const w = wordOf(c.item)!
-      const kind = (['mim', 'adj', 's'] as const)[(i + n) % 3]
+      const kind = (easyKo() ? (['adj', 's', 'adj'] as const) : (['mim', 'adj', 's'] as const))[(i + n) % 3] /* 쉬운 단계: 흉내말만 듣고 찾기는 뺌 — 낱말이 말 속에 들어 있는 것만 */
       const opts = optsOf(w, others(w, 3, (x) => x.mim !== w.mim && x.adj !== w.adj), 3)
       /* 24차: 듣는 말을 한 문장으로 (「폭신폭신! 폭신폭신이랑 어울리는 그림은 뭘까?」) + 그 말을 글자로도 위에 */
       const ask = kind === 'mim' ? () => talk(T.mimAsk(w.mim)) : kind === 'adj' ? () => talk(T.adjFind(w.adj)) : () => talk(T.sAsk(w.s))
@@ -82,7 +82,7 @@ export function Pond({ onExit }: { onExit: () => void }) {
   const [n, setN] = useState(0)
   const qs = useMemo(() => {
     const st = areaStage('ko')
-    const kinds = st <= 2 ? ['riddle', 'same', 'riddle', 'same', 'opp'] : ['same', 'find', 'chain', 'opp', 'find'] /* 19차 4-3: 낱말 속 글자 찾기 */
+    const kinds = st <= 1 ? ['riddle', 'riddle', 'riddle', 'riddle'] : st <= 2 ? ['riddle', 'same', 'riddle', 'same', 'opp'] : ['same', 'find', 'chain', 'opp', 'find'] /* 19차 4-3: 낱말 속 글자 찾기 */
     const out: Q[] = []
     const used = new Set<string>()
     for (const k of shuffle(kinds)) {

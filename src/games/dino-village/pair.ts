@@ -3,6 +3,7 @@ import { autoNow, isHeld, onVoicePlay, sleepUnheld, withAuto } from '../../share
 import { noteHeard } from '../../shared/heard'
 import { freeRepeat, prefetchSay, say, stopVoice, textKey, TONE_PITCH } from '../../shared/useVoice'
 import { sayPhonics } from '../english-town/voice'
+import { easyEn } from '../../shared/learn/engine'
 import T from './data.json'
 import { nameLine, P, toneOfPair, type PairId } from './lines'
 
@@ -66,7 +67,8 @@ function line(press: boolean, run: (on: () => boolean) => Promise<void>): Promis
 }
 export type PairOpt = { first?: Lang; /** 두 말 사이 (생각할 틈이면 'think') */ gap?: number | 'think'; /** 아이가 눌러서 나는 말 */ press?: boolean; /** 첫 말이 끝나 누를 수 있게 된 때 */ onOpen?: () => void; /** 둘째 말이 나오기 시작한 때 */ onSecond?: () => void }
 /** 짝으로 말하기 — 공룡 마을에서 말하는 길은 이것 하나 */
-export function sayPair(id: PairId, { first = 'en', gap = SHORT, press = false, onOpen, onSecond }: PairOpt = {}): Promise<void> {
+/* 33번 2-1: 쉬운 단계는 우리말 먼저, 영어는 뒤에 */
+export function sayPair(id: PairId, { first = easyEn() ? 'ko' : 'en', gap = SHORT, press = false, onOpen, onSecond }: PairOpt = {}): Promise<void> {
   const tag = press ? null : autoNow() ?? 'first', think = gap === 'think', ms = think ? THINK : (gap as number), pitch = toneOfPair(id) ? TONE_PITCH.high : undefined
   const one = (l: Lang) => speak(id, l, () => say('__pair__', { text: P[id][l === 'en' ? 0 : 1], lang: l === 'en' ? 'en-US' : 'ko-KR', pitch }), P[id][l === 'en' ? 0 : 1], tag)
   return line(press, async (on) => {
@@ -77,7 +79,7 @@ export function sayPair(id: PairId, { first = 'en', gap = SHORT, press = false, 
     if (think) { set({ part: null, lock: false }); onOpen?.() }
     await nap(ms)
     if (!on()) return
-    set({ part: second, hideKo: false, lock: false }); onSecond?.(); if (!think) onOpen?.()
+    set({ part: second, hideKo: false, lock: false }); if (second === 'ko') onSecond?.(); if (!think) onOpen?.()
     await one(second)
     if (on()) { set({ part: null }); await nap(120) }
   })
@@ -87,11 +89,12 @@ export function saySplit(ids: PairId[], { press = false, onOpen, onSecond, onEac
   const tag = press ? null : autoNow() ?? 'first'
   const one = (id: PairId, l: Lang) => speak(id, l, () => say('__pair__', { text: P[id][l === 'en' ? 0 : 1], lang: l === 'en' ? 'en-US' : 'ko-KR', pitch: toneOfPair(id) ? TONE_PITCH.high : undefined }), P[id][l === 'en' ? 0 : 1], tag)
   return line(press, async (on) => {
-    for (const [k, id] of ids.entries()) { set({ id, name: '', part: 'en', hideKo: true, lock: true }); onEach?.(k); await one(id, 'en'); if (!on()) return; await nap(120); if (!on()) return }
+    const [A, B]: Lang[] = easyEn() ? ['ko', 'en'] : ['en', 'ko']
+    for (const [k, id] of ids.entries()) { set({ id, name: '', part: A, hideKo: A === 'en', lock: true }); onEach?.(k); await one(id, A); if (!on()) return; await nap(120); if (!on()) return }
     set({ part: null, lock: false }); onOpen?.()
     await nap(THINK); if (!on()) return
-    onSecond?.()
-    for (const id of ids) { set({ id, part: 'ko', hideKo: false }); await one(id, 'ko'); if (!on()) return; await nap(120); if (!on()) return }
+    if (B === 'ko') onSecond?.()
+    for (const id of ids) { set({ id, part: B, hideKo: false }); await one(id, B); if (!on()) return; await nap(120); if (!on()) return }
     set({ part: null })
   })
 }

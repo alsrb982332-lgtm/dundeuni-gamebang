@@ -2788,8 +2788,8 @@ function nmJoin(){
     let sb=j.querySelector('.nm-stars');if(!sb){sb=document.createElement('div');sb.className='nm-stars';j.appendChild(sb);}
     sb.innerHTML='<span>'+'⭐'.repeat(avg)+'<i>'+'☆'.repeat(3-avg)+'</i></span>';
     /* 이름 전체를 글자마다 읽고 → 칭찬 (별 1개도 칭찬) */
-    const rest=praiseFor(x).slice(x.w.length).replace(/^[!\s]+/,'');
     const msIt=MS&&MS.items[MS.done];
+    const rest=msIt&&msIt.sur?'내 성이야! 정말 멋지게 썼어!':praiseFor(x).slice(x.w.length).replace(/^[!\s]+/,''); /* 2027-01-02: 성은 이름이 아님 */
     if(msIt&&msIt.say){msPic(msIt,true);nmTalkThen(msIt.say,x);} /* 18차 11번: 마지막 단계 — 「사, 산! 산이 됐네!」 */
     else nmTalkThen(NW.syl.map(t=>[t,'ko-KR']).concat([[rest,'ko-KR']]),x);
   } else nmTalkThen([[praiseFor(x),'ko-KR']],x);

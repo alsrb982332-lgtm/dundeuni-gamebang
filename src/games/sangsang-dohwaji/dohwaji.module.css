@@ -385,6 +385,8 @@
 @media (orientation: portrait) {
   .deco { justify-content: flex-start; gap: clamp(8px, 1.1vh, 16px) }
   .boardBox { flex: 0 0 auto }
+  /* 33번: 부탁 띠가 떠 있으면 그만큼 도화지를 줄여 맨 아래 서랍이 잘리지 않게 (전에는 800×1280 에서 14px 넘침) */
+  .askRow ~ .boardBox { width: min(100%, calc((100vh - 812px) * 1.6)); min-width: min(100%, 560px) }
   /* 넘기기는 첫 줄 그림 높이에만 (카드 글자를 가리지 않게) */
   .more { top: 0; transform: none; right: -10px; width: 58px; height: 82px }
   .lessBtn { right: auto; left: -10px }

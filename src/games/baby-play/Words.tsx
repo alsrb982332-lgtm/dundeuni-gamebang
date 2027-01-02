@@ -165,8 +165,8 @@ export function Two({ onExit, onDone }: PlayProps) {
         {doing?.sleep && <Pic e="🌙" className={css.moon} />}
       </div>
     }>
-      {!doing && !who && r.whos.map((w, n) => <Tap key={w.w} className={css.card} aria-label={w.w} data-opt="" onTap={() => pickWho(w)}><Actor who={w.who} onTap="none" still noShadow className={css.cardAct} style={{ aspectRatio: String(aspectOf(w.who)) }} /><span className={css.small}>{w.w}</span>{hint === 2 && n === 0 && <Pic e="👆" className={css.finger} />}</Tap>)}
-      {!doing && who && r.does.map((d, n) => <Tap key={d.w} className={css.card} aria-label={d.w} data-opt="" onTap={() => void pickDo(d)}><Pic e={d.e} className={css.cardPic} /><span className={css.small}>{d.w}</span>{hint === 2 && n === 0 && <Pic e="👆" className={css.finger} />}</Tap>)}
+      {!doing && !who && r.whos.map((w, n) => <Tap key={w.w} className={css.card} aria-label={w.w} data-opt="" data-hear="" onTap={() => pickWho(w)}><Actor who={w.who} onTap="none" still noShadow className={css.cardAct} style={{ aspectRatio: String(aspectOf(w.who)) }} /><span className={css.small}>{w.w}</span>{hint === 2 && n === 0 && <Pic e="👆" className={css.finger} />}</Tap>)}
+      {!doing && who && r.does.map((d, n) => <Tap key={d.w} className={css.card} aria-label={d.w} data-opt="" data-hear="" onTap={() => void pickDo(d)}><Pic e={d.e} className={css.cardPic} /><span className={css.small}>{d.w}</span>{hint === 2 && n === 0 && <Pic e="👆" className={css.finger} />}</Tap>)}
     </BabyStage>
   )
 }

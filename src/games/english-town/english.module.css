@@ -277,6 +277,9 @@
   .town3[data-n="14"] > button:nth-of-type(n + 11) { grid-column: span 5 }
 }
 
+/* 33번: 쉬는 놀이 5개를 빼면 10칸 — 세로는 크게 2칸×5줄 (가로는 5칸×2줄 그대로) */
+@media (orientation: portrait) { .town3[data-n="10"] { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+
 /* ---------- 23차 (2026-12-25): 알파벳 기차역 — 한 화면에 기차 5대 (요청 9) ---------- */
 .station { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(14px, 3vh, 30px); padding: 80px 12px 24px }
 .stationRow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(8px, 1.6vw, 18px); width: min(100%, 1100px) }
@@ -310,9 +313,9 @@
 }
 /* 14차 E-3 (형 방): 코드로 그린 집 모양 대신 크림색 카드 + Fluent 그림 (한글 마을과 같은 틀) */
 :global(html[data-ui=big]) .houseSvg { display: none }
-:global(html[data-ui=big]) .house { background: linear-gradient(#fffefb, #fff1d8); box-shadow: 0 10px 0 #e6b878, 0 18px 20px rgba(110, 70, 20, .2), inset 0 5px 0 #fff; justify-content: flex-end; padding-bottom: 12px }
+:global(html[data-ui=big]) .house { background: linear-gradient(#fffefb, #fff1d8); box-shadow: 0 10px 0 #e6b878, 0 18px 20px rgba(110, 70, 20, .2), inset 0 5px 0 #fff; justify-content: center; padding-bottom: 12px }
 :global(html[data-ui=big]) .house:active { transform: translateY(6px) }
-:global(html[data-ui=big]) .houseIcon { position: static; transform: none; margin: 0 0 6px; width: clamp(70px, 9vh, 110px); height: clamp(70px, 9vh, 110px) }
+:global(html[data-ui=big]) .houseIcon { position: static; transform: none; margin: 0 0 6px; width: clamp(70px, 12vh, 130px); height: clamp(70px, 12vh, 130px) }
 :global(html[data-ui=big]) .mapTop { min-height: 124px; padding-left: 124px; padding-top: 18px; box-sizing: border-box }
 .letterPick { font-size: clamp(64px, 9vh, 100px); color: #3B3651; min-width: 140px; min-height: 140px; display: flex; align-items: center; justify-content: center } /* 19차 4-3 글자 이름 */
 .letterOff { opacity: .45; filter: grayscale(1) }

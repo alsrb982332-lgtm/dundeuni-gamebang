@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { QuizRun, type Q } from '../../shared/learn/Quiz'
 import { say, sayText } from '../../shared/useVoice'
 import { createStore, shuffle } from '../../shared/storage'
+import { easyEn, easyKo } from '../../shared/learn/engine'
 import { Tap } from '../../shared/Tap'
 import { Pic } from '../../shared/art/Pic'
 import { ListenButton } from '../../shared/ListenButton'
@@ -49,7 +50,7 @@ function makeQs(g: PlusGame, s: number): Q[] {
 }
 
 export function PlusPlay({ game, onExit }: { game: PlusGame; onExit: () => void }) {
-  const [stage, setStage] = useState<number | null>(null)
+  const [stage, setStage] = useState<number | null>(easyKo() ? 1 : null) /* 쉬운 단계는 그림 놀이 하나라 고르기 없이 바로 */
   const [k, setK] = useState(0)
   const best = plusStore.get().best[game] ?? 0
   const qs = useMemo(() => (stage ? makeQs(game, stage) : []), [game, stage, k])
@@ -57,7 +58,7 @@ export function PlusPlay({ game, onExit }: { game: PlusGame; onExit: () => void 
     <div className={css.maker}>
       <div className={css.planHead}><span className={css.qTitle}>{NAME[game]}</span><ListenButton onTap={() => void sayText(P.pick)} /></div>
       <div className={css.stagePick}>
-        {P.stage.map((name, i) => (
+        {P.stage.slice(0, easyKo() ? 1 : easyEn() ? 2 : 3).map((name, i) => (
           <Tap key={i} className={css.stageBtn + (i === Math.min(2, best) ? ' ' + css.stageNext : '')} onTap={() => { void sayText(name); setStage(i + 1) }}>
             <span className={css.stageIco}>{i === 0 ? <Pic e={ITEMS[game][0].e} /> : i === 1 ? '가' : 'A'}</span><b>{i + 1}단계</b><span>{name}</span>
           </Tap>

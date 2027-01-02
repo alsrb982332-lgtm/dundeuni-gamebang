@@ -93,7 +93,7 @@ export function Bus() {
       const riders = shuffle(RIDERS).slice(0, n)
       return {
         skill: count ? 'num.count10' : seats === 5 ? 'num.split' : 'num.make10', item: `bus${seats}${count ? 'c' : 'e'}${n}`,
-        top: <BusArt seats={seats as 5 | 10} riders={riders} />,
+        top: /* 33번: 문제마다 새 버스 (key 가 없으면 「출발」 표시가 남아 둘째 문제부터 버스가 안 보였음) */ <BusArt key={'b' + i} seats={seats as 5 | 10} riders={riders} />,
         ask: () => (count ? say('nt_bus_count') : sayText(T.bus(seats, n))), opts: numOpts(near(ans, 0, seats), modeAt(i, N), '💺'), ans: String(ans),
         after: () => sayText(T.n(ans)).then(() => { document.querySelector('.' + css.busArt)?.classList.add(css.go); return sayText(T.vroom) }),
       }

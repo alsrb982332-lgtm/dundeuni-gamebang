@@ -1,4 +1,5 @@
 import { josa } from '../../../shared/useVoice'
+import { easyEn } from '../../../shared/learn/engine'
 import FISHING from '../data/fishing.json'
 import MISSIONS from '../data/fishing-missions.json'
 
@@ -187,14 +188,19 @@ const EN_LINES: Record<MissionKind, string[]> = {
   letter: ['Find the letter {letter}!', 'Catch letter {letter}!'],
   two: ['Catch the {color} number {n}!', 'Find {color} number {n}!'],
 }
-export function missionTextEn(m: Mission, rnd: Rnd = Math.random) {
+export function missionTextEn(m: Mission, rnd: Rnd = Math.random, easy = easyEn()) {
   const v: Record<string, string> = {
     color: m.color ? colorById(m.color).en : '',
     shape: m.shape ? DATA.shapes.find((x) => x.id === m.shape)?.en ?? m.shape : '',
     n: m.n ?? '', fish: m.sp ? fishById(m.sp).en : '', letter: m.letter ?? '',
   }
+  /* 33번: 쉬운 단계는 낱말 하나 「Red!」「Three!」「Crab!」 */
+  if (easy && EN_ONE.includes(m.kind)) { const w = m.kind === 'number' ? NUM_EN[+m.n!] ?? m.n! : m.kind === 'color' ? v.color : v.fish; return w[0].toUpperCase() + w.slice(1) + '!' }
   return fill(pick(EN_LINES[m.kind], rnd), v)
 }
+/** 쉬운 단계에 나오는 부탁 */
+export const EN_ONE: MissionKind[] = ['color', 'number', 'species']
+const NUM_EN = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten']
 
 /* ---------- 양동이 놀이 (D-6 ②) ---------- */
 export const sizesOf = (list: Fish[]) => new Set(list.map((f) => f.size))

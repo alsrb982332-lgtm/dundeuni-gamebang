@@ -70,7 +70,7 @@ export function useAsk(o: Ask) {
     warmPairs([o.say, ...(o.lead ?? []), ...(o.next ?? [])])
     let stop = false
     const t = setTimeout(() => void (async () => {
-      for (const id of o.lead ?? []) { await withAuto('first', () => sayPair(id, { first: o.leadKo || o.koFirst ? 'ko' : 'en' })); if (stop) return }
+      for (const id of o.lead ?? []) { await withAuto('first', () => sayPair(id, o.leadKo || o.koFirst ? { first: 'ko' } : {})); if (stop) return }
       if (stop || !live.current) return
       st.current.busy = false; setAsked(true)
       const open = () => { if (st.current.k === o.k && !st.current.open) st.current.open = performance.now() }

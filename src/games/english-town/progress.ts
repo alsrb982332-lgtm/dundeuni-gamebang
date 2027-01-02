@@ -78,11 +78,15 @@ export type EnglishSettings = {
   giftMemo: string // 「편지 N통이면 실제 선물」 같은 부모 메모 (앱은 보여 주기만)
   blendFix: number // 0 = 자동, 1~4 소리 합치기 단계 고정
   books: 'auto' | 'all' // 그림책 레벨: 자동으로 열림 / 처음부터 모두
-  /** 16차: 4세 맞춤 — 풍선 팡·심부름 2단계까지, 소리 합치기 1단계만 (AGE4) */
+  /** 33번: 쉬는 놀이(문장·글자 소리 놀이 5개)를 지도에 보이기 */
+  showRest?: boolean
+  /** 16차: 4세 맞춤 — 33번부터 풍선 팡·심부름·소리 합치기 모두 1단계만 (AGE4) */
   age4?: boolean
 }
 /** 4세 맞춤일 때 놀이별 가장 높은 단계 */
-export const AGE4 = { balloon: 2, errand: 2, blend: 1 }
+export const AGE4 = { balloon: 1, errand: 1, blend: 1 }
+/** 33번 2-1: 아직 어려워서 쉬는 놀이 — 지도와 오늘 갈 길에서만 빠지고 기록은 그대로 */
+export const REST: string[] = ['sight', 'blend', 'spell', 'talk', 'train']
 /** 4세 맞춤 요일표: 그림책·전화·소리 합치기(1단계) — 글자 읽기(자주 보는 단어)는 뺌 */
 export const WEEK4: DayPlan = { '1': 'library', '2': 'talk', '3': 'blend', '4': 'sentrain', '5': 'talk' }
 /** 25번 전의 4세 맞춤 요일표 — 그대로 쓰고 있었으면 목요일만 문장 기차로 (부모가 바꿨으면 건드리지 않음) */
@@ -154,7 +158,8 @@ export const dailyOf = (v: Kid, day = todayKey()) => (v.daily.day === day ? v.da
 export function pathFor(k: KidId, date = new Date()): string[] {
   if (k === 'dong') return []
   const s = englishSettings.get()
-  return todayPath(date, s.week, kid(k).words, { song: SONG_ROOM, plusOpen: s.plusOpen })
+  const path = todayPath(date, s.week, kid(k).words, { song: SONG_ROOM, plusOpen: s.plusOpen })
+  return s.showRest ? path : [...new Set(path.map((p, i) => (!REST.includes(p) ? p : i === path.length - 1 ? 'balloon' : 'library')))]
 }
 /** 놀이 하나를 끝냄 → 오늘 길에 있던 놀이면 표시, 길을 다 가면 우체통에 편지 1통 */
 export function markDaily(k: KidId, p: string) {

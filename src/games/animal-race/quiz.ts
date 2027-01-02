@@ -3,12 +3,13 @@ import { ANIMALS, animal, N, sumSay, up, type Say } from './lines'
 import { ABC_KO, askFood, askStart, SIZE_ASK, SIZES, sizeTell, STORIES, EATS, findLetter, FOODS, foodSay, tellWho, WHOS, type Who } from './traits'
 import { addDays, recordAnswer, areaStage } from '../../shared/learn/engine'
 import { heardStore } from '../../shared/heardWords'
+import { noteFirst } from '../../shared/learn/firstWords'
 import { createStore, shuffle, todayKey } from '../../shared/storage'
 
 /* 27번 의뢰서 3·4장: 문 앞 문제. 보기는 늘 4개 (부모 요청 2027-01-01: 3개는 너무 쉬움). 규칙만 — 화면은 Panel.tsx */
 export type Look = { t: 'pal'; id: string } | { t: 'pic'; e: string } | { t: 'txt'; s: string } | /** 낱글자: 큰 글자 + 작은 글자 */ { t: 'abc'; s: string }
-export type Ask = { t: 'word'; look: Look; before: string; after: string } | { t: 'text'; s: string; look?: Look } | /** 식 (+ 도움이 필요할 때 보이는 그림) */ { t: 'sum'; op: '+' | '-'; e: string; a: number; b: number; /** 이야기 셈: 그림을 처음부터 보여 줌 */ story?: boolean }
-export type Q = { skill?: string; item: string; ask: Ask; say: Say[]; /** 도움으로 한 번 더 들려줄 말 */ help: Say; opts: { v: string; say: string; look: Look }[]; ok: number; /** 맞힌 뒤 말 */ yes: Say[]; /** 맞힌 뒤 달리는 동안 남는 글자 */ done: string; pic?: Look; /** 글자를 배우는 낱말 (큰·작은 글자로 남음) */ word?: string; /** 들은 낱말 */ heard?: string }
+export type Ask = /** 33번: 낱말 하나 (큰 글자 위, 작은 글자 아래) */ { t: 'name'; s: string; look?: Look } | { t: 'word'; look: Look; before: string; after: string } | { t: 'text'; s: string; look?: Look } | /** 식 (+ 도움이 필요할 때 보이는 그림) */ { t: 'sum'; op: '+' | '-'; e: string; a: number; b: number; /** 형 방: 세 마디 이야기 (있어 → 먹었어 → 몇 개 남았지) */ tale?: string[]; /** 이야기 셈: 그림을 처음부터 보여 줌 */ story?: boolean }
+export type Q = { skill?: string; item: string; ask: Ask; say: Say[]; /** 도움으로 한 번 더 들려줄 말 */ help: Say; opts: { v: string; say: string; look: Look }[]; ok: number; /** 맞힌 뒤 말 */ yes: Say[]; /** 맞힌 뒤 달리는 동안 남는 글자 */ done: string; pic?: Look; /** 글자를 배우는 낱말 (큰·작은 글자로 남음) */ word?: string; /** 들은 낱말 */ heard?: string; /** 33번: 처음 낱말 20개 가운데 답 */ first?: string; /** 33번: 맞힌 뒤 달리면서 들려주는 한 칸 긴 말 */ more?: Say[] }
 
 const rnd = (n: number) => Math.floor(Math.random() * n)
 export const FOOD = ['🍎', '🍌', '🥕', '🍓']
@@ -106,6 +107,8 @@ export function story(): Q {
   return { skill: op === '-' ? 'num.sub10' : ans <= 10 ? 'num.add10' : undefined, item: key(c), ask: { t: 'sum', op, e: c.e, a, b, story: true }, say: [[c.ko, 'ko'], [L.en, 'en']], help: [c.ko, 'ko'], ...nums(ans, 1, op === '+' ? 12 : 9), yes: [[L.yes, 'en']], done: `${a} ${op === '+' ? '+' : '−'} ${b} = ${ans}` }
 }
 export const stageOf = (a: 'en' | 'num') => (import.meta.env.MODE === 'check' && +(localStorage.getItem('dundeuni:test:race') ?? 0)) || areaStage(a) /* 검사는 단계를 골라 봄 */
+/** 33번: 징검다리 시작 수 — 부모가 높게 정해 둔 때만 큰 수 */
+export const startStage = (hard: boolean) => (hard ? stageOf('num') : 1)
 /** i 번째 문의 문제: 첫 글자 · 셈 · 동물 특징을 번갈아, 시작은 판마다 바꿈. mine[0] = 아이 동물, 나머지 = 같이 달리는 친구 */
 export function question(i: number, round: number, mine: string[], from = 0): Q {
   const kind = (i + round) % 3
@@ -118,6 +121,7 @@ export function question(i: number, round: number, mine: string[], from = 0): Q 
 }
 export function note(q: Q, firstTry: boolean, quick: boolean) {
   if (q.ask.t === 'sum' && !firstTry && !missed.includes(q.item)) missed.push(q.item)
+  if (q.first) noteFirst(q.first, firstTry && !quick)
   if (!q.skill) return
   recordAnswer({ skill: q.skill, item: q.item, firstTry, game: 'animal-race', quick: quick || undefined })
 }

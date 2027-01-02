@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useReducer, useRef, useState, type PointerEvent as RPE, type RefObject } from 'react'
 import { Pic } from '../../shared/art/Pic'
 import { Tap } from '../../shared/Tap'
+import { freshAsk } from '../../shared/listenGate'
 import { ListenButton } from '../../shared/ListenButton'
 import { SnackBot, Ball, type BallColor, type BotForm, type BotHandle, type BotId } from '../../shared/art/characters/snackbots/SnackBot'
 import { BigWord, useBigWord } from '../../shared/BigWord'
 import { usePace } from '../../shared/pace'
 import { hearWord } from '../../shared/heardWords'
 import { recordAnswer } from '../../shared/learn/engine'
+import { noteFirst } from '../../shared/learn/firstWords'
 import { points, reorder, useListen } from '../../shared/fair'
 import { celebrate } from '../../shared/fx'
 import { sfx } from '../../shared/sfx'
@@ -20,7 +22,7 @@ import { goHome, showHand, useGrab, type Drop, type XY } from './drag'
 import css from './bots.module.css'
 
 /* 26번 3장: 문제 진행기 — 골대·바구니·볼링·구조대가 같이 씀 (규칙은 rounds.ts 가 만든 Mission)
-   누름 하나 = 말 하나. 말이 끝나야 다음이 눌림(usePace), 말이 안 나와도 4초 안에 이어짐 */
+   누름 하나 = 말 하나. 말이 끝나야 다음이 눌림(usePace), 말이 끝내 안 나와도 이어짐 (talk.ts sp) */
 /* 끌기 놀이(dragOf)는 누르기만으로는 넘어가지 않음 → 손가락 그림이 끄는 방법을 보여 줌. 오래 막히면(도움 3번 · 아기 방은 다섯 번 누르면) 눌러도 됨 */
 type St = { taps: number; free: boolean;  at: number; used: string[]; gone: Set<number>; miss: number; total: number; glow: boolean; ko: boolean; quick: boolean; t0: number; got: BallColor[]; rolled: boolean; side: number; seen: Set<number>; merged: boolean; eq?: string; filled: boolean; busy: boolean; out?: BallColor }
 const fresh = (): St => ({ taps: 0, free: false, at: 0, used: [], gone: new Set(), miss: 0, total: 0, glow: false, ko: false, quick: false, t0: performance.now(), got: [], rolled: false, side: 0, seen: new Set(), merged: false, filled: false, busy: false })
@@ -51,7 +53,7 @@ export function Run({ id, play, stage, missions, form, lead, bot, onDone, fair }
   const ask = async (press = false) => { if (!press) warm(p.ask); asking.current = true; const h = here(), t = ++turn.current; await saySeq(p.ask, () => h() && (!fair || t === turn.current)); asking.current = false }
   useEffect(() => { on.current = true; return () => { on.current = false; seq.current++ } }, [])
   useEffect(() => {
-    seq.current++; st.current = fresh(); draw(); if (fair) { setOrder(p.items.map((_, k) => k)); setOnly(null) }
+    if (baby) freshAsk(); seq.current++; st.current = fresh(); draw(); if (fair) { setOrder(p.items.map((_, k) => k)); setOnly(null) }
     const ok = here(); let t = 0
     const started = (async () => {
       if (mi === 0 && pi === 0 && lead?.length) { await saySeq(lead, ok); if (!ok()) return }
@@ -86,6 +88,7 @@ export function Run({ id, play, stage, missions, form, lead, bot, onDone, fair }
 
   const next = async (ok: () => boolean) => {
     if (p.rec && !baby) { /* 동생 방은 만난 낱말(hearWord)만 적음 */ const first = st.current.total === 0 && !st.current.ko && !tally.current.both; recordAnswer({ ...p.rec, firstTry: first, game: 'snack-bots', quick: st.current.quick || undefined }); if (play === 'basket') oks.current.push(first) }
+    if (p.first) { hearWord(p.first); noteFirst(p.first, st.current.total === 0 && !tally.current.both && !st.current.quick) }
     if (p.eq) { st.current.eq = p.eq; draw() }
     if (p.blank) { st.current.filled = true; draw() }
     if (p.after) { const big = p.after[p.after.length - 1], said = saySeq(p.after, ok); if (!p.blank) show(big[0], said); await Promise.race([said, sleep(7000)]) } else if (p.eq) await sleep(1400)
@@ -93,7 +96,8 @@ export function Run({ id, play, stage, missions, form, lead, bot, onDone, fair }
     await sleep(p.eq || p.blank ? 900 : 300)
     if (!ok()) return
     prev.current = { items: p.items, gone: st.current.gone, give: p.give }
-    if (pi + 1 < m.phases.length) return setPi(pi + 1)
+    /* 33번: 「같이 풀기」로 남긴 카드 번호를 다음 단계로 가져가지 않음 (없는 공을 그리려다 앱이 멈췄음) */
+    if (pi + 1 < m.phases.length) { setOnly(null); return setPi(pi + 1) }
     if (!p.roll) void bot.current?.act('cheer')
     if (fair) { await sleep(400); if (ok()) fair.onPts(points(tally.current.miss, tally.current.both)); return }
     if (mi + 1 < missions.length) { await sleep(450); if (!ok()) return; mem.current = { pile: [], fill: [], rolled: false, side: 0, merged: false, gifts: {} }; prev.current = null; setMi(mi + 1); setPi(0) }
@@ -243,7 +247,7 @@ export function Run({ id, play, stage, missions, form, lead, bot, onDone, fair }
   const pic = (k: number) => low.current?.querySelector<HTMLElement>(`[data-i="${k}"]`) ?? null
   const pn = m.panel, mm = mem.current
   const held = p.hold && prev.current ? prev.current.items.filter((i) => prev.current!.give || !prev.current!.gone.has(i.k)) : null
-  const items = !fair ? p.items : (only ?? (order.length === p.items.length ? order : p.items.map((_, k) => k))).map((k) => p.items[k]), glow = (i: Item) => s.glow && !s.busy && isOk(p, s.used, i.v) && !s.gone.has(i.k)
+  const picked = !fair ? p.items : (only ?? (order.length === p.items.length ? order : p.items.map((_, k) => k))).map((k) => p.items[k]).filter(Boolean), items = picked.length ? picked : p.items, glow = (i: Item) => s.glow && !s.busy && isOk(p, s.used, i.v) && !s.gone.has(i.k)
   const firstGlow = items.find(glow)?.k
   const wide = useMemo(() => p.title.length > 16, [p])
   return (
@@ -271,7 +275,7 @@ export function Run({ id, play, stage, missions, form, lead, bot, onDone, fair }
       </div>
       <div ref={low} className={css.low} data-n={items.length <= 2 ? 2 : items.length <= 4 ? 4 : items.length <= 6 ? 6 : 10} data-c={items.length} data-kind={play === 'goal' ? 'goal' : items[0].look.t}>
         {items.map((i) => (
-          <Tap key={`${mi}-${pi}-${i.k}`} className={css.it + (glow(i) ? ' ' + css.glow : '')} data-paced="" data-wait={fair && !listen.ready && !s.busy ? '' : undefined} data-v={i.v} data-ok={isOk(p, s.used, i.v) && !s.gone.has(i.k) ? '' : undefined} data-gone={s.gone.has(i.k) && !p.give ? '' : undefined} aria-label={i.say.replace('!', '')}
+          <Tap key={`${mi}-${pi}-${i.k}`} className={css.it + (glow(i) ? ' ' + css.glow : '')} data-paced="" data-hear={baby ? '' : undefined} data-wait={fair && !listen.ready && !s.busy ? '' : undefined} data-v={i.v} data-ok={isOk(p, s.used, i.v) && !s.gone.has(i.k) ? '' : undefined} data-gone={s.gone.has(i.k) && !p.give ? '' : undefined} aria-label={i.say.replace('!', '')}
             data-drag={drag}
             onPointerDownCapture={drag && drag !== 'aim' ? (e) => take(e, i) : undefined}
             onTap={() => { if (!drag) hit(i, pic(i.k)); else if (drag === 'aim') nudge(i) }}>

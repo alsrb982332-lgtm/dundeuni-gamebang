@@ -76,7 +76,7 @@ function Round({ onExit, onAgain, carry, stage: fixed }: PlayProps & { carry: st
       {talk ? <PairText /> : <div className={css.digSay} data-on={now.part ? '' : undefined}><Pic e={word ? word[2] : (stage === 3 && t?.pic) || '👂'} /></div>}
       <div className={css.field9} data-wait={h.ready ? undefined : ''}>
         {plan.signs.map((l) => <Tap key={l} className={css.plot} data-opt={l} data-ok={h.ready && l === t?.l ? '' : undefined} data-hole={holes[l]} data-hint={hint && l === t?.l ? '' : undefined} aria-label={l} onTap={(e) => void dig(l, e?.currentTarget ?? document.querySelector(`[data-opt="${l}"]`)!)}>
-          {holes[l] ? <span className={css.pit}>{holes[l] === 'rock' && <Pic e="🪨" />}</span> : <span className={css.sign} lang="en"><b>{stage === 1 ? l.toUpperCase() : stage === 2 ? l.toUpperCase() + l : l}</b></span>}
+          {holes[l] ? <span className={css.pit}>{holes[l] === 'rock' && <Pic e="🪨" />}</span> : <span className={css.sign} lang="en"><b>{stage === 1 ? l.toUpperCase() : stage === 2 ? <>{l.toUpperCase()}<small style={{ fontSize: '.72em' }}>{l}</small></> : l}</b></span>}
           {demo && h.ready && l === t?.l && <Hand />}
         </Tap>)}
       </div>

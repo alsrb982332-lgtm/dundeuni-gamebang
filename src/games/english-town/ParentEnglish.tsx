@@ -10,6 +10,7 @@ import { BOOK_LIST, homePhrases, SONG_ROOM, TOPICS, VOWELS, type CourseId, type 
 import { sayEn } from './voice'
 import { allowed, currentPattern, enTrainStore, nextPattern, OPEN } from './courses/sen-train/sentence'
 import { learnState } from '../../shared/learn/engine'
+import { FIRST, firstStore, gotWords, setStep, STEP_AT } from '../../shared/learn/firstWords'
 const PrintSheets = lazy(() => import('./print/PrintSheets'))
 const DAYS = ['일', '월', '화', '수', '목', '금', '토']
 const LEARN: [CourseId | '', string][] = [['', '자유 놀이'], ['library', '그림책'], ['blend', '소리 합치기'], ['talk', '전화 놀이'], ['sight', '자주 보는 단어'], ['sentrain', '문장 기차'], ['plus', '파닉스 2단계'], ['song', '노래방']]
@@ -62,6 +63,21 @@ function TrainRow() {
   )
 }
 
+/** 33번 2-1: 처음 낱말 20개 — 15개를 맞혀 보면 두 낱말로 올릴지 물어봄 (저절로 올리지 않음) */
+const STEP_NAME = ['1 낱말 「Lion!」', '2 두 낱말 「Big lion!」', '3 짧은 문장 「I see a lion!」']
+function FirstRow() {
+  const s = firstStore.use(), n = gotWords()
+  return (
+    <>
+      <div className="name-row">🦁 처음 낱말<Seg value={s.step} options={STEP_NAME.map((t, i) => [i + 1, t] as [number, string])} onChange={(v) => setStep(v as 1 | 2 | 3)} /></div>
+      <p className="note">
+        첫 번에 맞혀 본 낱말 <b>{n}</b> / {FIRST.length}개{s.step === 1 && n >= STEP_AT && ' — 두 낱말로 올려 볼까요? 위에서 「2 두 낱말」을 눌러 주세요.'}
+        {n > 0 && <><br />{FIRST.filter((w) => s.hit[w.en]).map((w) => `${w.en} ${s.hit[w.en]}번`).join(', ')}</>}
+      </p>
+    </>
+  )
+}
+
 export default function ParentEnglish() {
   const app = useSettings()
   const es = englishSettings.use()
@@ -83,7 +99,10 @@ export default function ParentEnglish() {
 
       <h3>확장 과정</h3>
       <div className="name-row">👶 4세 맞춤 (쉽게)<Seg value={es.age4 === false ? 0 : 1} options={[[1, '켜기'], [0, '끄기']]} onChange={(v) => set({ age4: v === 1 })} /></div>
-      <p className="note">켜면 풍선 팡·심부름은 2단계까지, 소리 합치기는 1단계만 나와요 (잘해도 더 어려워지지 않음).</p>
+      <p className="note">켜면 풍선 팡·심부름·소리 합치기가 1단계(낱말 하나)만 나와요 (잘해도 더 어려워지지 않음).</p>
+      <div className="name-row">😴 쉬는 놀이 5개<Seg value={es.showRest ? 1 : 0} options={[[0, '숨기기'], [1, '보이기']]} onChange={(v) => set({ showRest: v === 1 })} /></div>
+      <p className="note">아직 어려운 놀이(자주 보는 단어·소리 합치기·스펠링 가게·전화 놀이·알파벳 기차, 알파벳 몬스터의 같이 놀기)를 형 방 지도에서 쉬게 했어요. 기록은 그대로 있어요.</p>
+      <FirstRow />
       <div className="name-row">파닉스 2단계 (sh·ch·th·ck)<Seg value={es.plusOpen ? 1 : 0} options={[[0, '🔒 잠금'], [1, '열기']]} onChange={(v) => set({ plusOpen: v === 1 })} /></div>
       <div className="name-row">소리 합치기 단계<Seg value={es.blendFix} options={[[0, '자동'], [1, '1 합치기'], [2, '2 가족'], [3, '3 바꾸기'], [4, '4 고르기']]} onChange={(v) => set({ blendFix: v })} /></div>
       <TrainRow />

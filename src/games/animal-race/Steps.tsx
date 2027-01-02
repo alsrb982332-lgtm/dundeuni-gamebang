@@ -1,58 +1,47 @@
 import { useEffect, useRef, useState } from 'react'
 import { ListenButton } from '../../shared/ListenButton'
 import { Tap } from '../../shared/Tap'
-import { points, reorder, startOf, stepOpts, STEPS, useListen } from '../../shared/fair'
-import { shuffle } from '../../shared/storage'
 import { sfx } from '../../shared/sfx'
 import { useHelp, warm } from '../snack-bots/talk'
 import { hush, talk } from './say'
 import { N, type Say } from './lines'
 import css from './race.module.css'
 
-/* 31번 2-4·3-5: 마지막 수 징검다리 (이어달리기 = 앞으로, 로봇 = 거꾸로). 수를 알아야 나감
-   모두 첫 번에 2점 · 한 번 틀리면 1점 · 그 밖 0점. 같은 돌에서 두 번 틀리거나 8초 조용하면 정답이 반짝 (틀린 것으로 셈) */
-type P = { dir: 1 | -1; stage: number; intro: Say; /** live = 지금까지로 치는 점수 */ onStart: (n: number) => void; onHop: (n: number, live: number) => void; onSlip: (live: number) => void; onDone: (pts: number) => void }
-export function Steps({ dir, stage, intro, onStart, onHop, onSlip, onDone }: P) {
-  const [first] = useState(() => startOf(stage, dir)), [k, setK] = useState(0), [miss, setMiss] = useState(0), [glow, setGlow] = useState(false)
-  const cur = first + dir * k, listen = useListen(), on = useRef(true), st = useRef({ miss: 0, here: 0, busy: false, step: 0 })
-  const [order, setOrder] = useState(() => shuffle([0, 1, 2])), opts = stepOpts(cur, dir), done = k >= STEPS
-  const ok = () => { const s = st.current.step; return () => on.current && st.current.step === s }
-  const live = (k: number) => (points(st.current.miss) * k) / STEPS
+/* 마지막 수 징검다리. 2027-01-02 부모: 「찾아서 누르는 것 말고 원·투·쓰리 차례대로 열까지 누르게」
+   이어달리기 = 1 → 10, 로봇 = 5 → 1. 수가 차례대로 놓여 있고 지금 누를 수만 커져서 통통. 지난 수는 노랗게 꺼짐
+   빨리 눌러도 하나도 버리지 않고, 수는 하나씩 끝까지 말함. 누르면 나가므로 늘 2점 */
+export const countTo = (dir: 1 | -1) => (dir > 0 ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] : [5, 4, 3, 2, 1])
+type P = { dir: 1 | -1; intro: Say; /** live = 지금까지로 치는 점수 */ onHop: (n: number, live: number) => void; onDone: (pts: number) => void }
+export function Steps({ dir, intro, onHop, onDone }: P) {
+  const [nums] = useState(() => countTo(dir)), [k, setK] = useState(0), on = useRef(true), st = useRef({ k: 0, said: 0, run: false })
+  const live = () => on.current, done = k >= nums.length
   useEffect(() => {
-    on.current = true; onStart(first)
-    warm([intro, ...Array.from({ length: STEPS + 2 }, (_, i) => first + dir * i).filter((n) => n > 0).map((n) => [N(n) + '!', 'en'] as Say)])
-    void listen.lock(talk([intro, [N(first) + '!', 'en']], ok()))
+    on.current = true; warm([intro, ...nums.map((n) => [N(n) + '!', 'en'] as Say)]); void talk([intro], live)
     return () => { on.current = false }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
-  const slip = () => { const s = st.current; s.miss++; s.here++; setMiss(s.miss); onSlip(live(k)) }
-  const pick = async (v: number) => {
-    const s = st.current
-    if (!listen.open() || s.busy || done) return
-    listen.close(); s.step++
-    const go = ok()
-    if (v !== cur + dir) {
-      slip(); sfx.tong()
-      await talk([[N(v) + '!', 'en']], go, true)
-      if (!go()) return
-      if (s.here >= 2) setGlow(true)
-      setOrder(reorder); void listen.lock(talk([[N(cur) + '!', 'en']], go)); return
-    }
-    sfx.pop(); s.here = 0; setGlow(false); setK(k + 1); setOrder(reorder); onHop(v, live(k + 1))
-    const said = talk([[N(v) + '!', 'en']], go, true)
-    if (k + 1 < STEPS) return void listen.lock(said)
-    s.busy = true; await said; await hush(350); if (on.current) onDone(points(s.miss))
+  const go = async () => {
+    const s = st.current; if (s.run) return
+    s.run = true
+    while (on.current && s.said < s.k) { const n = nums[s.said++]; onHop(n, (2 * s.said) / nums.length); await talk([[N(n) + '!', 'en']], live, s.said === 1) }
+    s.run = false
+    if (on.current && s.said >= nums.length) { await hush(350); if (on.current) onDone(2) }
   }
-  useHelp(8, `${k}-${miss}`, listen.ready && !glow && !done, (n) => { if (n !== 1 || st.current.busy) return; slip(); setGlow(true); void talk([[N(cur) + '!', 'en']], ok()) })
+  const pick = (v: number) => {
+    const s = st.current, want = nums[s.k]
+    if (want === undefined || (nums.indexOf(v) < s.k)) return
+    if (v !== want) { sfx.tong(); if (!s.run) void talk([[N(want) + '!', 'en']], live, true); return }
+    sfx.pop(); s.k++; setK(s.k); void go()
+  }
+  const again = (press = true) => { const s = st.current; if (!s.run && !done) void talk([[N(nums[s.k]) + '!', 'en']], live, press) }
+  useHelp(8, String(k), !done, () => again(false))
   return (
     <>
-      <div className={css.panel} data-steps={k} data-cur={cur}>
-        <div className={css.road} aria-hidden="true">{Array.from({ length: STEPS + 1 }, (_, i) => <span key={i} data-on={i <= k ? '' : undefined} data-now={i === k ? '' : undefined}>{i <= k ? first + dir * i : '?'}</span>)}</div>
-        {!done && <div className={css.opts + ' ' + css.three}>
-          {order.map((i) => { const v = opts[i], yes = v === cur + dir; return (
-            <Tap key={i} className={css.opt} data-v={v} data-wait={listen.ready ? undefined : ''} data-ok={yes ? '' : undefined} data-hint={glow && yes ? '' : undefined} aria-label={N(v)} onTap={() => void pick(v)}><b className={css.big}>{v}</b></Tap>) })}
-        </div>}
+      <div className={css.panel} data-steps={k}>
+        <div className={css.count10} data-n={nums.length}>
+          {nums.map((n, i) => <Tap key={n} className={css.num} data-v={n} data-on={i < k ? '' : undefined} data-now={i === k ? '' : undefined} data-ok={i === k ? '' : undefined} aria-label={N(n)} onTap={() => pick(n)}>{n}</Tap>)}
+        </div>
       </div>
-      <ListenButton wiggle={glow} onTap={() => { const s = st.current; if (s.busy || done) return; const t = [[N(cur) + '!', 'en'] as Say]; if (listen.open()) void talk(t, ok(), true); else { s.step++; void listen.lock(talk([intro, ...t], ok(), true)) } }} />
+      <ListenButton onTap={() => again()} />
     </>
   )
 }

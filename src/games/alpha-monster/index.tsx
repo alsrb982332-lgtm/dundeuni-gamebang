@@ -14,6 +14,8 @@ import {
   feedKey, find1Key, find3Key, id, item, lines, makeRound, nextScene, replyKey, sceneGroup, sceneOptions, scenes, vcount, vkey,
   type Round, type Scene, type Word,
 } from './logic'
+import { easyEn } from '../../shared/learn/engine'
+import { englishSettings } from '../english-town/progress'
 import { Muncher, type Mood } from './Muncher'
 import { findLevelNow, finishRound, recordFed, recordFound, recordTalk } from './progress'
 import css from './alpha.module.css'
@@ -110,9 +112,10 @@ function Menu({ onPick }: { onPick: (m: Mode) => void }) {
         <Tap className={css.modeBtn + ' ' + css.modeFind} aria-label="찾아 주기" onTap={() => onPick('find')}>
           <span className={css.modePic}>🔍🐶</span><span className={css.modeLabel}>찾아 주기</span>
         </Tap>
-        <Tap className={css.modeBtn + ' ' + css.modeTalk} aria-label="같이 놀기" onTap={() => onPick('talk')}>
+        {/* 33번: 긴 영어 문장이라 쉬게 함 (부모 설정 「쉬는 놀이」에서 켬) */}
+        {englishSettings.get().showRest && <Tap className={css.modeBtn + ' ' + css.modeTalk} aria-label="같이 놀기" onTap={() => onPick('talk')}>
           <span className={css.modePic}>💬🐰</span><span className={css.modeLabel}>같이 놀기</span>
-        </Tap>
+        </Tap>}
       </div>
     </div>
   )
@@ -170,7 +173,8 @@ function useCoach(ask: () => Promise<unknown>, busy: { current: boolean }, key: 
 const cutOne = (opts: Word[], target: (w: Word) => boolean) => opts.filter((w) => !target(w)).sort((a, b) => id(a).localeCompare(id(b)))[0]
 /** 찾을 글자·낱말 말풍선 (화면에 계속) */
 function Target({ text }: { text: string }) {
-  return text ? <span className={css.target} lang="en" aria-hidden="true"><b key={text}>{text}</b></span> : null
+  const pair = /^([A-Z]) ([a-z])$/.exec(text)
+  return text ? <span className={css.target} lang="en" aria-hidden="true"><b key={text}>{pair ? <>{pair[1]} <small style={{ fontSize: '.72em' }}>{pair[2]}</small></> : text}</b></span> : null
 }
 const letterOf = (l: string) => l.toUpperCase() + ' ' + l.toLowerCase()
 
@@ -178,6 +182,7 @@ const letterOf = (l: string) => l.toUpperCase() + ' ' + l.toLowerCase()
 type FeedQ = Round & { ask: string; hi: Hi }
 /** 묻기: 글자로(「B 로 시작하는 것」 3가지) 또는 낱말로(「바나나 주세요」 2가지), 보기 6개 */
 function feedQ(recent: string[]): FeedQ {
+  if (easyEn()) { const r = makeRound(FOODS, recent, Math.random, 4); return { ...r, ask: 'am_one_' + id(r.target), hi: { words: [r.target.w] } } }
   const r = makeRound(FOODS, recent, Math.random, 6)
   if (Math.random() < 0.6) return { ...r, ask: feedKey(r.target, 'l', rndOf(FEED_LETTER)), hi: { letter: r.target.l } }
   return { ...r, ask: feedKey(r.target, 'w', rndOf(FEED_WORD)), hi: { words: [r.target.w] } }
@@ -200,7 +205,7 @@ function Feed({ onDone }: { onDone: () => void }) {
   const coach = useCoach(() => ask(round), busy, id(round.target) + round.ask)
   useEffect(() => {
     void (async () => {
-      await speak(vkey('hungry', rndOf(vcount('hungry')))); if (!alive()) return
+      await (easyEn() ? say('am_hungryko') : speak(vkey('hungry', rndOf(vcount('hungry'))))); if (!alive()) return
       setMood('open')
       await ask(round)
     })()
@@ -220,8 +225,8 @@ function Feed({ onDone }: { onDone: () => void }) {
     if (w.l === round.target.l) {
       setGone(id(w)); setMood('chew'); sfx.nyam(); recordFed()
       seeWord(w.w.toLowerCase(), 'alpha'); markWord(w.w.toLowerCase(), coach.wrong === 0)
-      await speak(vkey('thanks', rndOf(vcount('thanks')))); if (!alive()) return
-      await speak('am_yum_' + id(w), soundHi(w)); if (!alive()) return
+      if (!easyEn()) { await speak(vkey('thanks', rndOf(vcount('thanks')))); if (!alive()) return }
+      await speak((easyEn() ? 'am_one_' : 'am_yum_') + id(w), soundHi(w)); if (!alive()) return
       const next = [...eaten, w.e]
       setEaten(next)
       if (next.length >= ROUND_LEN) { onDone(); return }
@@ -233,7 +238,7 @@ function Feed({ onDone }: { onDone: () => void }) {
       await ask(r)
     } else {
       setMood('yuck'); setSpit(id(w)); sfx.boing()
-      await speak('am_yuck_' + id(w), { words: [w.w] }); if (!alive()) return
+      await speak((easyEn() ? 'am_one_' : 'am_yuck_') + id(w), { words: [w.w] }); if (!alive()) return
       setSpit(null); setMood('open')
       busy.current = false
       await coach.missed()
@@ -304,6 +309,7 @@ function Feed({ onDone }: { onDone: () => void }) {
 /* ---------- ② 찾아 주기 ---------- */
 type FindQ = Round & { ask: string; hi: Hi }
 function findQ(recent: string[]): FindQ {
+  if (easyEn()) { const r = makeRound(WORDS, recent, Math.random, 4); return { ...r, ask: 'am_one_' + id(r.target), hi: { words: [r.target.w] } } }
   const lv = findLevelNow()
   const r = makeRound(WORDS, recent, Math.random, lv >= 2 ? 6 : 4)
   const w = r.target
@@ -335,8 +341,8 @@ function Find({ onDone }: { onDone: () => void }) {
       setRight(id(w)); setMood('clap'); sfx.ding()
       recordFound(first.current)
       seeWord(w.w.toLowerCase(), 'alpha'); markWord(w.w.toLowerCase(), first.current)
-      if (Math.random() < 0.5) { await speak(vkey('good', rndOf(vcount('good')))); if (!alive()) return }
-      await speak('am_yes_' + id(w), soundHi(w)); if (!alive()) return
+      if (!easyEn() && Math.random() < 0.5) { await speak(vkey('good', rndOf(vcount('good')))); if (!alive()) return }
+      await speak((easyEn() ? 'am_one_' : 'am_yes_') + id(w), soundHi(w)); if (!alive()) return
       const next = [...found, w.e]
       setFound(next)
       if (next.length >= ROUND_LEN) { onDone(); return }
@@ -350,7 +356,7 @@ function Find({ onDone }: { onDone: () => void }) {
     } else {
       first.current = false
       setShake({ k: id(w), n: Date.now() }); setMood('tilt'); sfx.hmm()
-      await speak('am_no_' + id(w), { words: [w.w] }); if (!alive()) return
+      await speak((easyEn() ? 'am_one_' : 'am_no_') + id(w), { words: [w.w] }); if (!alive()) return
       setMood('idle')
       await coach.missed()
     }

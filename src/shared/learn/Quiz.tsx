@@ -14,6 +14,7 @@ import { kidConfig } from '../kidConfig'
 import { pick } from '../storage'
 import { mastered, recordAnswer } from './engine'
 import { firstToday } from '../onceToday'
+import { freshAsk } from '../listenGate'
 /* 19차 4-2 한 판의 짜임 (형 방 고르기 놀이): ① 알아보기 — 아직 못 해낸 기술이면 그날 처음 한 판에 든든이가 첫 문제를 먼저 풀어 보임(5초 안, 기록 안 함)
    ② 익히기 — 그대로 ③ 써 보기 — 마지막 문제는 다른 장면에서 「이번엔 다른 곳에서!」 */
 const OTHER: Record<Scene, Scene> = { field: 'market', market: 'field', river: 'field', volcano: 'field', night: 'room', sea: 'river', room: 'field' }
@@ -81,7 +82,7 @@ export const LearnEmbed = createContext<{ done: (r: Result[]) => void } | null>(
 const labW = (t: string) => [...t].reduce((n, c) => n + (/[ㄱ-힣]/.test(c) ? 1 : 0.6), 0)
 export function Choices({ opts, onPick, dim, glow, done, cols, text, point }: { opts: Opt[]; onPick: (id: string, el: HTMLElement | null) => void; dim?: Set<string>; glow?: string; done?: string; cols?: number; text?: boolean; point?: string }) {
   return (
-    <div className={css.choices + (text ? ' ' + css.textOpts : '')} style={{ ['--cols' as string]: cols ?? Math.min(opts.length, opts.length === 4 ? 2 : 3), ['--w' as string]: Math.max(1, ...opts.map((o) => labW(o.label ?? ''))) }}>
+    <div data-hear="" className={css.choices + (text ? ' ' + css.textOpts : '')} style={{ ['--cols' as string]: cols ?? Math.min(opts.length, opts.length === 4 ? 2 : 3), ['--w' as string]: Math.max(1, ...opts.map((o) => labW(o.label ?? ''))) }}>
       {opts.map((o) => (
         <Tap key={o.id} data-opt="" data-pt={point === o.id ? '' : undefined} className={[css.opt, dim?.has(o.id) && css.dim, glow === o.id && css.glow, done === o.id && css.right].filter(Boolean).join(' ')}
           style={o.style} aria-label={o.label ?? o.id} onTap={(e) => onPick(o.id, (e?.currentTarget as HTMLElement) ?? null)}>
@@ -130,7 +131,7 @@ export function QuizRun({ qs, game, onDone, onExit, onAgain, title, doneSay = 'l
 
   useEffect(() => {
     if (!q) return
-    miss.current = 0; busy.current = false; setDim(new Set()); setGlow(undefined); setRight(undefined); setWig(false); setPoint(undefined)
+    freshAsk(); miss.current = 0; busy.current = false; setDim(new Set()); setGlow(undefined); setRight(undefined); setWig(false); setPoint(undefined)
     shownAt.current = Date.now(); firstPick.current = true; quick.current = false
     const ask = () => {
       if (listen.current) { listen.current = false; return say('lq_listen').then(() => (alive() ? q.ask() : undefined)) }
