@@ -16,6 +16,8 @@ import { firstToday } from '../../shared/onceToday'
 import { useAlive } from '../../shared/useAlive'
 import { useHelp, warm } from '../snack-bots/talk'
 import { talking } from '../animal-race/say'
+import { noteBug } from '../animal-race/bugs'
+import { isBug } from '../animal-race/lines'
 import { Hidden, SceneCard } from './Hidden'
 import { LIGHTS, makeHide, nameOf, SCENE_NEED, type Find } from './hideRules'
 import { isIn, SAY, spot, SPOTS, type Cover } from './lines'
@@ -31,9 +33,12 @@ type Props = { onExit: () => void; stage?: number }
 export function Hide({ onExit, stage }: Props) { const [r, setR] = useState({ n: 0, carry: [] as Find[] }); return <Round key={r.n} stage={stage} carry={r.carry} onExit={onExit} onAgain={(carry) => setR({ n: r.n + 1, carry })} /> }
 export default Hide
 const MOVE_MS = 1200
+/* 34번: 두 판에 한 번은 곤충 세 마리 (못 찾은 친구가 있으면 그 친구들과 같은 쪽) */
+let turn = Math.random() < 0.5 ? 0 : 1
+const bugTurn = (carry: Find[]) => (carry.length ? isBug(carry[0].id) : turn++ % 2 === 1)
 function Round({ onExit, onAgain, carry, stage: fixed }: Props & { carry: Find[]; onAgain: (carry: Find[]) => void }) {
   const res = useRef<Result[]>([]), { fin, finish, lost, lose, easy } = useFinish(res, 'pg:hide'), alive = useAlive()
-  const stage = useMemo(() => fixed ?? areaStage('en'), []), list = useMemo(() => makeHide(stage, { carry }), []) // eslint-disable-line react-hooks/exhaustive-deps
+  const stage = useMemo(() => fixed ?? areaStage('en'), []), [list] = useState(() => makeHide(stage, { carry, bugs: bugTurn(carry) }))
   const [got, setGot] = useState<string[]>([]), [step, setStep] = useState<'find' | 'all'>('find'), { word, show } = useBigWord(), scenes = stage >= 3
   const won = async () => { setStep('all'); void talk([[SAY.all, 'ko']], alive, true); await sleep(1600); await hush(300); if (alive()) finish() }
   const P = { list, easy, res, got, show, hit: (id: string) => setGot((g) => [...g, id]), won: () => void won(), lose }
@@ -104,7 +109,7 @@ function Seek({ list, easy, res, got, show, hit, won, lose, deep }: Play & { /**
     if (left.length > 1) await swap(left)
     if (alive()) start(k)
   }
-  const note = (firstTry: boolean) => { const s = st.current; if (!s.quick) noteFirst(f.item, firstTry); if (!s.quick) recordAnswer({ skill: f.skill, item: f.item, firstTry, game: 'pg-hide' }); res.current.push({ skill: f.skill, item: f.item, firstTry }) }
+  const note = (firstTry: boolean) => { const s = st.current; if (!s.quick) noteFirst(f.item, firstTry); if (!s.quick && isBug(f.id)) noteBug(f.id, firstTry); if (!s.quick) recordAnswer({ skill: f.skill, item: f.item, firstTry, game: 'pg-hide' }); res.current.push({ skill: f.skill, item: f.item, firstTry }) }
   return <>
     <div className={css.lights} aria-label={`손전등 ${lights}개`}>{Array.from({ length: LIGHTS }, (_, k) => <span key={k} data-on={k < lights ? '' : undefined}><Pic e="🔦" /></span>)}</div>
     <div className={css.spots} ref={box}>{SPOTS.filter((s) => list.some((y) => y.at === s.id)).map((s) => {
@@ -112,7 +117,7 @@ function Seek({ list, easy, res, got, show, hit, won, lose, deep }: Play & { /**
       return <Tap key={s.id} className={css.spot} data-opt={s.id} data-who={x.id} data-at={s.id} data-ok={x.id === f.id && L.ready ? '' : undefined} data-wait={L.ready ? undefined : ''} data-gone={gone ? '' : undefined} data-hint={hint && x.id === f.id ? '' : undefined} aria-label={s.ko.replace('!', '')} onTap={() => void tap(s.id)}>
         <Hidden id={x.id} at={s.id} out={peek === x.id} empty={!here || boo || (deep && peek !== x.id)} />
         {(k >= hid || out === x.id || (boo && !gone)) && <span className={css.popOut} data-front={k >= hid ? '' : undefined}><AnimalPal id={x.id} motion={k >= hid ? 'idle' : 'cheer'} face="joy" /></span>}
-        <b className={css.tag} lang="en" data-off={moving ? '' : undefined}>{x.id.toUpperCase()}<small>{x.id}</small></b>
+        <b className={css.tag} lang="en" data-off={moving ? '' : undefined} data-long={x.id.length > 8 ? '' : undefined}>{x.id.toUpperCase()}<small>{x.id}</small></b>
       </Tap> })}
       {run.map((r) => <Runner key={r.id} {...r} box={box} />)}
     </div>

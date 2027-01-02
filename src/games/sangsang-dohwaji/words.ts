@@ -11,6 +11,7 @@ export const EN: Record<string, string> = {
   lion: 'lion', elephant: 'elephant', giraffe: 'giraffe', monkey: 'monkey', zebra: 'zebra', panda: 'panda', penguin: 'penguin', polarbear: 'polar bear',
   whale: 'whale', fish: 'fish', duck: 'duck', bird: 'bird', dog: 'dog', cat: 'cat', rabbit: 'rabbit', cow: 'cow', pig: 'pig', chicken: 'chicken', sheep: 'sheep',
   tiger: 'tiger', bear: 'bear', hippo: 'hippo', rhino: 'rhino', kangaroo: 'kangaroo', koala: 'koala', camel: 'camel', leopard: 'leopard', gorilla: 'gorilla', deer: 'deer', llama: 'llama', sloth: 'sloth', snake: 'snake', horse: 'horse', goat: 'goat', mouse: 'mouse', chick: 'chick', crocodile: 'crocodile', turtle: 'turtle', frog: 'frog', seal: 'seal', dolphin: 'dolphin', shark: 'shark', octopus: 'octopus', crab: 'crab', otter: 'otter', owl: 'owl', eagle: 'eagle', parrot: 'parrot', flamingo: 'flamingo', peacock: 'peacock', swan: 'swan', fox: 'fox', squirrel: 'squirrel', hedgehog: 'hedgehog', bee: 'bee', butterfly: 'butterfly', ladybug: 'ladybug', snail: 'snail',
+  mantis: 'mantis', ant: 'ant', caterpillar: 'caterpillar', grasshopper: 'grasshopper', cricket: 'cricket', beetle: 'beetle', stagbeetle: 'stag beetle', divingbeetle: 'diving beetle', waterstrider: 'water strider', fly: 'fly', mosquito: 'mosquito', dragonfly: 'dragonfly', firefly: 'firefly',
   tree: 'tree', flower: 'flower', mushroom: 'mushroom', rock: 'rock', pond: 'pond', cloud: 'cloud', sun: 'sun', moon: 'moon', rainbow: 'rainbow', snowman: 'snowman',
   garden: 'garden', slide: 'slide', swing: 'swing', seesaw: 'seesaw', sandbox: 'sandbox', carousel: 'merry-go-round', ferris: 'Ferris wheel', fountain: 'fountain',
   bench: 'bench', fence: 'fence', zoogate: 'zoo', road: 'road', 'road-curve': 'road', bridge: 'bridge', balloons: 'balloon', parasol: 'umbrella', monster: 'monster',
@@ -20,7 +21,7 @@ for (const f of FISHING.fish as { id: string; en?: string }[]) if (f.en) EN['sea
 export const enOf = (id: string) => EN[id] ?? ''
 
 /** 여러 개일 때: 규칙대로가 아닌 낱말 */
-const IRREGULAR: Record<string, string> = { mouse: 'mice', deer: 'deer', sheep: 'sheep', squid: 'squid', shrimp: 'shrimp', snowman: 'snowmen' }
+const IRREGULAR: Record<string, string> = { mouse: 'mice', deer: 'deer', sheep: 'sheep', squid: 'squid', shrimp: 'shrimp', snowman: 'snowmen', mosquito: 'mosquitoes' }
 export function plural(w: string) {
   if (IRREGULAR[w]) return IRREGULAR[w]
   if (/fish$/.test(w)) return w
@@ -48,7 +49,7 @@ export const line = (w: string) => cap(w) + '!'
 /** 스티커 말고 상상도화지가 말하는 영어 모두 (scripts/collect-lines.mjs) */
 export const drawLines = () => [
   ...Object.values(COLOR_EN), ...STAMP_EN, ...Object.values(COLOR_EN).flatMap((c) => STAMP_EN.map((s) => c + ' ' + s)),
-  ...Object.values(SEASON_EN), ...Object.values(LAND_EN), ...Object.values(SKY_EN), ...Object.values(WEATHER_EN), 'zoo', 'farm', 'sky',
+  ...Object.values(SEASON_EN), ...Object.values(LAND_EN), ...Object.values(SKY_EN), ...Object.values(WEATHER_EN), 'zoo', 'farm', 'sky', 'bugs',
 ].filter((w, i, l) => l.indexOf(w) === i).map(line)
 /** 「움직여라!」 중에 누른 동물: 「I'm a lion!」 */
 export const iamLine = (id: string) => `I'm ${article(enOf(id))}!`

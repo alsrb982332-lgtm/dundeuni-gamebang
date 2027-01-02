@@ -2,7 +2,8 @@ import { nextItems } from '../../shared/learn/engine'
 import { shuffle } from '../../shared/storage'
 import { alike } from './marchRules'
 import { isIn, LAND, SPOTS, WHERE3, WHERE4, whereKo, type Cover, type Say, type Where } from './lines'
-import { up } from '../animal-race/lines'
+import { animal, up } from '../animal-race/lines'
+import { bugClash, PG } from '../animal-race/bugs'
 
 /* 28번 4장 · 32번 2-6 살금살금 숨바꼭질 규칙 (React 없이): 동물 3마리가 3곳에 하나씩
    2027-01-02 부모 「어른도 어렵다」: 5곳 → 3곳, 숨은 곳에 이름을 써 둠(대문자·소문자), 말은 「Fox!」 한 낱말, 수 질문은 뺌 */
@@ -13,15 +14,15 @@ export type Find = { id: string; at: Cover; say: Say[]; help: Say[]; skill: stri
 
 const TALL = ['giraffe', 'kangaroo']
 /** carry = 지난 판에 못 찾은 친구부터 · size = 장면 카드 수 */
-export function makeHide(stage: number, { carry = [] as Find[], size = HIDE_N } = {}): Find[] {
-  const pool = LAND.map((a) => ({ skill: 'en.word.listen', item: a.en, id: a.id }))
+export function makeHide(stage: number, { carry = [] as Find[], size = HIDE_N, /** 34번: 곤충 세 마리 (1·2단계) */ bugs = false } = {}): Find[] {
+  const pool = (bugs && stage <= 2 ? PG.hide.map(animal) : LAND).map((a) => ({ skill: 'en.word.listen', item: a.en, id: a.id }))
   const ids: string[] = carry.map((c) => c.id)
-  for (const c of nextItems('en', pool.length, { pool, game: 'pg-hide', noReview: false })) if (ids.length < HIDE_N && !ids.includes(c.id) && !ids.some((x) => alike(x, c.id))) ids.push(c.id)
+  for (const c of nextItems('en', pool.length, { pool, game: 'pg-hide', noReview: false })) if (ids.length < HIDE_N && !ids.includes(c.id) && !ids.some((x) => alike(x, c.id) || bugClash(x, c.id))) ids.push(c.id)
   /* 키 큰 친구는 맨 먼저 (머리가 다 보여 웃긴 장면) */
   if (!carry.length) ids.sort((a, b) => Number(TALL.includes(b)) - Number(TALL.includes(a)))
   const at = shuffle(SPOTS.map((s) => s.id)), old = carry.flatMap((c) => (c.cards ? [c.cards[c.ok!]] : [])), mix = (l: Where[]) => [...old, ...shuffle(l.filter((x) => !old.includes(x)))], w3 = mix(WHERE3), w4 = mix(WHERE4)
   return ids.map((id, k): Find => {
-    const a = LAND.find((x) => x.id === id)!
+    const a = animal(id)
     /* 2단계는 하나도 안 보임 (Seek deep) — 들리는 말은 같음 */
     if (stage <= 2) return { id, at: at[k], say: [nameOf(id)], help: [[a.ko + '!', 'ko']], skill: 'en.word.listen', item: a.en }
     const w = stage === 3 ? w3[k] : w4[k]
@@ -32,4 +33,4 @@ export function makeHide(stage: number, { carry = [] as Find[], size = HIDE_N } 
   })
 }
 
-export const nameOf = (id: string): Say => [up(LAND.find((a) => a.id === id)!.en) + '!', 'en']
+export const nameOf = (id: string): Say => [up(animal(id).en) + '!', 'en']

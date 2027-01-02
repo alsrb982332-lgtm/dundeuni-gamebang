@@ -34,7 +34,7 @@ export const WORLDS = WORLDS_JSON as unknown as {
 
 export type Place = 'ground' | 'road' | 'water' | 'sky' | 'rail'
 export type StickerDef = {
-  id: string; drawer: string; /** 25번 1-6: 동물 서랍 네 칸 (zoo·farm·sea·sky) */ zone?: string; name: string; place: Place; h: number; counter: string; motion: string
+  id: string; drawer: string; /** 25번 1-6: 동물 서랍 다섯 칸 (zoo·farm·sea·sky·bug) */ zone?: string; name: string; place: Place; h: number; counter: string; motion: string
   likes?: string[]; tap?: string; hint?: string; sfx?: string; lit?: boolean; siren?: boolean
   dong?: boolean; person?: boolean; family?: string; flat?: boolean; road?: boolean; hidden?: boolean; virtual?: boolean
 }

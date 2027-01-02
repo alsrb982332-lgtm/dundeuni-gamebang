@@ -9,6 +9,7 @@ import { usePace } from '../../shared/pace'
 import { hearWord } from '../../shared/heardWords'
 import { recordAnswer } from '../../shared/learn/engine'
 import { noteFirst } from '../../shared/learn/firstWords'
+import { noteBug } from '../animal-race/bugs'
 import { points, reorder, useListen } from '../../shared/fair'
 import { celebrate } from '../../shared/fx'
 import { sfx } from '../../shared/sfx'
@@ -89,6 +90,7 @@ export function Run({ id, play, stage, missions, form, lead, bot, onDone, fair }
   const next = async (ok: () => boolean) => {
     if (p.rec && !baby) { /* 동생 방은 만난 낱말(hearWord)만 적음 */ const first = st.current.total === 0 && !st.current.ko && !tally.current.both; recordAnswer({ ...p.rec, firstTry: first, game: 'snack-bots', quick: st.current.quick || undefined }); if (play === 'basket') oks.current.push(first) }
     if (p.first) { hearWord(p.first); noteFirst(p.first, st.current.total === 0 && !tally.current.both && !st.current.quick) }
+    if (p.bug) noteBug(p.bug, st.current.total === 0 && !tally.current.both && !st.current.quick)
     if (p.eq) { st.current.eq = p.eq; draw() }
     if (p.blank) { st.current.filled = true; draw() }
     if (p.after) { const big = p.after[p.after.length - 1], said = saySeq(p.after, ok); if (!p.blank) show(big[0], said); await Promise.race([said, sleep(7000)]) } else if (p.eq) await sleep(1400)

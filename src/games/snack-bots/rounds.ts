@@ -32,6 +32,8 @@ export type Phase = {
   rec?: { skill: string; item: string }
   /** 33번: 처음 낱말 20개 가운데 답 */
   first?: string
+  /** 34번: 곤충 낱말의 답 */
+  bug?: string
   /** 다 맞힌 뒤 크게 보이는 식·글자 + 말 */
   eq?: string; after?: Say[]
   /** 빈칸 낱말: 그림 + 글자 (맞히면 fill 로 채움) */

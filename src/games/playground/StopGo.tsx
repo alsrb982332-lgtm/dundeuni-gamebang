@@ -13,6 +13,7 @@ import { sfx } from '../../shared/sfx'
 import { shuffle } from '../../shared/storage'
 import { warm } from '../snack-bots/talk'
 import { animal, ANIMALS } from '../animal-race/lines'
+import { PG } from '../animal-race/bugs'
 import { ABLE, makeStop, RULE, StopGame, type Mode } from './stopRules'
 import { SAY, type Say } from './lines'
 import { Done, drop, hush, Lost, sleep, talk, TrackBg, useFinish } from './kit'
@@ -24,7 +25,7 @@ export function StopGo({ onExit, stage }: { onExit: () => void; stage?: number }
 export default StopGo
 const BOT = 'cherry'
 let lastPrize = ''
-const prizeOf = (not: string[]) => { const p = shuffle(ANIMALS.filter((a) => a.easy && a.track === 'land' && a.id !== lastPrize && !not.includes(a.id)))[0].id; lastPrize = p; return p }
+const prizeOf = (not: string[]) => { const p = shuffle([...ANIMALS.filter((a) => a.easy && a.track === 'land'), ...PG.stop.map(animal)].filter((a) => a.id !== lastPrize && !not.includes(a.id)))[0].id; lastPrize = p; return p }
 function Round({ onExit, onAgain, stage: fixed }: { onExit: () => void; onAgain: () => void; stage?: number }) {
   const plan = useMemo(() => makeStop(fixed ?? areaStage('en')), []) // eslint-disable-line react-hooks/exhaustive-deps
   const prize = useMemo(() => prizeOf(plan.ids), [plan])

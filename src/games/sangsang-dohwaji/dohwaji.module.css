@@ -194,6 +194,7 @@
 .zones { display: flex; gap: 10px; width: 100%; margin-bottom: 8px }
 .zone { flex: 1 1 0; min-width: 0; min-height: 64px; border-radius: 22px; background: #FFFDF6; box-shadow: var(--sh-1); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 32px }
 .zone b { font-size: 26px }
+.zone:nth-child(5):last-child { grid-column: span 2 } /* 34번: 가로에서는 곤충 칸이 한 줄 */
 .zoneOn { background: #FFF3C4; box-shadow: var(--sh-1), inset 0 0 0 5px var(--kc) }
 .abcBtn { font-family: 'Jua', system-ui, sans-serif; font-size: 30px !important; color: #2E3350 }
 .lessBtn { right: auto; left: -6px }

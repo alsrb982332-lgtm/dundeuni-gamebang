@@ -9,6 +9,8 @@ import { sha1hex as sha1 } from '../../shared/sha1'
 import { ROWS, split } from '../hangul-town/data'
 import { alike, fixes, LEN, makeMarch, makeOdd, makeRow, readings } from './marchRules'
 import { makeHide } from './hideRules'
+import { bugClash } from '../animal-race/bugs'
+import { isBug } from '../animal-race/lines'
 import { glue, makeLetters, opened, openedJong, SWAPS } from './letterRules'
 import { makeStop, RULE, StopGame, type Hooks } from './stopRules'
 import { pgLines, SYL_WORDS, whereEn } from './lines'
@@ -51,6 +53,10 @@ describe('살금살금 숨바꼭질', () => {
     for (let s = 1; s <= 4; s++) for (let n = 0; n < 100; n++) { const l = makeHide(s), m = makeHide(s, { carry: l.slice(1), size: 3 }); expect(m.slice(0, 2).map((x) => x.id)).toEqual(l.slice(1).map((x) => x.id)); expect(new Set(m.map((x) => x.id)).size).toBe(3); expect(new Set(m.map((x) => x.at)).size).toBe(3); if (s >= 3) for (const f of m) { expect(f.cards).toHaveLength(3); expect(f.say[0][0].split('|')[1]).toBe(whereEn(f.cards![f.ok!])) } }
 
   })
+})
+describe('34번 곤충', () => {
+  it('숨바꼭질 곤충 셋, 헷갈리는 짝 없음 · 3단계부터는 동물', () => { for (let n = 0; n < 300; n++) { const l = makeHide(1 + (n % 2), { bugs: true }); expect(l).toHaveLength(3); expect(l.every((x) => isBug(x.id))).toBe(true); for (const a of l) for (const b of l) if (a !== b) expect(bugClash(a.id, b.id)).toBe(false); expect(makeHide(3, { bugs: true }).some((x) => isBug(x.id))).toBe(false) } })
+  it('행진은 네 줄 가운데 꼭 한 줄만 곤충, 섞이지 않음', () => { for (let n = 0; n < 300; n++) { const l = makeMarch(1 + (n % 4)), b = l.filter((r) => isBug(r.seq[0])); expect(b).toHaveLength(1); for (const r of l) for (const id of [...r.seq, ...r.opts]) expect(isBug(id)).toBe(r === b[0]); const m = makeMarch(1, { carry: b }); expect(m.filter((r) => isBug(r.seq[0]))).toHaveLength(1) } })
 })
 describe('로봇 충전소', () => {
   it('글자마다 그림 있는 낱말, 조각을 붙이면 그 글자', () => {

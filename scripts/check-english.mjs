@@ -139,7 +139,7 @@ const lab = async (room) => {
 const rest = (k) => REST.filter((_, i) => i % 3 === k)
 /* 하나만 볼 때: npm run check:english -- 괴물 */
 const only = process.argv.slice(2)
-const all = [['괴물형', () => lab('hyeong')], ['동물1', () => drawers(['동물'], ['Zoo'])], ['동물2', () => drawers(['동물'], ['Farm', 'Sea', 'Sky'])], ['서랍0', () => drawers(rest(0))], ['서랍1', () => drawers(rest(1))], ['서랍2', () => drawers(rest(2))], ['괴물동생', () => lab('dong')], ['들판', () => baby('field')], ['동물원', () => baby('zoo')], ['바다', () => baby('sea')], ['숲', () => baby('forest')], ['색', words], ['크기', sizes]].filter(([n]) => !only.length || only.some((x) => n.includes(x))).map((x) => x[1])
+const all = [['괴물형', () => lab('hyeong')], ['동물1', () => drawers(['동물'], ['Zoo'])], ['동물2', () => drawers(['동물'], ['Farm', 'Sea', 'Sky'])], ['동물3', () => drawers(['동물'], ['Bugs'])], ['서랍0', () => drawers(rest(0))], ['서랍1', () => drawers(rest(1))], ['서랍2', () => drawers(rest(2))], ['괴물동생', () => lab('dong')], ['들판', () => baby('field')], ['동물원', () => baby('zoo')], ['바다', () => baby('sea')], ['숲', () => baby('forest')], ['색', words], ['크기', sizes]].filter(([n]) => !only.length || only.some((x) => n.includes(x))).map((x) => x[1])
 await Promise.all(Array.from({ length: 7 }, async () => { while (all.length) { const f = all.shift(); try { await f() } catch (e) { line(false, String(e?.stack ?? e).slice(0, 300)) } } }))
 srv.close()
 console.log(bad ? `\n✗ 고칠 곳 ${bad}곳` : '\n✓ check:english 통과')

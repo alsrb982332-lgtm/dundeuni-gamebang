@@ -5,6 +5,7 @@ import { shuffle, todayKey } from '../../shared/storage'
 import type { BallColor, BotId } from '../../shared/art/characters/snackbots/snackbots.js'
 
 import { hardEn, hardNum, listenQ, whoQ } from '../animal-race/easy'
+import { bugPass } from '../animal-race/bugs'
 import type { Q } from '../animal-race/quiz'
 import { botStore, COLORS, metToday, missionKo, numChoices, rescueMission, ROLL, type Item, type Mission, type Phase, type Play, type Say, type Stage } from './rounds'
 import { BABY, N, up } from './lines'
@@ -31,7 +32,7 @@ const PASS_COLORS: BallColor[] = ['red', 'blue', 'yellow', 'green', 'purple', 'p
 const mk = (l: Omit<Item, 'k'>[]): Item[] => l.map((x, k) => ({ ...x, k }))
 const look = (q: Q, k: number): Item['look'] => { const l = q.opts[k].look; return l.t === 'pal' ? { t: 'pal', id: l.id } : { t: 'pic', e: l.t === 'pic' ? l.e : '⭐' } }
 /** 쉬운 문제(easy.ts) → 골대에 슛 */
-const shoot = (kind: Kind, q: Q): Task => ({ kind, play: 'goal', first: q.more ? q.first : undefined, mission: { phases: [{ title: q.ask.t === 'name' || q.ask.t === 'text' ? q.ask.s : '', sub: SUB, ask: q.say, items: q.opts.map((o, k) => ({ k, v: o.v, say: o.say, look: look(q, k) })), steps: [q.opts[q.ok].v], rec: q.skill ? { skill: q.skill, item: q.item } : undefined, first: q.first, after: [...q.yes, ...(q.more ?? [])] }] } })
+const shoot = (kind: Kind, q: Q): Task => ({ kind, play: 'goal', first: q.more ? q.first : undefined, mission: { phases: [{ title: q.ask.t === 'name' || q.ask.t === 'text' ? q.ask.s : '', sub: SUB, ask: q.say, items: q.opts.map((o, k) => ({ k, v: o.v, say: o.say, look: look(q, k) })), steps: [q.opts[q.ok].v], rec: q.skill ? { skill: q.skill, item: q.item } : undefined, first: q.first, bug: q.bug, after: [...q.yes, ...(q.more ?? [])] }] } })
 export function makeTask(kind: Kind, st = stages(), word?: FirstWord): Task {
   switch (kind) {
     case 'pins': { /* 5개까지, 커튼 없이 */
@@ -68,7 +69,8 @@ export function makeTask(kind: Kind, st = stages(), word?: FirstWord): Task {
       return { kind, play: 'rescue', mission: { phases: [{ ...p, title: t, sub: SUB, ask: [LISTEN, [t, 'en']], help: undefined, after: [YES, [t, 'en']] }] } }
     }
     case 'thing': return shoot(kind, listenQ(word ?? drawWords(1, (w) => !isPal(w))[0]))
-    case 'pass': return Math.random() < 0.5 ? shoot(kind, listenQ(word ?? drawWords(1, isPal)[0])) : shoot(kind, whoQ(drawWords(4, isPal)))
+    case 'pass': if (!word && Math.random() < 1 / 3) return shoot(kind, bugPass()) /* 34번: 셋에 한 번은 곤충 */
+      return Math.random() < 0.5 ? shoot(kind, listenQ(word ?? drawWords(1, isPal)[0])) : shoot(kind, whoQ(drawWords(4, isPal)))
   }
 }
 /** 한 판의 문제 넷 */

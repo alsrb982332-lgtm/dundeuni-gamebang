@@ -1,4 +1,5 @@
-import { ANIMALS } from '../animal-race/lines'
+import { ANIMALS, animal } from '../animal-race/lines'
+import { PG } from '../animal-race/bugs'
 import type { Track } from '../../shared/art/characters/animalpals/animalpals.js'
 import { shuffle } from '../../shared/storage'
 import { FAKES, jump, JUMPS, VERB, type Say } from './lines'
@@ -19,7 +20,7 @@ export function makeStop(stage: number): { ids: string[]; cmds: Cmd[] } {
   if (stage <= 1) {
     const cmds: Cmd[] = [], at = shuffle([2, 3, 4, 5, 6]).slice(0, 3), words = shuffle(FAKES)
     for (let k = 0; k < RULE.turns; k++) { if (at.includes(k)) cmds.push({ kind: 'fake', lane: 0, n: 0, say: [[words.pop()!, 'en']], item: '', skill: '' }); cmds.push(go()) }
-    return { ids: [shuffle(pals('land'))[0].id], cmds }
+    return { ids: [shuffle([...pals('land'), /* 34번 */ ...PG.stop.map(animal)])[0].id], cmds }
   }
   const game = 'pg-stop', list = TR.map((t) => { const l = pals(t), c = nextItems('en', 1, { pool: l.map((a) => ({ skill: 'en.word.listen', item: a.en, id: a.id })), game, noReview: true })[0]; return l.find((a) => a.id === c.id)! })
   const lanes = [...shuffle([0, 1, 2]), ...shuffle([0, 1, 2]), ...shuffle([0, 1, 2])].slice(0, RULE.turns)
