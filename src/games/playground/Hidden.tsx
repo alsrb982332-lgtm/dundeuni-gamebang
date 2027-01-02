@@ -8,6 +8,8 @@ import css from './playground.module.css'
    숫자는 동물 그림(280칸)에서 눈 높이와 얼굴 왼쪽·오른쪽 (그림을 재어 적음) */
 const HEAD: Record<string, [eye: number, left: number, right: number]> = {
   lion: [115, 130, 250], tiger: [112, 140, 240], giraffe: [57, 132, 238], koala: [122, 118, 262], elephant: [105, 118, 260], zebra: [104, 132, 230], panda: [112, 134, 242], rabbit: [132, 135, 230], kangaroo: [77, 130, 212], fox: [125, 128, 224],
+  /* 34번: 숨을 수 있는 곤충 */
+  ant: [136, 142, 238], mantis: [82, 122, 234], caterpillar: [153, 147, 245], grasshopper: [136, 144, 235], cricket: [139, 142, 234], beetle: [143, 122, 214], ladybug: [150, 136, 228],
 }
 const C = 0.72 /* 숨는 곳의 크기 (칸에서) */
 const SIDE: Record<string, [x: number, y: number]> = { tree: [0.84, 0.6], rock: [0.84, 0.62], house: [0.84, 0.68], box: [0.86, 0.55] } /* 얼굴이 나오는 자리 (숨는 곳 그림에서) */

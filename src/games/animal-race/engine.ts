@@ -40,6 +40,8 @@ export class Race {
   /** 31번 로봇: 몰고 가는 공 (to = 가진 선수) · 배터리가 찰수록 반짝임 0~1 */
   ball?: { x: number; l: number; to: number; f: number }
   shine = 0
+  /** 34번: 바다 대신 연못 (곤충 이어달리기) */
+  pond = false
   private knock: { t: number; x: number } | null = null
   /** 마지막 도전에서 친구들이 먼저 나간 걸음 · 지금까지 딴 점수 */
   private shove = 0

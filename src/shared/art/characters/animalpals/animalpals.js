@@ -1,6 +1,8 @@
 /* 27번 의뢰서 1장: 동물 친구 30마리 — 원본 「추가 개발 앱/27_동물친구.js」 복사 (2027-01-01). 그림은 고치지 않음
  *   - 모듈로 내보내기 · data-raw(그림체 변환에서 뺌) · 동작 줄이기면 멈춘 그림 · ticking(남은 시계 세기)
  *   - 다른 놀이에서도 이 부품 하나만 씀 (AnimalPal.tsx) */
+import { addBugs } from './bugpals.js'
+
 /* 동물 친구들 (Animal Pals) 1판 - 든든이 게임방용 오리지널 동물 30마리
  * 육상 10(달리기) · 바다 10(수영) · 하늘 10(날기). 외부 라이브러리 없음. SVG. 모두 오른쪽을 본다. 바닥 y=258
  *   const a = AnimalPals.mount(el, 'lion')      화면에 놓기 (idle 로 시작)
@@ -157,7 +159,9 @@
       o.bodyU = mk(25, 25, -50, 196); o.bodyL = mk(4, 25, -50, 196); o.fin = mk(37, 0, -30, 186); o.glint = mk(-4, 0, 0, 170, 1); }
     if (id === 'octopus') { var g = .5 + .5 * cos(f); [[108, 0], [150, 1], [196, 2], [122, 3], [164, 4], [194, 5]].forEach(function (q, n) { var s = (q[0] - 150) / 46, sp = 16 + 34 * g * amp, back = 58 * amp, X = q[0], e = sin(f + n) * 9; o['t' + n] = 'M' + X + ' 168C' + (X + s * sp).toFixed(1) + ' ' + 194 + ' ' + (X + s * sp - back * .4 + e).toFixed(1) + ' ' + (206 + 14 * (1 - g)).toFixed(1) + ' ' + (X + s * sp * 1.25 - back + e).toFixed(1) + ' ' + (222 + 28 * (1 - g * amp) + n % 2 * 4).toFixed(1); }); }
   }
+  var POSE = {}; /* 34번: 곤충 동작 (bugpals.js) */
   function pose(id, m, t) {
+    if (POSE[id]) return POSE[id](m, t * PI2);
     var f = t * PI2, o = {}, h = byId[id].home, S = sin(f), K = cos(f), go = m === 'go', ch = m === 'cheer';
     o.all = {};
     if (ch) { var j = abs(sin(f)); o.all = { y: -26 * j, sy: 1 + .05 * j - .07 * (1 - j), sx: 1 - .03 * j + .05 * (1 - j), r: 4 * sin(f) }; o.shadow = { sx: 1 - .3 * j }; }
@@ -192,6 +196,7 @@
     return o;
   }
   var DUR = { idle: 2200, go: 560, cheer: 1200 }, SLOW = { elephant: 760, whale: 1300, turtle: 1200, shark: 1100, dolphin: 900, octopus: 1200, mackerel: 900, hairtail: 1000, lionfish: 1300, seahorse: 1000, coral: 800, giraffe: 720, panda: 620, koala: 600, kangaroo: 720, eagle: 760, owl: 720, flamingo: 800, crow: 620, magpie: 520, parrot: 520, sparrow: 340, bat: 480, butterfly: 620, bee: 420 };
+  addBugs({ A: A, list: list, byId: byId, POSE: POSE, SLOW: SLOW, INK: INK, part: part, C: C, clip: clip, ci: ci, ov: ov, ro: ro, rr: rr, p: p, ln: ln, at: at, shine: shine, eyes: eyes, smile: smile, mix: mix });
   function dur(id, m) { return m === 'go' ? SLOW[id] || DUR.go : DUR[m]; }
 
   function build(id, o) {

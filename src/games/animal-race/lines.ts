@@ -1,11 +1,18 @@
 import D from './data.json'
+import B from './bugs.json'
 import type { Track } from '../../shared/art/characters/animalpals/animalpals.js'
 
 /* 27번: 동물 달리기 말 — 화면도 이 함수로 말하고 scripts/collect-lines.mjs 가 raceLines() 로 고급 목소리를 만듦 (React 없이) */
 export type Say = [text: string, lang: 'en' | 'ko']
 export type Animal = { id: string; en: string; ko: string; track: Track; verb: string; easy: boolean }
 export const ANIMALS = D.animals as Animal[]
-export const animal = (id: string) => ANIMALS.find((a) => a.id === id)!
+/** 34번: 곤충 14 + 연못 친구 4. ANIMALS 에 섞지 않음 (「누가 날개가 있을까?」 같은 문제의 보기로 나오면 안 됨) */
+export type Bug = Animal & { /** 영어 낱말을 여는 차례 (0 = 이름만 들려줌) */ open: number }
+export const BUGS: Bug[] = [...B.bugs, ...B.pondFriends].map((b) => ({ ...b, track: b.track as Track, verb: '' }))
+/** 동생 방에 더하는 쉬운 셋 */
+export const BABY_BUGS = [...B.baby.land, ...B.baby.sky]
+export const animal = (id: string): Animal => ANIMALS.find((a) => a.id === id) ?? BUGS.find((a) => a.id === id)!
+export const isBug = (id: string) => BUGS.some((b) => b.id === id)
 export const up = (s: string) => s[0].toUpperCase() + s.slice(1)
 export const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one', 'twenty-two', 'twenty-three', 'twenty-four', 'twenty-five', 'twenty-six', 'twenty-seven', 'twenty-eight', 'twenty-nine', 'thirty']
 export const N = (n: number) => up(NUM[n])
@@ -31,6 +38,8 @@ const MANY = ['', '한', '두', '세', '네', '다섯', '여섯']
 export const FRUIT: Record<string, string> = { '🍎': '사과가', '🍌': '바나나가', '🥕': '당근이', '🍓': '딸기가' }
 export const TALE = { left: '이제 몇 개 남았지?', all: '모두 몇 개지?' }
 export const taleSay = (op: '+' | '-', e: string, a: number, b: number): Say[] => [[`${FRUIT[e]} ${MANY[a]} 개 있어!`, 'ko'], [op === '+' ? `${MANY[b]} 개가 더 왔어!` : `${MANY[b]} 개를 냠냠 먹었어!`, 'ko'], [op === '+' ? TALE.all : TALE.left, 'ko']]
+/** 34번 3-1: 팀 고르기 (형 방) */
+export const TEAM = { ask: '동물 팀이랑 달릴까, 곤충 팀이랑 달릴까?', animal: '동물 팀', bug: '곤충 팀', land: '풀밭에서 달릴 친구는?', sea: '연못에서 헤엄칠 친구는?', sky: WHO.sky }
 /** 33번 2-5 메달 동물원 */
 export const ZOO = { name: '메달 동물원!' }
 function taleLines() {

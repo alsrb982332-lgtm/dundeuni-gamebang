@@ -1,0 +1,53 @@
+{
+ "version": 2,
+ "bugs": [
+  {"id": "mantis", "en": "mantis", "ko": "사마귀", "track": "land", "easy": true, "open": 1},
+  {"id": "ant", "en": "ant", "ko": "개미", "track": "land", "easy": true, "open": 1},
+  {"id": "caterpillar", "en": "caterpillar", "ko": "애벌레", "track": "land", "easy": true, "open": 3},
+  {"id": "grasshopper", "en": "grasshopper", "ko": "메뚜기", "track": "land", "easy": true, "open": 3},
+  {"id": "cricket", "en": "cricket", "ko": "귀뚜라미", "track": "land", "easy": true, "open": 3},
+  {"id": "beetle", "en": "beetle", "ko": "장수풍뎅이", "track": "land", "easy": true, "open": 2},
+  {"id": "stagbeetle", "en": "stag beetle", "ko": "사슴벌레", "track": "land", "easy": false, "open": 0},
+  {"id": "divingbeetle", "en": "diving beetle", "ko": "물방개", "track": "sea", "easy": false, "open": 0},
+  {"id": "waterstrider", "en": "water strider", "ko": "소금쟁이", "track": "sea", "easy": false, "open": 0},
+  {"id": "ladybug", "en": "ladybug", "ko": "무당벌레", "track": "sky", "easy": true, "open": 2},
+  {"id": "fly", "en": "fly", "ko": "파리", "track": "sky", "easy": true, "open": 1},
+  {"id": "mosquito", "en": "mosquito", "ko": "모기", "track": "sky", "easy": true, "open": 1},
+  {"id": "dragonfly", "en": "dragonfly", "ko": "잠자리", "track": "sky", "easy": true, "open": 2},
+  {"id": "firefly", "en": "firefly", "ko": "반딧불이", "track": "sky", "easy": true, "open": 3}
+ ],
+ "team": {"land": ["mantis", "ant", "caterpillar", "grasshopper", "cricket", "beetle", "stagbeetle"], "pond": ["divingbeetle", "waterstrider", "frog", "toad", "salamander", "axolotl"], "sky": ["ladybug", "fly", "mosquito", "dragonfly", "firefly", "bee", "butterfly"]},
+ "baby": {"land": ["ant", "caterpillar"], "sky": ["ladybug"]},
+ "who": [
+  {"id": "bug-spots", "ko": "누가 등에 까만 점이 콕콕 있을까?", "yes": ["ladybug"], "maybe": []},
+  {"id": "bug-glow", "ko": "누가 꽁무니에서 반짝반짝 빛이 날까?", "yes": ["firefly"], "maybe": []},
+  {"id": "bug-horn", "ko": "누가 멋진 뿔이 있을까?", "yes": ["beetle"], "maybe": ["stagbeetle"]},
+  {"id": "bug-jaw", "ko": "누가 집게처럼 커다란 턱이 있을까?", "yes": ["stagbeetle"], "maybe": ["mantis", "ant", "beetle"]},
+  {"id": "bug-arms", "ko": "누가 낫처럼 생긴 앞다리가 있을까?", "yes": ["mantis"], "maybe": []},
+  {"id": "bug-line", "ko": "누가 한 줄로 줄을 지어 갈까?", "yes": ["ant"], "maybe": ["caterpillar"]},
+  {"id": "bug-wiggle", "ko": "누가 꿈틀꿈틀 기어갈까?", "yes": ["caterpillar"], "maybe": ["salamander", "axolotl"]},
+  {"id": "bug-hop", "ko": "누가 폴짝 높이 뛸까?", "yes": ["grasshopper", "cricket"], "maybe": ["frog", "toad"]},
+  {"id": "bug-chirp", "ko": "누가 귀뚤귀뚤 울까?", "yes": ["cricket"], "maybe": ["grasshopper", "frog", "toad"]},
+  {"id": "bug-bite", "ko": "누가 앵 하고 날아와서 물까?", "yes": ["mosquito"], "maybe": ["fly", "bee"]},
+  {"id": "bug-rub", "ko": "누가 앞발을 싹싹 비빌까?", "yes": ["fly"], "maybe": ["mosquito"]},
+  {"id": "bug-tail", "ko": "누가 꼬리가 길쭉하고 날개가 네 장일까?", "yes": ["dragonfly"], "maybe": ["butterfly", "bee", "mosquito"]},
+  {"id": "bug-water", "ko": "누가 물 위를 걸을까?", "yes": ["waterstrider"], "maybe": ["divingbeetle", "frog", "toad", "salamander", "axolotl"]},
+  {"id": "bug-honey", "ko": "누가 꿀을 만들까?", "yes": ["bee"], "maybe": ["butterfly"]},
+  {"id": "bug-dive", "ko": "누가 뒷다리로 노를 저어 헤엄칠까?", "yes": ["divingbeetle"], "maybe": ["waterstrider", "frog", "toad", "salamander", "axolotl"]},
+  {"id": "bug-croak", "ko": "누가 개굴개굴 울까?", "yes": ["frog"], "maybe": ["toad", "cricket"]},
+  {"id": "bug-bumpy", "ko": "누가 등이 울퉁불퉁할까?", "yes": ["toad"], "maybe": ["frog", "caterpillar"]},
+  {"id": "bug-spots2", "ko": "누가 꼬리가 길고 노란 점이 있을까?", "yes": ["salamander"], "maybe": ["axolotl", "dragonfly", "caterpillar"]},
+  {"id": "bug-pink", "ko": "누가 온몸이 분홍색일까?", "yes": ["axolotl"], "maybe": []}
+ ],
+ "avoid": [["fly", "dragonfly", "firefly", "butterfly"], ["beetle", "stagbeetle", "divingbeetle"], ["grasshopper", "cricket"], ["grasshopper", "mantis"], ["fly", "mosquito"], ["frog", "toad"], ["salamander", "axolotl"]],
+ "act": {"mantis": {"en": "Run, mantis!", "ko": "사마귀가 걸어가네!"}, "ant": {"en": "Run, ant!", "ko": "개미가 영차영차 가네!"}, "caterpillar": {"en": "Go, caterpillar!", "ko": "애벌레가 꿈틀꿈틀 가네!"}, "grasshopper": {"en": "Jump, grasshopper!", "ko": "메뚜기가 폴짝 뛰네!"}, "cricket": {"en": "Jump, cricket!", "ko": "귀뚜라미가 폴짝 뛰네!"}, "beetle": {"en": "Run, beetle!", "ko": "장수풍뎅이가 걸어가네!"}, "stagbeetle": {"en": "Run, stag beetle!", "ko": "사슴벌레가 걸어가네!"}, "divingbeetle": {"en": "Swim, diving beetle!", "ko": "물방개가 헤엄치네!"}, "waterstrider": {"en": "Go, water strider!", "ko": "소금쟁이가 물 위를 걷네!"}, "ladybug": {"en": "Fly, ladybug!", "ko": "무당벌레가 날아가네!"}, "fly": {"en": "Fly, fly, fly!", "ko": "파리가 날아가네!"}, "mosquito": {"en": "Fly, mosquito!", "ko": "모기가 날아가네!"}, "dragonfly": {"en": "Fly, dragonfly!", "ko": "잠자리가 날아가네!"}, "firefly": {"en": "Fly, firefly!", "ko": "반딧불이가 반짝반짝 날아가네!"}, "bee": {"en": "Fly, bee!", "ko": "벌이 날아가네!"}, "butterfly": {"en": "Fly, butterfly!", "ko": "나비가 날아가네!"}, "frog": {"en": "Jump, frog!", "ko": "개구리가 풍덩 뛰네!"}, "toad": {"en": "Swim, toad!", "ko": "두꺼비가 엉금엉금 헤엄치네!"}, "salamander": {"en": "Swim, salamander!", "ko": "도롱뇽이 살랑살랑 헤엄치네!"}, "axolotl": {"en": "Swim, axolotl!", "ko": "우파루파가 살랑살랑 헤엄치네!"}},
+ "playground": {"hide": ["ant", "mantis", "caterpillar", "beetle", "ladybug", "grasshopper", "cricket"], "march": ["ant", "mantis", "caterpillar", "beetle", "ladybug", "cricket"], "stop": ["ant", "mantis", "caterpillar", "beetle"], "hideCount": 3},
+ "stickers": {"zone": {"id": "bug", "en": "Bugs", "icon": "🐞"}, "move": ["bee", "butterfly", "ladybug"], "add": [{"id": "ant", "drawer": "animal", "zone": "bug", "name": "개미", "place": "ground", "h": 80, "counter": "마리", "motion": "wander", "likes": ["farm", "forest"], "hint": "개미는 힘이 세~"}, {"id": "mantis", "drawer": "animal", "zone": "bug", "name": "사마귀", "place": "ground", "h": 110, "counter": "마리", "motion": "wander", "likes": ["farm", "forest"], "hint": "사마귀는 앞다리가 낫 같아~"}, {"id": "caterpillar", "drawer": "animal", "zone": "bug", "name": "애벌레", "place": "ground", "h": 90, "counter": "마리", "motion": "wander", "likes": ["farm", "forest"], "hint": "애벌레는 꿈틀꿈틀 기어~"}, {"id": "grasshopper", "drawer": "animal", "zone": "bug", "name": "메뚜기", "place": "ground", "h": 90, "counter": "마리", "motion": "hop", "likes": ["farm", "forest"], "hint": "메뚜기는 높이 뛰어~"}, {"id": "cricket", "drawer": "animal", "zone": "bug", "name": "귀뚜라미", "place": "ground", "h": 90, "counter": "마리", "motion": "hop", "likes": ["farm", "forest"], "hint": "귀뚜라미는 귀뚤귀뚤 울어~"}, {"id": "beetle", "drawer": "animal", "zone": "bug", "name": "장수풍뎅이", "place": "ground", "h": 100, "counter": "마리", "motion": "wander", "likes": ["farm", "forest"], "hint": "장수풍뎅이는 뿔이 멋져~"}, {"id": "stagbeetle", "drawer": "animal", "zone": "bug", "name": "사슴벌레", "place": "ground", "h": 100, "counter": "마리", "motion": "wander", "likes": ["farm", "forest"], "hint": "사슴벌레는 턱이 커다래~"}, {"id": "divingbeetle", "drawer": "animal", "zone": "bug", "name": "물방개", "place": "water", "h": 90, "counter": "마리", "motion": "swim", "likes": ["water"], "hint": "물방개는 물속에서 헤엄쳐~"}, {"id": "waterstrider", "drawer": "animal", "zone": "bug", "name": "소금쟁이", "place": "water", "h": 90, "counter": "마리", "motion": "swim", "likes": ["water"], "hint": "소금쟁이는 물 위를 걸어~"}, {"id": "fly", "drawer": "animal", "zone": "bug", "name": "파리", "place": "sky", "h": 80, "counter": "마리", "motion": "fly", "likes": ["farm", "forest"], "hint": "파리는 앞발을 비벼~"}, {"id": "mosquito", "drawer": "animal", "zone": "bug", "name": "모기", "place": "sky", "h": 80, "counter": "마리", "motion": "fly", "likes": ["farm", "forest"], "hint": "모기는 입이 뾰족해~"}, {"id": "dragonfly", "drawer": "animal", "zone": "bug", "name": "잠자리", "place": "sky", "h": 90, "counter": "마리", "motion": "fly", "likes": ["farm", "forest"], "hint": "잠자리는 날개가 네 장이야~"}, {"id": "firefly", "drawer": "animal", "zone": "bug", "name": "반딧불이", "place": "sky", "h": 80, "counter": "마리", "motion": "fly", "likes": ["farm", "forest"], "hint": "반딧불이는 꽁무니가 반짝여~"}], "en": {"mantis": "mantis", "ant": "ant", "caterpillar": "caterpillar", "grasshopper": "grasshopper", "cricket": "cricket", "beetle": "beetle", "stagbeetle": "stag beetle", "divingbeetle": "diving beetle", "waterstrider": "water strider", "fly": "fly", "mosquito": "mosquito", "dragonfly": "dragonfly", "firefly": "firefly"}, "crop": {"butterfly": [73, 63, 164, 152], "bee": [21, 60, 207, 171], "ant": [16, 64, 237, 194], "mantis": [11, 17, 227, 241], "caterpillar": [5, 73, 241, 184], "grasshopper": [16, 59, 233, 199], "cricket": [-1, 42, 236, 216], "stagbeetle": [19, 34, 234, 224], "beetle": [15, 74, 268, 184], "divingbeetle": [-17, 92, 272, 167], "waterstrider": [-12, 67, 296, 194], "ladybug": [28, 71, 210, 160], "dragonfly": [-7, 56, 255, 172], "fly": [21, 83, 231, 157], "mosquito": [16, 71, 250, 187], "firefly": [-3, 69, 246, 182]}},
+ "voice": {"ko": ["동물·곤충 이어달리기!", "동물 팀이랑 달릴까, 곤충 팀이랑 달릴까?", "동물 팀!", "곤충 팀!", "풀밭에서 달릴 친구는?", "연못에서 헤엄칠 친구는?"]},
+ "pondFriends": [
+  {"id": "frog", "en": "frog", "ko": "개구리", "track": "sea", "easy": true, "open": 1},
+  {"id": "toad", "en": "toad", "ko": "두꺼비", "track": "sea", "easy": true, "open": 3},
+  {"id": "salamander", "en": "salamander", "ko": "도롱뇽", "track": "sea", "easy": false, "open": 0},
+  {"id": "axolotl", "en": "axolotl", "ko": "우파루파", "track": "sea", "easy": false, "open": 0}
+ ]
+}

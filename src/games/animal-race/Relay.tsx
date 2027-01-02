@@ -18,7 +18,8 @@ import { drop, hush, talk } from './say'
 import { Race } from './engine'
 import { makeScene } from './scene.js'
 import { animal, FAIR, isNth, N, PLACE, up, type Say } from './lines'
-import { easyRound, hardEn } from './easy'
+import { bugMates } from './bugs'
+import { bugGame, easyRound, hardEn } from './easy'
 import { CallIt } from './CallIt'
 import { friends, note, question, WIN_AT, type Q } from './quiz'
 import { Done, FairPanel } from './Panel'
@@ -34,7 +35,7 @@ const PER_LEG = 2, TOTAL = 6, HOPS = countTo(1).length
 const bake = async (ids: string[], px: number) => { const out: { go: Sheet; idle: Sheet }[] = []; for (const id of ids) { const [go, idle] = await Promise.all([AnimalPals.sheet(id, 'go', { size: px, n: 12 }), AnimalPals.sheet(id, 'idle', { size: px, n: 6 })]); out.push({ go, idle }) } return out }
 export const speed = () => (import.meta.env.MODE === 'check' ? (window as unknown as { __raceSpeed?: number }).__raceSpeed ?? 1 : 1)
 
-export function Relay({ team, round, onDone }: { team: string[]; round: number; onDone: (r: RelayEnd) => void }) {
+export function Relay({ team, round, bugs = false, onDone }: { team: string[]; round: number; /** 34번: 곤충 팀 (풀밭 → 연못 → 하늘) */ bugs?: boolean; onDone: (r: RelayEnd) => void }) {
   const cv = useRef<HTMLCanvasElement>(null), race = useRef<Race | null>(null), on = useRef(true), faces = useRef<(HTMLDivElement | null)[]>([])
   const [line] = useState(() => lineFor('race', WIN_AT)), score = useRef(0)
   const [leg, setLeg] = useState(0), [mates, setMates] = useState<string[]>([]), [passed, setPassed] = useState(0), [big, setBig] = useState(''), [swap, setSwap] = useState(false)
@@ -43,7 +44,7 @@ export function Relay({ team, round, onDone }: { team: string[]; round: number; 
   const st = useRef({ gate: 0, miss: 0, ko: false, t0: 0, busy: false, step: 0, both: false })
   const listen = useListen(), complete = useComplete()
   /* 33번: 여섯 문제를 미리 만들어 두고 말을 먼저 받아 둠. 부모가 단계를 높게 정해 두었으면 예전 문제 */
-  const [easy] = useState(() => (hardEn() ? null : easyRound(round))), best = useRef('')
+  const [easy] = useState(() => (bugs ? bugGame(round, team) : hardEn() ? null : easyRound(round))), best = useRef('')
   const [beat, setBeat] = useState(2)
   const [call, setCall] = useState<{ en: string; then: () => void } | null>(null)
   const ahead = (g: number) => { const n = easy?.[g]; if (n) warm([...n.say, ...n.yes, ...n.opts.map((o) => [o.say, 'en'] as Say), ...(n.more ?? [])]) }
@@ -73,7 +74,7 @@ export function Relay({ team, round, onDone }: { team: string[]; round: number; 
     let raf = 0, stop = false, t0 = 0, slow = 0, shown = ''
     const scene = makeScene(cv.current!), calm = motionLevel() === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches
     ahead(leg * PER_LEG)
-    const pals = friends(team[leg], 2), ids = [team[leg], ...pals]; setMates(pals)
+    const pals = bugs ? bugMates(team[leg], track) : friends(team[leg], 2), ids = [team[leg], ...pals]; setMates(pals)
     const r: Race & { still?: boolean } = new Race({
       track, ids, gates: PER_LEG, from: leg * PER_LEG, sprint: HOPS, last: leg === team.length - 1, fair: { score: score.current, rates: [line / TOTAL, 1], first: leg ? 14 : 24 },
       on: {
@@ -90,6 +91,7 @@ export function Relay({ team, round, onDone }: { team: string[]; round: number; 
         leg: () => { setSwap(true); void (async () => { await hush(0); if (!live()) return; sfx.ding(); await Promise.all([talk([[up(animal(team[leg + 1]).en) + '!', 'en']], live), sleep(1900)]); await hush(300); if (live()) { setSwap(false); setLeg(leg + 1) } })() },
       },
     })
+    r.pond = bugs && track === 'sea' /* 크기를 재기(scene.size) 전에 */
     r.still = calm; r.plain = calm; race.current = r
     if (import.meta.env.MODE === 'check' || import.meta.env.DEV) Object.assign(window, { __race: r, __score: score })
     const size = () => scene.size(r)
@@ -162,7 +164,7 @@ export function Relay({ team, round, onDone }: { team: string[]; round: number; 
     if (listen.open()) return void talk(s.both ? q.yes : q.say, same(), true)
     if (!s.both && race.current && big !== 'Oops!') { s.step++; void listen.lock(tell(q, same(), true)) }
   }
-  const inv = { land: '#76bd5b', sea: '#f4dca6', sky: '#a9d2ff' }[track]
+  const inv = { land: '#76bd5b', sea: bugs ? '#8fcf6e' : '#f4dca6', sky: '#a9d2ff' }[track]
   return (
     <div className={css.race} data-race={track} data-gate={passed} data-asking={q ? '' : undefined} style={{ background: inv }}>
       <canvas ref={cv} className={css.cv} data-canvas="" onPointerDown={() => { const r = race.current; if (r?.mode === 'run' && r.jump()) sfx.boing() }} />

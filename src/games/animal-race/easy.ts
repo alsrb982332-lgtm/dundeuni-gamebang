@@ -2,7 +2,8 @@ import { learnState } from '../../shared/learn/engine'
 import { shuffle } from '../../shared/storage'
 import { askLine, drawWords, FIRST, firstMeet, FIRST_KO, isPal, koLine, moreLines, nameLine, newLine, noteFirst, optsFor, type FirstWord } from '../../shared/learn/firstWords'
 import { N, taleSay, type Say } from './lines'
-import { FOOD, near, type Look, type Q } from './quiz'
+import { bugRound } from './bugs'
+import { FOOD, near, number, type Look, type Q } from './quiz'
 import { WHOS } from './traits'
 
 /* 33번 의뢰서 2-1 (2027-01-02, 형 방): 쉬운 문제 — 이어달리기·로봇 슛 대결이 같이 씀 (React 없이)
@@ -43,4 +44,6 @@ export function easyRound(round: number): Q[] {
   const make = [() => listenQ(w[0]), () => sumQ(ops[0]), () => whoQ(pals.slice(0, 2)), () => listenQ(w[1]), () => sumQ(ops[1]), () => whoQ(pals.slice(2))]
   return make.map((_, i) => make[(i + round) % 6]())
 }
+/** 34번 곤충 팀: 수 두 문제는 동물 팀과 똑같이 (부모가 수를 3단계 이상으로 두면 예전 셈) */
+export const bugGame = (round: number, team: string[]): Q[] => bugRound(round, team, (op) => (hardNum() ? number() : sumQ(op)))
 export { koLine, noteFirst }

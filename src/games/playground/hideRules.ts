@@ -8,7 +8,7 @@ import { up } from '../animal-race/lines'
    2027-01-02 부모 「어른도 어렵다」: 5곳 → 3곳, 숨은 곳에 이름을 써 둠(대문자·소문자), 말은 「Fox!」 한 낱말, 수 질문은 뺌 */
 export const HIDE_N = 3
 /** 1·2단계 손전등 · 3·4단계는 처음에 맞힌 것이 이만큼이면 성공 */
-export const LIGHTS = 3, SCENE_NEED = 2
+export const LIGHTS = 2 /* 34번 */, SCENE_NEED = 2
 export type Find = { id: string; at: Cover; say: Say[]; help: Say[]; skill: string; item: string; /** 3·4단계 장면 카드 */ cards?: Where[]; ok?: number }
 
 const TALL = ['giraffe', 'kangaroo']

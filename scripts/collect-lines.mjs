@@ -193,7 +193,7 @@ async function extraLines(load) {
   }
   for (const w of L.WORD_LIST) out.push([`Find the ${w.en}!`, 'en-US'])
   out.push(...(await load('/src/games/snack-bots/lines.ts')).botLines()) /* 26번 간식 로봇단 */
-  out.push(...(await load('/src/games/animal-race/lines.ts')).raceLines(), ...(await load('/src/games/animal-race/traits.ts')).traitLines()) /* 27번 동물 달리기 */
+  out.push(...(await load('/src/games/animal-race/lines.ts')).raceLines(), ...(await load('/src/games/animal-race/traits.ts')).traitLines(), ...(await load('/src/games/animal-race/bugs.ts')).bugLines()) /* 34번 · 27번 동물 달리기 */
   out.push(...(await load('/src/shared/learn/firstWords.ts')).firstLines(), ['어? 다른 놀이 하자!', 'ko-KR']) /* 33번 처음 낱말 20개 */
   out.push(...(await load('/src/games/playground/lines.ts')).pgLines()) /* 28번 로봇·동물 놀이터 */
   out.push(...(await load('/src/games/dino-village/lines.ts')).dvLines()) /* 29번 공룡 마을 */

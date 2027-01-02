@@ -16,7 +16,8 @@ import { RaceView } from './RaceView'
 import { Relay, RelayPodium, type RelayEnd } from './Relay'
 import { addMedals, medalStore, pickable } from './medals'
 import { Zoo } from './Zoo'
-import { animal, COURSE, imA, isNth, PLACE, up, WHO, type Course, type Say } from './lines'
+import { animal, COURSE, imA, isBug, isNth, PLACE, TEAM, up, WHO, type Course, type Say } from './lines'
+import { bugTeam } from './bugs'
 import { sleep } from '../../shared/storage'
 import { ME } from './traits'
 import { raceStore, stageOf, winnerOf } from './quiz'
@@ -37,12 +38,36 @@ export function AnimalRace({ start }: { onExit?: () => void; start?: string[] })
 const newRound = (last: string) => { const n = raceStore.get().n + 1; raceStore.set((s) => ({ ...s, n, last })); return n }
 function RelayGame({ start }: { start?: string[] }) {
   const [team, setTeam] = useState<string[]>(start ?? []), [n, setN] = useState(() => (start ? newRound('relay') : 0)), [end, setEnd] = useState<RelayEnd | null>(null)
-  const [zoo, setZoo] = useState(false)
+  const [zoo, setZoo] = useState(false), [kind, setKind] = useState<Kind | null>(() => (start ? (isBug(start[0]) ? 'bug' : 'animal') : null)), bugs = kind === 'bug'
   if (zoo) return <Zoo onBack={() => setZoo(false)} />
-  if (team.length < 3) return <Choose onZoo={() => { sfx.pop(); setZoo(true) }} key={team.length} track={LEGS[team.length]} team={team} relay baby={false} onGo={(id) => { const t = [...team, id]; if (t.length === 3) setN(newRound('relay')); setTeam(t) }} />
-  if (!end) return <Relay key={n} team={team} round={n} onDone={(r) => { if (r.won) addMedals(team); setEnd(r) }} />
-  /* 졌으면 고르는 화면 없이 같은 친구로 바로 */
-  return <RelayPodium end={end} team={team} onAgain={() => { if (!end.won) setN(newRound('relay')); else setTeam([]); setEnd(null) }} />
+  if (!kind) return <Teams onPick={setKind} onZoo={() => { sfx.pop(); setZoo(true) }} />
+  if (team.length < 3) return <Choose bugs={bugs} onBack={team.length ? undefined : () => setKind(null)} key={team.length} track={LEGS[team.length]} team={team} relay baby={false} onGo={(id) => { const t = [...team, id]; if (t.length === 3) setN(newRound('relay')); setTeam(t) }} />
+  if (!end) return <Relay key={n} bugs={bugs} team={team} round={n} onDone={(r) => { if (r.won) addMedals(team); setEnd(r) }} />
+  /* 졌으면 고르는 화면 없이 같은 친구로 바로, 이겼으면 팀 고르기로 */
+  return <RelayPodium end={end} team={team} onAgain={() => { if (!end.won) setN(newRound('relay')); else { setTeam([]); setKind(null) } setEnd(null) }} />
+}
+/* ---------- 34번 3-1: 동물 팀 / 곤충 팀 ---------- */
+type Kind = 'animal' | 'bug'
+const TEAMS: Record<Kind, string[]> = { animal: ['lion', 'dolphin', 'parrot'], bug: ['beetle', 'frog', 'ladybug'] }
+function Teams({ onPick, onZoo }: { onPick: (k: Kind) => void; onZoo: () => void }) {
+  const alive = useAlive(), gone = useRef(false), ask = (press = false) => talk([[TEAM.ask, 'ko']], () => alive() && (press || !gone.current), press), medals = medalStore.use().got.length
+  useEffect(() => { const t = setTimeout(() => void withAuto('first', () => ask()), 400); return () => clearTimeout(t) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const pick = async (k: Kind) => { if (gone.current) return; gone.current = true; sfx.pop(); void talk([[TEAM[k] + '!', 'ko']], alive, true); await hush(150); if (alive()) onPick(k) }
+  return (
+    <div className={css.room} data-step="teams">
+      <h1 className={css.h1}>{TEAM.ask}</h1>
+      <div className={css.four} data-two="">
+        {(['animal', 'bug'] as const).map((k) => (
+          <Tap key={k} className={css.course} data-team={k} aria-label={TEAM[k]} onTap={() => void pick(k)}>
+            <span className={css.sc}>{TEAMS[k].map((id, i) => <span key={id} className={css.third} data-t={LEGS[i]} data-pond={k === 'bug' && i === 1 ? '' : undefined}><PalPic id={id} motion="go" t={0.15} face="joy" /></span>)}</span>
+            <b>{TEAM[k]}</b>
+          </Tap>
+        ))}
+      </div>
+      {medals > 0 && <nav className={css.nav}><Tap className={css.navBtn} aria-label="메달 동물원" data-zoo="" onTap={onZoo}><Pic e="🥇" /></Tap></nav>}
+      <ListenButton onTap={() => { if (!gone.current) void ask(true) }} />
+    </div>
+  )
 }
 function Classic({ start }: { start?: string[] }) {
   const baby = isBabyRoom()
@@ -80,12 +105,12 @@ function Home({ onPick }: { onPick: (c: Course) => void }) {
 }
 
 /* ---------- 동물 고르기 (형 방 10마리 한 화면 · 동생 방 4마리씩) ---------- */
-function Choose({ track, team, relay, baby, onGo, onBack, onZoo }: { onZoo?: () => void; track: Track; team: string[]; relay: boolean; baby: boolean; onGo: (id: string) => void; onBack?: () => void }) {
+function Choose({ track, team, relay, baby, bugs = false, onGo, onBack }: { bugs?: boolean; track: Track; team: string[]; relay: boolean; baby: boolean; onGo: (id: string) => void; onBack?: () => void }) {
   const alive = useAlive(), pace = usePace(), { word, show } = useBigWord()
   const [sel, setSel] = useState<string | null>(null), [page, setPage] = useState(0), gone = useRef(false), touched = useRef(false), [wait, setWait] = useState(false)
-  const all = useMemo(() => pickable(track, baby), [track, baby]), medals = medalStore.use().got.length
+  const all = useMemo(() => (bugs ? bugTeam(track) : pickable(track, baby)), [track, baby, bugs])
   const pages = baby ? Math.ceil(all.length / 4) : 1, list = baby ? all.slice(page * 4, page * 4 + 4) : all
-  const q = relay ? WHO[track] : WHO.pick, ask = (press = false) => talk([[q, 'ko']], () => alive() && (press || !touched.current), press)
+  const q = bugs ? TEAM[track] : relay ? WHO[track] : WHO.pick, ask = (press = false) => talk([[q, 'ko']], () => alive() && (press || !touched.current), press)
   const sayOf = (id: string): Say[] => { const a = animal(id); return baby ? [[up(a.en) + '!', 'en'], [a.ko + '!', 'ko']] : /* 33번: 낱말 하나만 */ [[up(a.en) + '!', 'en']] }
   useEffect(() => { const t = window.setTimeout(() => void withAuto('first', () => ask()), 300); return () => clearTimeout(t) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const t = setTimeout(() => warm(list.flatMap((a) => sayOf(a.id).slice(0, 1))), 900); return () => clearTimeout(t) }, [page]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -102,7 +127,7 @@ function Choose({ track, team, relay, baby, onGo, onBack, onZoo }: { onZoo?: () 
     <div className={css.room} data-step="pick" data-t={track} data-baby={baby ? '' : undefined}>
       {/* 33번: 큰 영어 글자가 제목 자리에 뜨므로 그동안 제목은 숨김 (자리는 그대로) */}
       <h1 className={css.h1} style={word ? { visibility: 'hidden' } : undefined}>{q}</h1>
-      {relay && <div className={css.team} aria-hidden="true">{LEGS.map((t, k) => <span key={t} data-on={k === team.length ? '' : undefined}>{team[k] ? <PalPic id={team[k]} /> : <Pic e={t === 'land' ? '🌳' : t === 'sea' ? '🌊' : '☁️'} />}</span>)}</div>}
+      {relay && <div className={css.team} aria-hidden="true">{LEGS.map((t, k) => <span key={t} data-on={k === team.length ? '' : undefined}>{team[k] ? <PalPic id={team[k]} /> : <Pic e={t === 'land' ? (bugs ? '🌿' : '🌳') : t === 'sea' ? (bugs ? '🐸' : '🌊') : '☁️'} />}</span>)}</div>}
       <div className={css.grid} data-n={list.length} data-relay={relay ? '' : undefined}>
         {list.map((a) => (
           <Tap key={a.id} className={css.pal} data-paced="" data-pal={a.id} data-sel={sel === a.id ? '' : undefined} aria-label={a.ko} onTap={() => tap(a.id)}>
@@ -113,7 +138,6 @@ function Choose({ track, team, relay, baby, onGo, onBack, onZoo }: { onZoo?: () 
       </div>
       <nav className={css.nav}>
         {pages > 1 && <Tap className={css.navBtn} aria-label="앞 쪽" onTap={() => { sfx.pop(); setSel(null); setPage((page - 1 + pages) % pages) }}><Pic e="⬅️" /></Tap>}
-        {onZoo && !team.length && medals > 0 && <Tap className={css.navBtn} aria-label="메달 동물원" data-zoo="" onTap={onZoo}><Pic e="🥇" /></Tap>}
         {!baby && onBack && <Tap className={css.navBtn} aria-label="달릴 곳 고르기" data-back="" onTap={() => { sfx.pop(); onBack() }}><Pic e="🗺️" /></Tap>}
         <Tap className={css.goBtn} data-go="" aria-label="출발" data-wait={wait ? '' : undefined} disabled={!sel} onTap={() => sel && void go(sel)}><Pic e="▶️" /><span>{relay && team.length < 2 ? '다음 친구' : '출발!'}</span></Tap>
         {pages > 1 && <Tap className={css.navBtn} aria-label="다음 쪽" onTap={() => { sfx.pop(); setSel(null); setPage((page + 1) % pages) }}><Pic e="➡️" /></Tap>}

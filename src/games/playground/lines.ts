@@ -5,7 +5,7 @@ import { ANIMALS, up, type Say } from '../animal-race/lines'
 export const SAY = {
   hub: '로봇·동물 놀이터!', letter: '로봇 충전소!', hide: '살금살금 숨바꼭질!', stop: '로봇이 돌아본다!', march: '흔들흔들 다리 행진!',
   missing: '빠진 글자를 찾아 줘!', morph: '변신!', swap: '받침을 바꿔 볼까?',
-  listen: '잘 듣고 찾아봐!', left: '다섯 마리 중에 셋 찾았어. 몇 마리 남았지?', found: '몇 마리 찾았지?', all: '다 찾았다!',
+  listen: '잘 듣고 찾아봐!', all: '다 찾았다!',
   how: '로봇이 돌아보면 멈춰!', close: '아깝다! 한 번 더 해 볼까?', charge: '글자를 모아서 충전하자!', load: '짐을 실어 줘!',
   next: '다음은 누구일까?', here: '여기는 누구일까?', odd: '잘못 선 친구는 누구일까?', cross: '다리를 건너자!', watch: '어디 숨는지 잘 봐!', boo: '까꿍!', go: '행진!', leader: '네가 대장이야! 줄을 세워 봐!',
   egg: '알이야! 놀이터에서 놀면 알이 깨어나!',
