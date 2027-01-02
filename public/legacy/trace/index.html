@@ -905,8 +905,21 @@ const SYLDB=window.DD_SYL||{},JAMODB=window.DD_JAMO||{},_sd={};
 const hasGlyph=ch=>!!(SYLDB[ch]||JAMODB[ch]);
 function sylFont(ch){
   if(!hasGlyph(ch))return null;if(_sd[ch])return _sd[ch];
-  return _sd[ch]=(SYLDB[ch]||JAMODB[ch][2]).split('|').map(t=>{const k=t[0],n=t.slice(1).split(' ').map(Number);
-    return {k:{c:'cho',v:'jung',j:'jong'}[k.toLowerCase()],s:k===k.toUpperCase()?E(n[0],n[1],n[2],n[3],-90,-450):n.reduce((o,x,i)=>(i%2?o[o.length-1].push(x):o.push([x]),o),[])};});
+  return _sd[ch]=easyCh((SYLDB[ch]||JAMODB[ch][2]).split('|').map(t=>{const k=t[0],n=t.slice(1).split(' ').map(Number);
+    return {k:{c:'cho',v:'jung',j:'jong'}[k.toLowerCase()],s:k===k.toUpperCase()?E(n[0],n[1],n[2],n[3],-90,-450):n.reduce((o,x,i)=>(i%2?o[o.length-1].push(x):o.push([x]),o),[])};}));
+}
+/* ㅈ·ㅉ·ㅊ: 가로로 그은 선을 가운데까지 되돌아와 내려가던 획을 둘로 나눔 — 가로줄에서 한 번 떼고, 가운데에서 다시 내려 긋기.
+   ㅊ 꼭지는 가로줄을 넘어가지 않게 */
+function easyCh(l){
+  return l.reduce((o,p)=>{
+    const s=p.s;
+    if(s.length===5&&Math.abs(s[1][1]-s[0][1])<1&&s[1][0]>s[2][0]+3&&s[2][0]>s[0][0]){
+      const y=s[0][1],top=o[o.length-1];
+      if(top&&top.k===p.k&&top.s.length===2&&Math.abs(top.s[0][0]-top.s[1][0])<1&&Math.abs(top.s[0][0]-s[2][0])<4&&top.s[1][1]>y)top.s[1][1]=y;
+      o.push({k:p.k,s:[s[0],s[1]]},{k:p.k,s:[[s[3][0],y],s[3],s[4]]});
+    }else o.push(p);
+    return o;
+  },[]);
 }
 const glyphPx=ch=>JAMODB[ch]&&!SYLDB[ch]?JAMODB[ch][0]:100, glyphBase=ch=>JAMODB[ch]&&!SYLDB[ch]?JAMODB[ch][1]:83.5;
 /* 칠하는 굵기(칸 단위): 글꼴 획보다 조금 굵게 → 글꼴 모양으로 잘라 냄 */
@@ -2430,8 +2443,8 @@ function jShape(c,pos){
   if(c==='ㅋ')return slant?[[[0,0],[100,0],...QB([100,0],[96,62],[24,100])],[[4,46],[92,42]]]:[[[0,0],[100,0],[pos==='J'?100:93,100]],[[0,48],[97,48]]];
   if(c==='ㄴ')return slant?[[[0,0],[0,96],...QB([0,96],[55,98],[100,86])]]:[[[0,0],[0,100],[100,100]]];
   if(c==='ㅅ')return SV(0,0,100);
-  if(c==='ㅈ')return [[[6,0],[94,0],[54,8],...QB([54,8],[48,64],[0,100])],SV(6,0,100)[1]];
-  if(c==='ㅊ')return [[[50,0],[50,16]],[[6,24],[94,24],[54,30],...QB([54,30],[48,72],[0,100])],SV(26,0,100)[1]];
+  if(c==='ㅈ')return [[[6,0],[94,0]],[[54,0],[54,8],...QB([54,8],[48,64],[0,100])],SV(6,0,100)[1]];
+  if(c==='ㅊ')return [[[50,0],[50,16]],[[6,24],[94,24]],[[54,24],[54,30],...QB([54,30],[48,72],[0,100])],SV(26,0,100)[1]];
   if(c==='ㅇ')return [OV(50,50,50,50)];
   if(c==='ㅎ')return [[[50,0],[50,14]],[[0,26],[100,26]],OV(50,71,44,29)];
   return null;
