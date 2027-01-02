@@ -35,8 +35,12 @@ export function installAutoFullscreen(doc: Document = document) {
 /* ---------- 화면 꺼짐 방지 (Screen Wake Lock, 지원 기기만) ---------- */
 let sentinel: WakeLockSentinel | null = null
 let want = false
+const holds = new Set<string>()
+/** 놀이 말고 다른 까닭(소리 받기)으로 화면을 켜 둠 — 까닭이 하나라도 남아 있으면 켜져 있음 */
+export const holdAwake = (why: string, on: boolean) => { if (on) holds.add(why); else holds.delete(why); return apply(holds.size > 0) }
+export const keepAwake = (on: boolean) => holdAwake('play', on)
 
-export async function keepAwake(on: boolean) {
+async function apply(on: boolean) {
   want = on
   try {
     if (on) {
@@ -53,5 +57,5 @@ export async function keepAwake(on: boolean) {
 
 if (typeof document !== 'undefined') {
   /* 다른 앱에 갔다 오면 다시 켬 */
-  document.addEventListener('visibilitychange', () => { if (want && document.visibilityState === 'visible') void keepAwake(true) })
+  document.addEventListener('visibilitychange', () => { if (want && document.visibilityState === 'visible') void apply(true) })
 }
