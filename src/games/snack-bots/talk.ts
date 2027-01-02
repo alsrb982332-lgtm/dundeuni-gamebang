@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { isQuiet, onPointer, isHeld, sleepUnheld, withAuto } from '../../shared/audioBus'
-import { freeRepeat, isPrefetching, prefetchSay, say, sayPieces, sayText, voiceStarts } from '../../shared/useVoice'
+import { freeRepeat, isPrefetching, prefetchSay, say, sayPieces, sayText, voiceStarted, voiceStops } from '../../shared/useVoice'
 import { motionLevel } from '../../shared/actor/engine'
 import { present } from '../../shared/presence'
 import { sleep } from '../../shared/storage'
@@ -13,9 +13,11 @@ const raw = (t: string, l: 'en' | 'ko') => (t.includes('|') ? sayPieces(t.split(
 /** 한 마디. 소리가 끝내 안 오면 9초에 이어짐 (멈추지 않게).
     33번: 4초 → 9초 — 파일을 늦게 받으면 말이 나오기도 전에 다음 말이 밀어냈음. 소리가 아예 안 났으면 한 번 더 말함 */
 export async function sp(t: string, l: 'en' | 'ko' = 'en', max = 9000): Promise<void> {
-  const n = voiceStarts(), once = () => Promise.race([freeRepeat(() => raw(t, l)), sleepUnheld(max)])
-  await once()
-  if (voiceStarts() === n && !isPrefetching() && !isQuiet()) { await sleep(250); if (voiceStarts() === n) await once() }
+  /* 2027-01-02: 「누가 앵 하고 날아와서 물까?」가 안 나온 일 — 예전엔 다른 말이 난 것도 「났다」로 세어 다시 말하지 않았음 → 이 문장이 났는지 보고, 안 났으면 두 번까지 더 */
+  const t0 = performance.now(), lang = l === 'en' ? 'en-US' : 'ko-KR', heard = () => t.split('|').some((x) => voiceStarted(x, lang, t0)), once = () => Promise.race([freeRepeat(() => raw(t, l)), sleepUnheld(max)])
+  let p = once(), g = voiceStops() /* 이 말을 시작하며 앞말을 끊은 것까지 센 뒤 */
+  await p
+  for (const ms of [250, 900]) { if (heard() || g !== voiceStops() || isPrefetching() || isQuiet() || performance.now() - t0 > max) return; await sleep(ms); if (heard() || g !== voiceStops()) return; p = once(); g = voiceStops(); await p }
 }
 /** 로봇을 누를 때마다 크게 나오는 이름 */
 export const nameSay = (id: BotId) => `I'm ${SnackBots.get(id).name}!`

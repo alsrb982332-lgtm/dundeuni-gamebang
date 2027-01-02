@@ -311,3 +311,23 @@ button.stand { padding: 0; border: 0; background: none; border-radius: 30px; fon
 }
 @media (prefers-reduced-motion: reduce) { .againBtn { animation: none } }
 @media (prefers-reduced-motion: reduce) { .play[data-hop] .art > *, .hole, .room [data-hint] { animation: none } }
+/* 2027-01-02 로봇 충전소 영어 카드: 대문자 크게 + 소문자 조금 작게 */
+.room [data-en] { font-weight: 400; white-space: nowrap; line-height: 1.1 }
+.room [data-en] small { font-size: .76em; color: #6b6480; margin-left: .3em }
+.picks .pick :is(svg, img, canvas) { max-width: 100% }
+.picks[data-pics] .pick > :not(b):not(img) { height: 68%; width: auto; aspect-ratio: 1 }
+.picks[data-word]:not([data-pics]) .pick [data-en] { font-size: 56px; display: grid; justify-items: center }
+.picks[data-word]:not([data-pics]) .pick [data-en] small { margin-left: 0 }
+.picks[data-word]:not([data-pics]) .pick [data-long] { font-size: 42px }
+.picks:not([data-word]) .pick [data-en] { font-size: 84px }
+.make .tile [data-en] { font-size: 72px }
+.picks[data-box] .pick [data-en] { font-size: 48px; display: grid; justify-items: center }
+.picks[data-box] .pick [data-en] small { margin-left: 0 }
+.picks[data-box] .pick [data-long] { font-size: 36px }
+.picks[data-box][data-pics] .pick > :not(b) { height: 56% }
+.cargo > *, .goalPic > * { width: 100%; height: 100% }
+.goalPic > * { width: 76%; height: 76% }
+.plate[data-eng] { display: flex; align-items: center; gap: 18px; font-size: 62px }
+.plate[data-eng] > :first-child { width: 130px; height: 130px; flex: none }
+.plate[data-eng] [data-en] { display: grid; justify-items: center }
+.plate[data-eng] [data-en] small { margin-left: 0 }

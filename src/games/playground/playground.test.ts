@@ -69,7 +69,10 @@ describe('로봇 충전소', () => {
       for (let n = 0; n < 200; n++) {
         const st = 1 + (n % 4), l = makeLetters(st), o = opened(), js = openedJong()
         expect(l).toHaveLength(5)
+        const en = l.filter((q) => q.k === 'en').length; expect([2, 3]).toContain(en) /* 한글·영어 번갈아 */
+        l.forEach((q, i) => { if (i) expect((q.k === 'en') !== (l[i - 1].k === 'en')).toBe(true) })
         l.forEach((q) => {
+          if (q.k === 'en') { expect(q.opts).toHaveLength(4); expect(new Set(q.opts.map((x) => x.w)).size).toBe(4); expect(q.opts.some((x) => x.w === (q.first ? q.w[0] : q.w))).toBe(true); expect(q.pics).toBe(st <= 1); expect(l.some((x) => x.w === q.ko)).toBe(false); expect(skillById(q.skill)!.stage).toBeLessThanOrEqual(st); return }
           if (q.k === 'word') { expect(st <= 2).toBe(true); expect(q.opts).toHaveLength(4); expect(q.opts.filter((x) => x.w === q.w)).toHaveLength(1); expect(new Set(q.opts.map((x) => x.e)).size).toBe(4); for (const x of q.opts) expect(hasPic(x.e), x.w + x.e).toBe(true); return }
           expect(hasPic(q.e), q.w).toBe(true); expect(glue(q.parts)).toBe(q.syl)
           expect(new Set(q.opts).size).toBe(Math.min(4, (q.miss === 2 ? js : q.miss === 1 ? o.rows : o.cons).length)); expect(q.opts.filter((x) => x === q.parts[q.miss])).toHaveLength(1)

@@ -21,7 +21,11 @@ const TONE_VOICES = {
 /* 14차 C-5: 무료 한도 지키기 — Chirp3-HD 는 한 달 100만 글자까지 무료. 한 번에 30만 글자를 넘기면 만들지 않고 멈춤 */
 const MAX_CHARS = 300000
 /* 16차 E-3: 이번 작업(16번 의뢰서)에서 만들 수 있는 글자 — 여러 번 나눠 돌려도 모두 더해 1만 글자를 넘기면 멈춤 */
-const JOB = { id: 'job-34doc', max: 6000 }
+const JOB = { id: 'job-35', max: 6000 }
+/* 2027-01-02: 구글 목소리가 한 글자짜리 말(「문!」「집!」)에서 가끔 소리 없는 파일(0.3초)을 보냄 → 그런 파일은 다시 만듦. 빈 파일은 모두 1344바이트 이하 */
+const BLANK = 1344
+const REAL_SHORT = ['응', '꽃!'] /* 짧지만 소리가 있는 것 (재어 봄) */
+const blank = (f, spoken) => fs.statSync(f).size <= BLANK && !REAL_SHORT.includes(spoken)
 const COMPARE = { low: ['Charon', 'Algenib', 'Orus'], mid: ['Puck', 'Achird'], high: ['Leda', 'Zephyr'] }
 const FORMAT = 2
 const force = process.argv.includes('--force')
@@ -63,7 +67,7 @@ for (const it of items) {
   if (!spoken || !/[\p{L}\p{N}]/u.test(spoken)) continue
   const name = crypto.createHash('sha1').update(tk).digest('hex').slice(0, 16) + '.mp3'
   files[tk] = name
-  if (!force && (it.tone ? sameTones : sameBase) && fs.existsSync(`${OUT}/${name}`)) continue
+  if (!force && (it.tone ? sameTones : sameBase) && fs.existsSync(`${OUT}/${name}`) && !blank(`${OUT}/${name}`, spoken)) continue
   todo.push({ tk, spoken, lang, name, tone: it.tone })
 }
 if (process.argv.includes('--dry')) fs.writeFileSync('node_modules/.cache/voice-todo.txt', todo.map((t) => t.tk).join('\n'))
@@ -91,20 +95,33 @@ usage[JOB.id] = (usage[JOB.id] ?? 0) + chars
 fs.writeFileSync(USAGE, JSON.stringify(usage, null, 1))
 console.log(`이번 달(${month}) 이 PC 에서 만든 글자: ${usage[month].toLocaleString()}자`)
 
+const redo = [], stillBlank = []
 async function synth(t) {
+  const again = fs.existsSync(`${OUT}/${t.name}`), base = t.spoken.replace(/[\s.!?,~…]+$/, '')
+  /* 빈 소리면 끝 부호를 바꿔 가며 다시 */
+  const K = t.lang.slice(0, 2) === 'ko' && !t.tone ? ['ko-KR-Chirp3-HD-Leda', 'ko-KR-Chirp3-HD-Aoede', 'ko-KR-Neural2-A'] : [] /* 안내 목소리로 끝내 안 나오는 글자(「이」「네」 …)는 비슷한 여자 목소리로 */
+  for (const [spoken, voice] of [[t.spoken], [t.spoken], [base + '!'], [base + '.'], [base + '~'], ...K.flatMap((v) => [[base + '!', v], [base + '.', v], [base + '!', v]])]) {
+    const b = await synth1({ ...t, spoken, voice })
+    if (!b) continue
+    if (b.length <= (voice ? 1700 : BLANK)) continue
+    fs.writeFileSync(`${OUT}/${t.name}`, b); if (again) redo.push(t.name.slice(0, 16)); return true
+  }
+  stillBlank.push(t.tk); return fs.existsSync(`${OUT}/${t.name}`)
+}
+async function synth1(t) {
   for (let tries = 0; tries < 5; tries++) {
     const r = await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${key}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(t.tone
         ? { input: { text: t.spoken }, voice: { languageCode: t.lang, name: TONE_VOICES[t.lang][t.tone].name }, audioConfig: { audioEncoding: 'MP3' } }
-        : { input: { text: t.spoken }, voice: { languageCode: t.lang, name: VOICES[t.lang] }, audioConfig: { audioEncoding: 'MP3' } }),
+        : { input: { text: t.spoken }, voice: { languageCode: t.lang, name: t.voice ?? VOICES[t.lang] }, audioConfig: { audioEncoding: 'MP3' } }),
     })
-    if (r.ok) { const j = await r.json(); fs.writeFileSync(`${OUT}/${t.name}`, Buffer.from(j.audioContent, 'base64')); return true }
+    if (r.ok) return Buffer.from((await r.json()).audioContent, 'base64')
     const body = await r.text()
     if (r.status === 429 || r.status >= 500) { await new Promise((s) => setTimeout(s, 2000 * (tries + 1))); continue }
-    console.error('실패', r.status, t.spoken, body.slice(0, 200)); return false
+    console.error('실패', r.status, t.spoken, body.slice(0, 200)); return null
   }
-  return false
+  return null
 }
 let done = 0, fail = 0
 const queue = [...todo]
@@ -114,6 +131,9 @@ await Promise.all(Array.from({ length: 5 }, async () => {
     if (++done % 100 === 0) console.log(`  ${done}/${todo.length}`)
   }
 }))
+if (stillBlank.length) console.log('아직 빈 소리', stillBlank.length, stillBlank.slice(0, 20).join(' '))
+/* 같은 이름으로 다시 만든 파일: 태블릿에 저장된 옛 소리를 지우게 이름을 남김 (voiceCache.ts dropRedo) */
+if (redo.length) { const f = `${OUT}/redo.txt`, had = fs.existsSync(f) ? fs.readFileSync(f, 'utf8').match(/[0-9a-f]{16}/g) ?? [] : []; fs.writeFileSync(f, [...new Set([...had, ...redo])].sort().join('')) }
 /* 더 이상 쓰지 않는 파일 지우기 */
 const keep = new Set(Object.values(files))
 for (const f of fs.readdirSync(OUT)) if (f.endsWith('.mp3') && !keep.has(f)) fs.unlinkSync(`${OUT}/${f}`)

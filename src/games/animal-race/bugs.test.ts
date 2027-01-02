@@ -24,6 +24,6 @@ describe('34번 곤충 팀', () => {
     expect(bugStage()).toBe(3); ask(300); expect(bugWords().some((id) => !animal(id).easy)).toBe(false); expect(bugStore.get().hit.ant).toBe(3)
   })
   it('비슷한 친구는 같은 경주에 없음', () => { for (let k = 0; k < 300; k++) for (const a of bugTeam('sea')) { const l = [a.id, ...bugMates(a.id, 'sea')]; expect(l).toHaveLength(3); expect(l.includes('frog') && l.includes('toad')).toBe(false); expect(l.includes('salamander') && l.includes('axolotl')).toBe(false) } })
-  it('한 판 여섯 문제: 셈 둘, 낱말 둘, 우리말 둘', () => { for (let r = 0; r < 60; r++) { const l = bugGame(r, ['ant', 'frog', 'fly']); expect(l.filter((q) => q.ask.t === 'sum')).toHaveLength(2); expect(l.filter((q) => q.bug)).toHaveLength(2); expect(new Set(l.filter((q) => q.ask.t !== 'sum').map((q) => q.item)).size).toBe(4) } check(bugPass()); void bugRound })
+  it('한 판 여섯 문제: 셈 둘, 낱말 셋, 우리말 하나', () => { for (let r = 0; r < 60; r++) { const l = bugGame(r, ['ant', 'frog', 'fly']); expect(l.filter((q) => q.ask.t === 'sum')).toHaveLength(2); expect(l.filter((q) => q.bug)).toHaveLength(3); expect(new Set(l.filter((q) => q.ask.t !== 'sum').map((q) => q.item)).size).toBe(4) } check(bugPass()); void bugRound })
   it('동생 방 땅 12 · 하늘 8', () => { expect(pickable('land', true)).toHaveLength(12); expect(pickable('sky', true)).toHaveLength(8) })
 })

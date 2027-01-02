@@ -50,7 +50,7 @@ export function LearnSummary() {
         const again = [...new Set(Object.values(ls.items).filter((it) => it.miss > 0 && skillById(it.skill)?.area === a && (it.due || it.last >= weekAgo)).map((it) => skillById(it.skill)!.name))].slice(0, 3)
         return (
         <div key={a} className="stack">
-          <p className="note"><b>{AREA_NAME[a]}</b> 지금 {areaStage(a, ls)}단계{ls.parent[a] ? ' (어른이 정함)' : placed(a, ls) ? ' (자동)' : ' (시작 놀이 전 — 기본값)'}</p>
+          <p className="note"><b>{AREA_NAME[a]}</b> 지금 {areaStage(a, ls)}단계{ls.parent[a] ? ' (어른이 정함)' : placed(a, ls) ? ' (자동' + (a === 'ko' || a === 'en' ? ' — 한글·영어는 둘 다 해내면 같이 올라가요' : '') + ')' : ' (시작 놀이 전 — 기본값)'}</p>
           <p className="note">{w.newDone.length ? '🌱 이번 주 새로 해낸 것' : '🌱 지금 배우는 것'}: {fresh.join(' · ') || '아직 없어요'}</p>
           <p className="note">🔁 다시 볼 것: {again.join(' · ') || '없어요'}</p>
           <div className="seg">

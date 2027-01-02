@@ -58,10 +58,10 @@ export function bugWho(mine: string[] = [], skip: string[] = []): Q {
 }
 /** 로봇 슛 대결 「동물에게 패스」의 곤충 문제 */
 export const bugPass = () => (Math.random() < 0.5 ? bugListen() : bugWho())
-/** 이어달리기 한 판 여섯 문제: 자리는 동물 팀(easyRound)과 같고 영어 넷만 곤충 */
+/** 이어달리기 한 판 여섯 문제: 자리는 동물 팀(easyRound)과 같고 셈 아닌 넷만 곤충 */
 export function bugRound(round: number, team: string[], sum: (op: '+' | '-') => Q): Q[] {
-  const ops = shuffle(['+', '-'] as const), a = bugListen(), b = bugListen([a.bug!]), c = bugWho(team), d = bugWho(team, [c.item.slice(4)])
-  const l = [() => a, () => sum(ops[0]), () => c, () => b, () => sum(ops[1]), () => d]
+  const ops = shuffle(['+', '-'] as const), a = bugListen(), b = bugListen([a.bug!]), c = bugListen([a.bug!, b.bug!]), d = bugWho(team)
+  const l = [() => a, () => sum(ops[0]), () => b, () => d, () => c, () => sum(ops[1])]
   return l.map((_, i) => l[(i + round) % 6]())
 }
 /** 놀이터에서 함께 나올 곤충 n 마리 (헷갈리는 짝은 같이 안 나옴) */

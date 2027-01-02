@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { areaStage, currentSkills, dueItems, learnState, mastered, nextItems, placeFrom, recordAnswer, REVIEW_MAX, setParentStage } from './engine'
+import { areaStage, currentSkills, dueItems, easyEn, restartAll, learnState, mastered, nextItems, placeFrom, recordAnswer, REVIEW_MAX, setParentStage } from './engine'
 
 const D = (s: string) => new Date(s + 'T10:00:00')
 const reset = () => learnState.set({ version: 1, parent: { ko: 0, num: 0, en: 0, think: 0 }, auto: { ko: 0, num: 0, en: 0, think: 0 }, skills: {}, items: {}, review: { day: '', shown: [] }, log: {} })
@@ -32,6 +32,15 @@ describe('학습 엔진 (13번 A)', () => {
     nextItems('en', 10, { pool, game: 'spell', now: D('2026-12-26') })
     nextItems('en', 10, { pool, game: 'spell', now: D('2026-12-26') })
     expect(learnState.get().review.shown.length).toBeLessThanOrEqual(REVIEW_MAX)
+  })
+  it('한글과 영어는 같이 오름: 먼저 해낸 쪽은 기다림', () => {
+    restartAll(); expect([areaStage('ko'), areaStage('en'), easyEn()]).toEqual([1, 1, true])
+    const ten = (skill: string) => { for (let i = 0; i < 10; i++) recordAnswer({ skill, item: 'x' + i, firstTry: true, game: 't' }) }
+    ten('en.word.listen'); expect(areaStage('en')).toBe(1)
+    ten('ko.word.picture'); expect([areaStage('ko'), areaStage('en')]).toEqual([1, 1])
+    ten('ko.onomat'); expect([areaStage('ko'), areaStage('en')]).toEqual([2, 2]); expect(easyEn()).toBe(true)
+    ten('ko.word.whole'); ten('ko.adj'); expect([areaStage('ko'), areaStage('en')]).toEqual([2, 2])
+    ten('en.letter.name'); ten('en.letter.sound'); expect([areaStage('ko'), areaStage('en')]).toEqual([3, 3]); expect(easyEn()).toBe(false)
   })
   it('부모가 단계를 바꾸면 내는 문제가 달라짐', () => {
     const pool = [{ skill: 'num.count5', item: '3' }, { skill: 'num.to30', item: '23' }, { skill: 'num.to50', item: '43' }]

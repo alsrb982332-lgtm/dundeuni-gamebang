@@ -48,6 +48,8 @@ export type LearnState = {
   bak19?: { skill?: SkillRec; items: Record<string, ItemRec> }
   /** 19차 4-5: 날마다 찍은 것 같은 답 수 (부모 설정 한 줄) */
   quick?: Record<string, number>
+  /** 2027-01-02 부모 요청: 모든 단계를 1로 다시 맞추기 전의 기록 (지우지 않고 남김) */
+  bak35?: { skills: Record<string, SkillRec>; parent: Record<Area, 0 | Stage>; auto: Record<Area, 0 | Stage> }
 }
 
 export const REVIEW_DAYS = [1, 3, 7]
@@ -86,9 +88,27 @@ export function areaStage(area: Area, st = learnState.get()): Stage {
 }
 export const placed = (area: Area, st = learnState.get()) => !!st.parent[area] || !!st.auto[area]
 /** 33번 2-1: 쉬운 영어 (부모가 영어를 2단계 이상으로 정해 두지 않음) — 묻는 말은 우리말, 영어는 낱말 하나 */
-export const easyEn = () => learnState.get().parent.en <= 1
+export const easyEn = () => { const p = learnState.get().parent.en; return p ? p <= 1 : areaStage('en') <= 2 } /* 저절로 오르는 중에는 3단계부터 영어 문장 */
 /** 2027-01-02 부모 요청: 아직 한글 글자를 읽고 고르지 못함 — 1단계면 글자만 보고 고르는 문제를 내지 않음 (듣고 그림으로) */
 export const easyKo = () => areaStage('ko') <= 1
+/** 2027-01-02 부모 요청: 모든 영역을 1단계부터 다시 시작 — 고정이 아니라 해내면 저절로 오름. 해낸 정도는 새로 세고 예전 것은 bak35 에 남김 (틀린 낱말·날마다 기록은 그대로) */
+export function restartAll() {
+  learnState.set((s) => ({ ...s, bak35: s.bak35 ?? { skills: s.skills, parent: s.parent, auto: s.auto }, skills: {}, parent: { ko: 0, num: 0, en: 0, think: 0 }, auto: { ko: 1, num: 1, en: 1, think: 1 } }))
+}
+/** 이 영역이 지금 단계를 다 해냈나 (낼 놀이가 있는 기술의 2/3) */
+function stageDone(area: Area, st: LearnState) {
+  const here = SKILL_LIST.filter((k) => k.area === area && k.stage === areaStage(area, st) && !k.extra && issued(k.id))
+  return here.length > 0 && here.filter((k) => st.skills[k.id]?.done).length >= Math.ceil((here.length * 2) / 3)
+}
+const PAIR: Partial<Record<Area, Area>> = { ko: 'en', en: 'ko' }
+/** 한글과 영어는 같이 오름: 먼저 해낸 쪽은 기다리고, 둘 다 해내면 함께 한 단계. 뒤처진 쪽은 따라잡을 때까지 혼자 오름 */
+function raisePair(area: Area, other: Area, st: LearnState): LearnState['auto'] {
+  const a = areaStage(area, st), b = areaStage(other, st)
+  if (a >= 4 || !stageDone(area, st)) return st.auto
+  const up = { ...st.auto, [area]: (a + 1) as Stage }
+  if (st.parent[other] || a < b) return up /* 다른 쪽을 어른이 정해 두었으면 기다리지 않음 */
+  return a === b && stageDone(other, st) ? { ...up, [other]: (b + 1) as Stage } : st.auto
+}
 export function setParentStage(area: Area, stage: 0 | Stage) { learnState.set((s) => ({ ...s, parent: { ...s.parent, [area]: stage } })) }
 /** 시작 놀이 5문제 결과 → 단계 (맞힌 문제의 단계로: 1단계 문제부터 차례로 냈다고 보고, 처음 틀린 곳 바로 앞 단계) */
 export function placeFrom(results: { stage: Stage; ok: boolean }[]): Stage {
@@ -142,7 +162,9 @@ export function recordAnswer(a: Answer, now = new Date()): string | undefined {
     const quick = a.quick ? { ...Object.fromEntries(Object.entries(s.quick ?? {}).filter(([d]) => d >= addDays(day, -13))), [day]: (s.quick?.[day] ?? 0) + 1 } : s.quick
     const st0 = { ...s, quick, skills: { ...s.skills, [a.skill]: { ...sr, recent, n: sr.n + 1, ok: sr.ok + (a.firstTry && counted ? 1 : 0), last: day, done } } }
     /* 이 단계 기술의 2/3 이상을 해내면 다음 단계 (부모가 정했으면 그 값 그대로) */
-    if (!skillById(a.skill)?.extra && !s.parent[area] && kidConfig().stage !== 0) {
+    const pair = PAIR[area]
+    if (pair && !skillById(a.skill)?.extra && !s.parent[area] && kidConfig().stage !== 0) auto = raisePair(area, pair, st0)
+    else if (!skillById(a.skill)?.extra && !s.parent[area] && kidConfig().stage !== 0) {
       const stage = areaStage(area, st0)
       const here = SKILL_LIST.filter((k) => k.area === area && k.stage === stage && !k.extra && issued(k.id)) /* 19차: 낼 놀이가 있는 기술만 셈 */
       const got = here.filter((k) => st0.skills[k.id]?.done).length

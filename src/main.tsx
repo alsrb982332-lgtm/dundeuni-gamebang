@@ -13,7 +13,9 @@ import { ROOM } from './shared/room'
 import { has } from './shared/roomFeatures'
 import { installNoTTS } from './shared/noTTS'
 import { k } from './shared/storage'
-import { setParentStage } from './shared/learn/engine'
+import { restartAll, setParentStage } from './shared/learn/engine'
+import { setStep } from './shared/learn/firstWords'
+import { dropRedo } from './shared/voiceCache'
 import { takeBuddyLink } from './shared/buddyLink'
 
 /* 4차: 「누가 놀까」 고르기 없앰 · 18차: 방이 아이를 정함 (형 방 = 형, 동생 방 = 동생 모드) — 방 안에서는 바꿀 수 없음 */
@@ -84,6 +86,11 @@ if (ROOM === 'hyeong' && !localStorage.getItem(k('enOne33'))) { setParentStage('
 
 /* 2027-01-02 부모 요청 「전체 문제 수준을 더 낮춰 줘」: 한글·수·생각도 1단계부터 (듣고 그림 고르기) — 한 번만 */
 if (ROOM === 'hyeong' && !localStorage.getItem(k('koOne33'))) { setParentStage('ko', 1); setParentStage('num', 1); setParentStage('think', 1); localStorage.setItem(k('koOne33'), '1') }
+
+/* 2027-01-02 부모 요청 「우선 최하로 맞추고 한글·영어 균형 있게 다시」: 모두 1단계에서 시작해 해내면 저절로 (한글·영어는 같이) 오름 — 한 번만 */
+if (ROOM === 'hyeong' && !localStorage.getItem(k('allOne35'))) { restartAll(); setStep(1); localStorage.setItem(k('allOne35'), '1') }
+
+void dropRedo() /* 다시 만든 소리의 옛 파일 지우기 */
 
 /* 게임 화면(공룡나라 등) 안에서 바뀐 기록을 게임방에도 바로 반영 (같은 주소의 다른 창에서만 storage 이벤트가 옴) */
 window.addEventListener('storage', (e) => {

@@ -1,3 +1,4 @@
+import { drawWords, FIRST, firstMeet, nameLine, newLine, optsFor, type FirstWord } from '../../shared/learn/firstWords'
 import { learnState, mastered, nextItems, type LearnState } from '../../shared/learn/engine'
 import { shuffle } from '../../shared/storage'
 import { BASIC_CONS, BRIDGE, EASY_WORDS, join, ROWS, split, WORDS } from '../hangul-town/data'
@@ -8,6 +9,8 @@ import type { BotId } from '../../shared/art/characters/snackbots/snackbots.js'
 export type LetterQ =
   | { k: 'word'; w: string; e: string; pics: boolean; opts: { w: string; e: string }[]; skill: string; item: string; say: Say[]; done: Say[] }
   | { k: 'syl'; w: string; e: string; syl: string; parts: string[]; miss: number; opts: string[]; skill: string; item: string; say: Say[]; done: Say[] }
+  /** 영어 (2027-01-02 부모 요청: 한글·영어 번갈아) — e 가 없으면 동물 그림(w). first = 첫 글자 고르기 */
+  | { k: 'en'; w: string; e?: string; ko: string; pics: boolean; first: boolean; opts: { w: string; e?: string }[]; skill: string; item: string; say: Say[]; done: Say[] }
   | { k: 'swap'; base: string; js: [jong: string, w: string, e: string][] }
 /** 받침 바꾸기: 같은 글자에 받침만 */
 export const SWAPS: { base: string; js: [string, string, string][] }[] = [
@@ -37,10 +40,23 @@ function jongQ(w: string, allowed = openedJong(), n = 4): LetterQ {
 /** 변신 뒤의 덤 (4단계): 받침 바꾸기 */
 export const makeSwap = (): Extract<LetterQ, { k: 'swap' }> => ({ k: 'swap', ...SWAPS[Math.floor(Math.random() * SWAPS.length)] })
 export type ChargeQ = Exclude<LetterQ, { k: 'swap' }>
-/** carry = 지난 판에 못 맞힌 문제부터, size = 보기 수 */
-export function makeLetters(stage: number, { n = 5, size = 4, carry = [] as ChargeQ[] } = {}): ChargeQ[] {
-  const first = carry.slice(0, n), out = [...first]
-  for (let k = 0; out.length < n && k < 20; k++) for (const q of makeSome(stage, n, size)) if (out.length < n && (k > 10 || !out.some((x) => x.w === q.w))) out.push(q)
+/** 영어 한 문제: 1단계 듣고 그림 · 2단계 첫 글자 · 3단계 글자만 보고 낱말 · 4단계 첫 글자가 같은 낱말도 보기에 */
+function enQ(w: FirstWord, stage: number, size: number): ChargeQ {
+  const first = stage === 2, say: Say[] = [...(firstMeet(w) ? [newLine(w)] : []), nameLine(w)]
+  const same = stage >= 4 ? shuffle(FIRST.filter((x) => x !== w && x.en[0] === w.en[0])).slice(0, 1) : []
+  const opts = first ? some(w.en[0], [...new Set(FIRST.map((x) => x.en[0]))], size).map((c) => ({ w: c })) : same.length ? shuffle([w, ...same, ...shuffle(FIRST.filter((x) => x.en[0] !== w.en[0])).slice(0, size - 2)]) : optsFor(w, size)
+  return { k: 'en', w: w.en, e: w.e, ko: w.ko, pics: stage <= 1, first, opts: opts.map((o) => ('en' in o ? { w: o.en, e: o.e } : o)), skill: stage <= 1 ? 'en.word.listen' : 'en.letter.sound', item: w.en, say, done: [nameLine(w), [w.ko + '!', 'ko']] }
+}
+let koFirst = Math.random() < 0.5
+/** 한글과 영어를 번갈아 (한 판에 3:2, 먼저 나오는 쪽은 판마다 바뀜). carry = 지난 판에 못 맞힌 문제부터, size = 보기 수, en = 영어 단계 */
+export function makeLetters(stage: number, { n = 5, size = 4, carry = [] as ChargeQ[], en = stage } = {}): ChargeQ[] {
+  const out = carry.slice(0, n), names = () => out.flatMap((q) => (q.k === 'en' ? [q.w, q.ko] : [q.w])), ens = () => out.filter((q) => q.k === 'en').length
+  koFirst = !koFirst
+  for (let k = 0; out.length < n && k < 40; k++) {
+    const e = ens(), ko = out.length - e === e ? koFirst : out.length - e < e
+    if (ko) { const l = makeSome(stage, 3, size), q = l.find((x) => !names().includes(x.w)) ?? (k > 20 ? l[0] : undefined); if (q) out.push(q) }
+    else out.push(enQ(drawWords(1, (w) => !names().includes(w.ko), names())[0], en, size))
+  }
   return out
 }
 function makeSome(stage: number, n: number, size: number): ChargeQ[] {

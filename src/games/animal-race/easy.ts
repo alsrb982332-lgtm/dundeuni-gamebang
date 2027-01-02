@@ -1,4 +1,4 @@
-import { learnState } from '../../shared/learn/engine'
+import { areaStage, easyEn } from '../../shared/learn/engine'
 import { shuffle } from '../../shared/storage'
 import { askLine, drawWords, FIRST, firstMeet, FIRST_KO, isPal, koLine, moreLines, nameLine, newLine, noteFirst, optsFor, type FirstWord } from '../../shared/learn/firstWords'
 import { N, taleSay, type Say } from './lines'
@@ -8,9 +8,9 @@ import { WHOS } from './traits'
 
 /* 33번 의뢰서 2-1 (2027-01-02, 형 방): 쉬운 문제 — 이어달리기·로봇 슛 대결이 같이 씀 (React 없이)
    질문은 우리말, 영어는 낱말 하나. 수는 5 안의 더하기·빼기 (그림을 늘 보여 줌)
-   부모가 영어 2단계 이상·수 3단계 이상으로 정해 두면 예전 문제 */
-export const hardEn = () => learnState.get().parent.en >= 2
-export const hardNum = () => learnState.get().parent.num >= 3
+   부모가 영어 2단계 이상으로 정했거나 저절로 3단계가 되면, 수는 3단계부터 예전 문제 */
+export const hardEn = () => !easyEn()
+export const hardNum = () => areaStage('num') >= 3
 export const lookOf = (w: FirstWord): Look => (isPal(w) ? { t: 'pal', id: w.en } : { t: 'pic', e: w.e! })
 const YES: Say = [FIRST_KO.yes, 'ko']
 const opts = (l: FirstWord[]) => l.map((x) => ({ v: x.en, say: nameLine(x)[0], look: lookOf(x) }))
@@ -38,10 +38,10 @@ export function sumQ(op: '+' | '-'): Q {
   const ans = op === '+' ? c.a + c.b : c.a - c.b, e = shuffle(FOOD)[0], tale = taleSay(op, e, c.a, c.b), v = near(ans, 1, 5)
   return { skill: op === '+' ? 'num.add10' : 'num.sub10', item: key(c), ask: { t: 'sum', op, e, a: c.a, b: c.b, tale: tale.map((x) => x[0]) }, say: tale, help: tale[2], opts: v.map((n) => ({ v: String(n), say: N(n) + '!', look: { t: 'txt', s: String(n) } })), ok: v.indexOf(ans), yes: [YES, [N(ans) + '!', 'en']], done: String(ans), pic: { t: 'pic', e } }
 }
-/** 이어달리기 한 판 여섯 문제: 낱말 둘 · 우리말 질문 둘 · 셈 둘 (나라마다 둘이 서로 다른 것, 시작은 판마다 바꿈) */
+/** 이어달리기 한 판 여섯 문제: 영어 낱말 듣기 셋 · 우리말 질문 하나 · 셈 둘 (우리말 셋 : 영어 셋 — 2027-01-02 부모 「영어를 1단계로 더 넣어」). 시작은 판마다 바꿈 */
 export function easyRound(round: number): Q[] {
-  const w = drawWords(2), pals = drawWords(4, isPal, w.map((x) => x.en)), ops = shuffle(['+', '-'] as const)
-  const make = [() => listenQ(w[0]), () => sumQ(ops[0]), () => whoQ(pals.slice(0, 2)), () => listenQ(w[1]), () => sumQ(ops[1]), () => whoQ(pals.slice(2))]
+  const w = drawWords(3), pals = drawWords(4, isPal, w.map((x) => x.en)), ops = shuffle(['+', '-'] as const)
+  const make = [() => listenQ(w[0]), () => sumQ(ops[0]), () => listenQ(w[1]), () => whoQ(pals), () => listenQ(w[2]), () => sumQ(ops[1])]
   return make.map((_, i) => make[(i + round) % 6]())
 }
 /** 34번 곤충 팀: 수 두 문제는 동물 팀과 똑같이 (부모가 수를 3단계 이상으로 두면 예전 셈) */

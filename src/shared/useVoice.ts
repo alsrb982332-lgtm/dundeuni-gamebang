@@ -326,10 +326,19 @@ async function decodeURL(c: AudioContext, u: string) {
   if (decoded.size > 40) decoded.delete(decoded.keys().next().value as string)
   return b
 }
+/** 2027-01-02: 어떤 문장이 정말 소리 나기 시작했나 — 다른 말이 난 것을 이 말이 난 것으로 잘못 세지 않게 (문장 → 시작한 때) */
+const startedAt = new Map<string, number>()
+let playing = ''
+const noteStart = () => { starts++; if (playing) { startedAt.delete(playing); startedAt.set(playing, performance.now()); if (startedAt.size > 60) startedAt.delete(startedAt.keys().next().value as string) } }
+/** t 뒤로 이 문장(나눠 말하는 문장이면 첫 마디)이 정말 났나 */
+export const voiceStarted = (text: string, lang: string, t: number) => { const p = piecesOf(fillVoice(text), lang).filter((x) => x.url); return !p.length || p.some((x) => (startedAt.get(clean(x.t)) ?? -1) >= t) }
 const stopped = new WeakSet<AudioBufferSourceNode>()
 /** 33번: 지금까지 정말 소리가 나기 시작한 말의 수 (놀이가 「말이 났나」를 확인) */
 let starts = 0
 export const voiceStarts = () => starts
+/** 일부러 끊은 횟수 (아이가 다른 것을 누름·화면을 나감) — 끊은 말은 다시 하지 않음 */
+let stops = 0
+export const voiceStops = () => stops
 let voiceAt = -1 /* 마지막 목소리가 나오기 시작한 때 */
 let quietUntil = 0 /* 줄여 끄는 중인 말이 완전히 멈추는 때 — 그 전엔 새 말을 시작하지 않음 */
 function stopNode(fadeMs: number) {
@@ -372,7 +381,7 @@ function playBuf(c: AudioContext, load: () => Promise<AudioBuffer>, speed: numbe
       s.onended = () => { if (!stopped.has(s)) { audioLog('ve'); voicePlay(false) } if (curNode?.s === s) curNode = null; fin() }
       s.start(lag ? c.currentTime + lag / 1000 : 0)
       voiceAt = performance.now() + lag
-      starts++
+      noteStart()
       audioLog('vs', voiceAt)
       voicePlay(true, lag)
       setTimeout(fin, lag + (buf.duration / (speed || 1)) * 1000 + AUDIO.FALLBACK_EXTRA_MS)
@@ -410,7 +419,7 @@ function playURL(url: string, fallbackText: string, tone?: { pitch?: number; rat
         guard = setTimeout(fin, (a.duration / (speed || 1)) * 1000 + AUDIO.FALLBACK_EXTRA_MS)
       }
       if (fading) { try { fading.pause() } catch { /* 무시 */ } fading = null }
-      a.play().then(() => { starts++ }, fallback)
+      a.play().then(noteStart, fallback)
     } catch {
       fallback()
     }
@@ -419,16 +428,28 @@ function playURL(url: string, fallbackText: string, tone?: { pitch?: number; rat
 
 /* 고급 목소리 파일: fetch 로 받아(서비스 워커 캐시에서 통째로) 메모리 주소로 틀기 — 오디오 태그가 직접 받으면 부분 요청이라 캐시가 안 됨 */
 const blobs = new Map<string, string>()
+async function forget(u: string) { blobs.delete(u); try { await (await caches.open('dd-tts')).delete(u) } catch { /* 무시 */ } }
+/** 끝까지 받은 mp3 인가 (풀어 봄). 소리 장치를 못 쓰면 크기만 봄 */
+async function goodAudio(b: Blob) {
+  const c = waCtx()
+  if (!c) return true
+  if (b.size < 400) return null
+  try { const d = await new Promise<AudioBuffer>((res, rej) => { void b.arrayBuffer().then((ab) => { const p = c.decodeAudioData(ab, res, rej); if (p && typeof p.catch === 'function') p.catch(rej) }, rej) }); return d.duration > 0.05 ? d : null } catch { return null }
+}
 async function blobURL(u: string) {
   const had = blobs.get(u)
   if (had) return had
   /* 33번: 받다가 끊기면 한 번 더 */
   const get = async () => { const r = await fetch(u); if (!r.ok) throw new Error(String(r.status)); return r.blob() }
-  const data = await get().catch(async () => { await wait(400); return get() })
+  let data = await get().catch(async () => { await wait(400); return get() })
+  /* 2027-01-02: 받다가 깨진 파일이 태블릿에 저장되면 그 말만 계속 안 나왔음 → 소리 파일이 맞는지 보고, 아니면 저장한 것을 지우고 새로 받음 */
+  let ok = await goodAudio(data)
+  if (!ok) { await forget(u); data = await get(); ok = await goodAudio(data); if (!ok) { await forget(u); throw new Error('bad audio') } }
   const now = blobs.get(u)
   if (now) return now
   const b = URL.createObjectURL(data)
   blobs.set(u, b)
+  if (ok !== true) { decoded.set(b, ok); if (decoded.size > 40) decoded.delete(decoded.keys().next().value as string) } /* 푼 것을 그대로 써서 두 번 풀지 않음 */
   if (blobs.size > 80) { const [k, v] = blobs.entries().next().value as [string, string]; URL.revokeObjectURL(v); blobs.delete(k) }
   return b
 }
@@ -440,7 +461,7 @@ function playPremade(u: string, text: string, tone: { pitch?: number; rate?: num
     const fin = () => { if (!done) { done = true; if (finishCurrent === fin) finishCurrent = null; res() } }
     finishCurrent = fin
     blobURL(u)
-      .then((b) => { if (done || my !== seq) return fin(); finishCurrent = null; void playURL(b, text, tone, lang, speed).then(fin) })
+      .then((b) => { if (done || my !== seq) return fin(); finishCurrent = null; playing = clean(text); void playURL(b, text, tone, lang, speed).then(fin) })
       .catch(() => { if (done || my !== seq || premadeReady || isStrictAudio()) return fin(); finishCurrent = null; void speakTTS(text, tone, lang).then(fin) })
   })
 }
@@ -659,7 +680,7 @@ function fadeOut(a: HTMLAudioElement) {
 }
 /** 지금 말·기다리던 말을 모두 끔. fade = 짧게 줄이며 (화면 나갈 때), keep = 다른 안내가 바로 이어받음 */
 function hardStop(fade: boolean, keep = false) {
-  seq++
+  seq++; stops++
   stopNode(fade ? AUDIO.FADE_MS : 8)
   if (fxClip) { try { fxClip.pause() } catch { /* 무시 */ } fxClip = null }
   try { if (hasTTS) speechSynthesis.cancel() } catch { /* 무시 */ }

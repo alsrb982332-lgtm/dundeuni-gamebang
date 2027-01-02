@@ -17,6 +17,17 @@ async function cacheMonster(stop?: () => boolean) {
     for (const f of allFiles()) { if (stop?.()) return; const u = partURL(f); if (!(await c.match(u))) { const r = await fetch(u); if (r.ok && !(await c.match(u))) await c.put(u, r) } }
   } catch { /* 캐시를 못 쓰거나 오프라인 — 놀 때 받음 */ }
 }
+/** 2027-01-02: 같은 이름으로 다시 만든 소리(예전엔 비어 있던 「문!」「집!」 …)는 저장해 둔 옛 파일을 한 번 지움 → 다음에 들을 때 새로 받음 */
+export async function dropRedo() {
+  if (typeof window === 'undefined' || !('caches' in window)) return
+  try {
+    const r = await fetch(import.meta.env.BASE_URL + 'audio/tts/redo.txt'), t = r.ok ? (await r.text()).trim() : '', KEY = 'dundeuni:voiceRedo', sig = t.length + ':' + t.slice(0, 16) + t.slice(-16)
+    if (!/^[0-9a-f]{16}/.test(t) || localStorage.getItem(KEY) === sig) return
+    const c = await caches.open(TTS_CACHE)
+    await Promise.all((t.match(/[0-9a-f]{16}/g) ?? []).map((n) => c.delete(import.meta.env.BASE_URL + 'audio/tts/' + n + '.mp3')))
+    localStorage.setItem(KEY, sig)
+  } catch { /* 오프라인이면 다음에 */ }
+}
 /** 받을 소리 목록 — 28번: 공룡나라를 숨긴 방은 공룡나라만 쓰는 소리를 뺌 (파일은 지우지 않음) */
 export async function voiceList(): Promise<string[]> {
   const list = premadeFiles()

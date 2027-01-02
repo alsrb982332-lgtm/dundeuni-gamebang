@@ -1,4 +1,5 @@
 import { ANIMALS, up, type Say } from '../animal-race/lines'
+import { FIRST } from '../../shared/learn/firstWords'
 
 /* 28번 의뢰서 (2027-01-01): 로봇·동물 놀이터의 말 — 화면도 이 표로 말하고 scripts/collect-lines.mjs 가 pgLines() 로 고급 목소리를 만듦 (React 없이)
    '|' 는 두 조각을 이어 붙이는 말 (sayPieces) */
@@ -64,6 +65,7 @@ export function pgLines(): [string, 'en-US' | 'ko-KR', undefined, 'baby'?][] {
   for (const w of [...WHERE3, ...WHERE4]) en.add(whereEn(w))
   const ko = new Set<string>([...Object.values(SAY), '동물 달리기!', '동물 이어달리기!', '로봇 공놀이!', '로봇 슛 대결!', ...SPOTS.map((s) => s.ko), ...[...WHERE3, ...WHERE4].map(whereKo), ...SYL_WORDS.map(([w]) => ofWord(w)), ...SYL_WORDS.map(([w]) => soloWord(w)), ...['하나', '둘', '셋', '넷', '다섯'].map((t) => t + '!')])
   for (const a of LAND) { ko.add(a.ko + '!'); ko.add(peekAsk(a.ko)) }
+  for (const w of FIRST) ko.add(w.ko + '!') /* 로봇 충전소 영어 문제: Lion! 사자! */
   for (const t of Object.values(PEEK)) ko.add(t)
   return [...[...en].map((t) => [t, 'en-US', undefined] as [string, 'en-US', undefined]), ...[...ko].map((t) => [t, 'ko-KR', undefined] as [string, 'ko-KR', undefined])]
 }
