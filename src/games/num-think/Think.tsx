@@ -126,11 +126,12 @@ function PatMaker() {
 /* ---------- 왜 그럴까 (그럴듯한 답은 모두 맞음) ---------- */
 export function Cause() {
   return <Wrap title="🤔 왜 그럴까" game="nt-cause" make={() => shuffle(D.cause).slice(0, 5).map((c): Q => {
-    const ok = shuffle(c.ok).slice(0, Math.min(c.ok.length, 2))
+    const ok = shuffle(c.ok).slice(0, Math.max(2, 4 - c.no.length)) /* 보기는 늘 4장 */
     const no = shuffle(c.no).slice(0, 4 - ok.length)
     const okSet = new Set(c.ok.map(([w]) => w))
     return {
-      skill: 'think.cause', item: c.q, cols: 2, top: <span className={css.scene}>{c.scene}</span>, ask: () => sayText(c.q),
+      skill: 'think.cause', item: c.q, cols: 2, top: <span className={css.scene}>{c.scene}</span>, ask: () => sayText(c.q), read: (o) => T.pick(o.id),
+      lines: () => [c.q, ...[...ok, ...no].map(([w]) => T.pick(w))],
       opts: shuffle([...ok, ...no]).map(([w, e]) => ({ id: w, pic: e, label: w })), ans: (id: string) => okSet.has(id),
       after: async (id: string) => { await sayText(T.pick(id)); await say('nt_maybe') },
     }

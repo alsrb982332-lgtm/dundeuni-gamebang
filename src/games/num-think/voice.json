@@ -45,9 +45,7 @@
   "nt_share": "하나씩 나눠 주기!",
   "nt_stone_next": "다음 돌은 몇일까?",
   "nt_stone_gap": "빈 돌에 어떤 숫자가 들어갈까?",
-  "nt_share_ask": "친구들에게 딸기를 하나씩 놓아 줘!",
-  "nt_share_q": "딸기가 남아? 모자라? 딱 맞아?",
-  "nt_share_more": "딸기가 남네!",
-  "nt_share_less": "딸기가 모자라네!",
+  "nt_share_ask": "친구들한테 하나씩 나눠 줄 거야. 어느 접시를 고를까?",
+  "nt_share_hint": "친구가 몇 명인지 세어 볼까?",
   "nt_share_even": "딱 맞아!"
 }

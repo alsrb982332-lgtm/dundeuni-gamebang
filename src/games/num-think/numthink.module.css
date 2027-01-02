@@ -275,7 +275,12 @@
 .pal { display: flex; flex-direction: column; align-items: center; gap: 4px; width: clamp(100px, 15vh, 150px) }
 .pal > img { width: 100%; height: clamp(100px, 15vh, 150px); object-fit: contain; object-position: bottom }
 .palPlate { width: 86%; height: 54px; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #fff 0 55%, #e4e9f2 57%); display: flex; align-items: center; justify-content: center }
-.palPlate img { width: 52px; height: 52px; animation: eqPop .4s ease }
+.palPlate img { width: 52px; height: 52px }
+.gift { opacity: 0; display: flex }
+[data-right] .gift { opacity: 1; animation: eqPop .4s ease backwards }
+.dish { display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 2px; width: min(20vw, 190px); aspect-ratio: 1; padding: 7%; border-radius: 50%; background: radial-gradient(circle, #fff 0 60%, #e4e9f2 62%); box-shadow: 0 5px 0 #d5dbe6 }
+.dish img { width: 45% !important; height: auto !important }
+.dish[data-n='5'] img, .dish[data-n='6'] img { width: 32% !important }
 .berryRow { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; min-height: 100px; padding: 8px 18px; border-radius: 30px; background: #fff3d6 }
 .berry { width: 96px; height: 96px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center }
 .berry img { width: 84px; height: 84px }

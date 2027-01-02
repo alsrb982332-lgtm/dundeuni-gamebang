@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { readsKo } from '../../shared/learn/engine'
 import type { GameProps } from '../registry'
 import { Tap } from '../../shared/Tap'
 import { registerLines, say, sayText, speakParts, stopVoice } from '../../shared/useVoice'
@@ -208,7 +209,7 @@ function Cover({ book, fresh, onRead, onBack }: { book: Book; fresh: boolean; on
 /* ---------- 읽기 ---------- */
 function Read({ book, onEnd }: { book: Book; onEnd: (b: Book) => void }) {
   const age = ageOfRoom()
-  const scenes = useMemo(() => buildStory(book.choice, age), [book.choice, age])
+  const scenes = useMemo(() => buildStory(book.choice, age).filter((x) => x.kind !== 'act' || x.act !== 'name' || readsKo()) /* 「내 이름 찾기」는 글자를 읽을 때만 (2027-01-02) */, [book.choice, age])
   const p = useMemo(() => partsOf(book.choice), [book.choice])
   const name = useName()
   const [i, setI] = useState(0)

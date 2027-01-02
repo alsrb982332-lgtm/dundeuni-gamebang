@@ -9,7 +9,7 @@ import { useAlive } from '../../shared/useAlive'
 import { useComplete } from '../../shared/useComplete'
 import { shuffle, sleep, todayKey } from '../../shared/storage'
 import { countAloud } from '../../shared/numerals'
-import { areaStage, recordAnswer } from '../../shared/learn/engine'
+import { areaStage, recordAnswer, readsKo } from '../../shared/learn/engine'
 import { LearnEmbed, optsOf, QuizRun, retryKey, type Q } from '../../shared/learn/Quiz'
 import { noteUse } from '../../parent/usage'
 import { MonsterView, type MonsterHandle } from './MonsterView'
@@ -33,7 +33,7 @@ export function After({ mon, back, onDone }: P & { back: ReactNode }) {
     const force = (window as unknown as { __mlAct?: ActId }).__mlAct /* 점검용 (npm run check:monster) */
     if (force) return force
     const a = labStore.get().act, n = a.day === todayKey() ? a.n : 0
-    return pickAct(new Date().getDay(), n, { ko: areaStage('ko'), think: areaStage('think') })
+    return pickAct(new Date().getDay(), n, { ko: readsKo() ? areaStage('ko') : 0, think: areaStage('think') })
   }, [])
   useEffect(() => {
     noteUse('monster-maker', 'after-' + act, NAME[act])

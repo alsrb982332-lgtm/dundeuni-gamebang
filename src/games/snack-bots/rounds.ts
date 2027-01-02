@@ -290,7 +290,7 @@ export function rescueMission(id: BotId, stage: Stage): Mission {
     }
     case 'waffle': {
       const n = baby ? rnd(2, 3) : stage === 1 ? rnd(2, 5) : stage === 2 ? rnd(4, 8) : rnd(6, 10)
-      const q: Phase[] = [{ title: 'Dig, dig!', sub: baby ? BABY.dig : sub, ask: [['Dig, dig!', 'en'], ...K(BABY.dig)], help: sub, items: mk([{ v: 'dig', say: 'Dig!', look: { t: 'btn', e: '⛏️', w: 'Dig!', lang: 'en' } }]), steps: Array(n).fill('dig'), keep: true, count: 0, drop: true }]
+      const q: Phase[] = [{ title: "Let's dig!", sub: BABY.dig, ask: [[BABY.dig, 'ko'], ["Let's dig!", 'en']], help: sub, items: mk([{ v: 'dig', say: 'Dig!', look: { t: 'btn', e: '⛏️', w: 'Dig!', lang: 'en' } }]), steps: Array(n).fill('dig'), keep: true, count: 0, drop: true }]
       if (!baby) q.push({ title: 'How many balls?', sub: '모두 몇 개지?', ask: [['How many balls?', 'en']], help: '모두 몇 개지?', items: numChoices(n, 4), steps: [String(n)], rec: { skill: n <= 5 ? 'num.count5' : 'num.count10', item: 'bot-dig' + n } })
       return { phases: q }
     }

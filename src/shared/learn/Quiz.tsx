@@ -49,6 +49,8 @@ export type Q = {
   /** 19차 3-2: 문제를 읽는 중에 틀리면 「다시 해 보자」 뒤에 이 짧은 질문만 (「모두 몇 개?」) */
   short?: () => unknown
   opts: Opt[]
+  /** 그림만으로 알기 어려운 보기: 문제 뒤에 보기를 하나씩 반짝이며 읽어 줌 (글자를 못 읽어도 고르게) */
+  read?: (o: Opt) => string
   /** 정답 (함수면 여러 답을 모두 받아 줌) */
   ans: string | ((id: string) => boolean)
   /** 문제 위 그림·글자 */
@@ -146,6 +148,14 @@ export function QuizRun({ qs: first0, game, onDone, onExit, onAgain, title, done
   const useLast = shape && i === qs.length - 1
   const q = qs[i]
   const shown = order ? order.map((id) => q.opts.find((o) => o.id === id)!).filter(Boolean) : q?.opts ?? []
+  const [tell, setTell] = useState<string>()
+  const rd = useRef(0)
+  const speak = async () => {
+    const my = ++rd.current, here = () => alive() && my === rd.current
+    await q.ask()
+    if (q.read) for (const o of q.opts) { if (!here()) return; setTell(o.id); await sayText(q.read(o)) }
+    if (here()) setTell(undefined)
+  }
   const isAns = (id: string) => (typeof q.ans === 'function' ? q.ans(id) : q.ans === id)
 
   useEffect(() => {
@@ -153,11 +163,11 @@ export function QuizRun({ qs: first0, game, onDone, onExit, onAgain, title, done
     freshAsk(); miss.current = 0; busy.current = false; setOrder(null); setDim(new Set()); setGlow(undefined); setRight(undefined); setWig(false); setPoint(undefined)
     shownAt.current = Date.now(); firstPick.current = true; quick.current = false
     const ask = () => {
-      if (listen.current) { listen.current = false; return say('lq_listen').then(() => (alive() ? q.ask() : undefined)) }
-      if (useLast) return say('lq_use').then(() => (alive() ? q.ask() : undefined))
+      if (listen.current) { listen.current = false; return say('lq_listen').then(() => (alive() ? speak() : undefined)) }
+      if (useLast) return say('lq_use').then(() => (alive() ? speak() : undefined))
       if (i === 0 && demo.current) {
         busy.current = true
-        return Promise.resolve(q.ask()).then(async () => {
+        return Promise.resolve(speak()).then(async () => {
           if (!alive()) return
           const rid = q.opts.find((o) => isAns(o.id))?.id
           await say('lq_demo'); if (!alive()) return
@@ -168,8 +178,9 @@ export function QuizRun({ qs: first0, game, onDone, onExit, onAgain, title, done
           demo.current = false; setI(1)
         })
       }
-      return q.ask()
+      return speak()
     }
+    rd.current++; setTell(undefined)
     const t = setTimeout(() => { asking.current = true; void Promise.resolve(ask()).finally(() => { asking.current = false }); if (q.hero) void hero.current?.play(q.hero.rest === 'cry' ? 'cry' : 'talk') }, 350)
     const nq = qs[i + 1]
     probeAsk(q, nq)
@@ -259,7 +270,7 @@ export function QuizRun({ qs: first0, game, onDone, onExit, onAgain, title, done
   }
   const onPick = async (id: string, el: HTMLElement | null) => {
     if (busy.current || dim.has(id)) return /* 회색 카드는 또 눌러도 아무 소리 없음 */
-    idle.current.t = Date.now(); setWig(false)
+    idle.current.t = Date.now(); setWig(false); rd.current++; setTell(undefined)
     if (firstPick.current && !baby) {
       firstPick.current = false
       const pos = shown.findIndex((o) => o.id === id), h = posHist.current
@@ -299,14 +310,14 @@ export function QuizRun({ qs: first0, game, onDone, onExit, onAgain, title, done
       <SceneBg scene={useLast ? OTHER[scene] : scene} />
       {baby && <span className={css.pale} data-on={q.hero?.pale && !right ? '' : undefined} aria-hidden="true" />}
       {!baby && <div className={css.stars} aria-label={`${qs.length}문제 중 ${i + 1}번째`}>{qs.map((_, k) => <img key={k} src={star()} alt="" draggable={false} data-star={k < i || right ? (marks[k] ? 'on' : marks[k] === false ? 'off' : undefined) : undefined} className={k > i ? css.sOff : marks[k] === false ? css.sOff : k < i ? css.sOn : css.sNow} />)}</div>}
-      <ListenButton wiggle={wig} onTap={() => { idle.current.t = Date.now(); setWig(false); void q.ask() }} />
+      <ListenButton wiggle={wig} onTap={() => { idle.current.t = Date.now(); setWig(false); void speak() }} />
       <div className={css.stage + (q.top && q.hero !== null ? ' ' + css.withTop : '')} data-right={right ? '' : undefined}>
         <div className={css.topBox}>{q.top}</div>
         {/* 15차 E: 든든이는 문제가 바뀌어도 그대로 — 문제를 읽을 때 가리키며 말하고, 맞히면 손뼉·만세, 다시 할 땐 갸웃 */}
         {q.hero ? <Actor key={i} ref={hero} who={q.hero.who} rest={right ? 'smile' : q.hero.rest ?? 'basic'} className={css.hero} style={{ aspectRatio: String(aspectOf(q.hero.who)), ['--ar' as string]: aspectOf(q.hero.who) }} />
         : q.hero === null ? null : <div className={css.duo}><Dundeuni ref={dun} act="point" className={css.stageDun} />{buddy && <Actor ref={bud} who={buddy.who} className={css.stageBud} style={{ aspectRatio: String(aspectOf(buddy.who)) }} />}</div>}
       </div>
-      <Choices opts={shown} onPick={onPick} dim={dim} glow={glow} done={right} cols={q.cols} text={q.text} point={point} />
+      <Choices opts={shown} onPick={onPick} dim={dim} glow={glow ?? tell} done={right} cols={q.cols} text={q.text} point={point} />
     </div>
   )
   return (
@@ -314,10 +325,10 @@ export function QuizRun({ qs: first0, game, onDone, onExit, onAgain, title, done
       <div className={css.head}>
         {title}
         <span className={css.dots} aria-label={`${qs.length}문제 중 ${i + 1}번째`}>{qs.map((_, k) => <i key={k} className={k < i ? css.on : k === i ? css.now : ''} />)}</span>
-        <Tap className={css.again} aria-label="다시 듣기" onTap={() => { idle.current.t = Date.now(); void q.ask() }}>🔊</Tap>
+        <Tap className={css.again} aria-label="다시 듣기" onTap={() => { idle.current.t = Date.now(); void speak() }}>🔊</Tap>
       </div>
       {q.top && <div className={css.top}>{q.top}</div>}
-      <Choices opts={shown} onPick={onPick} dim={dim} glow={glow} done={right} cols={q.cols} text={q.text} />
+      <Choices opts={shown} onPick={onPick} dim={dim} glow={glow ?? tell} done={right} cols={q.cols} text={q.text} />
     </div>
   )
 }

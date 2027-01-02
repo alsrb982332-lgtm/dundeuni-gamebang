@@ -1,14 +1,12 @@
 /* 19차 4-3 새 놀이 두 가지 (형 방 수·생각 놀이터)
    🪨 숫자 징검다리 — 강에 숫자 돌이 차례로 놓여 있고 한 칸이 빔. 빈 돌의 숫자를 고르면 돌이 채워지고 공룡이 폴짝폴짝 건넘.
       단계 1~2 = 1~10 (num.read10), 3~4 = 11~30 (num.to30), 가끔 10·20·30 (열씩 뛰기). 틀리면 물이 찰랑
-   🍓 하나씩 나눠 주기 — 친구들에게 딸기를 하나씩 놓아 주고(누르면 다음 친구 접시로 쏙 → num.match), 다 놓으면
-      「딸기가 남았어? 모자라? 딱 맞아?」(num.compare). 구몬·엘리하이의 「하나씩 짝짓기 → 많고 적음」 순서만 따옴 */
-import { useEffect, useMemo, useState } from 'react'
+   🍓 하나씩 나눠 주기 — 친구 수를 보고 간식이 꼭 그만큼 담긴 접시를 그림으로 고름 (1단계 num.match, 2단계부터 num.compare) */
+import { useMemo, useState } from 'react'
 import { QuizRun, type Q } from '../../shared/learn/Quiz'
-import { areaStage, recordAnswer } from '../../shared/learn/engine'
+import { areaStage } from '../../shared/learn/engine'
 import { say, sayText } from '../../shared/useVoice'
 import { shuffle } from '../../shared/storage'
-import { Tap } from '../../shared/Tap'
 import { Pic } from '../../shared/art/Pic'
 import { sfx } from '../../shared/sfx'
 import { dinoURL, dunURL, friendURL } from '../../shared/art/clay'
@@ -57,36 +55,29 @@ export function Stones() {
 
 /* ---------- 하나씩 나눠 주기 ---------- */
 const PALS = [() => dunURL('stand'), () => friendURL('bear'), () => friendURL('rabbit'), () => friendURL('chick'), () => friendURL('monster')]
-function ShareTop({ f, n, onAll }: { f: number; n: number; onAll: () => void }) {
-  const [given, setGiven] = useState(0)
+/** 2027-01-02 부모 요청: 「남아요·모자라요」 글자 고르기는 아직 못 읽음 → 친구 수만큼 담긴 접시를 그림으로 고름. 맞히면 한 개씩 친구 접시로 */
+const FOODS = ['🍓', '🍪', '🍎', '🍌']
+function ShareTop({ f, e }: { f: number; e: string }) {
   const pals = useMemo(() => shuffle(PALS).slice(0, f), [f])
-  const done = given >= Math.min(f, n)
-  useEffect(() => { if (done) onAll() }, [done]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <span className={css.share}>
-      <span className={css.palRow}>{pals.map((p, j) => <span key={j} className={css.pal}><img src={p()} alt="" /><span className={css.palPlate}>{j < given && <Pic e="🍓" />}</span></span>)}</span>
-      <span className={css.berryRow} aria-label={`딸기 ${n - given}개`}>
-        {Array.from({ length: n }, (_, j) => j < given ? null : <Tap key={j} className={css.berry} aria-label="딸기 주기" onTap={() => { if (done) return; sfx.pop(); setGiven((g) => g + 1) }}><Pic e="🍓" /></Tap>)}
-      </span>
+    <span className={css.share} aria-label={`친구 ${f}명`}>
+      <span className={css.palRow}>{pals.map((p, j) => <span key={j} className={css.pal}><img src={p()} alt="" /><span className={css.palPlate}><span className={css.gift} style={{ animationDelay: j * 0.25 + 's' }}><Pic e={e} /></span></span></span>)}</span>
     </span>
   )
 }
 export function Share() {
   const [k, setK] = useState(0)
   const qs = useMemo((): Q[] => {
-    const st = areaStage('num')
-    const maxF = st <= 1 ? 3 : 4
-    const kinds = shuffle(['more', 'less', 'even', 'more', 'less'])
-    return kinds.map((kind, i): Q => {
-      const f = rnd(2, maxF)
-      const n = kind === 'even' ? f : kind === 'more' ? f + rnd(1, 2) : Math.max(1, f - rnd(1, 2))
-      const ans = n > f ? 'more' : n < f ? 'less' : 'even'
+    const st = areaStage('num'), foods = shuffle(FOODS)
+    const fs = st <= 1 ? [2, ...shuffle([3, 4, 2, 3])] : [3, ...shuffle([4, 5, 2, 4])]
+    return fs.map((f, i): Q => {
+      const e = foods[i % foods.length]
       return {
-        skill: 'num.compare', item: `share${n}/${f}`, cols: 3, text: true, hero: null, row: true,
-        top: <ShareTop key={i} f={f} n={n} onAll={() => { recordAnswer({ skill: 'num.match', item: `give${n}/${f}`, firstTry: true, game: 'nt-share' }); void say('nt_share_q') }} />,
-        ask: () => say('nt_share_ask'),
-        opts: [{ id: 'more', label: '남아요' }, { id: 'even', label: '딱 맞아요' }, { id: 'less', label: '모자라요' }].map((o) => ({ ...o, pic: undefined })),
-        ans, after: () => say('nt_share_' + ans),
+        skill: st <= 1 ? 'num.match' : 'num.compare', item: 'plate' + f, cols: 4, hero: null, row: true,
+        top: <ShareTop key={i} f={f} e={e} />,
+        ask: () => say('nt_share_ask'), hint: () => say('nt_share_hint'),
+        opts: near4(f, 1, st <= 1 ? 4 : 6).map((n) => ({ id: String(n), pic: <span className={css.dish} data-n={n}>{Array.from({ length: n }, (_, j) => <Pic key={j} e={e} />)}</span> })),
+        ans: String(f), after: async () => { await sayText(T.n(f)); await say('nt_share_even') },
       }
     })
   }, [k])

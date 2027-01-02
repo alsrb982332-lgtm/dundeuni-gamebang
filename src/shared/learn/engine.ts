@@ -89,15 +89,18 @@ export function areaStage(area: Area, st = learnState.get()): Stage {
 export const placed = (area: Area, st = learnState.get()) => !!st.parent[area] || !!st.auto[area]
 /** 33번 2-1: 쉬운 영어 (부모가 영어를 2단계 이상으로 정해 두지 않음) — 묻는 말은 우리말, 영어는 낱말 하나 */
 export const easyEn = () => { const p = learnState.get().parent.en; return p ? p <= 1 : areaStage('en') <= 2 } /* 저절로 오르는 중에는 3단계부터 영어 문장 */
-/** 2027-01-02 부모 요청: 아직 한글 글자를 읽고 고르지 못함 — 1단계면 글자만 보고 고르는 문제를 내지 않음 (듣고 그림으로) */
-export const easyKo = () => areaStage('ko') <= 1
+/** 2027-01-02 부모 요청: 아직 한글을 읽고 고르지 못함 → 글자를 읽어야 맞히는 문제는 단계가 저절로 올라도 내지 않고, 부모가 한글을 2단계 이상으로 직접 눌렀을 때만 (그 전에는 듣고 그림으로) */
+export const readsKo = () => learnState.get().parent.ko >= 2
+export const easyKo = () => !readsKo()
+/** 글자를 읽어야 하는 기술 — 저절로 올라갈 때는 세지 않음 (내지 않으므로) */
+const READING = /^ko\.(word\.whole|syllable|batchim)/
 /** 2027-01-02 부모 요청: 모든 영역을 1단계부터 다시 시작 — 고정이 아니라 해내면 저절로 오름. 해낸 정도는 새로 세고 예전 것은 bak35 에 남김 (틀린 낱말·날마다 기록은 그대로) */
 export function restartAll() {
   learnState.set((s) => ({ ...s, bak35: s.bak35 ?? { skills: s.skills, parent: s.parent, auto: s.auto }, skills: {}, parent: { ko: 0, num: 0, en: 0, think: 0 }, auto: { ko: 1, num: 1, en: 1, think: 1 } }))
 }
 /** 이 영역이 지금 단계를 다 해냈나 (낼 놀이가 있는 기술의 2/3) */
 function stageDone(area: Area, st: LearnState) {
-  const here = SKILL_LIST.filter((k) => k.area === area && k.stage === areaStage(area, st) && !k.extra && issued(k.id))
+  const here = SKILL_LIST.filter((k) => k.area === area && k.stage === areaStage(area, st) && !k.extra && issued(k.id) && !READING.test(k.id))
   return here.length > 0 && here.filter((k) => st.skills[k.id]?.done).length >= Math.ceil((here.length * 2) / 3)
 }
 const PAIR: Partial<Record<Area, Area>> = { ko: 'en', en: 'ko' }

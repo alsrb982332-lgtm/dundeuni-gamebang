@@ -6,8 +6,9 @@ import { WORDS } from './lines'
 /* D-2 만든 뒤 한 가지 — 요일마다 돌아가며 하나 (단계가 안 맞으면 그다음 것) */
 export type ActId = 'think' | 'sent' | 'count' | 'name' | 'en' | 'clue' | 'turn'
 export const ACT_ORDER: ActId[] = ['think', 'sent', 'count', 'name', 'en', 'clue', 'turn'] /* 일·월·화·수·목·금·토 */
-export const actFits = (a: ActId, st: { ko: Stage; think: Stage }) => (a === 'name' ? st.ko >= 2 : a === 'clue' ? st.think >= 3 : a === 'turn' ? st.think >= 2 : true)
-export function pickAct(weekday: number, nth: number, st: { ko: Stage; think: Stage }): ActId {
+/* ko 0 = 아직 글자를 읽지 않음 → 낱말 카드를 차례로 놓는 「소개 문장」도 쉼 */
+export const actFits = (a: ActId, st: { ko: Stage | 0; think: Stage }) => (a === 'sent' ? st.ko >= 1 : a === 'name' ? st.ko >= 2 : a === 'clue' ? st.think >= 3 : a === 'turn' ? st.think >= 2 : true)
+export function pickAct(weekday: number, nth: number, st: { ko: Stage | 0; think: Stage }): ActId {
   const ok = Array.from({ length: 7 }, (_, k) => ACT_ORDER[(weekday + k) % 7]).filter((a) => actFits(a, st))
   return ok[nth % ok.length]
 }

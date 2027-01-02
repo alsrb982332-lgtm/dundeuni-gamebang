@@ -53,6 +53,7 @@ export function LearnSummary() {
           <p className="note"><b>{AREA_NAME[a]}</b> 지금 {areaStage(a, ls)}단계{ls.parent[a] ? ' (어른이 정함)' : placed(a, ls) ? ' (자동' + (a === 'ko' || a === 'en' ? ' — 한글·영어는 둘 다 해내면 같이 올라가요' : '') + ')' : ' (시작 놀이 전 — 기본값)'}</p>
           <p className="note">{w.newDone.length ? '🌱 이번 주 새로 해낸 것' : '🌱 지금 배우는 것'}: {fresh.join(' · ') || '아직 없어요'}</p>
           <p className="note">🔁 다시 볼 것: {again.join(' · ') || '없어요'}</p>
+          {a === 'ko' && <p className="note">📖 한글을 <b>읽고 고르는</b> 문제는 여기서 2단계 이상을 직접 눌렀을 때만 나와요. 그 전에는 듣고 그림을 골라요.</p>}
           <div className="seg">
             {([0, 1, 2, 3, 4] as const).map((s) => (
               <Tap key={s} aria-pressed={ls.parent[a] === s} onTap={() => setParentStage(a, s)}>{s === 0 ? '자동' : `${s}단계`}</Tap>

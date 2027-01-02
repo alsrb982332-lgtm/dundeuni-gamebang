@@ -18,7 +18,7 @@ const words = (Object.values(D.goal) as unknown[]).flat() as (string | { word?: 
 export const SIZED: BallColor[] = ['red', 'blue', 'yellow', 'green']
 export const PRAISE = { gone: '공이 사라졌네!', found: '공을 모두 찾았어!', who: '누구랑 놀까?', bye: '오늘 공놀이 끝! 재밌었다!', babyBye: '공놀이 끝!', garage: '만난 로봇들이야!' }
 /** 우리말을 붙일 수 있게 짧게 (아기 방) */
-export const BABY = { dig: '파자!', up: '위로 위로!', order: '차례로 태우자!', down: '거꾸로 세자!', give: '공 주자!', sweep1: '하나 쓸자!', sweep2: '두 개 쓸자!', big: '큰 공!', little: '작은 공!', find: '찾았다!', tap: '공을 톡!', put: '공을 담자!' }
+export const BABY = { dig: '땅을 파자! 땅을 파자!', up: '위로 위로!', order: '차례로 태우자!', down: '거꾸로 세자!', give: '공 주자!', sweep1: '하나 쓸자!', sweep2: '두 개 쓸자!', big: '큰 공!', little: '작은 공!', find: '찾았다!', tap: '공을 톡!', put: '공을 담자!' }
 /** 마지막 변신: 공을 열 번 */
 export const POWER_SAY = { ask: '공을 눌러서 날 변신시켜 줘!', baby: '공을 눌러 줘!', go: 'Transform!' }
 /** 31번 (형 방): 로봇 슛 대결 */

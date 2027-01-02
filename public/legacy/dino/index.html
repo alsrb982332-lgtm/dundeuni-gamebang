@@ -3885,7 +3885,7 @@ RENDER.spot=()=>{
   const next=()=>{
     busy=false;tried=false;
     $('#spDots').innerHTML=dotsHTML(ROUNDS,q);
-    if(L>=5&&Math.random()<.35) return whyQ();
+    /* 2027-01-02: 「왜 그럴까?」는 글자를 읽어야 고를 수 있어 쉼 (whyQ 는 남겨 둠) */
     let Q,yes,no;
     for(let t=0;t<40;t++){
       Q=L>=4&&Math.random()<.5?pickOne(FEATQ2):pickOne(L<=2?FEATQ.filter(f=>!['teeth','shell','flipper'].includes(f.k)):FEATQ);

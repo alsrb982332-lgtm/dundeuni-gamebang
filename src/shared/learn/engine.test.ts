@@ -39,7 +39,7 @@ describe('학습 엔진 (13번 A)', () => {
     ten('en.word.listen'); expect(areaStage('en')).toBe(1)
     ten('ko.word.picture'); expect([areaStage('ko'), areaStage('en')]).toEqual([1, 1])
     ten('ko.onomat'); expect([areaStage('ko'), areaStage('en')]).toEqual([2, 2]); expect(easyEn()).toBe(true)
-    ten('ko.word.whole'); ten('ko.adj'); expect([areaStage('ko'), areaStage('en')]).toEqual([2, 2])
+    ten('ko.write.jamo'); ten('ko.adj'); expect([areaStage('ko'), areaStage('en')]).toEqual([2, 2])
     ten('en.letter.name'); ten('en.letter.sound'); expect([areaStage('ko'), areaStage('en')]).toEqual([3, 3]); expect(easyEn()).toBe(false)
   })
   it('부모가 단계를 바꾸면 내는 문제가 달라짐', () => {

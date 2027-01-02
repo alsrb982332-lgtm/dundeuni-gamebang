@@ -6,7 +6,7 @@ import { TitleFriend, WaitDun } from '../../shared/actor/Live'
 import { registerLines, goThenSay, say, stopVoice } from '../../shared/useVoice'
 import { sfx } from '../../shared/sfx'
 import { useAlive } from '../../shared/useAlive'
-import { areaStage } from '../../shared/learn/engine'
+import { areaStage, readsKo } from '../../shared/learn/engine'
 import { noteUse } from '../../parent/usage'
 import { themeOfWeek } from './data'
 import { HouseArt } from './HouseArt'
@@ -44,7 +44,7 @@ export const HOUSES = ([
 ] as { id: HouseId; name: string; color: string }[]).filter((h) => !MOVED.includes(h.id))
 const COMP: Partial<Record<HouseId, ComponentType<{ onExit: () => void }>>> = { market: Market, expr: Expr, pond: Pond, factory: Factory, bridge: Bridge, train: TrainH, errand: Errand }
 /** 오늘 갈 길 (한글 단계별) */
-export const todayPath = (st = areaStage('ko')): HouseId[] => (st <= 1 ? ['market', 'expr', 'pond'] : st === 2 ? ['market', 'expr', 'train'] : st === 3 ? ['market', 'train', 'pond'] : ['expr', 'train', 'pond'])
+export const todayPath = (st = readsKo() ? areaStage('ko') : 1): HouseId[] => (st <= 1 ? ['market', 'expr', 'pond'] : st === 2 ? ['market', 'expr', 'train'] : st === 3 ? ['market', 'train', 'pond'] : ['expr', 'train', 'pond'])
 
 export default function HangulTown({ openGuest }: GameProps) {
   useLearnClock() /* 19차 4-5: 하루 학습 시간 */

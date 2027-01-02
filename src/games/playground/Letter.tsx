@@ -8,7 +8,7 @@ import { Pic } from '../../shared/art/Pic'
 import { SceneBg } from '../../shared/SceneBg'
 import { Tap } from '../../shared/Tap'
 import type { Result } from '../../shared/learn/Quiz'
-import { areaStage } from '../../shared/learn/engine'
+import { areaStage, readsKo } from '../../shared/learn/engine'
 import { withAuto } from '../../shared/audioBus'
 import { firstToday } from '../../shared/onceToday'
 import { sfx } from '../../shared/sfx'
@@ -34,7 +34,7 @@ let lastBot: BotId | null = null
 const pickBot = () => (lastBot = shuffle(BOTS.filter((b) => b !== lastBot))[0])
 function Round({ onExit, onAgain, carry, stage: fixed }: { onExit: () => void; onAgain: (carry: ChargeQ[]) => void; carry: ChargeQ[]; stage?: number }) {
   const res = useRef<Result[]>([]), { fin, finish, lost, lose, easy } = useFinish(res, 'pg:letter'), alive = useAlive()
-  const stage = useMemo(() => fixed ?? areaStage('ko'), []), en = useMemo(() => fixed ?? areaStage('en'), []), list = useMemo(() => makeLetters(stage, { size: easy ? 3 : 4, carry, en }), []), id = useMemo(pickBot, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const stage = useMemo(() => fixed ?? (readsKo() ? areaStage('ko') : 1), []), en = useMemo(() => fixed ?? areaStage('en'), []), list = useMemo(() => makeLetters(stage, { size: easy ? 3 : 4, carry, en }), []), id = useMemo(pickBot, []) // eslint-disable-line react-hooks/exhaustive-deps
   const [i, setI] = useState(0), [got, setGot] = useState<ChargeQ[]>([]), [step, setStep] = useState<'ask' | 'morph' | 'load' | 'swap' | 'drive' | 'flat'>('ask'), [cargo, setCargo] = useState<ChargeQ[]>([]), bot = useRef<BotHandle>(null)
   const next = async (hit: boolean) => {
     const mine = hit ? [...got, list[i]] : got

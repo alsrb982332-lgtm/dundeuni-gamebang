@@ -81,8 +81,8 @@ export const MAKERS: Record<string, (rnd: () => number) => PopQ> = {
   },
   /* 동화책: 왜 그럴까 · 첫 글자 */
   why: (rnd) => {
-    const c = pick(ND.cause, rnd), ok = shuffle(c.ok, rnd).slice(0, 2), no = shuffle(c.no, rnd).slice(0, 1)
-    return { kind: 'why', skill: 'think.cause', item: 'pop-why:' + c.q, top: c.scene, ask: [c.q], opts: shuffle([...ok, ...no], rnd).map(([w, e]) => ({ id: w, pic: e, label: w })), ans: ok.map(([w]) => w), after: ['그럴 수도 있겠다!'] }
+    const c = pick(ND.cause, rnd), ok = shuffle(c.ok, rnd).slice(0, 2), no = shuffle(c.no, rnd).slice(0, 1), all = shuffle([...ok, ...no], rnd)
+    return { kind: 'why', skill: 'think.cause', item: 'pop-why:' + c.q, top: c.scene, ask: [c.q, ...all.map(([w]) => w + '.')] /* 보기도 읽어 줌 */, opts: all.map(([w, e]) => ({ id: w, pic: e, label: w })), ans: ok.map(([w]) => w), after: ['그럴 수도 있겠다!'] }
   },
   firstSyl: (rnd) => {
     const w = pick(WORDS.filter((x) => x.w.length >= 2), rnd)
@@ -120,7 +120,7 @@ export function popLines(): string[] {
   for (const [c, , f] of P.causes) { add(`${c} 기분이 어떨까?`); add(`${c} ${f}.`) }
   for (const s of P.sequences) { add(s.name + '!'); for (const [t] of s.steps) add(t) }
   SEQ_ASK.forEach(add)
-  for (const c of ND.cause) add(c.q)
+  for (const c of ND.cause) { add(c.q); for (const [w] of [...c.ok, ...c.no]) add(w + '.') }
   for (const w of WORDS) if (w.w.length >= 2) { add(`${josa(w.w, '은')} 어떤 글자로 시작할까?`); add(w.w + '!') }
   return [...out]
 }

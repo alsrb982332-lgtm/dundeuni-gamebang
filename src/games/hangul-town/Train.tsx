@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Tap } from '../../shared/Tap'
 import { Finish, QuizRun, type Q } from '../../shared/learn/Quiz'
-import { areaStage, recordAnswer } from '../../shared/learn/engine'
+import { areaStage, recordAnswer, readsKo } from '../../shared/learn/engine'
 import { say, sayPieces, speakParts, stopVoice } from '../../shared/useVoice'
 import { sfx } from '../../shared/sfx'
 import { useAlive } from '../../shared/useAlive'
@@ -22,7 +22,7 @@ import css from './hangul.module.css'
    - 엉뚱한 문장(공룡이 당근을 먹어요)도 문장이 되면 웃긴 장면
    - 한 판 3문장: 첫째는 마음대로 (맞고 틀림 없음), 둘째·셋째는 듣고 만들기 → 기록
    - 사다리 칸: 듣고 만들기 2문장을 첫 시도에 맞히면 한 칸 위로 (한글 단계가 허락하는 데까지: 1~2단계 2칸 · 3단계 4칸 · 4단계 5칸) */
-const maxLv = () => { const s = areaStage('ko'); return s <= 2 ? 2 : s === 3 ? 4 : 5 }
+const maxLv = () => { const s = readsKo() ? areaStage('ko') : 1; return s <= 2 ? 2 : s === 3 ? 4 : 5 }
 type R = 'A' | 'S' | 'P' | 'O' | 'V'
 const rolesOf = (lv: number): R[] => [...(lv >= 3 ? ['A', 'S'] : ['S']), ...(lv >= 4 ? ['P'] : []), ...(lv >= 2 ? ['O'] : []), 'V'] as R[]
 const SLOT: Record<R, Omit<Slot, 'role'>> = {
