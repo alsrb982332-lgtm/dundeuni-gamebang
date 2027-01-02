@@ -1,3 +1,4 @@
+import { isBabyRoom } from '../../shared/room'
 import D from './data.json'
 import { ANIMALS, animal, N, sumSay, up, type Say } from './lines'
 import { ABC_KO, askFood, askStart, SIZE_ASK, SIZES, sizeTell, STORIES, EATS, findLetter, FOODS, foodSay, tellWho, WHOS, type Who } from './traits'
@@ -131,7 +132,7 @@ const TWIN: Record<string, string> = Object.fromEntries(D.notTogether.flatMap(([
 /** 같이 달릴 친구 (어제 들은 동물 먼저) */
 export function friends(id: string, n: number, now = new Date()): string[] {
   const y = addDays(todayKey(now), -1), h = heardStore.get().words
-  const l = shuffle(ANIMALS.filter((a) => a.track === animal(id).track && a.id !== id)).sort((a, b) => Number(h[b.en]?.last === y) - Number(h[a.en]?.last === y)).map((a) => a.id)
+  const l = shuffle(ANIMALS.filter((a) => a.track === animal(id).track && a.id !== id && (a.easy || !isBabyRoom()) /* 33번: 동생 방은 쉬운 동물만 */)).sort((a, b) => Number(h[b.en]?.last === y) - Number(h[a.en]?.last === y)).map((a) => a.id)
   return l.reduce<string[]>((o, x) => (o.length < n && TWIN[x] !== id && !o.includes(TWIN[x]) ? [...o, x] : o), [])
 }
 /** 31번 (형 방): 이기는 점수 (14점 가운데). 너무 자주 지면 data.json 에서 8로 */

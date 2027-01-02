@@ -29,7 +29,7 @@ export function Hero({ outfit, kid = roomKid(), mood = 'happy', className, style
       <Mark e={outfit.e} x={100} y={212} s={34} />
       {/* 얼굴 */}
       <circle cx="100" cy="96" r="64" fill="#FFE2C8" />
-      {url ? <image href={url} x="40" y="36" width="120" height="120" clipPath={`url(#${cid})`} preserveAspectRatio="xMidYMid slice" /> : <DrawnFace mood={mood} />}
+      {url ? <image href={url} x="40" y="36" width="120" height="120" clipPath={`url(#${cid})`} preserveAspectRatio="xMidYMid slice" /> : <><DrawnFace mood={mood} /><Hair hat={outfit.hat} /></>}
       {/* 볼 터치 */}
       <Cheek cx={66} cy={118} rx={14} /><Cheek cx={134} cy={118} rx={14} />
       <HatArt hat={outfit.hat} />
@@ -46,6 +46,16 @@ function DrawnFace({ mood }: { mood: 'happy' | 'wow' | 'sleep' }) {
       {mood === 'wow' ? <ellipse cx="100" cy="124" rx="9" ry="11" fill="#C9584A" /> : <path d="M88 120 q12 12 24 0" stroke="#7A2E3B" strokeWidth="4.5" fill="none" strokeLinecap="round" />}
     </g>
   )
+}
+
+/** 33번 2-6: 사진이 없을 때 기본 짧은 머리 (모자를 쓰면 모자가 위를 덮음) */
+function Hair({ hat }: { hat: Hat }) {
+  /* 머리를 덮는 모자(헬멧·모자·챙 모자) 밖으로는 옆머리만 */
+  return <g clipPath={['helmet', 'cap', 'brim'].includes(hat.kind) ? 'url(#hero-side)' : undefined}>
+    <clipPath id="hero-side"><rect x="0" y="80" width="200" height="60" /></clipPath>
+    <path d="M36 104 Q26 28 100 27 Q174 28 164 104 Q157 96 155 82 Q147 72 142 62 Q120 74 94 65 Q74 76 60 70 Q47 80 45 92 Q42 100 36 104 Z" fill="#5A3E2E" />
+    <path d="M62 50 Q78 38 104 38" stroke="#8A6550" strokeWidth="6" fill="none" strokeLinecap="round" />
+  </g>
 }
 
 /** 모자 그림 (얼굴 원 cx100 cy96 r60 윗부분·테두리를 덮음) */

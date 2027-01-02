@@ -31,6 +31,8 @@ const MANY = ['', '한', '두', '세', '네', '다섯', '여섯']
 export const FRUIT: Record<string, string> = { '🍎': '사과가', '🍌': '바나나가', '🥕': '당근이', '🍓': '딸기가' }
 export const TALE = { left: '이제 몇 개 남았지?', all: '모두 몇 개지?' }
 export const taleSay = (op: '+' | '-', e: string, a: number, b: number): Say[] => [[`${FRUIT[e]} ${MANY[a]} 개 있어!`, 'ko'], [op === '+' ? `${MANY[b]} 개가 더 왔어!` : `${MANY[b]} 개를 냠냠 먹었어!`, 'ko'], [op === '+' ? TALE.all : TALE.left, 'ko']]
+/** 33번 2-5 메달 동물원 */
+export const ZOO = { name: '메달 동물원!' }
 function taleLines() {
   const out = new Set<string>()
   for (const e of Object.keys(FRUIT)) for (let a = 1; a <= 6; a++) for (let b = 1; b <= 4; b++) {
@@ -43,7 +45,7 @@ function taleLines() {
 export function raceLines(): [string, 'en-US' | 'ko-KR', undefined, 'baby'?][] {
   const out: [string, 'en-US' | 'ko-KR', undefined, 'baby'?][] = []
   for (const t of D.voice.en) out.push([t, 'en-US', undefined])
-  for (const t of [...D.voice.ko, ...Object.values(FAIR)]) out.push([t, 'ko-KR', undefined])
+  for (const t of [...D.voice.ko, ...Object.values(FAIR), ...Object.values(ZOO)]) out.push([t, 'ko-KR', undefined])
   for (const t of taleLines()) out.push([t, 'ko-KR', undefined])
   for (const a of ANIMALS) { out.push([a.ko + '!', 'ko-KR', undefined, 'baby']) }
   for (const t of [...Object.values(WHO), ...Object.values(COURSE).map((c) => c.ko + '!')]) out.push([t, 'ko-KR', undefined, 'baby'])

@@ -63,3 +63,15 @@ describe('27번 문 앞 문제', () => {
     expect([...miss]).toEqual([])
   })
 })
+
+describe('33번 메달 동물원', () => {
+  it('처음엔 쉬운 동물만, 메달 4마리마다 새 동물 하나 · 동생 방은 늘 쉬운 동물만', async () => {
+    const { LATER, opened, pickable } = await import('./medals'), { ANIMALS: all } = await import('./lines')
+    expect([...LATER].sort()).toEqual(all.filter((a) => !a.easy).map((a) => a.id).sort())
+    const got = all.filter((a) => a.easy).map((a) => a.id)
+    expect(pickable('sea', false, []).every((a) => a.easy)).toBe(true)
+    expect(opened(got.slice(0, 3))).toHaveLength(0); expect(opened(got.slice(0, 8))).toEqual(LATER.slice(0, 2))
+    expect(pickable('sky', false, got.slice(0, 4)).some((a) => a.id === 'crow')).toBe(true)
+    expect(pickable('sky', true, got).every((a) => a.easy)).toBe(true)
+  })
+})

@@ -53,6 +53,9 @@ const NO_SOLO = ['라면', '마이크', '카메라', '너구리', '저울', '커
 export const soloWord = (w: string) => (NO_SOLO.includes(w) ? ofWord(w) : w + '!')
 export const ofWord = (w: string) => (w.length === 1 ? `${w}!` : `${w}의 ${w[0]}!`)
 
+/** 33번 2-7 까꿍 숨바꼭질 (동생 방) */
+export const PEEK = { name: '까꿍 숨바꼭질!', none: '여기 없네!', boo: '까꿍!' }
+export const peekAsk = (ko: string) => `${ko} 어디 있지?`
 export function pgLines(): [string, 'en-US' | 'ko-KR', undefined, 'baby'?][] {
   const en = new Set<string>([...SPOTS.map((s) => s.en), ...Object.values(VERB), 'Go!', 'Stop!', 'Oops!', 'Hooray!', ...FAKES, ...JUMPS.map(jump)])
   for (const a of ANIMALS) en.add(up(a.en) + '!')
@@ -60,7 +63,8 @@ export function pgLines(): [string, 'en-US' | 'ko-KR', undefined, 'baby'?][] {
   for (const t of ['run', 'swim', 'fly']) en.add(`I can ${t}!`)
   for (const w of [...WHERE3, ...WHERE4]) en.add(whereEn(w))
   const ko = new Set<string>([...Object.values(SAY), '동물 달리기!', '동물 이어달리기!', '로봇 공놀이!', '로봇 슛 대결!', ...SPOTS.map((s) => s.ko), ...[...WHERE3, ...WHERE4].map(whereKo), ...SYL_WORDS.map(([w]) => ofWord(w)), ...SYL_WORDS.map(([w]) => soloWord(w)), ...['하나', '둘', '셋', '넷', '다섯'].map((t) => t + '!')])
-  for (const a of LAND) ko.add(a.ko + '!')
+  for (const a of LAND) { ko.add(a.ko + '!'); ko.add(peekAsk(a.ko)) }
+  for (const t of Object.values(PEEK)) ko.add(t)
   return [...[...en].map((t) => [t, 'en-US', undefined] as [string, 'en-US', undefined]), ...[...ko].map((t) => [t, 'ko-KR', undefined] as [string, 'ko-KR', undefined])]
 }
 export type { Say }

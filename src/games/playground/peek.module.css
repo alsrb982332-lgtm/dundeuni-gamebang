@@ -1,0 +1,24 @@
+/* 33번 2-7 까꿍 숨바꼭질 (동생 방) */
+.big { position: absolute; left: 50%; top: 52%; width: min(70vw, 62vh); aspect-ratio: 1; transform: translate(-50%, -50%); animation: hop .5s ease-in-out 3 }
+@keyframes hop { 50% { translate: 0 -5% } }
+.spots { position: absolute; inset: 170px 24px calc(24px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 16px; grid-auto-rows: minmax(0, 1fr); justify-items: center }
+.spot { position: relative; border: 0; padding: 0; background: none; width: 100%; height: 100%; min-height: 0; display: grid; place-items: center }
+.spot > :first-child { width: min(74vw, 38vh) }
+.spots[data-n='3'] > .spot > :first-child { width: min(60vw, 27vh) }
+.out { position: absolute; left: 50%; top: 50%; width: min(66vw, 36vh); aspect-ratio: 1; transform: translate(-50%, -50%); animation: boo .45s cubic-bezier(.3, 1.6, .5, 1) }
+.spots[data-n='3'] .out { width: min(54vw, 26vh) }
+@keyframes boo { from { scale: .3; translate: 0 20% } }
+.fly { position: absolute; left: 42%; top: 30%; width: 150px; height: 150px; animation: fly 2s ease-out forwards; pointer-events: none }
+.fly > *, .out > * { display: block; width: 100%; height: 100% }
+@keyframes fly { 0% { transform: scale(.4) } 30% { transform: translate(40px, -60px) } 60% { transform: translate(-50px, -150px) } 100% { transform: translate(60px, -300px); opacity: 0 } }
+.fin { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px }
+.row { display: flex; justify-content: center }
+.row > span { width: min(31vw, 44vh); aspect-ratio: 1 }
+@media (orientation: landscape) {
+  .spots { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); top: 150px }
+  .spot > :first-child { width: min(42vw, 66vh) }
+  .spots[data-n='3'] > .spot > :first-child { width: min(29vw, 56vh) }
+  .out { width: min(40vw, 64vh) }
+  .spots[data-n='3'] .out { width: min(28vw, 54vh) }
+}
+@media (prefers-reduced-motion: reduce) { .big, .out { animation: none } }
