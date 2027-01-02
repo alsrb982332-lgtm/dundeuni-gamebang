@@ -17,7 +17,7 @@ import { sleep } from '../../shared/storage'
 import { FAIR } from '../animal-race/lines'
 import { DRAG, N } from './lines'
 import { dragOf, isOk, noteAdd, COLORS, type Item, type Mission, type Play, type Say, type Stage } from './rounds'
-import { Frame, Ladder, LookView, Mixer, Pins } from './parts'
+import { Frame, Ladder, ItemView, LookView, Mixer, Pins } from './parts'
 import { arc, mid, nameSay, saySeq, sp, useHelp, warm } from './talk'
 import { goHome, showHand, useGrab, type Drop, type XY } from './drag'
 import css from './bots.module.css'
@@ -281,7 +281,7 @@ export function Run({ id, play, stage, missions, form, lead, bot, onDone, fair }
             data-drag={drag}
             onPointerDownCapture={drag && drag !== 'aim' ? (e) => take(e, i) : undefined}
             onTap={() => { if (!drag) hit(i, pic(i.k)); else if (drag === 'aim') nudge(i) }}>
-            <span className={css.in} data-i={i.k}><LookView l={i.look} />{p.give && s.gone.has(i.k) && <i className={css.gift}><Ball color={mm.gifts[i.k] ?? 'red'} /></i>}</span>
+            <span className={css.in} data-i={i.k}><ItemView i={i} />{p.give && s.gone.has(i.k) && <i className={css.gift}><Ball color={mm.gifts[i.k] ?? 'red'} /></i>}</span>
             {baby && glow(i) && i.k === firstGlow && <i className={css.finger} aria-hidden="true"><Pic e="👆" /></i>}
           </Tap>
         ))}

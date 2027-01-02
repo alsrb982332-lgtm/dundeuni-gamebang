@@ -1,3 +1,4 @@
+import { enOf } from '../spell'
 import { withAuto } from '../audioBus'
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Tap } from '../Tap'
@@ -36,7 +37,7 @@ const star = () => picURL('⭐') ?? ''
      노란 별은 처음에 맞힌 문제만. 모자라면 폭죽 없이 「아깝다! 한 번 더 해 볼까?」 → 다시 하면 못 맞힌 문제부터
    - 다 하면 「다 했다!」 + 한 번 더 / 돌아가기 (다음 판은 저절로 시작하지 않음) */
 
-export type Opt = { id: string; pic?: ReactNode; label?: string; style?: CSSProperties }
+export type Opt = { id: string; pic?: ReactNode; label?: string; /** 그림 밑 이름 (소리·이름 부르기에는 안 씀) */ word?: string; /** 영어 글자 (없으면 이름으로 찾음, null = 안 씀) */ en?: string | null; style?: CSSProperties }
 export type Q = {
   /** 18차 10번: 두 번째로 틀렸을 때 들려줄 힌트 (없으면 「다시 잘 들어 볼까?」 + 문제) */
   hint?: () => unknown
@@ -82,14 +83,20 @@ export const LearnEmbed = createContext<{ done: (r: Result[]) => void } | null>(
 /** 19차 1-3: 글자 카드의 긴 낱말(balloon·banana)이 카드 끝에 닿지 않게 — 글자 수만큼 글씨를 줄임 (21차: 카드 너비는 CSS 가 칸 수로 셈 --cw) */
 /* 22차 2-3: 한 문제의 답 글자는 모두 같은 크기 — 가장 긴 답에 맞춤 */
 const labW = (t: string) => [...t].reduce((n, c) => n + (/[ㄱ-힣]/.test(c) ? 1 : 0.6), 0)
+/** 그림 카드 이름: 한글 + 영어 글자 (글자만 있는 카드는 그대로) */
+function Name({ o, text }: { o: Opt; text?: boolean }) {
+  const ko = o.label || o.word, en = o.pic != null && !text && o.en !== null ? o.en ?? enOf(ko) : undefined
+  if (!en) return ko ? <span className={css.lab}>{ko}</span> : null
+  return <span className={css.names}>{ko && <span className={css.lab}>{ko}</span>}<small lang="en">{en}</small></span>
+}
 export function Choices({ opts, onPick, dim, glow, done, cols, text, point }: { opts: Opt[]; onPick: (id: string, el: HTMLElement | null) => void; dim?: Set<string>; glow?: string; done?: string; cols?: number; text?: boolean; point?: string }) {
   return (
     <div data-hear="" className={css.choices + (text ? ' ' + css.textOpts : '')} style={{ ['--cols' as string]: cols ?? Math.min(opts.length, opts.length === 4 ? 2 : 3), ['--w' as string]: Math.max(1, ...opts.map((o) => labW(o.label ?? ''))) }}>
       {opts.map((o) => (
         <Tap key={o.id} data-opt="" data-pt={point === o.id ? '' : undefined} className={[css.opt, dim?.has(o.id) && css.dim, glow === o.id && css.glow, done === o.id && css.right].filter(Boolean).join(' ')}
-          style={o.style} aria-label={o.label ?? o.id} onTap={(e) => onPick(o.id, (e?.currentTarget as HTMLElement) ?? null)}>
+          style={o.style} aria-label={o.label ?? o.word ?? o.id} onTap={(e) => onPick(o.id, (e?.currentTarget as HTMLElement) ?? null)}>
           {o.pic != null && <span className={css.pic}>{o.pic}</span>}
-          {o.label && <span className={css.lab}>{o.label}</span>}
+          <Name o={o} text={text} />
           {point === o.id && <Pic e="👆" className={css.finger} />}
         </Tap>
       ))}

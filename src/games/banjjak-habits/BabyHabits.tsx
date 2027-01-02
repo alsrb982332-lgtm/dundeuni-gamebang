@@ -82,7 +82,7 @@ function Steps({ hb, onStar, onAgain, onExit }: { hb: Habit; onStar: () => void;
       {steps.map((s, i) => { const from = Math.max(0, Math.min(n, steps.length - 2)); return i >= from && i < from + 2 && (
 
         <Tap key={s.id + (i === n ? hop : '')} className={[h.card, css.step, i < n ? css.done : '', i === n && doing === null ? h.glow : ''].join(' ')} data-opt="" aria-label={s.word} onTap={() => void tap(i)}>
-          <Pic e={s.e} className={h.face} />
+          <Pic e={s.e} className={h.face} /><span className={h.name}>{s.word.replace('!', '')}</span>
           {i < n && <Pic e="⭐" className={css.star} />}
           {idle === 2 && i === n && <Pic e="👆" className={h.finger} />}
         </Tap>
@@ -95,6 +95,6 @@ function Sort({ onExit }: { onExit: () => void }) {
   return <Round onExit={onExit} game="bt-sort" scene="room" make={() => shuffle([...BINS, shuffle(BINS)[0]]).map((b, i): Q => {
     const it = b.items[(i + Math.floor(Math.random() * 3)) % 3]
     return { skill: 'think.baby.same', item: b.id + i, noRecord: true, top: <Pic e={it} className={css.thing} />, ask: () => say('bz_put'), ans: b.id, cols: 2, after: () => sayText(b.w + '!'),
-      opts: BINS.map((x) => ({ id: x.id, pic: <span className={css.bin}><Pic e="🧺" className={css.basket} /><Pic e={x.e} className={css.mark} /></span> })), nameOf: (id) => BINS.find((x) => x.id === id)!.w }
+      opts: BINS.map((x) => ({ id: x.id, word: x.w, pic: <span className={css.bin}><Pic e="🧺" className={css.basket} /><Pic e={x.e} className={css.mark} /></span> })), nameOf: (id) => BINS.find((x) => x.id === id)!.w }
   })} />
 }

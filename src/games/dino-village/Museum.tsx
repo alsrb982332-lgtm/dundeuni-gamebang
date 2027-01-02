@@ -30,7 +30,7 @@ export default function Museum(_: PlayProps) {
       <div className={css.hall}>{cur !== null && <Guide key={cur} no={cur} />}</div>
       <div className={css.shelf}>
         {pages > 1 && <Tap className={css.turn} data-opt="prev" data-free="" aria-label="앞으로" onTap={() => { sfx.pop(); setPage((page + pages - 1) % pages) }}><Pic e="⬅️" /></Tap>}
-        <div className={css.cells}>{show.map((n) => <Tap key={n} className={css.cell} data-opt={n} data-free="" data-on={cur === n ? '' : undefined} aria-label={dinoName(n)} onTap={() => void tap(n)}><img src={dinoImg(n)} alt="" draggable={false} /></Tap>)}</div>
+        <div className={css.cells}>{show.map((n) => <Tap key={n} className={css.cell} data-opt={n} data-free="" data-on={cur === n ? '' : undefined} aria-label={dinoName(n)} onTap={() => void tap(n)}><img src={dinoImg(n)} alt="" draggable={false} /><b>{dinoName(n)}</b></Tap>)}</div>
         {pages > 1 && <Tap className={css.turn} data-opt="next" data-free="" aria-label="뒤로" onTap={() => { sfx.pop(); setPage((page + 1) % pages) }}><Pic e="➡️" /></Tap>}
       </div>
     </div>

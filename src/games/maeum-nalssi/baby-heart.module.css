@@ -9,7 +9,8 @@
 .card { position: relative; border: 0; border-radius: 40px; background: linear-gradient(#fffefb, #fff1d8); min-width: 0; height: min(28vh, 340px); min-height: 240px; padding: 14px; box-shadow: 0 14px 0 #e6b878, 0 22px 24px rgba(110, 70, 20, .2), inset 0 6px 0 #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px }
 .card:global(.pressing) { transform: translateY(8px); box-shadow: 0 6px 0 #e6b878, 0 12px 14px rgba(110, 70, 20, .2), inset 0 6px 0 #fff }
 .face { flex: 1 1 auto; min-height: 0; width: 86%; max-width: 210px }
-.name { font-size: 34px; color: #4a3426 }
+.name { font-size: 34px; color: #4a3426; text-align: center; line-height: 1.1 }
+.name small { font-size: 27px; color: #6B6480 }
 .glow { animation: hop .6s ease 3; background: linear-gradient(#fffbe0, #ffe48f) }
 @keyframes hop { 40% { transform: translateY(-26px) scale(1.02) } 75% { transform: scale(1.04, .94) } }
 .no { animation: no .4s ease }

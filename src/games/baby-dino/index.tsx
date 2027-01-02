@@ -35,7 +35,7 @@ function Food({ all, ...p }: P) {
     return shuffle([meat[0], ...grass.slice(0, 2)]).map((no): Q => {
       const f = eats(no)!
       return { skill: 'dino', item: 'food' + no, noRecord: true, hero: { who: whoOf(no), right: 'eat' }, ask: () => dinoSay(no, '배고파!'), ans: f, cols: 2,
-        opts: shuffle(['grass', 'meat'] as const).map((k) => ({ id: k, pic: <Pic e={FOODS[k].e} /> })), nameOf: (id) => FOODS[id as 'meat'].w,
+        opts: shuffle(['grass', 'meat'] as const).map((k) => ({ id: k, word: FOODS[k].w, pic: <Pic e={FOODS[k].e} /> })), nameOf: (id) => FOODS[id as 'meat'].w,
         after: async () => { meet(no); sfx.nyam(); await sayText(T.eat(f)); await sleep(500) } }
     })
   }} />
@@ -50,7 +50,7 @@ function Size(p: P) {
     return ask.map((k, i): Q => {
       const b = bigs[i % bigs.length], s = smalls[i % smalls.length], m = smalls[(i + 1) % smalls.length]
       /* 카드 안 크기 차이 2배 이상 */
-      const opts = [{ id: 'big', pic: <Still no={b} h="100%" /> }, { id: 'small', pic: <Still no={s} h={three ? '28%' : '40%'} /> }, ...(three ? [{ id: 'mid', pic: <Still no={m} h="58%" /> }] : [])]
+      const opts = [{ id: 'big', word: '커요', pic: <Still no={b} h="100%" /> }, { id: 'small', word: '작아요', pic: <Still no={s} h={three ? '28%' : '40%'} /> }, ...(three ? [{ id: 'mid', pic: <Still no={m} h="58%" /> }] : [])]
       return { skill: 'think.baby.size', item: k + b, ask: () => sayText(k === 'big' ? T.big : T.small), ans: k, cols: opts.length, opts: shuffle(opts), box: css.sizeOpt,
         nameOf: (id) => (id === 'big' ? T.bigName : id === 'small' ? T.smallName : nameOf(m)),
         after: async () => { const no = k === 'big' ? b : s; meet(no); await sayText(k === 'big' ? T.bigName + '!' : T.smallName + '!'); await sayText(T.name(no)) } }
@@ -84,7 +84,7 @@ function Foot({ all, ...p }: P) {
       const no = kind === 'sharp' ? sharp[i % sharp.length] : round[i % round.length], other = kind === 'sharp' ? round[i % round.length] : sharp[i % sharp.length]
       const go: { on?: () => void } = {}
       return { skill: 'dino', item: 'foot' + no, noRecord: true, hero: null, top: <Print key={i} kind={kind} no={no} go={go} />, ask: () => sayText(T.foot), ans: String(no), cols: 2,
-        opts: shuffle([no, other]).map((n) => ({ id: String(n), pic: <Still no={n} /> })), box: css.sizeOpt, nameOf: (id) => nameOf(+id),
+        opts: shuffle([no, other]).map((n) => ({ id: String(n), word: nameOf(n), pic: <Still no={n} /> })), box: css.sizeOpt, nameOf: (id) => nameOf(+id),
         after: async () => { meet(no); go.on?.(); await sayText(T.name(no)); await sleep(1700) } }
     })
   }} />
@@ -99,7 +99,7 @@ function Rescue({ all, ...p }: P) {
       return { skill: 'dino', item: 'help' + no, noRecord: true, hero: { who: whoOf(no), rest: 'cry', right: 'laugh', wrong: 'no', pale: true }, ask: () => dinoSay(no, n.say), ans: n.id, cols: 2,
         /* 19차 3-3: 말을 놓쳐도 알게 머리 위 생각 풍선 (눈송이·반창고·음식…) */
         top: <span className={css.think} aria-label={n.say}><Pic e={THINK[n.id]} /><i /><i /></span>,
-        opts: shuffle([n, o]).map((x) => ({ id: x.id, pic: <Pic e={x.e} /> })), nameOf: (id) => NEEDS.find((x) => x.id === id)!.w,
+        opts: shuffle([n, o]).map((x) => ({ id: x.id, word: x.w, pic: <Pic e={x.e} /> })), nameOf: (id) => NEEDS.find((x) => x.id === id)!.w,
         after: async () => { meet(no); await dinoSay(no, '고마워!'); await sleep(500) } }
     })
   }} />

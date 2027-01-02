@@ -1,3 +1,4 @@
+import { enOf } from '../../shared/spell'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { GameProps } from '../registry'
 import { BabyMenu, BackButton, CardPics } from '../../shared/baby/BabyMenu'
@@ -37,7 +38,7 @@ export default function BabyHeart(_: GameProps) {
 
 const FeelCard = ({ f, on, glow, point, no }: { f: Feel; on: () => void; glow?: boolean; point?: boolean; no?: boolean }) => (
   <Tap className={[css.card, glow ? css.glow : '', no ? css.no : ''].join(' ')} data-opt="" data-hear="" aria-label={FEELS[f].name} onTap={on}>
-    <Pic e={FEELS[f].face} className={css.face} /><span className={css.name}>{FEELS[f].name}</span>
+    <Pic e={FEELS[f].face} className={css.face} /><span className={css.name}>{FEELS[f].name} <small lang="en">{enOf(FEELS[f].name)}</small></span>
     {point && <Pic e="👆" className={css.finger} />}
   </Tap>
 )
@@ -99,7 +100,7 @@ function Heart({ it, onDone }: { it: ReturnType<typeof heartRound>[number]; onDo
         {ok && <Pic e="💛" className={css.heart} />}
       </div>}>
       {st === 'ask' ? it.opts.map((f) => <FeelCard key={f} f={f} on={() => void choose(f)} glow={glow && f === it.scn.feel} no={no === f} point={idle === 2 && f === it.scn.feel} />)
-        : st === 'hug' ? <Tap className={[css.card, css.glow].join(' ')} data-opt="" data-hear="" aria-label="안아 줘" onTap={hug}><Pic e="🤗" className={css.face} />{idle === 2 && <Pic e="👆" className={css.finger} />}</Tap> : <span className={css.hold} />}
+        : st === 'hug' ? <Tap className={[css.card, css.glow].join(' ')} data-opt="" data-hear="" aria-label="안아 줘" onTap={hug}><Pic e="🤗" className={css.face} /><span className={css.name}>안아 줘 <small lang="en">{enOf('안아 줘')}</small></span>{idle === 2 && <Pic e="👆" className={css.finger} />}</Tap> : <span className={css.hold} />}
     </BabyStage>
   )
 }

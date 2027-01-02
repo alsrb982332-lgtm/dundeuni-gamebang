@@ -1,3 +1,4 @@
+import { enOf } from '../../shared/spell'
 import { useMemo, useRef, useState } from 'react'
 import { QuizRun, optsOf, type Q } from '../../shared/learn/Quiz'
 import { areaStage, easyKo, nextItems, withNewCap } from '../../shared/learn/engine'
@@ -34,7 +35,7 @@ export function Market({ onExit }: { onExit: () => void }) {
       if (kind === 'card') return { skill: 'ko.word.whole', item: w.w, text: true, cols: 2, top: <Pic w={w} />, ask: () => talk(['ht_m_card']),
         opts: optsOf(w, others(w, 3, (x) => x.w.length === w.w.length || x.w[0] !== w.w[0]), 3).map((x) => ({ id: x.w, label: x.w })), ans: w.w, after: () => talk(T.word(w.w)) }
       if (kind === 'read') return { skill: 'ko.word.whole', item: w.w, top: <span className={css.bigWord}>{w.w}</span>, ask: () => talk(['ht_m_read']),
-        opts: opts.map((x) => ({ id: x.w, pic: x.e })), ans: w.w, after: () => talk(T.word(w.w)) }
+        opts: opts.map((x) => ({ id: x.w, pic: x.e, en: enOf(x.w) })) /* 한글을 읽는 문제라 답 글자는 안 보여 줌 */, ans: w.w, after: () => talk(T.word(w.w)) }
       return { skill: 'ko.word.picture', item: w.w, ask: () => talk(T.find(w.w)), opts: opts.map((x) => ({ id: x.w, pic: x.e, label: x.w })), ans: w.w, after: () => talk(T.word(w.w)) }
     })
   }, [n])

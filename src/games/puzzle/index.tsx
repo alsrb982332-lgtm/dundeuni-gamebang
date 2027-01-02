@@ -1,3 +1,4 @@
+import { enOf } from '../../shared/spell'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { GameProps } from '../registry'
 import { Tap } from '../../shared/Tap'
@@ -140,6 +141,7 @@ function Puzzles({ onExit }: GameProps) {
                 {src.url ? <img src={src.url} alt="" draggable={false} className={css.thumb} style={{ aspectRatio: String(Math.max(1, Math.min(1.6, src.aspect))) }} />
                   : <span className={css.thumb} style={{ display: 'block', aspectRatio: '1.6', background: '#F3E6EC' }} />}
                 </span>
+                {enOf(src.name) && <span className={css.nm}>{src.name} <small lang="en">{enOf(src.name)}</small></span>}
                 {got.length > 0 && <span className={css.badges} aria-label="맞춘 퍼즐">{got.map((c) => <span key={c} className={css.badge}>⭐</span>)}</span>}
               </Tap>
             )

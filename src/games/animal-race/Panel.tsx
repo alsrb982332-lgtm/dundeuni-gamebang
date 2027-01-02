@@ -1,3 +1,5 @@
+import { enOf } from '../../shared/spell'
+import { animal } from './lines'
 import type { ReactNode } from 'react'
 import { Pic } from '../../shared/art/Pic'
 import { Tap } from '../../shared/Tap'
@@ -11,6 +13,11 @@ export function LookView({ l }: { l: Look }): ReactNode {
   if (l.t === 'pic') return <span className={css.emo}><Pic e={l.e} /></span>
   if (l.t === 'abc') return <b className={css.big} data-abc=""><span>{l.s.toUpperCase()}</span><span>{l.s}</span></b>
   return <b className={css.big}>{l.s}</b>
+}
+/** 보기 그림 밑 영어 글자 */
+function OptView({ o }: { o: Q['opts'][number] }) {
+  const l = o.look, w = o.say.replace(/[.!]$/, ''), en = l.t === 'pal' ? animal(l.id).en : l.t === 'pic' ? (/^[a-z ]+$/i.test(w) ? w.toLowerCase() : enOf(w)) : undefined
+  return en ? <span className={css.cap}><LookView l={l} /><b lang="en" style={{ ['--n' as string]: Math.max(6, en.length) }}>{en}</b></span> : <LookView l={l} />
 }
 /** 물건은 다섯 개씩 한 줄. gone = 빼서 흐려진 것 */
 const Food = ({ e, n, gone = 0, hit = 0 }: { e: string; n: number; gone?: number; /** 같이 풀기: 지금까지 센 것 */ hit?: number }) => <span className={css.food}>{Array.from({ length: n }, (_, k) => <span key={k} data-gone={k >= n - gone ? '' : undefined} data-hit={k < hit && k < n - gone ? '' : undefined}><Pic e={e} /></span>)}</span>
@@ -36,7 +43,7 @@ export function Panel({ q, off, hint, help, right, onPick }: { q: Q; off: Set<nu
       <div className={css.opts}>
         {q.opts.map((o, k) => (
           <Tap key={k} className={css.opt} data-paced="" data-v={o.v} data-ok={!right && k === q.ok ? '' : undefined} data-off={off.has(k) ? '' : undefined} data-hint={hint && k === q.ok && !right ? '' : undefined} data-yes={right && k === q.ok ? '' : undefined}
-            aria-label={o.say.replace(/[.!]$/, '')} onTap={() => onPick(k)}><LookView l={o.look} /></Tap>
+            aria-label={o.say.replace(/[.!]$/, '')} onTap={() => onPick(k)}><OptView o={o} /></Tap>
         ))}
       </div>
     </div>
@@ -50,7 +57,7 @@ export function FairPanel({ q, order, ready, help, right, together, hit, beat, o
       <div className={css.opts + (together ? ' ' + css.one : '')}>
         {(together ? [q.ok] : order).map((k) => { const o = q.opts[k]; return (
           <Tap key={k} className={css.opt} data-v={o.v} data-wait={ready || right ? undefined : ''} data-ok={!right && k === q.ok ? '' : undefined} data-hint={together && ready ? '' : undefined} data-yes={right && k === q.ok ? '' : undefined}
-            aria-label={o.say.replace(/[.!]$/, '')} onTap={() => onPick(k)}><LookView l={o.look} /></Tap>) })}
+            aria-label={o.say.replace(/[.!]$/, '')} onTap={() => onPick(k)}><OptView o={o} /></Tap>) })}
       </div>
     </div>
   )

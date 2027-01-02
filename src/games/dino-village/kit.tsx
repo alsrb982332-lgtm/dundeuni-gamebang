@@ -203,6 +203,8 @@ export function Done({ who, onAgain, onExit }: { who: number; onAgain: () => voi
 }
 export const Stars = ({ n, at }: { n: number; at: number }) => <div className={css.stars} aria-label={`${n}개 중 ${at}개`}>{Array.from({ length: n }, (_, k) => <span key={k} data-on={k < at ? '' : undefined} data-now={k === at ? '' : undefined}><Pic e="⭐" /></span>)}</div>
 
+/** 그림 밑 글자: 영어 + 우리말 */
+export const Cap = ({ id }: { id: PairId }) => <span className={css.cap}><b lang="en">{P[id][0].replace(/[!.]$/, '')}</b><small>{P[id][1].replace(/[!.]$/, '')}</small></span>
 /** 답 카드들. ok 카드에 처음 한 번만 손가락 시범 */
 export function Cards<T extends string | number>({ q, opts, ans, onPick, draw, label, wide, demo }: { q: ReturnType<typeof useAsk>; opts: T[]; ans: T; onPick: (o: T, el: HTMLElement) => void; draw: (o: T) => ReactNode; label: (o: T) => string; wide?: boolean; demo?: boolean }) {
   const box = useRef<HTMLDivElement>(null)

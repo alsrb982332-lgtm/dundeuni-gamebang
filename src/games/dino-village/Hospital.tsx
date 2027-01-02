@@ -10,7 +10,7 @@ import { P, type PairId } from './lines'
 import { sayPair, saySplit, usePairNow } from './pair'
 import { clampStage, HEAL, makeHospital, TOOL_PIC, type Tool, type Ward as WardQ } from './rules'
 import { lastHeroes, markHelped, setLast } from './store'
-import { Dino, DinoStill, Done, Hand, Listen, Lost, noteAsk, PairText, press, sleep, useDemo, useFinish, useFly, useHear, useLive, useQuiet, useWalker, type PlayProps } from './kit'
+import { Cap, Dino, DinoStill, Done, Hand, Listen, Lost, noteAsk, PairText, press, sleep, useDemo, useFinish, useFly, useHear, useLive, useQuiet, useWalker, type PlayProps } from './kit'
 import css from './dino-village.module.css'
 
 /* 32번 2-8: 뒤죽박죽 공룡 병원 (29번 공룡 병원을 바꿈) — 환자가 1 → 2 → 2마리. 누가 무엇이 필요한지 듣고 기억해서 물건을 끌어다 줌 (누르고 누르기도 됨)
@@ -98,7 +98,7 @@ function Ward({ i, w, stage, easy, live, onEnd, onDone }: { i: number; w: WardQ;
             drop: (o) => { const k = at(o.at.x, o.at.y); if (k < 0 || st.current.how[k] !== 'sick' || !h.can()) { goHome(el, { x: o.dx, y: o.dy }); return } if (t === w.who[k].ans) { el!.style.transform = '' } else goHome(el, { x: o.dx, y: o.dy }); void give(t, k, null) },
           })
         }}>
-        <span className={css.item} data-item=""><Pic e={TOOL_PIC[t]} className={css.optPic} />{stage === 4 && <b lang="en">{P[t as PairId][0].replace('!', '')}</b>}</span>
+        <span className={css.item} data-item=""><Pic e={TOOL_PIC[t]} className={css.optPic} /><Cap id={t as PairId} /></span>
         {demo && ready && !sel && t === w.who[first ?? 0].ans && <Hand />}
       </button>)}
     </div>

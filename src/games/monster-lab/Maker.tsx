@@ -194,7 +194,7 @@ export function Maker({ start, order, ask, onDone, onStuck, hot, onCard, childre
         <div className={css.slots}>
           {SL.map((s) => (
             <Tap key={s} className={css.slot + (s === slot ? ' ' + css.slotOn : '') + (bump === s ? ' ' + css.bump : '')} aria-label={SLOT_NAME[s]} onTap={() => choose(s)}>
-              {s === 'color' ? <Pic e="🎨" className={css.slotPic} /> : <PartPic slot={s} id={r[s] ?? partOf(s, own[s][0])!.id} color={r.color} className={css.slotPic} px={150} />}
+              {s === 'color' ? <Pic e="🎨" className={css.slotPic} /> : <PartPic slot={s} id={r[s] ?? partOf(s, own[s][0])!.id} color={r.color} className={css.slotPic} px={150} />}<b>{SLOT_NAME[s]}</b>
             </Tap>
           ))}
         </div>

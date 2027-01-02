@@ -14,7 +14,7 @@ import { P, type PairId } from './lines'
 import { canPress, sayPair, warmPairs } from './pair'
 import { clampStage, HABITS, heroes, koFirst, makeClean, OLD_ID, STEP_PIC, TIMER, type Habit } from './rules'
 import { lastHeroes, setLast } from './store'
-import { Cards, Dino, Done, Listen, PairText, press, sleep, Stars, useAsk, useDemo, useFinish, useLive, useWalker, type PlayProps } from './kit'
+import { Cap, Cards, Dino, Done, Listen, PairText, press, sleep, Stars, useAsk, useDemo, useFinish, useLive, useWalker, type PlayProps } from './kit'
 import css from './dino-village.module.css'
 
 /* 29번 5-2: 반짝반짝 아기 공룡 — 습관 하나(네 칸)가 한 판. 순서를 배우고 「이제 진짜로 해 볼까?」 → 부모 확인 → 금색 스티커 (옛 습관 놀이와 같은 스티커판) */
@@ -33,7 +33,7 @@ export default function Clean({ onExit, stage }: PlayProps) {
       <PairText />
       <div className={css.habits} data-menu="">
         {HABITS.map((x) => <Tap key={x.id} className={css.habit} data-opt={x.id} data-free="" aria-label={P[x.say][1]} onTap={() => pick(x)}>
-          <Pic e={x.pic} className={css.optPic} /><b>{P[x.say][1].replace('!', '')}</b>
+          <Pic e={x.pic} className={css.optPic} /><Cap id={x.say} />
           {list.some((s) => s.game === GAME && s.kind === 'gold' && s.day === today && s.tag === OLD_ID[x.id]) && <span className={css.gold}><Pic e="⭐" /></span>}
         </Tap>)}
       </div>
@@ -84,7 +84,7 @@ function Round({ h, onExit, onAgain, stage: fixed, live }: PlayProps & { h: Habi
       </div>
       {mode === 'play' ? <>
         <Cards q={{ ...ask, hint: ask.hint || (stage === 1 && ask.asked) }} opts={q.opts} ans={q.ans} demo={demo} onPick={(x) => void pick(x)} label={(x) => P[x][1]} wide={stage === 4}
-          draw={(x) => stage === 4 ? <><b lang="en" data-big="">{P[x][0].replace('!', '')}</b><StepPic id={x} className={css.optTiny} /></> : <StepPic id={x} className={css.optPic} />} />
+          draw={(x) => stage === 4 ? <><b lang="en" data-big="">{P[x][0].replace('!', '')}</b><StepPic id={x} className={css.optTiny} /></> : <><StepPic id={x} className={css.optPic} /><Cap id={x} /></>} />
         <Listen q={ask} />
       </> : <div className={css.opts} data-n={h.id === 'teeth' ? 3 : 2} data-your="">
         {h.id === 'teeth' && <Your id="c.teeth" name="2분 양치" e="⏰" onTap={() => { void press('c.teeth'); setMode('timer') }} />}

@@ -49,7 +49,7 @@ export function BabyOrders({ back, onExit }: { back: ReactNode; onExit: () => vo
     const qs = ws.map(({ good, bad }, i): Q => {
       const from = r, to = { ...r, [good.slot]: good.id } as Recipe, go: { on?: () => void } = {}
       r = to
-      const card = (id: string) => ({ id, pic: <PartPic slot={good.slot} id={id} color={good.slot === 'color' ? id : from.color} className={css.bCard} />, text: enOfPart(good.slot, id) })
+      const card = (id: string) => ({ id, pic: <PartPic slot={good.slot} id={id} color={good.slot === 'color' ? id : from.color} className={css.bCard} />, word: wishName(good.slot, id), en: enOfPart(good.slot, id) })
       return { skill: 'lab', item: good.say, noRecord: true, hero: null, top: <Wishing key={k + '-' + i} who={whos[i]} from={from} to={to} go={go} />, ask: () => speakParts([[enSay(good.slot, good.id), 'en-US'], ...(koToo() ? [[good.say, 'ko-KR'] as [string, string]] : [])], 'monster-lab') ?? undefined, ans: good.id, cols: 2,
         opts: shuffle([good.id, bad]).map(card), nameOf: (id) => wishName(good.slot, id), after: async () => { go.on?.(); await sayText('고마워!'); await sleep(700) } }
     })

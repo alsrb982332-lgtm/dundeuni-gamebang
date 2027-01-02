@@ -1,3 +1,4 @@
+import { enOf } from '../../shared/spell'
 import { useEffect, useRef, useState } from 'react'
 import { Pic } from '../../shared/art/Pic'
 import babyCss from '../../shared/baby/baby.module.css'
@@ -25,7 +26,7 @@ export function PicTalk() {
     <div className={css.talk} data-pictalk={w.w}>
       <SceneBg scene="field" />
       <ListenButton onTap={() => { stopVoice(); void tell() }} />
-      <Tap className={css.talkPic} data-hear="" aria-label={w.w} onTap={() => { setHop(hop + 1); stopVoice(); void tell() }}><span key={hop} data-hop={hop ? '' : undefined}><Pic e={w.e} /></span><b>{w.w}</b></Tap>
+      <Tap className={css.talkPic} data-hear="" aria-label={w.w} onTap={() => { setHop(hop + 1); stopVoice(); void tell() }}><span key={hop} data-hop={hop ? '' : undefined}><Pic e={w.e} /></span><b>{w.w}<small lang="en">{enOf(w.w)}</small></b></Tap>
       <nav className={css.talkNav}>
         <Tap className={babyCss.arrow} data-hear="" aria-label="앞 그림" onTap={() => turn(-1)}><Pic e="⬅️" className={babyCss.arrowPic} /></Tap>
         <Tap className={babyCss.arrow} data-hear="" data-next="" aria-label="다음 그림" onTap={() => turn(1)}><Pic e="➡️" className={babyCss.arrowPic} /></Tap>

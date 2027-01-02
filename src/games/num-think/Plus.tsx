@@ -35,9 +35,9 @@ function makeQs(g: PlusGame, s: number): Q[] {
     const optPic = (x: Item) => {
       if (s === 2) return { id: x.id, label: x.ko }
       if (s === 3) return { id: x.id, label: x.en }
-      if (g === 'color') return { id: x.id, pic: <span className={css.plusBasket} style={{ ['--bc' as string]: { red: '#ff9d95', yellow: '#ffd95c', blue: '#8fc4ff', green: '#93d68a' }[x.id], ['--ball' as string]: { red: '#f0524a', yellow: '#f7c31c', blue: '#3d8fe0', green: '#3fae4a' }[x.id] }}><i className={css.plusBall} aria-hidden="true" /><Pic e="🧺" /><Pic e={x.mark!} className={css.plusMark} /></span> }
-      if (g === 'shape') return { id: x.id, pic: <span className={css.plusHole + (x.id === 'triangle' ? ' ' + css.triBig : '')}><Pic e={x.e} /></span> }
-      return { id: x.id, pic: <Pic e={x.e} /> }
+      if (g === 'color') return { id: x.id, word: x.ko, en: x.en, pic: <span className={css.plusBasket} style={{ ['--bc' as string]: { red: '#ff9d95', yellow: '#ffd95c', blue: '#8fc4ff', green: '#93d68a' }[x.id], ['--ball' as string]: { red: '#f0524a', yellow: '#f7c31c', blue: '#3d8fe0', green: '#3fae4a' }[x.id] }}><i className={css.plusBall} aria-hidden="true" /><Pic e="🧺" /><Pic e={x.mark!} className={css.plusMark} /></span> }
+      if (g === 'shape') return { id: x.id, word: x.ko, en: x.en, pic: <span className={css.plusHole + (x.id === 'triangle' ? ' ' + css.triBig : '')}><Pic e={x.e} /></span> }
+      return { id: x.id, word: x.ko, en: x.en, pic: <Pic e={x.e} /> }
     }
     return {
       skill: SKILL[g][s - 1], item: `plus-${g}${s}:${it.id}`, cols: 2, text: s > 1,

@@ -42,7 +42,7 @@ export function BabySounds({ openGuest }: GameProps) {
 function Quiz({ onExit }: { onExit: () => void }) {
   return <Round onExit={onExit} game="sound-quiz" make={() => babyQuiz(Math.random, 3, todayTwo()).map(({ answer, options }): Q => ({
     skill: 'sound', item: answer.id, noRecord: true, ask: () => cry(answer), ans: answer.id, cols: 2, nameOf: (id) => options.find((o) => o.id === id)!.ko,
-    opts: options.map((c) => ({ id: c.id, label: c.ko, pic: art(c) })), after: () => sayText(answer.ko + '!'),
+    opts: options.map((c) => ({ id: c.id, label: c.ko, en: c.en, pic: art(c) })), after: () => sayText(answer.ko + '!'),
   }))} />
 }
 /** 합창단: 누르는 것이 놀이라 몇 번이든 소리가 남 */
@@ -83,7 +83,7 @@ function Choir() {
       <main className={css.bGrid}>
         {list.map((c) => (
           <Tap key={c.id} className={babyCss.card} aria-label={c.ko} data-choir="" onTap={() => void tap(c)}>
-            <span key={lit[c.id] ?? 0} className={babyCss.cardArt + (lit[c.id] ? ' ' + css.bHop : '')}>{art(c)}</span><span className={babyCss.cardName}>{en ? c.en : c.ko}</span>
+            <span key={lit[c.id] ?? 0} className={babyCss.cardArt + (lit[c.id] ? ' ' + css.bHop : '')}>{art(c)}</span><span className={babyCss.cardName}>{en ? c.en : c.ko} <small style={{ fontSize: 25, color: '#6B6480' }}>{en ? c.ko : c.en}</small></span>
           </Tap>
         ))}
       </main>

@@ -28,8 +28,9 @@
 .stage { flex: 1 1 0; min-height: 0; aspect-ratio: 1; max-width: 100%; position: relative }
 .panel { flex: 0 0 auto; width: 100%; display: flex; flex-direction: column; gap: 12px }
 .slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; justify-items: center }
-.slot { width: 100%; max-width: 150px; height: 98px; border: 0; border-radius: 26px; background: rgba(255, 255, 255, .82); box-shadow: var(--sh-1); display: grid; place-items: center; padding: 2px }
-.slotPic { width: 90px; height: 90px; object-fit: contain; border-radius: 22px }
+.slot b { font-weight: 400; font-size: 24px; line-height: 1; color: #3B3651 }
+.slot { width: 100%; max-width: 150px; height: 98px; border: 0; border-radius: 26px; background: rgba(255, 255, 255, .82); box-shadow: var(--sh-1); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-family: inherit; padding: 2px }
+.slotPic { width: 72px; height: 66px; object-fit: contain; border-radius: 22px }
 .slotOn { background: #fff3c9; box-shadow: var(--sh-1), inset 0 0 0 5px #F2B84B }
 .bump { animation: labHop .85s ease }
 @keyframes labHop { 20% { transform: translateY(-16px) scale(1.06) } 45% { transform: none } 65% { transform: translateY(-9px) } }
@@ -208,7 +209,7 @@
 .bFinger { position: absolute; right: 22%; bottom: 14%; width: 120px; height: 120px; pointer-events: none }
 .baby .slots { grid-template-columns: repeat(4, 1fr); gap: 16px }
 .baby .slot { max-width: none; height: 140px }
-.baby .slotPic { width: 124px; height: 124px }
+.baby .slotPic { width: 104px; height: 102px }
 .baby .cards { grid-template-columns: repeat(3, 1fr); gap: 16px; min-height: 210px }
 .baby .card { height: 210px }
 .baby .cardPic { max-width: 186px }

@@ -1,3 +1,4 @@
+import { enOf } from '../../../shared/spell'
 import { useEffect, useRef, useState } from 'react'
 import { ListenButton } from '../../../shared/ListenButton'
 import { Tap } from '../../../shared/Tap'
@@ -67,6 +68,7 @@ function Pond({ onAgain, onExit }: { onAgain: () => void; onExit: () => void }) 
         {sea.map((o, i) => (
           <Tap key={o.k} className={[css.fish, o.got ? css.got : ''].join(' ')} data-fish="" aria-label={o.f.w} style={{ left: o.x + '%', top: i * 25 + '%' }} onTap={() => tap(i)}>
             <Pic e={o.f.e} className={[css.pic, o.left ? '' : css.flip].join(' ')} />
+            <span className={css.nm}>{o.f.w} <small lang="en">{enOf(o.f.w)}</small></span>
             {idle === 2 && i === 0 && <Pic e="👆" className={css.finger} />}
           </Tap>
         ))}

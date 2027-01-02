@@ -7,7 +7,7 @@ import { P, type PairId } from './lines'
 import { sayPair } from './pair'
 import { clampStage, DEED_PIC, deedMiss, FEEL, heroes, koFirst, makeHeart, type Deed, type Feel, type HeartQ } from './rules'
 import { lastHeroes, setLast } from './store'
-import { Cards, Dino, DinoStill, Done, Listen, PairText, press, sleep, Stars, useAsk, useDemo, useFinish, useLive, useWalker, type PlayProps } from './kit'
+import { Cap, Cards, Dino, DinoStill, Done, Listen, PairText, press, sleep, Stars, useAsk, useDemo, useFinish, useLive, useWalker, type PlayProps } from './kit'
 import css from './dino-village.module.css'
 
 /* 29번 5-1: 공룡 마음 날씨 — 장면(우리말 먼저) → 마음 고르기(기록 안 함) → 도와주기 → 해가 뜸. 한 판 = 장면 3개 */
@@ -63,9 +63,9 @@ function Scene({ i, q, hero, pal, stage, live, onDone }: { i: number; q: HeartQ;
       {given && scene.pic === 'dino' && <span className={css.thing} data-at="mid"><Pic e={DEED_PIC[scene.good]} /></span>}
       {friend && <Dino no={pal} walker={f} className={css.pal} />}
     </div>
-    {deed ? <Cards q={ask} opts={q.deeds} ans={scene.good} onPick={(x) => void help(x)} label={(x) => P[x][1]} wide={stage > 2} draw={(x) => stage === 4 ? <><Word text={P[x][0]} big /><Pic e={DEED_PIC[x]} className={css.optTiny} /></> : <><Pic e={DEED_PIC[x]} className={css.optPic} />{stage === 3 && <Word text={P[x][0]} />}</>} />
-      : <Cards q={ask} opts={q.feels} ans={scene.feel} demo={demo} onPick={(x) => void feel(x)} label={(x) => P[x][1]} draw={(x) => stage === 4 ? <><Word text={P[x][0].replace("I'm ", '').replace('!', '')} big /><Pic e={FEEL[x].weather} className={css.optTiny} /></> : <span className={css.face}><Pic e={FEEL[x].weather} className={css.faceSky} /><DinoStill no={hero} cell={CELL[x]} className={css.faceDino} /><Word text={P[x][0].replace("I'm ", '').replace('!', '')} /></span>} />}
+    {deed ? <Cards q={ask} opts={q.deeds} ans={scene.good} onPick={(x) => void help(x)} label={(x) => P[x][1]} wide={stage > 2} draw={(x) => stage === 4 ? <><Word text={P[x][0]} big /><Pic e={DEED_PIC[x]} className={css.optTiny} /></> : <><Pic e={DEED_PIC[x]} className={css.optPic} /><Cap id={x} /></>} />
+      : <Cards q={ask} opts={q.feels} ans={scene.feel} demo={demo} onPick={(x) => void feel(x)} label={(x) => P[x][1]} draw={(x) => stage === 4 ? <><Word text={P[x][0].replace("I'm ", '').replace('!', '')} big /><Pic e={FEEL[x].weather} className={css.optTiny} /></> : <span className={css.face}><Pic e={FEEL[x].weather} className={css.faceSky} /><DinoStill no={hero} cell={CELL[x]} className={css.faceDino} /><Word text={P[x][0].replace("I'm ", '').replace('!', '')} ko={P[x][1].replace('!', '')} /></span>} />}
     <Listen q={ask} />
   </>
 }
-const Word = ({ text, big }: { text: string; big?: boolean }) => <b lang="en" data-big={big ? '' : undefined}>{text}</b>
+const Word = ({ text, big, ko }: { text: string; big?: boolean; ko?: string }) => <b lang="en" data-big={big ? '' : undefined}>{text}{ko && <small lang="ko">{ko}</small>}</b>

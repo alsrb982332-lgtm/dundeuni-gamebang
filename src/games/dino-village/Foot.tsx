@@ -93,7 +93,7 @@ function Case({ i, c, early, twice, live, onDone }: { i: number; c: FootCase; ea
     </div>
     <div className={css.suspects} data-n={line.length} data-shut={!h.ready && !come && !got.length ? '' : undefined}>
       {line.map((no) => { const ok = clue === 1 ? same.includes(no) : no === c.no; return <Tap key={clue + '-' + no} className={css.suspect} data-opt={no} data-ok={ok && !got.includes(no) ? '' : undefined} data-picked={got.includes(no) ? '' : undefined} data-hint={hint && ok && !got.includes(no) ? '' : undefined} aria-label={footOf(no).name} onTap={() => void tap(no)}>
-        <span className={css.still}><DinoStill no={no} /></span><FootPrint kind={PRINT[no]} className={css.ownPrint} />
+        <span className={css.still}><DinoStill no={no} /></span><FootPrint kind={PRINT[no]} className={css.ownPrint} /><b className={css.dn}>{footOf(no).name}</b>
       </Tap> })}
     </div>
     <Listen hint={hint} onTap={() => { if (h.ready && !come && h.can()) void h.again(ids, true) }} />

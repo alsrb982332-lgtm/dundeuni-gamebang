@@ -151,7 +151,7 @@ function Quiz({ mode, onDone }: { mode: 'animal' | 'dino'; onDone: (met: Critter
           <Tap key={n + c.id} id={'sq-' + c.id} className={css.opt + (dim.includes(c.id) ? ' ' + css.dim : '') + (hit === c.id ? ' ' + css.hit : '')}
             aria-label={c.ko} onTap={() => void pick(c)}>
             <Pic c={c} on={hit === c.id} />
-            <span className={css.name}>{c.ko}</span>
+            <span className={css.name}>{c.ko}<small lang="en">{c.en}</small></span>
           </Tap>
         ))}
       </div>
@@ -225,7 +225,7 @@ function Memory({ onDone }: { onDone: (met: Critter[]) => void }) {
           <Tap key={r + c.id} className={css.opt + (lit === c.id ? ' ' + css.lit : '') + (hint === c.id ? ' ' + css.hint : '') + (poke === c.id && lit !== c.id ? ' ' + css.poke : '')}
             aria-label={c.ko} onTap={() => void tap(c)}>
             <Pic c={c} on={lit === c.id} />
-            <span className={css.name}>{c.ko}</span>
+            <span className={css.name}>{c.ko}<small lang="en">{c.en}</small></span>
           </Tap>
         ))}
       </div>
@@ -297,7 +297,7 @@ function Choir({ onBack }: { onBack: () => void }) {
         {pool.map((c) => (
           <Tap key={c.id} className={css.cell + (lit === c.id ? ' ' + css.lit : '')} aria-label={c.ko} onTap={() => tap(c)}>
             <Pic c={c} />
-            <span className={css.name}>{en ? c.en : c.ko}</span>
+            <span className={css.name}>{en ? c.en : c.ko}<small>{en ? c.ko : c.en}</small></span>
           </Tap>
         ))}
       </div>
@@ -319,7 +319,7 @@ function Done({ met, onAgain, onMenu }: { met: Critter[]; onAgain: () => void; o
       <div className={css.met}>
         {uniq.map((c) => (
           <Tap key={c.id} className={css.metOne} aria-label={c.ko} onTap={() => void cry(c)}>
-            <Pic c={c} /><span className={css.name}>{c.ko}</span>
+            <Pic c={c} /><span className={css.name}>{c.ko}<small lang="en">{c.en}</small></span>
           </Tap>
         ))}
       </div>

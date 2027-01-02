@@ -89,7 +89,7 @@ export function Many({ onExit, onDone }: PlayProps) {
     const few = good('num.baby.many', 4) && i === 1
     return { skill: 'num.baby.many', item: (few ? '적다' : '많다') + i, ask: () => sayText(few ? T.few : T.many), ans: few ? 'one' : 'many', cols: 2,
       nameOf: (id) => (id === 'many' ? T.manyName : T.fewName), after: () => sayText((few ? T.fewName : T.manyName) + '!'),
-      opts: shuffle([{ id: 'many', pic: <Bunch e={e} n={5} /> }, { id: 'one', pic: <Bunch e={e} n={1} /> }]) }
+      opts: shuffle([{ id: 'many', word: '많아요', pic: <Bunch e={e} n={5} /> }, { id: 'one', word: '적어요', pic: <Bunch e={e} n={1} /> }]) }
   })} />
 }
 
@@ -98,7 +98,7 @@ export function Same({ onExit, onDone }: PlayProps) {
   return <Round onExit={onExit} onDone={onDone} game="bn-same" make={() => preferToday(shuffle(TWINS), (w) => w).slice(0, 3).map((w): Q => {
     const n = areaStage('think') >= 1 ? 2 : 1
     const far = shuffle(TWINS.filter((x) => x !== w)).slice(0, n)
-    return { skill: 'think.baby.same', item: w, top: <Pic e={bword(w).e} className={css.topPic} />, ask: () => sayText(T.same), ans: w, cols: n + 1, after: () => sayText(T.word(w)), opts: shuffle([w, ...far]).map((x) => ({ id: x, pic: <Pic e={bword(x).e} />, })), nameOf: (id) => id }
+    return { skill: 'think.baby.same', item: w, top: <Pic e={bword(w).e} className={css.topPic} />, ask: () => sayText(T.same), ans: w, cols: n + 1, after: () => sayText(T.word(w)), opts: shuffle([w, ...far]).map((x) => ({ id: x, word: x, pic: <Pic e={bword(x).e} /> })), nameOf: (id) => id }
   })} />
 }
 
@@ -111,7 +111,7 @@ export function Color({ onExit, onDone }: PlayProps) {
     return seq.map((c, i): Q => {
       const o = shuffle(cs.filter((x) => x !== c))[0]
       return { skill: 'think.baby.color', item: c.id + i, top: <Mark base={c.ball} mark={c.mark} cls={css.topPic} />, ask: () => sayText(T.ball(c.w)), ans: c.id, cols: 2, after: () => sayText(T.basket(c.w) + '!'),
-        opts: shuffle([c, o]).map((x) => ({ id: x.id, pic: <Mark base="🧺" mark={x.mark} cls={css['c_' + x.id]} />, style: { ['--bc' as string]: { red: '#ffd9d6', yellow: '#fff0b8', blue: '#d3e8ff' }[x.id] } })), nameOf: (id) => T.basket(COLORS.find((x) => x.id === id)!.w) }
+        opts: shuffle([c, o]).map((x) => ({ id: x.id, word: x.w, pic: <Mark base="🧺" mark={x.mark} cls={css['c_' + x.id]} />, style: { ['--bc' as string]: { red: '#ffd9d6', yellow: '#fff0b8', blue: '#d3e8ff' }[x.id] } })), nameOf: (id) => T.basket(COLORS.find((x) => x.id === id)!.w) }
     })
   }} />
 }
@@ -121,6 +121,6 @@ export function Shape({ onExit, onDone }: PlayProps) {
   return <Round onExit={onExit} onDone={onDone} game="bn-shape" make={() => shuffle(SHAPES).map((s): Q => {
     const n = areaStage('think') >= 1 ? 2 : 1
     return { skill: 'think.baby.shape', item: s.id, top: <Pic e={s.e} className={css.topPic + (s.id === 'tri' ? ' ' + css.triBig : '')} />, ask: () => sayText(T.shape(s.w)), ans: s.id, cols: n + 1, after: () => sayText(T.word(s.w)),
-      opts: shuffle([s, ...shuffle(SHAPES.filter((x) => x !== s)).slice(0, n)]).map((x) => ({ id: x.id, pic: <span className={css.hole} data-shape={x.id}><Pic e={x.e} /></span> })), nameOf: (id) => SHAPES.find((x) => x.id === id)!.w }
+      opts: shuffle([s, ...shuffle(SHAPES.filter((x) => x !== s)).slice(0, n)]).map((x) => ({ id: x.id, word: x.w, pic: <span className={css.hole} data-shape={x.id}><Pic e={x.e} /></span> })), nameOf: (id) => SHAPES.find((x) => x.id === id)!.w }
   })} />
 }

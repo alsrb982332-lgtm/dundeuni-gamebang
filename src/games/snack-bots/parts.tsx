@@ -1,12 +1,21 @@
+import { animal } from '../animal-race/lines'
 import type { ReactNode } from 'react'
 import { Pic } from '../../shared/art/Pic'
 import { Tap } from '../../shared/Tap'
 import { Ball, type BallColor } from '../../shared/art/characters/snackbots/SnackBot'
 import { PalPic } from '../../shared/art/characters/animalpals/AnimalPal'
-import type { Look, Panel } from './rounds'
+import type { Item, Look, Panel } from './rounds'
 import css from './bots.module.css'
 
 /* 26번: 놀이판 그림 조각 — 보기 · 5칸/10칸 틀 · 병(핀) · 사다리 · 색 섞는 통 */
+/** 누르는 그림: 밑에 영어 글자도 */
+export function ItemView({ i }: { i: Item }): ReactNode {
+  const l = i.look
+  if (l.t === 'pal') return <span className={css.pic} data-pal=""><PalPic id={l.id} className={css.palPic} /><b lang="en">{animal(l.id).en}</b></span>
+  if (l.t === 'ball' && !l.text && i.word) return <><LookView l={l} /><b className={css.ballNm} lang="en">{i.word}</b></>
+  const w = i.word ?? i.say.replace(/[.!]$/, '').toLowerCase()
+  return <LookView l={l.t === 'pic' && !l.word && /^[a-z ]+$/.test(w) ? { ...l, word: w } : l} />
+}
 export function LookView({ l }: { l: Look }): ReactNode {
   if (l.t === 'ball') return <span className={css.ball} data-size={l.s}><Ball color={l.c} text={l.text} /></span>
   if (l.t === 'num') return <b className={css.num}>{l.n}</b>

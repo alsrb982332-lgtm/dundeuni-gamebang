@@ -84,6 +84,10 @@
 .opt b { font-weight: 400; font-size: 34px; line-height: 1.02; text-align: center; word-break: keep-all }
 .opt b[data-big] { font-size: clamp(30px, 5.2vw, 46px) }
 .opt .ko { font-size: 30px }
+/* 그림 밑 글자: 영어 + 우리말 */
+.cap { flex: 0 0 auto; max-width: 100%; display: flex; flex-direction: column; align-items: center; line-height: 1.05; text-align: center; word-break: keep-all }
+.opt .cap b { font-size: 27px }
+.cap small { font-size: 24px; color: #6B6480 }
 .opts[data-wide] .optPic { flex-basis: 56% }
 .opts[data-wide] .opt { height: min(100%, 270px) }
 .hand { position: absolute; z-index: 8; right: 8%; bottom: 2%; width: 84px; height: 84px; pointer-events: none; animation: poke .8s ease-in-out infinite alternate }
@@ -184,7 +188,8 @@
 .thing[data-at=mid] { left: 56%; bottom: 30% }
 .face { position: relative; display: block; width: 100%; height: 100% }
 .faceSky { position: absolute; left: 0; top: 0; width: 50%; height: 44% }
-.faceDino { position: absolute; right: 0; width: 76%; top: 20%; height: 56%; overflow: hidden }
+.faceDino { position: absolute; right: 0; width: 76%; top: 14%; height: 52%; overflow: hidden }
+.face b small { display: block; font-size: 24px; color: #6B6480 }
 .face b { position: absolute; left: 0; right: 0; bottom: 0; white-space: nowrap }
 .opts[data-n='4'] .face b { font-size: 29px }
 
@@ -245,8 +250,9 @@
 .suspects { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: 48%; box-sizing: border-box; padding: 16px 20px calc(22px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 18px }
 .suspects[data-n='3'] { align-content: center; grid-auto-rows: 62% }
 .suspect { position: relative; min-width: 0; min-height: 0; padding: 8px 8px 12px; border: 0; border-radius: 34px; background: #fffdf8; box-shadow: var(--sh-2), 0 8px 0 rgba(58, 53, 80, .14); font-family: inherit; animation: flip .25s ease }
-.suspect .still { height: 74% }
+.suspect .still { height: 64% }
 .ownPrint { position: absolute; right: 10px; bottom: 8px; width: 30%; height: 36%; transform: rotate(14deg) }
+.dn { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-weight: 400; font-size: 26px; line-height: 1; color: #3a3550 }
 .suspect[data-picked] { box-shadow: 0 0 0 9px #7ccf6a, var(--sh-2) }
 .dino.thiefDino { left: 46%; bottom: 6%; width: 44%; height: 50%; margin-left: -22% }
 .hug { position: absolute; left: 34%; bottom: -2%; width: 28%; aspect-ratio: 1 }
@@ -303,8 +309,9 @@
 .dino.guide { bottom: 0; height: 100% }
 .shelf { position: absolute; left: 0; right: 0; bottom: 0; top: calc(312px + 24%); display: flex; align-items: center; justify-content: center; gap: 12px; padding: 12px 14px calc(18px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box }
 .cells { flex: 1; min-width: 0; height: 100%; max-width: 760px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 16px }
-.cell { min-width: 0; min-height: 0; padding: 10px; border: 0; border-radius: 30px; background: rgba(255, 253, 248, .95); box-shadow: var(--sh-1) }
-.cell img { width: 100%; height: 100%; object-fit: contain; display: block }
+.cell { display: flex; flex-direction: column; align-items: center; font-family: inherit; min-width: 0; min-height: 0; padding: 10px; border: 0; border-radius: 30px; background: rgba(255, 253, 248, .95); box-shadow: var(--sh-1) }
+.cell b { flex: 0 0 auto; font-weight: 400; font-size: 24px; line-height: 1.1; color: #3a3550; white-space: nowrap }
+.cell img { width: 100%; flex: 1 1 0; min-height: 0; object-fit: contain; display: block }
 .cell[data-on] { box-shadow: 0 0 0 7px #ffc93c }
 .turn { flex: 0 0 96px; height: 96px; padding: 0; border: 0; border-radius: 50%; background: #fffdf8; box-shadow: var(--sh-2); display: grid; place-items: center }
 .turn img { width: 60%; height: 60% }
