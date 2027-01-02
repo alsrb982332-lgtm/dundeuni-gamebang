@@ -21,6 +21,8 @@ import css from './playground.module.css'
    세 장 이상이면 북소리에 맞춰 모두 건너고 상으로 대장 놀이(기록 안 함), 모자라면 차례로 풍덩 */
 const NEED = 3
 const nm = (id: string): Say => [up(animal(id).en) + '!', 'en']
+/** 그림 밑 영어 글자 — 줄에서는 소문자만(칸이 좁음), 카드에서는 대문자 + 소문자. 긴 낱말은 칸에 맞게 작게 */
+const Name = ({ id, big }: { id: string; big?: boolean }) => { const t = animal(id).en, n = Math.max(5, ...t.split(' ').map((w) => w.length)); return <b className={css.nm} lang="en" data-name="" style={{ '--n': n } as CSSProperties}>{big && <span>{t.toUpperCase()}</span>}<small>{t}</small></b> }
 const STEP = 0.85 /* 옆 동물과 15% 겹침 */
 /* 걷는 그림은 종류마다 한 장만 굽고, 다음 문제 것은 지금 문제를 푸는 동안 */
 function useSheets() {
@@ -88,11 +90,11 @@ function One({ n, r, easy, res, onNext }: { n: number; r: Row; easy: boolean; re
     <div className={css.field} data-odd={odd ? '' : undefined}>
       <div className={css.row}>
         {r.seq.map((id, k) => { const show = k === r.hole && put ? (odd ? r.right! : r.ans) : id, p = { className: css.stand, 'data-in': k < stand ? '' : undefined, 'data-hop': hop === k ? '' : undefined }
-          return odd ? <Tap key={k} {...p} data-paced="" data-opt={k} data-ok={k === r.hole ? '' : undefined} data-wait={q.shut ? '' : undefined} data-hint={glow(k)} aria-label={animal(id).ko} onTap={() => void pick(id, k)}><PalPic id={show} /></Tap>
-            : <span key={k} {...p}>{k === r.hole && !put ? <i className={css.hole} data-keep-anim="">?</i> : <PalPic id={show} />}</span> })}
+          return odd ? <Tap key={k} {...p} data-paced="" data-opt={k} data-ok={k === r.hole ? '' : undefined} data-wait={q.shut ? '' : undefined} data-hint={glow(k)} aria-label={animal(id).ko} onTap={() => void pick(id, k)}><PalPic id={show} /><Name id={show} /></Tap>
+            : <span key={k} {...p}>{k === r.hole && !put ? <i className={css.hole} data-keep-anim="">?</i> : <><PalPic id={show} /><Name id={show} /></>}</span> })}
       </div>
     </div>
-    {!odd && <div className={css.opts} data-n={r.opts.length} data-shut={q.shut ? '' : undefined}>{q.mix(r.opts).map((id) => <Tap key={id} className={css.opt} data-paced="" data-opt={id} data-ok={id === r.ans ? '' : undefined} data-hint={q.hint && id === r.ans ? '' : undefined} aria-label={q.shut ? '카드' : animal(id).ko} onTap={() => void pick(id, -1)}><PalPic id={id} /></Tap>)}</div>}
+    {!odd && <div className={css.opts} data-n={r.opts.length} data-shut={q.shut ? '' : undefined}>{q.mix(r.opts).map((id) => <Tap key={id} className={css.opt} data-paced="" data-opt={id} data-ok={id === r.ans ? '' : undefined} data-hint={q.hint && id === r.ans ? '' : undefined} aria-label={q.shut ? '카드' : animal(id).ko} onTap={() => void pick(id, -1)}><PalPic id={id} /><Name id={id} big /></Tap>)}</div>}
     <ListenButton wiggle={q.hint} onTap={() => { if (!q.done && !q.shut) void call(true) }} />
   </>
 }
@@ -162,10 +164,10 @@ function Leader({ sheets, track, onDone }: { sheets: ReturnType<typeof useSheets
   }
   return <>
     <div className={css.field} data-leader="">
-      <div className={css.row} data-walk={walk ? '' : undefined}>{Array.from({ length: LEN }, (_, k) => <span key={k} className={css.stand} data-in="" data-hop={line.length - 1 === k ? '' : undefined}>{line[k] ? <PalPic id={line[k]} /> : <i className={css.hole} data-dim={k > 2 || !ready ? '' : undefined} />}</span>)}</div>
+      <div className={css.row} data-walk={walk ? '' : undefined}>{Array.from({ length: LEN }, (_, k) => <span key={k} className={css.stand} data-in="" data-hop={line.length - 1 === k ? '' : undefined}>{line[k] ? <><PalPic id={line[k]} /><Name id={line[k]} /></> : <i className={css.hole} data-dim={k > 2 || !ready ? '' : undefined} />}</span>)}</div>
       {walk && <Parade ids={line} get={sheets.get} />}
     </div>
-    <div className={css.opts}>{(ready ? two : cards).map((id) => <Tap key={id} className={css.opt} data-opt={id} data-free="" data-hint={two.includes(id) && !ready ? '' : undefined} aria-label={animal(id).ko} onTap={() => void tap(id)}><PalPic id={id} /></Tap>)}</div>
+    <div className={css.opts}>{(ready ? two : cards).map((id) => <Tap key={id} className={css.opt} data-opt={id} data-free="" data-hint={two.includes(id) && !ready ? '' : undefined} aria-label={animal(id).ko} onTap={() => void tap(id)}><PalPic id={id} /><Name id={id} big /></Tap>)}</div>
     <ListenButton onTap={() => { if (!busy.current) void ask(true) }} />
   </>
 }
